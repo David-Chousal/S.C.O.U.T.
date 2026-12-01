@@ -100,13 +100,19 @@ budget does not record what is on hand. Lab stock (cable glands) is free from Na
 ### Not covered by the $1,500
 
 About $2,181 of the budget is left unfunded, including $483 of shipping and contingency
-allowances that Quartzy does not order as lines. The real items:
+allowances that Quartzy does not order as lines. That figure still counts the pending foam
+($280.00) and the obsolete ballast-arm parts. Without the foam and the two ballast-arm parts with
+known prices (pipe $64.74, rail mount $23.03, from
+[Ballast Arm and Mount](../engineering/buoy-structural/ballast-arm-and-mount.md)), the current
+unfunded total is **at most about $1,813**. It drops further once the lead, backing plate and
+bolt lines are split out of lines 50 to 59; their prices are only in the budget spreadsheet, not
+the repo. Use the current figure, not $2,181, in any funding request. The real items:
 
 | Item | Est. | Phase |
 |---|---|---|
 | Flotation foam, 2 lb closed-cell PU (line 39) | $280.00 | **Pending:** foam sourcing is on hold; the printed float replaced foam ([SCO-166](https://linear.app/scout1/issue/SCO-166)). Counted until a foam decision is made |
 | Sea Hawk antifouling and supplies (lines 48 and 49) | $115.00 | Phase 3 |
-| Ballast arm and mooring hardware: pipe, rail mount, backing plate, bolts, lead, pad-eye, anchor, rope, shackles, swivel (lines 50 to 59) | $805.57 | Phases 4 to 6. **Mixed:** lead and the ballast arm are obsolete (the printed float has no ballast, [SCO-136](https://linear.app/scout1/issue/SCO-136) canceled); pad-eye, anchor, rope, shackles and swivel are current. Not yet split by line, so the full amount is counted |
+| Ballast arm and mooring hardware: pipe, rail mount, backing plate, bolts, lead, pad-eye, anchor, rope, shackles, swivel (lines 50 to 59) | $805.57 | Phases 4 to 6. **Mixed:** lead and the ballast arm are obsolete (the printed float has no ballast, [SCO-136](https://linear.app/scout1/issue/SCO-136) canceled); pad-eye, anchor, rope, shackles and swivel are current. Known obsolete: pipe $64.74 and rail mount $23.03; lead, backing plate and bolts not yet priced by line. Current mooring share is at most $717.80 |
 | Zinc anodes, field deployment kit (lines 36 and 64) | $87.00 | Phase 6 |
 | Spares: extra Feather, sensors, turbidity kit parts, USB and bench supplies | about $240 | As needed |
 
