@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | SCO-177 | Pressure test of the sealed housing | Passed per John, but **no test record exists** (no method, pass mark or numbers filed). Linear and `wbs-tasks.csv` now both say Done (fixed 2026-12-01, comment added in Linear) | Nov 9 (re-dated Nov 17) | File the record with every unrecorded field as `Not recorded` |
 | SCO-279 | Integration build: electronics and sensor pod in the printed buoy, sealed | 4 days overdue, still Backlog. Gates the MVP test. Needs the coat cured and the electronics from Isabella | Nov 27 | Move to In Progress; build Wed and Thu |
-| SCO-176 | 1-week saltwater soak of the turbidity pod with the Grove sensor live | 7 days overdue. One week long, so it must start by Dec 3 to end by Dec 10 | Nov 24 | Start Wed Dec 2 or Thu Dec 3; log the start time |
+| SCO-176 | Saltwater soak of the final turbidity pod | **Method changed Nov 17 (John):** reprint the pod with no holes, epoxy and Flex Seal it shut, soak it, then open and check. Linear text still says a 1-week soak with the Grove sensor live, which a sealed pod cannot show. 7 days past the Nov 24 due date; whether the reprint or soak started is Not recorded. Grove sensor is in hand (RR-31, Nov 15) | Nov 24 | Say where it stands; rewrite the issue for the new method and a new end date |
 | SCO-180 | 4-week float soak, no foam (unit 1) | A 4-week soak started this week ends about Dec 29 to Jan 1, past the Dec 11 due date and the Dec 2 milestone | Dec 11 | Start it, or re-date to winter break with the reason. Needs your call |
 | SCO-182 | Integrated MVP test | MVP target Dec 4; needs the sealed buoy (SCO-279) and David's 48 h rehearsal (SCO-278, Blocked in Linear, no run recorded) | Dec 4 | Plan Fri Dec 4 as the target, Dec 7 to 9 as the fallback |
 | SCO-318 | Cable type and cable housing from the glands to the sensors | **New 2026-12-01.** Blocks the integration build: cables must be chosen before the electronics go in. Related to SCO-144 | Dec 2 | Choose Tue; link parts; fit against the gland size |
@@ -43,7 +43,7 @@
 | Tue Dec 1 | SCO-247 | Log coat number and cure time; apply the next coat if the can says to | 0.5 h | In Progress |
 | Tue Dec 1 | SCO-318 | Choose the cable type and cable housing from the electronics-housing glands down to the sensors (conductors, jacket, gland fit, part links). **Decided Dec 1:** Blue Robotics PUR 4-conductor 24 AWG for the turbidity run, PG11 glands rated 4 to 10 mm. Left: confirm the 4.5 mm OD, measure the pod-to-gland length, read the lab-gland stamp, order | 0.5 h | In Progress (due Dec 2) |
 | Tue Dec 1 | SCO-279 | Dry-fit check: lid, cap, D-cell bay, sensor pod; agree with Isabella when the electronics, still on the breadboard, will be wired into the housing | 1 h | Todo |
-| Wed Dec 2 | SCO-176 | Start the 1-week turbidity pod soak (ends Dec 9); log start time | 1 h | Todo (overdue) |
+| Wed Dec 2 | SCO-176 | Start (or read) the sealed-pod soak under the Nov 17 method; log the start time; rewrite the Linear issue and end date | 1 h | Todo (overdue) |
 | Wed Dec 2 | SCO-279 | Integration build part 1: install electronics and sensor pod, only after the coat has cured and Isabella has the electronics in the housing | 3 h | Todo (overdue) |
 | Wed Dec 2 | SCO-218 | Advisor handout, or cancel | 0.5 h | Todo (overdue) |
 | Thu Dec 3 | SCO-279 | Integration build part 2: seal, weigh, check freeboard against the model | 3 h | Todo |
@@ -62,7 +62,7 @@
 | SCO-183, SCO-249 | Ocean flotation plan, hung-from-dock rig | Todo | Done Nov 20 |
 | SCO-245, SCO-108 | Seal re-tests made obsolete by the design change | Todo, In Test | Canceled (decisions, not passed tests) |
 | SCO-296 | RR record for the cap v2 soak | Todo | Not recorded as filed; confirm |
-| SCO-176 | Turbidity pod soak | Due Nov 24 | **Slipped**, never started |
+| SCO-176 | Turbidity pod soak | Due Nov 24 | **Slipped**; method changed Nov 17 to a sealed holeless pod; start Not recorded |
 | SCO-253 | Drawings | Due Nov 20 | **Slipped** |
 | SCO-279 | Integration build | Due Nov 27 | **Slipped** |
 
@@ -87,7 +87,7 @@
 | Issue | Task | Due |
 |---|---|---|
 | SCO-182 | MVP test fallback if Fri Dec 4 slips | Dec 11 hard limit |
-| SCO-176 | Soak ends if started Dec 2 | Dec 9 |
+| SCO-176 | Soak ends (length under the new method not set) | to be re-dated |
 | SCO-180 | 4-week soak, due date | Dec 11 |
 | n/a | Final presentation deck: new FEA plots, check the 50 percent claim in reference [1] (WAR 9 P2) | not dated |
 
