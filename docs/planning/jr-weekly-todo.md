@@ -37,7 +37,7 @@
 | Wed Nov 18 | n/a | Demo for Dr. Krishnan: sensors in the buoy, through the shore station to the console. Advisor meeting. Get advisor sign-offs, she is away after today | fixed | |
 | Wed Nov 18 | SCO-218 | Print the one-page handout for the meeting, or cancel | 0.5 h | Todo (due Nov 18) |
 | Wed Nov 18 | SCO-253 | Updated drawings of the lid, sensor pod, housing and top attachment (start) | 2 h | Todo (due Nov 20) |
-| Thu Nov 19 | SCO-177 | File the test record: pressure, duration, result, pass mark | 1 h | Todo |
+| Thu Nov 19 | SCO-177 | File the test record: pressure, duration, result, pass mark | 1 h | Todo (proposed due Nov 20, after the result is in; John to confirm) |
 | Thu Nov 19 | SCO-308 | Start the Test Assembly 10 float print on the P1S (runs in the background) | 0.5 h | Todo (no date) |
 | Thu Nov 19 | SCO-183 | Plan the ocean flotation test: site, permission, boat or pier, safety, January window | 2 h | Todo (due Nov 20) |
 | Thu Nov 19 | SCO-306 | Follow up the Monterey boat contacts for a winter-break test | 0.5 h | Todo (no date) |
@@ -77,11 +77,11 @@ Not planned last week but done: Time log shows Nov 12 and Nov 13 spent on the fi
 ## Phase 2 check
 
 - **Next milestones:** Ocean test planned Nov 20 (60%), Dashboard and analytics Nov 25 (84%, not John's), Float soak and battery endurance Dec 2 (0%), **Full system integration Dec 4** (6%). **Power and housing integration was Nov 13 and is 22% done, 4 days past due.** Buoy proof tests (Oct 30) is 66% and 18 days past due.
-- **Slack to the Dec 4 MVP: 17 days** (hard limit Dec 11: 24 days). The chain is the sealed housing (SCO-162, SCO-177, SCO-247) → integration build (SCO-279, due Nov 27, still Backlog) → MVP test (SCO-182, Dec 4). SCO-279 needs a coated, pressure-tested housing by about Nov 24. The pressure test is done, so the open pieces are the coating (SCO-247) and Isabella's SCO-161.
-- **SCO-279 is also blocked by SCO-161** (Isabella's 7 to 14 day sealed electronics run). If that run has not started, Nov 27 is not reachable. Ask Isabella for its start date.
+- **Slack to the Dec 4 MVP: about 9 days, if the integration build finishes Nov 25 as planned** (hard limit Dec 11: about 16 days). Nov 17 to Dec 4 is 17 calendar days, but the pressure record, the coating, SCO-161 and the 2-day integration build all have to finish first, so that is not slack. If SCO-161 runs the full 14 days from Nov 17, it ends Dec 1, the build runs Dec 1 to Dec 2, and slack drops to about 2 days. The chain is the sealed housing (SCO-162, SCO-177, SCO-247) → integration build (SCO-279, due Nov 27, still Backlog) → MVP test (SCO-182, Dec 4). SCO-279 needs a coated, pressure-tested housing by about Nov 24. The pressure test is done, so the open pieces are the coating (SCO-247) and Isabella's SCO-161.
+- **SCO-279 is also blocked by SCO-161** (Isabella's 7 to 14 day sealed electronics run). Nov 27 holds only if the run ends by Nov 24, when the build is planned to start: a 7-day run that started Nov 17 makes it. A 14-day run from Nov 17 ends Dec 1, so the build and the target move to Dec 2. Ask Isabella for the start date and expected duration, then move the target only if they put the end past Nov 24.
 - **What would move the MVP:** another housing print failure (each failure cost about 2 days), a failed pressure test, or SCO-161 starting late. A failed seal returns to the cap design.
 - **Exit criteria advanced this week:** the waterproof test (SCO-177, done Nov 17) is the criterion the phase exit names. Sleep current is Isabella's.
-- **SCO-180 cannot finish before the MVP** (4 weeks of soak against 17 days). It belongs to winter break.
+- **SCO-180 cannot finish before the MVP** (4 weeks of soak against 17 calendar days). It belongs to winter break.
 
 ## Next week tail (Nov 23 to Nov 25)
 
