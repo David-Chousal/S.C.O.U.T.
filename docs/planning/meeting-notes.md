@@ -1444,7 +1444,9 @@ From the Granola transcript, which labels only John's side of the audio, so some
   consistency in air.
 - **John (mechanical):** a new buoy was sprayed with Flex Seal and is still tacky; ingress tests of another coated buoy and long soaks of four to five weeks are going
   well; the electronics housing is still watertight and is being tested past water resistance. No pressures, dates or masses were given, and no test record is filed for
-  these. Emails back from the US Army Corps of Engineers and a Coast Guard associated office in Hawaii; John may also ask for a published notice, which is not required.
+  these. Emails back from the US Army Corps of Engineers and a Coast Guard associated office in Hawaii; John says he has gone through the checklist and has
+  largely cleared the Hawaii test with them, since the buoy is not anchored (the Granola summary says clearance was obtained; the emails are not filed in the
+  repo). John may also ask for a published notice, which is not required. He ran more fin simulations and wants to test the damping physically.
   A test plan for a salt water soak in Hawaii over winter break is written, and the buoy goes with him. The turbidity cable is not ocean rated and needs sleeving;
   the sensor string needs a weight at the bottom and short stability tests. A class presentation on Monday got good feedback.
 
@@ -1487,3 +1489,4 @@ From the Granola transcript, which labels only John's side of the audio, so some
 | Product and financial breakdown with a product layer diagram, over winter break | John | [SCO-322](https://linear.app/scout1/issue/SCO-322) |
 | Calibrate the leak sensor against a known amount of water | Isabella | [SCO-204](https://linear.app/scout1/issue/SCO-204) |
 | Sleeve the turbidity cable | John | [SCO-318](https://linear.app/scout1/issue/SCO-318) |
+| File the Army Corps of Engineers and Coast Guard replies as the record of the Hawaii clearance | John | none |
