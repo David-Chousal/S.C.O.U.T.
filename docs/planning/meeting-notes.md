@@ -1427,3 +1427,66 @@ garbled; only points that are clear in it are recorded). Social talk and grade d
 | CAD and print the PCB housing over winter break | John | none until dimensions arrive |
 | Deliver the third housing print and the cap to Isabella | John | [SCO-162](https://linear.app/scout1/issue/SCO-162) |
 | Decide whether to make the repo private | Team | none (needs a decision) |
+
+---
+
+## 2026-12-02 — S.C.O.U.T. Sr. Design GENG & ECEN advisor meeting
+
+**Attendees** — Dr. Shoba Krishnan, Dr. Jes Kuczenski, John Ryan Myrdal, Isabella Rodriguez. David Chousal Cantu was not in the meeting.
+
+From the Granola transcript, which labels only John's side of the audio, so some lines cannot be pinned to one speaker. Nothing below was verified against a bench log unless it says so.
+
+### Status reported
+
+- **Isabella (electronics):** reports every sensor except the hydrophone integrated on the breadboard (temperature, turbidity, leak), with the clock cell and the
+  microSD backup in the design, and buoy to shore station over LoRa, then Wi-Fi to the console, working end to end. Readings every 30 minutes, sent as three packets
+  a day with their time stamps. The leak alarm reached the console after the sensor was held near water and breathed on. Next: bench runs for battery life and data
+  consistency in air.
+- **John (mechanical):** a new buoy was sprayed with Flex Seal and is still tacky; ingress tests of another coated buoy and long soaks of four to five weeks are going
+  well; the electronics housing is still watertight and is being tested past water resistance. No pressures, dates or masses were given, and no test record is filed for
+  these. Emails back from the US Army Corps of Engineers and a Coast Guard associated office in Hawaii; John says he has gone through the checklist and has
+  largely cleared the Hawaii test with them, since the buoy is not anchored (the Granola summary says clearance was obtained; the emails are not filed in the
+  repo). John may also ask for a published notice, which is not required. He ran more fin simulations and wants to test the damping physically.
+  A test plan for a salt water soak in Hawaii over winter break is written, and the buoy goes with him. The turbidity cable is not ocean rated and needs sleeving;
+  the sensor string needs a weight at the bottom and short stability tests. A class presentation on Monday got good feedback.
+
+### Advice and agreements
+
+- **Take several readings at each 30-minute wake, not one** (advisor advice; the team agreed to try it). Choose the number from data and published protocols, test a
+  single-reading base case and an extreme case, and measure battery drain for each. Isabella wants the firmware change in before the power runs start.
+- **Test the noise filters with sensors in water**, and give the leak sensor a calibration with a known amount of water. Say how a calibration is known to be correct.
+- **PCB:** Isabella books a design review with the prototyping lab for week 1 of winter quarter and aims to send the board out by the end of January. Lead time
+  of one to two months was quoted to her. Use a vendor SCU has already approved, because adding a new one is slow.
+- **Present S.C.O.U.T. as a product, not only a project:** John plans a financial breakdown over winter break (subscription, kit and other options) and a diagram of
+  the product's layers. An advisor will share a Design Build Fly sponsor proposal brochure as a model. This is a direction to explore, not a business decision.
+- **Spring conference:** judges are mostly industry engineers who score a department-neutral rubric (problem solving, design, communication, ethics, global and
+  social context, teamwork, experiments and data, learning; a software item scored only for CSEN). Time limits including questions: 20 minutes for one or two
+  people, **25 minutes for three or four**, 30 for five or more. Four to five presentations a room, registration in early February.
+- **Thesis:** drafts of the first half should be done by the end of fall quarter; it must meet each department's requirements, and the CSEN rules are the strictest.
+
+### Contradictions with the repo (not reconciled)
+
+| Meeting said | Repo says |
+|---|---|
+| All sensors but the hydrophone are integrated, with the SD card backup | [SCO-152](https://linear.app/scout1/issue/SCO-152) is open on the microSD check, and no test record since [RR-32](../../hardware/test/rr-32-shore-link-and-console-bench-2026-11-17.md) shows the full set |
+| "About 90%", said of the Phase 2 figure on the advisor sheet | Linear milestone completion for Phase 2 was 50% on the sheet. The Granola summary reads this as the buoy being 90% done; the transcript does not say that |
+| The hydrophone connects straight into the hardware design, with all filtering in software | Decision Log 2026-10-06 and [ADR-0011](../decisions/0011-audio-capture-parameters.md) put a 3.3 V preamp ahead of the ADC. Whether the preamp stays was not said |
+| The Granola summary gives a 30 minute talk limit for a team of five or more | S.C.O.U.T. is three people, so the transcript's figure is 25 minutes including questions |
+
+### Open questions
+
+- How many readings per wake, and does the buoy send them all or a mean or median?
+- Which board is the PCB: a carrier for the Feather build, or the ESP32-C3 production target of [ADR-0001](../decisions/0001-mcu-and-radio-selection.md)?
+- The Dec 4 integrated test date and the other advisor asks on the progress sheet: no answer is recorded in the transcript.
+
+### Action items
+
+| Item | Owner | Issue |
+|---|---|---|
+| Take several readings at each wake | David | [SCO-319](https://linear.app/scout1/issue/SCO-319) |
+| Measure battery drain from one reading per wake up to an extreme case, then pick the number | Isabella | [SCO-320](https://linear.app/scout1/issue/SCO-320) |
+| PCB design review in week 1 of winter quarter, board sent out by the end of January, approved vendor | Isabella | [SCO-321](https://linear.app/scout1/issue/SCO-321) |
+| Product and financial breakdown with a product layer diagram, over winter break | John | [SCO-322](https://linear.app/scout1/issue/SCO-322) |
+| Calibrate the leak sensor against a known amount of water | Isabella | [SCO-204](https://linear.app/scout1/issue/SCO-204) |
+| Sleeve the turbidity cable | John | [SCO-318](https://linear.app/scout1/issue/SCO-318) |
+| File the Army Corps of Engineers and Coast Guard replies as the record of the Hawaii clearance | John | none |
