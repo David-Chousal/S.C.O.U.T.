@@ -269,7 +269,7 @@ John's description of the updated housing, from his CAD screenshot. The drawing 
 - **The whole housing is larger** than the 2026-09-02 clamp. Dimensions: see the drawing below.
 - **Curved cable-penetration interface on top of the lid**, with room for cable glands.
   - **Gland size decided 2026-10-29 (John): PG11** for all electronics-housing cable penetrators,
-    from lab stock. Thread Ø18.6 mm, lid through hole Ø19.0 mm per gland; cable OD ≈5–10 mm (nominal — confirm against the
+    from lab stock. Thread Ø18.6 mm, lid through hole Ø19.0 mm per gland; cable OD ≈4–10 mm for the PG11 glands specified 2026-12-01 (the sensor cables are 4 to 4.5 mm; lab-stock glands were nominally 5–10 mm, so check each against its stamped range before use; confirm against the
     stock datasheet before cutting). Gland count and positions are set by the lid layout
     ([SCO-250](https://linear.app/scout1/issue/SCO-250), [SCO-162](https://linear.app/scout1/issue/SCO-162)).
   - **Lid design numbers for a PG11 (nominal, from the standard PG thread; confirm against the stock
@@ -357,7 +357,7 @@ in the PG11 glands (the glands are the lab-stock PG11 type recorded in
 | Item | Value |
 |---|---|
 | File | [`gland-peg-test-2026-11-02.step`](gland-peg-test-2026-11-02.step) (inches) |
-| Shaft | Ø6.35 mm (0.250 in), 19.05 mm long, inside the nominal 5 to 10 mm PG11 cable range |
+| Shaft | Ø6.35 mm (0.250 in), 19.05 mm long, inside the PG11 cable range (4 to 10 mm for the glands specified 2026-12-01; lab-stock glands nominally 5 to 10 mm, check the stamped range) |
 | Head | Ø10.16 mm (0.400 in), 6.35 mm tall, 1.27 mm 45° chamfers top and bottom; overall length 25.4 mm |
 | Print | PETG, 2 walls, 15% infill, with a handle (the STEP shows the head only) |
 | Photo | [pegs clamped in the three glands, 2026-11-02](../../test/housing-glands-with-pegs-2026-11-02-01.jpg); fit is good in all three |

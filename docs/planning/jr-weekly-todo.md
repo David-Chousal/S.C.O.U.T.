@@ -2,13 +2,15 @@
 
 > John Ryan Myrdal's working task list, by day, with completion. **Linear is the source of truth** for
 > status and dates; this is the day-by-day view. Edit this file as the week changes, then keep it in
-> step with Linear. Built with the `weekly-plan` skill from Linear (read 2026-11-17), last week's plan
-> (kept below under "Last week") and the Phase 2 milestones.
+> step with Linear. Built with the `weekly-plan` skill from Linear (read 2026-12-01), WAR 9 (week of
+> Nov 16 to Nov 22), the repo and what John reported on 2026-12-01. The Nov 10 version of this file is
+> kept in git history; its open rows are carried over below.
 >
-> **Last updated:** 2026-11-17, afternoon (SCO-162 and SCO-177 done, SCO-108 canceled, SCO-176 method changed) (week of Nov 17 to Nov 20, tail Nov 23 to Nov 25)
+> **Last updated:** 2026-12-01, morning (week of Nov 30 to Dec 4, tail Dec 7 to Dec 11)
 >
-> **Capacity assumed:** about 4 h left today, then 4 to 5 h a day Wed to Fri. Thanksgiving break starts Thu Nov 26.
-> **Dates in the "Plan by day" table that are not in Linear are proposals**; the Linear dates only change after John approves.
+> **Capacity assumed:** 4 to 6 h a day, Tue to Fri. **Not confirmed**: John did not give hours or travel.
+> **Reported 2026-12-01:** the 24 h pressure test (SCO-177) ran and passed; the newest buoy is printed and
+> coating has begun. Dates, numbers, the buoy used and the coat count are **Not recorded**.
 
 **Status key:** Done · In Review · In Progress · Todo · Waiting (on a person) · Canceled · Moved
 
@@ -16,88 +18,82 @@
 
 | Issue | Task | Why flagged | Was due | Action this week |
 |---|---|---|---|---|
-| SCO-162 | SMA bulkhead and two-D-cell bay in the lid; cap and housing to Isabella | **Done Nov 17.** John handed the cap and housing to Isabella on Sunday Nov 15 | Nov 13 | None |
-| SCO-177 | Pressure-test the sealed housings to 8 m equivalent for 24 h | **Done Nov 17** (John). Pressure, duration and result are not recorded here; the test record still needs filing with the pass mark | Nov 17 | File the RR record, register and matrix rows; unrecorded fields stay `Not recorded` |
-| SCO-247 | Apply and cure the waterproof coating on both buoys | In Progress, on track. John tested the coating on an older buoy type and it is soaking now | Nov 13 | Read the soak, then coat the Test Assembly 10 float. Due Nov 19 |
-| SCO-176 | Saltwater soak of the final turbidity pod | **Method changed (John, Nov 17):** reprint the pod with no holes, epoxy and Flex Seal it shut, soak it a while, then open and check. The Linear text still says a one-week soak with the Grove sensor powered; a sealed holeless pod does not show the sensor still reads | Nov 24 | Print today; rewrite the issue for the new method and a new end date |
-| SCO-218 | One-page milestone and timeline handout | 20 days overdue. Nobody specific asked: it came from the advisors asking for documentation that already exists (Oct 21 team lunch, owner not decided) | Oct 28 | Print for Wed Nov 18 or cancel; John's call |
-| SCO-249 | Hung-from-dock/boat V1 test rig and procedure | Rig diagram drawn Nov 17 (`assets/diagrams/ta10-dock-hung-test-rig-v1-2026-11-17.png`). Float hangs from a line off a dock 2 to 3 ft above the water and still floats (John, Nov 17). Steps, safety, tether length and the tide allowance are open. Linear still says due Nov 20 | Nov 20 | Write deployment and retrieval steps and size the tether for the tide, or give a new date |
-| SCO-108 | Submersion re-test of the face-seal joint | **Canceled Nov 17** by John (covered by SCO-296 and the pod re-print) | none | None |
-| SCO-180 | 4-week saltwater float soak, no foam (unit 1) | Linear due Dec 11, but the Float soak milestone is Dec 2 and a 4-week soak cannot finish before the MVP | Dec 11 | Re-date to winter break; John approves |
-| SCO-185 | Kaneohe Bay permit determinations | In Progress, moved to Jan 4, 2027 | Jan 4 | None |
+| SCO-177 | Pressure test of the sealed housing | Passed per John, but **no test record exists** (no method, pass mark or numbers filed). Linear and `wbs-tasks.csv` now both say Done (fixed 2026-12-01, comment added in Linear) | Nov 9 (re-dated Nov 17) | File the record with every unrecorded field as `Not recorded` |
+| SCO-279 | Integration build: electronics and sensor pod in the printed buoy, sealed | 4 days overdue, still Backlog. Gates the MVP test. Needs the coat cured and the electronics from Isabella | Nov 27 | Move to In Progress; build Wed and Thu |
+| SCO-176 | Saltwater soak of the final turbidity pod | **Method changed Nov 17 (John):** reprint the pod with no holes, epoxy and Flex Seal it shut, soak it, then open and check. Linear text still says a 1-week soak with the Grove sensor live, which a sealed pod cannot show. 7 days past the Nov 24 due date; whether the reprint or soak started is Not recorded. Grove sensor is in hand (RR-31, Nov 15) | Nov 24 | Say where it stands; rewrite the issue for the new method and a new end date |
+| SCO-180 | 4-week float soak, no foam (unit 1) | A 4-week soak started this week ends about Dec 29 to Jan 1, past the Dec 11 due date and the Dec 2 milestone | Dec 11 | Start it, or re-date to winter break with the reason. Needs your call |
+| SCO-182 | Integrated MVP test | MVP target Dec 4; needs the sealed buoy (SCO-279) and David's 48 h rehearsal (SCO-278, Blocked in Linear, no run recorded) | Dec 4 | Plan Fri Dec 4 as the target, Dec 7 to 9 as the fallback |
+| SCO-318 | Cable type and cable housing from the glands to the sensors | **New 2026-12-01.** Blocks the integration build: cables must be chosen before the electronics go in. Related to SCO-144 | Dec 2 | Choose Tue; link parts; fit against the gland size |
+| SCO-253 | Updated drawings of the new components | 11 days overdue | Nov 20 | One block Thu, or defer past MVP |
+| SCO-218 | One-page milestone and timeline handout for the advisor meeting | 13 days overdue | Nov 18 | 30 min Wed, or cancel if the meeting passed |
+| SCO-61, SCO-66 | Snap-connector sensor string, exploded-view animation | Overdue 6 days; both Backlog and in the Future-scope milestone, off the MVP path | Nov 25 | Re-date to winter break |
+| SCO-247 | Coating on both buoys | Linear says Done Nov 20; John began coating the newest buoy today. Cure time and coats are Not recorded | Nov 19 | Record coat number and cure time on the buoy log; no status change |
+| SCO-303 | Cross-check waterproofing tests against water-ingress standards | WAR 9 P2; no date; the epoxy-seal decision has no soak record | none | File the table, 1.5 h Thu |
+| SCO-308, SCO-309 | Print Test Assembly 10, rerun the stability model and fin CFD | No date; WAR 9 P2 | none | Background print Wed if the printer is free |
+| SCO-249 | Hung-from-dock test rig | Done Nov 20 | Nov 20 | None |
 
 ## Plan by day
 
 | Day | Issue | Task | Est. | Status |
 |---|---|---|---|---|
-| Tue Nov 17 | SCO-162 | Housing and cap handed to Isabella Sunday Nov 15 | 0 h | Done |
-| Tue Nov 17 | SCO-177 | Pressure test (done by John; record still to file) | 0 h | Done |
-| Tue Nov 17 | SCO-247 | Coating soak test on the older buoy type is running; check it | 0.5 h | In Progress (on track) |
-| Tue Nov 17 | SCO-176 | Reprint the turbidity pod with no holes, epoxy and Flex Seal it shut, start the soak | 2 h | Todo (new method) |
-| Wed Nov 18 | n/a | Demo for Dr. Krishnan: sensors in the buoy, through the shore station to the console. Advisor meeting. Get advisor sign-offs, she is away after today | fixed | |
-| Wed Nov 18 | SCO-218 | Print the one-page handout for the meeting, or cancel | 0.5 h | Todo (due Nov 18) |
-| Wed Nov 18 | SCO-253 | Updated drawings of the lid, sensor pod, housing and top attachment (start) | 2 h | Todo (due Nov 20) |
-| Thu Nov 19 | SCO-177 | File the test record: pressure, duration, result, pass mark | 1 h | Todo (proposed due Nov 20, after the result is in; John to confirm) |
-| Thu Nov 19 | SCO-308 | Start the Test Assembly 10 float print on the P1S (runs in the background) | 0.5 h | Todo (no date) |
-| Thu Nov 19 | SCO-183 | Plan the ocean flotation test: site, permission, boat or pier, safety, January window | 2 h | Todo (due Nov 20) |
-| Thu Nov 19 | SCO-306 | Follow up the Monterey boat contacts for a winter-break test | 0.5 h | Todo (no date) |
-| Fri Nov 20 | SCO-249 | Deployment and retrieval steps; tether and tide allowance | 1.5 h | Todo (diagram done) |
-| Fri Nov 20 | SCO-253 | Finish the drawings, with revision and date on each | 2 h | Todo (due Nov 20) |
-| Fri Nov 20 | SCO-245 | Rescope or cancel the submersion re-test with the top attachment (the top attachment was canceled) | 0.25 h | Todo (due Nov 20) |
-| Fri Nov 20 | n/a | Buffer; refresh Linear, draft next week's "Last week" block | | |
+| Not recorded | SCO-177 | 24 h pressure test of the sealed housing (passed, per John; run dates Not recorded) | n/a | Done (per John, no record) |
+| Tue Dec 1 | n/a | Coating begun on the newest buoy (per John, reported Dec 1); print date Not recorded | n/a | Done (per John) |
+| Mon Nov 30 | SCO-279 | Handed the electronics housing to Isabella so she can start incorporating the electronics (breadboard stage, no harness yet). Counts as the first step of the integration build | n/a | Done (per John, Dec 1) |
+| Tue Dec 1 | SCO-177 | File the test record and the register and matrix rows | 1.5 h | Todo |
+| Tue Dec 1 | SCO-247 | Log coat number and cure time; apply the next coat if the can says to | 0.5 h | In Progress |
+| Tue Dec 1 | SCO-318 | Choose the cable type and cable housing from the electronics-housing glands down to the sensors (conductors, jacket, gland fit, part links). **Decided Dec 1:** Blue Robotics PUR 4-conductor 24 AWG for the turbidity run, PG11 glands rated 4 to 10 mm. Left: confirm the 4.5 mm OD, measure the pod-to-gland length, read the lab-gland stamp, order | 0.5 h | In Progress (due Dec 2) |
+| Tue Dec 1 | SCO-279 | Dry-fit check: lid, cap, D-cell bay, sensor pod; agree with Isabella when the electronics, still on the breadboard, will be wired into the housing | 1 h | Todo |
+| Wed Dec 2 | SCO-176 | Start (or read) the sealed-pod soak under the Nov 17 method; log the start time; rewrite the Linear issue and end date | 1 h | Todo (overdue) |
+| Wed Dec 2 | SCO-279 | Integration build part 1: install electronics and sensor pod, only after the coat has cured and Isabella has the electronics in the housing | 3 h | Todo (overdue) |
+| Wed Dec 2 | SCO-218 | Advisor handout, or cancel | 0.5 h | Todo (overdue) |
+| Thu Dec 3 | SCO-279 | Integration build part 2: seal, weigh, check freeboard against the model | 3 h | Todo |
+| Thu Dec 3 | SCO-303 | Table of waterproofing tests against the standards | 1.5 h | Todo |
+| Thu Dec 3 | SCO-180 | Decide: start the 4-week soak now or re-date to winter break | 0.25 h | Needs Decision |
+| Fri Dec 4 | SCO-182 | Integrated MVP test: floating buoy, sensors reading, packet at the shore station | 3 h | Todo (target) |
+| Fri Dec 4 | n/a | Buffer; refresh Linear, draft Carried over | 1 h | |
 
-## Last week (Nov 9 to Nov 13)
+## Carried over from last week
 
-| Issue | Task | Plan said | Result |
+| Issue | Task | Last week | Now |
 |---|---|---|---|
-| SCO-293 | Cap v2: larger bolt clearance holes | Done Nov 9 | Done Nov 9 |
-| SCO-296 | Face-seal test of the redesigned cap (4-day soak, watertight) | Done Nov 9; record to file Wed | Done Nov 9 in Linear. **RR record, register row and matrix row not verified in the repo** |
-| SCO-302 | 3D viewer for the buoy CAD | Done Nov 9 | Done Nov 9 |
-| SCO-229 | Publish the buoy simulator on the site | Wed Nov 11 | Done Nov 9, two days early (was 3 days overdue from Nov 6) |
-| SCO-207 | Thesis: calculations, permits, rationale | Thu Nov 12 | Done Nov 13 |
-| SCO-222 | Written answers from the Corps, Coast Guard, Coastal Commission | Thu Nov 12 | Done Nov 13 |
-| SCO-247 | Apply the waterproof coating | Tue Nov 10 | **Slipped.** Coat 1 on Nov 13, In Progress |
-| SCO-162 | SMA bulkhead and two-D-cell bay in the lid; cap and housing to Isabella | **Done Nov 17.** John handed the cap and housing to Isabella on Sunday Nov 15 | Nov 13 | None |
-| SCO-177 | Pressure test | Tue Nov 10 method, Fri Nov 13 run | **Moved** to Nov 17: the housing reprint failed twice |
-| SCO-141, SCO-199, SCO-172 | Saltwater-bath capsules, research to Navid, salt-water float | Planned or flagged | Not in the open Linear list for John; treated as closed |
-| SCO-249 | V1 test rig | On hold | Still on hold, due Nov 20 in Linear |
-| SCO-195 | Santa Cruz yacht club message | Email sent Nov 9 | Not in the open list; watch for a reply |
-
-Not planned last week but done: Time log shows Nov 12 and Nov 13 spent on the final-presentation deck, two failed housing prints, printer tuning and the first coating coat.
+| SCO-162 | SMA bulkhead and two-D-cell bay in the cap | Todo | Done Nov 17 |
+| SCO-177 | Pressure test | Todo | Done in Linear Nov 17 with no test run; reopened in the WBS Nov 27; **passed per John**, record missing |
+| SCO-247 | Waterproof coating | Todo | Done Nov 20 |
+| SCO-183, SCO-249 | Ocean flotation plan, hung-from-dock rig | Todo | Done Nov 20 |
+| SCO-245, SCO-108 | Seal re-tests made obsolete by the design change | Todo, In Test | Canceled (decisions, not passed tests) |
+| SCO-296 | RR record for the cap v2 soak | Todo | Not recorded as filed; confirm |
+| SCO-176 | Turbidity pod soak | Due Nov 24 | **Slipped**; method changed Nov 17 to a sealed holeless pod; start Not recorded |
+| SCO-253 | Drawings | Due Nov 20 | **Slipped** |
+| SCO-279 | Integration build | Due Nov 27 | **Slipped** |
 
 ## Fixed events and dependencies
 
-- **Wed Nov 18:** demo for Dr. Krishnan (sensors in the buoy, through the shore station, to the console); GENG and ECEN advisor meeting. Dr. Krishnan is away after Nov 18, so sign-offs happen that day.
-- **Isabella (SCO-155, SCO-158):** sets up the sensors and station from David's guides; owns the microphone order. The demo needs John's housing and cap, due today.
-- **Isabella, by the end of Thanksgiving break:** rough PCB dimensions to John. John prints the PCB housing over winter break only after they arrive.
-- **David:** shore-station and console hardware run (his guides, Reported not verified in the 2026-11-13 notes).
-- **Thu Nov 26 to Fri Nov 27:** Thanksgiving. Nothing is planned.
-- **Team decision still open:** make the repo private (no issue yet).
+- **Wed Dec 2:** Float soak and battery endurance milestone (0%): the 4-week soak and 7-day battery run cannot finish by this date; re-date in Linear.
+- **Wed:** advisor meeting. Add its action items here.
+- **Fri Dec 4:** MVP target, Full system integration and Thesis writing milestones.
+- **Needs from Isabella:** the electronics stack for the integration build; D cells (SCO-158, no order recorded in WAR 9); the 7-day sealed-electronics run (SCO-161) must be finished and logged before the stack goes into the buoy.
+- **Needs from David:** the 24 h standby loop (SCO-160) and 48 h rehearsal (SCO-278), both Blocked, no run recorded. The MVP test needs the chain running unattended.
 
 ## Phase 2 check
 
-- **Next milestones:** Ocean test planned Nov 20 (60%), Dashboard and analytics Nov 25 (84%, not John's), Float soak and battery endurance Dec 2 (0%), **Full system integration Dec 4** (6%). **Power and housing integration was Nov 13 and is 22% done, 4 days past due.** Buoy proof tests (Oct 30) is 66% and 18 days past due.
-- **Slack to the Dec 4 MVP: about 9 days, if the integration build finishes Nov 25 as planned** (hard limit Dec 11: about 16 days). Nov 17 to Dec 4 is 17 calendar days, but the pressure record, the coating, SCO-161 and the 2-day integration build all have to finish first, so that is not slack. If SCO-161 runs the full 14 days from Nov 17, it ends Dec 1, the build runs Dec 1 to Dec 2, and slack drops to about 2 days. The chain is the sealed housing (SCO-162, SCO-177, SCO-247) → integration build (SCO-279, due Nov 27, still Backlog) → MVP test (SCO-182, Dec 4). SCO-279 needs a coated, pressure-tested housing by about Nov 24. The pressure test is done, so the open pieces are the coating (SCO-247) and Isabella's SCO-161.
-- **SCO-279 is also blocked by SCO-161** (Isabella's 7 to 14 day sealed electronics run). Nov 27 holds only if the run ends by Nov 24, when the build is planned to start: a 7-day run that started Nov 17 makes it. A 14-day run from Nov 17 ends Dec 1, so the build and the target move to Dec 2. Ask Isabella for the start date and expected duration, then move the target only if they put the end past Nov 24.
-- **What would move the MVP:** another housing print failure (each failure cost about 2 days), a failed pressure test, or SCO-161 starting late. A failed seal returns to the cap design.
-- **Exit criteria advanced this week:** the waterproof test (SCO-177, done Nov 17) is the criterion the phase exit names. Sleep current is Isabella's.
-- **SCO-180 cannot finish before the MVP** (4 weeks of soak against 17 calendar days). It belongs to winter break.
+- **Next milestone:** Float soak and battery endurance, Dec 2, 0%. It cannot be met as written.
+- **Days remaining to the Dec 4 MVP: 3 (Wed, Thu, Fri), all already allocated, so buffer to Dec 4 is 0 days.** Calendar days to the Dec 11 hard limit: 10; the buffer after the required work is Dec 7 to Dec 11 only if the MVP test slips. The chain is coat cure, integration build (Wed, Thu), then the MVP test Fri.
+- **What would move it:** a coat that is not cured by Wed, Isabella's stack not ready, David's 48 h rehearsal not run, or a leak found during the integration seal.
+- **Exit criteria advanced:** the waterproof test (SCO-177) once its record is filed; the MVP test advances the integration criteria.
+- **Phase 2 ends Dec 6.** Anything not on the MVP path (SCO-61, SCO-66, SCO-253) should be re-dated, not left overdue.
 
-## Next week tail (Nov 23 to Nov 25)
+## Next week tail (Dec 7 to Dec 11)
 
-| Day | Issue | Task | Est. | Status |
-|---|---|---|---|---|
-| Mon Nov 23 | SCO-308 | Weigh the printed Test Assembly 10 float, re-run the stability model | 2 h | Todo |
-| Mon Nov 23 | SCO-303 | Cross-check the waterproofing tests against IP and ASTM water-ingress standards (Dr. Kuczenski's ask) | 2 h | Todo |
-| Tue Nov 24 | SCO-176 | Read the 1-week soak result; record | 1 h | Todo (due Nov 24) |
-| Tue Nov 24 | SCO-279 | Integration build: start installing the electronics and sensor pod | 3 h | Backlog (due Nov 27) |
-| Wed Nov 25 | SCO-279 | Continue; dry check and short fresh-water float | 3 h | Backlog |
+| Issue | Task | Due |
+|---|---|---|
+| SCO-182 | MVP test fallback if Fri Dec 4 slips | Dec 11 hard limit |
+| SCO-176 | Soak ends (length under the new method not set) | to be re-dated |
+| SCO-180 | 4-week soak, due date | Dec 11 |
+| n/a | Final presentation deck: new FEA plots, check the 50 percent claim in reference [1] (WAR 9 P2) | not dated |
 
-## Open items / Later
+## Open items
 
-- Test standard: every test uses `docs/engineering/test-record-template.md`; SCO-177 needs a record with the pass mark written before the run. SCO-296's record needs verifying.
-- Flex Seal partnership: first email redirected Nov 9; partnership email sent to humans@flexsealproducts.com. Waiting on a reply. Do not use their name or logo on the site until they answer.
-- Hawaii: one buoy to Hawaii; dates, which buoy and which test not set. SCO-96 (shore-to-site distance) is Phase 5.
-- Later: SCO-182 (integrated MVP test, Dec 4); SCO-180 (4-week soak, winter break); SCO-184 (real-ocean test, Jan 29); SCO-188 (black-box integration doc, no date).
-- Gap issues from the requirements matrix: SCO-273 (biofouling test) and SCO-274 (FEA physical check) are John's; not in the current open list.
-- Not John's: SCO-206, SCO-258, SCO-259, SCO-158, SCO-216, SCO-155, SCO-161 (Isabella); SCO-263, SCO-237, SCO-289, SCO-290, SCO-291 (David).
+- Test standard: every test uses `docs/engineering/test-record-template.md`; SCO-177 needs its record now, with `Not recorded` for the pass mark if none was written first.
+- PRs open: #369 (reef figure, this deck branch), #355 (grant and Quartzy record), #350 (weekly plan, Nov 17).
+- Later: SCO-306 Monterey boat follow-up, SCO-194 Kaneohe yacht club email, SCO-185 Kaneohe permits (Jan 4, 2027), SCO-188 black-box docs, SCO-184 real-ocean test (Jan 29, 2027).
+- Not John's: SCO-161, SCO-158, SCO-305, SCO-304 (Isabella); SCO-160, SCO-278, SCO-317 (David).
