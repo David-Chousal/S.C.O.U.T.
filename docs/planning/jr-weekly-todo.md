@@ -36,8 +36,8 @@
 
 | Day | Issue | Task | Est. | Status |
 |---|---|---|---|---|
-| Mon Nov 30 | SCO-177 | 24 h pressure test of the sealed housing (passed, per John; dates Not recorded) | n/a | Done (per John, no record) |
-| Mon Nov 30 | n/a | Newest buoy printed, coating begun (per John) | n/a | Done (per John) |
+| Not recorded | SCO-177 | 24 h pressure test of the sealed housing (passed, per John; run dates Not recorded) | n/a | Done (per John, no record) |
+| Tue Dec 1 | n/a | Coating begun on the newest buoy (per John, reported Dec 1); print date Not recorded | n/a | Done (per John) |
 | Mon Nov 30 | SCO-279 | Handed the electronics housing to Isabella so she can start incorporating the electronics (breadboard stage, no harness yet). Counts as the first step of the integration build | n/a | Done (per John, Dec 1) |
 | Tue Dec 1 | SCO-177 | File the test record and the register and matrix rows | 1.5 h | Todo |
 | Tue Dec 1 | SCO-247 | Log coat number and cure time; apply the next coat if the can says to | 0.5 h | In Progress |
@@ -77,7 +77,7 @@
 ## Phase 2 check
 
 - **Next milestone:** Float soak and battery endurance, Dec 2, 0%. It cannot be met as written.
-- **Slack to Dec 4 MVP: 3 days. To the Dec 11 hard limit: 10 days.** The chain is coat cure, integration build (Wed, Thu), then the MVP test Fri.
+- **Days remaining to the Dec 4 MVP: 3 (Wed, Thu, Fri), all already allocated, so buffer to Dec 4 is 0 days.** Calendar days to the Dec 11 hard limit: 10; the buffer after the required work is Dec 7 to Dec 11 only if the MVP test slips. The chain is coat cure, integration build (Wed, Thu), then the MVP test Fri.
 - **What would move it:** a coat that is not cured by Wed, Isabella's stack not ready, David's 48 h rehearsal not run, or a leak found during the integration seal.
 - **Exit criteria advanced:** the waterproof test (SCO-177) once its record is filed; the MVP test advances the integration criteria.
 - **Phase 2 ends Dec 6.** Anything not on the MVP path (SCO-61, SCO-66, SCO-253) should be re-dated, not left overdue.
