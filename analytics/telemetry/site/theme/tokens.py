@@ -71,11 +71,15 @@ TEXT_PAIRS = [
 ]
 
 # Instrument status — quiet; the colour goes on the glyph, the label stays text-muted.
+# Live, stale and warning keep their hues but are spread in lightness and chroma so they stay
+# at least ΔE 20 apart for deuteranopes and protanopes (ADR-0019, 2026-12-03): stale is a
+# saturated amber, warning a darker red. Before this, stale and warning were ΔE 0.6 apart
+# under deuteranopia.
 STATUS = {
-    "live": oklch_to_hex(.49, .10, 160),
-    "stale": oklch_to_hex(.50, .09, 75),
+    "live": oklch_to_hex(.50, .10, 160),
+    "stale": oklch_to_hex(.52, .14, 75),
     "offline": oklch_to_hex(.49, .012, 65),
-    "warning": oklch_to_hex(.50, .14, 35),
+    "warning": oklch_to_hex(.40, .12, 35),
 }
 
 # NOAA Coral Reef Watch Bleaching Alert Area, including Levels 3–5 (added 2023-12-15).

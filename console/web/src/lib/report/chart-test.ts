@@ -31,7 +31,7 @@ describe("chartGeometry", () => {
 
   test("a reference line widens the y range to stay in view", () => {
     const g = chartGeometry({ ...base, series: [{ label: "A", color: "#111", points: [{ t: T0, v: 26 }, { t: T0 + DAY, v: 27 }] }],
-      references: [{ value: 30, label: "MMM", color: "#c54a05" }] });
+      references: [{ value: 30, label: "MMM", color: "#412963" }] });
     expect(g?.references[0].y).toBeGreaterThanOrEqual(g?.top ?? 0);
     expect(g?.references[0].y).toBeLessThan(g?.bottom ?? 0);
   });
