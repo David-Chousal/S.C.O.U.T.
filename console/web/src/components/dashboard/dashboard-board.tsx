@@ -7,8 +7,7 @@ import { api } from "@/lib/api/client";
 import type { BuoySettings, Fleet, HeatStressView } from "@/lib/api/types";
 import { DEFAULT_VIEW_ID, normalizeBays, systemDefault, type SavedView } from "@/lib/dashboard/layout";
 import { fetchHistory, loadRange, rangeOption, requestBounds, saveRange, windowStart, type RangeId } from "@/lib/dashboard/range";
-import { can, needs, useSession } from "@/lib/session";
-import { useViewOnlyNote } from "@/lib/view-only-note";
+import { can, useSession } from "@/lib/session";
 import type { BoardData } from "./bay-content";
 import { LayoutBoard } from "./layout-board";
 import { RangeBar } from "./range-bar";
@@ -48,7 +47,6 @@ export function DashboardBoard() {
   const [readingsError, setReadingsError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const canEdit = can(user.role, "dashboards.write");
-  useViewOnlyNote(canEdit ? null : `View only: arranging dashboards needs the ${needs("dashboards.write")} role.`);
 
   const loadViews = useCallback(() => {
     api.dashboards().then((reply) => setViews(reply.dashboards.map((view) => ({ ...view, bays: normalizeBays(view.bays) }))), (failure: unknown) => setError(failureText(failure, "Could not load the views.")));

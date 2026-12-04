@@ -1,5 +1,6 @@
 "use client";
 
+import { GUEST_LOCK } from "@/lib/session";
 import { useState, type FormEvent } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
@@ -13,7 +14,6 @@ import type { ApiToken, TokenList } from "@/lib/api/types";
 import { useWhen } from "@/lib/preferences-context";
 import { can, needs, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
-import { useViewOnlyNote } from "@/lib/view-only-note";
 
 const SCOPE_HELP: Record<string, string> = {
   "read:telemetry": "read buoys, readings and settings",
@@ -100,7 +100,7 @@ function TokenRow({ token, allowed, now, onRevoked }: { token: ApiToken; allowed
       <span className="sc-list__end">
         {token.revoked_at || expired
           ? <span className="sc-badge sc-badge--muted">{token.revoked_at ? "Revoked" : "Expired"}</span>
-          : <HoldKey size="sm" label="Hold to revoke" holdLabel={`Hold to revoke ${token.name}`} disabled={!allowed} onConfirm={revoke} />}
+          : <HoldKey size="sm" label="Hold to revoke" holdLabel={`Hold to revoke ${token.name}`} locked={allowed ? undefined : GUEST_LOCK} onConfirm={revoke} />}
       </span>
     </div>
   );
@@ -114,7 +114,6 @@ export function DeveloperBoard() {
   const [making, setMaking] = useState(false);
   const [now] = useState(() => Date.now());
   const allowed = can(user.role, "tokens.write");
-  useViewOnlyNote(allowed ? null : `View only: making API tokens needs the ${needs("tokens.write")} role.`);
 
   if (list.error) return <Banner tone="failed">{list.error}</Banner>;
   if (!list.data) return <span className="sc-tag" aria-busy="true">Loading tokens…</span>;
@@ -125,7 +124,7 @@ export function DeveloperBoard() {
           <h2 className="sc-bay__title" id="tokens-title">Your API tokens</h2>
           <span className="sc-row">
             <span className="sc-tag">Shown once · stored hashed</span>
-            <Key size="sm" variant="primary" icon="plus" disabled={!allowed} onClick={() => setMaking(true)}
+            <Key size="sm" variant="primary" icon="plus" locked={allowed ? undefined : GUEST_LOCK} onClick={() => setMaking(true)}
               title={allowed ? undefined : `Making a token needs the ${needs("tokens.write")} role`}>New token</Key>
           </span>
         </div>

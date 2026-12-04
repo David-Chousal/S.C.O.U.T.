@@ -12,10 +12,9 @@ import { Select, type SelectOption } from "@/components/ui/select";
 import { api } from "@/lib/api/client";
 import type { LinkIssued, Member, Role, Team } from "@/lib/api/types";
 import { plural } from "@/lib/format";
-import { can, ROLE_LABEL, useSession } from "@/lib/session";
+import { ROLE_LABEL, can, lockReason, useSession } from "@/lib/session";
 import { useWhen } from "@/lib/preferences-context";
 import { useApi } from "@/lib/use-api";
-import { useViewOnlyNote } from "@/lib/view-only-note";
 import { DeliveryNote } from "./delivery-note";
 import { InviteDialog } from "./invite-dialog";
 
@@ -34,7 +33,6 @@ export function TeamBoard() {
   const [resetLink, setResetLink] = useState<LinkIssued | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
   const canManage = can(user.role, "invites.write");
-  useViewOnlyNote(canManage ? null : "View only: inviting people, changing roles and disabling accounts needs the admin role.");
 
   async function run(action: () => Promise<unknown>, ok: string) {
     try {
@@ -89,7 +87,7 @@ export function TeamBoard() {
           <h2 className="sc-bay__title" id="members-title">People</h2>
           <span className="sc-row">
             <span className="sc-tag">{plural(data.members.length, "person", "people")} · {plural(admins, "admin")}</span>
-            <Key size="sm" variant="primary" icon="plus" disabled={!canManage} onClick={() => setInviting(true)}>Invite</Key>
+            <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "invites.write")} onClick={() => setInviting(true)}>Invite</Key>
           </span>
         </div>
         <div className="sc-table-wrap">
@@ -137,7 +135,7 @@ export function TeamBoard() {
               <div key={invite.id} className="sc-list__row">
                 <span className="sc-list__main"><strong>{invite.email}</strong><span>{ROLE_LABEL[invite.role]} · expires {when(invite.expires_at)}</span></span>
                 <span className="sc-list__end">
-                  <HoldKey size="sm" label="Hold to revoke" holdLabel={`Hold to revoke the invite for ${invite.email}`} disabled={!canManage}
+                  <HoldKey size="sm" label="Hold to revoke" holdLabel={`Hold to revoke the invite for ${invite.email}`} locked={lockReason(user.role, "invites.write")}
                     onConfirm={() => run(() => api.revokeInvite(invite.id), `Revoked the invite for ${invite.email}`)} />
                 </span>
               </div>

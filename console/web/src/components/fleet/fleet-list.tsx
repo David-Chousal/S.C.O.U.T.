@@ -3,7 +3,7 @@
 import { ActionMenu, type ActionMenuItem } from "@/components/overlays/action-menu";
 import { SignalMeter } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
-import { Icon } from "@/components/ui/icon";
+import { Key } from "@/components/ui/key";
 import type { Buoy, RemoteSetting } from "@/lib/api/types";
 import { buoyHealth, nextTransmit, runningSettings, slotsInUse, untilLabel, utcClock } from "@/lib/buoy-status";
 import { lastHeard } from "@/lib/format";
@@ -69,10 +69,8 @@ export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onD
                 <td><SignalMeter state={health.state} lit={health.lit} word={health.word} /></td>
                 <td className="sc-fleet-table__go">
                   {off ? (
-                    <button type="button" className="sc-key sc-key--sm sc-key--icon" aria-label={`Delete ${buoy.label}`} title="Delete from the console"
-                      disabled={!canManage || !onDelete} onClick={() => onDelete?.(buoy)}>
-                      <Icon name="trash" />
-                    </button>
+                    <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${buoy.label}`} title="Delete from the console"
+                      disabled={!onDelete} locked={canManage ? undefined : "Only an admin can delete a buoy. Ask an admin."} onClick={() => onDelete?.(buoy)} />
                   ) : <ActionMenu label={`Actions for ${buoy.label}`} items={menuFor(buoy, canManage, onDisconnect)} />}
                 </td>
               </tr>

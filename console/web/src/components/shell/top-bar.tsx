@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect } from "react";
 import type { User } from "@/lib/api/types";
 import { usePreferences } from "@/lib/preferences-context";
+import { Icon } from "@/components/ui/icon";
+import { GUEST_LOCK } from "@/lib/session";
 import { AccountMenu } from "./account-menu";
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -17,14 +19,12 @@ interface TopBarProps {
   onToggleFred?: () => void;
   /** The menu is an icon rail, too narrow for the account: it moves to the right end. */
   railMenu?: boolean;
-  /** The page's "View only: …" note for this person's role, or null. */
-  note?: string | null;
 }
 
 /** The bar across the top of every page: the S.C.O.U.T. mark and the signed-in account over the
  * menu. Fred opens from the menu's Produce group (or More on phones); with shortcuts on, A opens
  * it too. Page titles live on the pages themselves. */
-export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false, note = null }: TopBarProps) {
+export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false }: TopBarProps) {
   const { preferences } = usePreferences();
 
   useEffect(() => {
@@ -49,7 +49,13 @@ export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false,
         {user && !railMenu && <AccountMenu user={user} />}
       </div>
       <div className="sc-top__end">
-        {note && <p className="sc-top__note" title={note}>{note}</p>}
+        {/* One view-only cue on every page, phones included (audit 1, exec #7; audit 2, P2-46). */}
+        {user?.role === "guest" && (
+          <span className="sc-pill" title={GUEST_LOCK} tabIndex={0} aria-describedby="sc-guest-note">
+            Guest · view only <Icon name="info" />
+            <span id="sc-guest-note" className="sc-visually-hidden">{GUEST_LOCK}</span>
+          </span>
+        )}
         {user && railMenu && <AccountMenu user={user} />}
       </div>
     </header>

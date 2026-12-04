@@ -5,7 +5,6 @@ import estimates from "../../../../worker/battery-life.json";
 import firmware from "../../../../worker/buoy-config.json";
 import { Toaster } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
-import { ViewOnlyNoteContext } from "@/lib/view-only-note";
 import type { BuoySettings, Role, Session } from "@/lib/api/types";
 import { DEFAULT_PREFERENCES, type Preferences } from "@/lib/preferences";
 import { PreferencesContext } from "@/lib/preferences-context";
@@ -102,18 +101,17 @@ describe("SettingsBoard", () => {
   });
 
   test("a guest sees the buoy settings but cannot rename; the view-only note goes to the top bar", async () => {
-    const setNote = vi.fn();
     vi.spyOn(api, "settings").mockResolvedValue(DATA);
     const session: Session = { csrf: "t", user: { id: "u", email: "u@scout.test", name: "U", role: "guest", hasPassword: true, github: false, google: false, selfSignup: false } };
     render(
       <SessionContext value={session}>
-        <ViewOnlyNoteContext value={setNote}><Toaster><SettingsBoard /></Toaster></ViewOnlyNoteContext>
+        <Toaster><SettingsBoard /></Toaster>
       </SessionContext>,
     );
-    expect(((await screen.findByLabelText("Name in the console")) as HTMLInputElement).disabled).toBe(true);
-    expect((screen.getByLabelText("Reading interval") as HTMLButtonElement).disabled).toBe(true);
+    await screen.findByLabelText("Name in the console");
+    expect(screen.getByRole("button", { name: "Save name" }).hasAttribute("data-locked")).toBe(true);
+    expect(screen.getByRole("button", { name: "No changes" }).hasAttribute("data-locked")).toBe(true);
     expect(screen.queryByText(/View only/)).toBeNull();
-    expect(setNote).toHaveBeenCalledWith("View only: renaming a buoy, changing its settings or its MMM needs the member role.");
   });
 
   test("each setting's description is a hover tooltip, still linked to its field for screen readers", async () => {

@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings } from "@/lib/api/types";
-import { can, needs, useSession } from "@/lib/session";
+import { can, lockReason, needs, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { usePoll } from "@/lib/use-poll";
 import type { Buoy } from "@/lib/api/types";
@@ -38,7 +38,7 @@ export function FleetBoard() {
           <h2 className="sc-bay__title" id="buoys-title">Buoys</h2>
           <span className="sc-row">
             <span className="sc-tag">{buoys.length === 1 ? "1 buoy" : `${buoys.length} buoys`}</span>
-            <Key size="sm" variant="primary" icon="plus" disabled={!canAdd} onClick={() => setAdding(true)}
+            <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "buoys.add")} onClick={() => setAdding(true)}
               title={canAdd ? undefined : `Adding a buoy needs the ${needs("buoys.add")} role`}>Add buoy</Key>
           </span>
         </div>

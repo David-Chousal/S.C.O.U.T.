@@ -10,7 +10,7 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings, Device } from "@/lib/api/types";
 import { plural } from "@/lib/format";
-import { can, useSession } from "@/lib/session";
+import { can, lockReason, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { usePoll } from "@/lib/use-poll";
 import { AssignDialog } from "./assign-dialog";
@@ -85,7 +85,7 @@ export function StationsBoard() {
           <h2 className="sc-bay__title" id="shore-title">Shore stations</h2>
           <span className="sc-row">
             <span className="sc-tag">{plural(active.length, "active token")}</span>
-            <Key size="sm" variant="primary" icon="plus" disabled={!allowed} onClick={() => setAdding(true)}
+            <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
               title={allowed ? undefined : "Making a token needs the admin role"}>New token</Key>
           </span>
         </div>
@@ -111,7 +111,7 @@ export function StationsBoard() {
                       </span>}</td>
                     <td className="sc-stations-table__actions">
                       {device.revoked_at ? (
-                        <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${device.name}`} disabled={!allowed}
+                        <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
                           title="Delete from the console" onClick={() => setDeleting(device)} />
                       ) : <ActionMenu label={`Actions for ${device.name}`} items={menuFor(device)} />}
                     </td>

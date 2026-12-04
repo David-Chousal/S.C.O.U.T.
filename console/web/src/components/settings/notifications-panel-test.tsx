@@ -160,7 +160,7 @@ describe("NotificationsPanel", () => {
     renderPanel("guest", { ...VIEW, enabled: false, rules: [], history: [], caps: { ...VIEW.caps, cappedToday: 0 } });
     expect(await screen.findByText(/Guests can.t have email alerts/)).toBeDefined();
     expect((screen.getByRole("switch", { name: /Email me when/ }) as HTMLInputElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: "Send test email" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "Send test email" }).hasAttribute("data-locked")).toBe(true);
     expect((screen.getByRole("button", { name: "Add alert" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Battery low" }) as HTMLButtonElement).disabled).toBe(true);
   });

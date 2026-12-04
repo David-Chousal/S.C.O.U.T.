@@ -48,7 +48,7 @@ describe("ReportBuilder", () => {
 
   test("a guest can preview and print but not make a CSV", async () => {
     renderBuilder(false);
-    expect((screen.getByRole("button", { name: /CSV/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: /CSV/ }).hasAttribute("data-locked")).toBe(true);
     await waitFor(() => expect((screen.getByRole("button", { name: "Print" }) as HTMLButtonElement).disabled).toBe(false));
   });
 

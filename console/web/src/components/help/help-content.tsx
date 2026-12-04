@@ -140,7 +140,7 @@ export const PROBLEMS: readonly HelpProblem[] = [
 ];
 
 export const ROLES: readonly { role: string; can: string }[] = [
-  { role: "Guest", can: "Sees every page, with the controls switched off. Signs in with a name and email, and cannot be promoted." },
+  { role: "Guest", can: "Sees every page and every control; trying to change something says who can. Signs in with a name and email, and cannot be promoted." },
   { role: "Member", can: "Everything a guest can, plus changing buoy settings, dashboards, reports and API tokens." },
   { role: "Admin", can: "Everything a member can, plus managing people on Team and shore stations on Stations." },
 ];

@@ -76,8 +76,6 @@
 .sc-top__account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-top__account > .sc-ico { flex: none; color: var(--ink-muted); }
 .sc-top__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); min-width: 0; padding-right: var(--space-6); }
-/* The page's "View only: …" note: plain muted italics on the bar's left, one line, no fill. */
-.sc-top__note { flex: 1 1 auto; min-width: 0; margin: 0 auto 0 0; padding-left: var(--space-6); overflow: hidden; color: var(--ink-muted); font: var(--type-small); font-style: italic; text-overflow: ellipsis; white-space: nowrap; }
 .sc-main { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-6); min-width: 0; }
 .sc-grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); }
 .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; } .span-8 { grid-column: span 8; } .span-12 { grid-column: 1 / -1; }
@@ -106,8 +104,7 @@
   .sc-top__account-name, .sc-top__account > .sc-ico { display: none; }
   .sc-top__account { padding: var(--space-1); }
   .sc-top__end { padding-right: var(--space-4); }
-  .sc-top__note { display: none; }
-}
+  }
 
 /* The account popover under the top bar's account. */
 .sc-account__panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--z-menu); display: grid; gap: var(--space-3); width: 300px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
@@ -138,3 +135,6 @@
 /* Skip link: the first stop for a keyboard, visible only when focused (audit 1, A2). */
 .sc-skip { position: absolute; top: var(--space-2); left: var(--space-4); z-index: var(--z-tooltip); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font: var(--type-body-medium); text-decoration: none; translate: 0 calc(-100% - var(--space-4)); }
 .sc-skip:focus { translate: 0 0; }
+/* The guest's one view-only cue (audit 1, exec #7): quiet, beside the account. */
+.sc-pill { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-full); color: var(--ink-muted); font: var(--type-small-medium); white-space: nowrap; }
+.sc-pill .sc-ico { color: var(--ink-muted); }

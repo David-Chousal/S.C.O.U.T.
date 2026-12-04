@@ -7,9 +7,8 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { Fleet, ReportItem, ReportList } from "@/lib/api/types";
 import { useWhen } from "@/lib/preferences-context";
-import { can, needs, useSession } from "@/lib/session";
+import { can, GUEST_LOCK, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
-import { useViewOnlyNote } from "@/lib/view-only-note";
 import { chooseStart, readDraft, type SavedLayout } from "@/lib/report/saved";
 import { ReportBuilder } from "./builder/report-builder";
 
@@ -38,7 +37,7 @@ function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; c
               </span>
               <span className="sc-list__end">
                 {kept
-                  ? <Key size="sm" icon="export" disabled={!canDownload} onClick={() => freshLink(report)}>Download</Key>
+                  ? <Key size="sm" icon="export" locked={canDownload ? undefined : GUEST_LOCK} onClick={() => freshLink(report)}>Download</Key>
                   : <span className="sc-badge sc-badge--muted">Deleted</span>}
               </span>
             </div>
@@ -57,7 +56,6 @@ export function ReportsBoard() {
   const layouts = useApi<{ layouts: SavedLayout[] }>(api.reportLayouts);
   const [now] = useState(() => Date.now());
   const canDownload = can(user.role, "reports.write");
-  useViewOnlyNote(canDownload ? null : `View only: CSV downloads need the ${needs("reports.write")} role. Previewing, printing and Download PDF work for everyone.`);
 
   const [start, setStart] = useState<ReturnType<typeof chooseStart> | null>(null);
   // Only a first load that failed replaces the page; a later refresh that fails keeps the editor.

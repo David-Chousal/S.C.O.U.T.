@@ -57,11 +57,15 @@ describe("TopBar", () => {
 });
 
 describe("TopBar notes and layout", () => {
-  test("shows the page's view-only note as plain text in the bar", () => {
-    const { container } = render(<TopBar user={user} onToggleFred={vi.fn()} note="View only: making API tokens needs the member role." />);
-    const note = container.querySelector(".sc-top__note");
-    expect(note?.textContent).toBe("View only: making API tokens needs the member role.");
-    expect(note?.closest(".sc-banner")).toBeNull();
+  test("a guest sees one view-only pill that says what it means, on every page", () => {
+    render(<TopBar user={user} onToggleFred={vi.fn()} />);
+    const pill = screen.getByText("Guest · view only");
+    expect(pill.closest("[title]")?.getAttribute("title")).toContain("Ask a team member for access");
+  });
+
+  test("members and admins see no pill", () => {
+    render(<TopBar user={{ ...user, role: "member" }} onToggleFred={vi.fn()} />);
+    expect(screen.queryByText("Guest · view only")).toBeNull();
   });
 
   test("with the menu as an icon rail, the account moves to the right end", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useOptionalToast } from "@/components/feedback/toaster";
 
 interface HoldKeyProps {
   /** Visible text, e.g. "Hold to disconnect". */
@@ -11,15 +12,18 @@ interface HoldKeyProps {
   durationMs?: number;
   size?: "md" | "sm";
   disabled?: boolean;
+  /** Why this person cannot use it (lockReason): pressing says so and never starts the hold. */
+  locked?: string;
 }
 
 const TICK_MS = 30;
 const isHoldKey = (event: KeyboardEvent) => event.key === " " || event.key === "Enter";
 
 /** Destructive key that fires only after being held, replacing confirm dialogs. */
-export function HoldKey({ label, holdLabel, onConfirm, durationMs = 900, size = "md", disabled = false }: HoldKeyProps) {
+export function HoldKey({ label, holdLabel, onConfirm, durationMs = 900, size = "md", disabled = false, locked }: HoldKeyProps) {
   const [held, setHeld] = useState(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const toast = useOptionalToast();
 
   function clearTimer() {
     if (timer.current) clearInterval(timer.current);
@@ -32,6 +36,10 @@ export function HoldKey({ label, holdLabel, onConfirm, durationMs = 900, size = 
   }
 
   function press() {
+    if (locked) {
+      toast?.show({ tone: "neutral", title: "View only", detail: locked });
+      return;
+    }
     if (disabled || timer.current) return;
     const startedAt = Date.now();
     timer.current = setInterval(() => {

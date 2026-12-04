@@ -1,5 +1,6 @@
 "use client";
 
+import { GUEST_LOCK } from "@/lib/session";
 import { useState, type FormEvent } from "react";
 import { useToast } from "@/components/feedback/toaster";
 import { SignalMeter } from "@/components/status/signal-meter";
@@ -55,7 +56,7 @@ interface FieldProps {
   buoyId: number;
   value: number;
   requested: boolean;
-  disabled: boolean;
+  disabled?: boolean;
   onChange: (value: number) => void;
 }
 
@@ -111,9 +112,9 @@ function RenameField({ buoy, canEdit, onSaved }: { buoy: Buoy; canEdit: boolean;
     <form className="sc-rename" onSubmit={onSubmit}>
       <label className="sc-tag" htmlFor={id}>Name in the console</label>
       <span className="sc-rename__row">
-        <input id={id} className="sc-input" maxLength={40} required value={label} disabled={!canEdit}
+        <input id={id} className="sc-input" maxLength={40} required value={label}
           onChange={(event) => setLabel(event.target.value)} />
-        <Key type="submit" disabled={!canEdit || saving || label.trim() === buoy.label}>{saving ? "Saving…" : "Save name"}</Key>
+        <Key type="submit" disabled={saving || label.trim() === buoy.label} locked={canEdit ? undefined : GUEST_LOCK}>{saving ? "Saving…" : "Save name"}</Key>
       </span>
     </form>
   );
@@ -181,17 +182,17 @@ export function RemoteSettings({ buoy, remote, slotsSod, estimates, canEdit, onS
         {remote.map((spec) => (
           <Field key={spec.key} spec={spec} buoyId={buoy.buoy_id}
             help={spec.key === "tx_count" || spec.key === "slot_phase_h"
-              ? `Sends at ${sendTimes(slotsSod, form.tx_count, form.slot_phase_h)}.` : undefined} value={form[spec.key]} disabled={!canEdit}
+              ? `Sends at ${sendTimes(slotsSod, form.tx_count, form.slot_phase_h)}.` : undefined} value={form[spec.key]}
             requested={buoy.settings_requested[spec.key] !== null}
             onChange={(value) => setForm((now) => ({ ...now, [spec.key]: value }))} />
         ))}
         <div className="sc-settings-form__foot sc-remote-form__actions">
-          <Key type="submit" variant="primary" disabled={!canEdit || saving || changed.length === 0}>
+          <Key type="submit" variant="primary" disabled={saving || changed.length === 0} locked={canEdit ? undefined : GUEST_LOCK}>
             {saving ? "Sending…" : changed.length ? `Send ${changed.length} change${changed.length === 1 ? "" : "s"}` : "No changes"}
           </Key>
-          <Key type="button" disabled={!canEdit || changed.length === 0} onClick={() => setForm(initial)}>Undo</Key>
+          <Key type="button" disabled={changed.length === 0} onClick={() => setForm(initial)}>Undo</Key>
           <HoldKey label="Hold to restore defaults" holdLabel={`Hold to restore ${buoy.label}'s defaults`}
-            disabled={!canEdit} onConfirm={restore} />
+            locked={canEdit ? undefined : GUEST_LOCK} onConfirm={restore} />
         </div>
       </form>
       <TransmitConfirm open={confirming} buoyLabel={buoy.label} from={fromCount} to={form.tx_count}

@@ -1,5 +1,6 @@
 "use client";
 
+import { GUEST_LOCK } from "@/lib/session";
 import type { ReactNode } from "react";
 import { Key } from "@/components/ui/key";
 import type { SavedView } from "@/lib/dashboard/layout";
@@ -29,7 +30,7 @@ export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNe
         ))}
         {canEdit && <button type="button" className="sc-tab" disabled={editing} onClick={onNew}>+ New view</button>}
       </div>
-      {editing ? editActions : <Key size="sm" icon="layout" shortcut="E" disabled={!canEdit} onClick={onCustomize}>Customize</Key>}
+      {editing ? editActions : <Key size="sm" icon="layout" shortcut="E" locked={canEdit ? undefined : GUEST_LOCK} onClick={onCustomize}>Customize</Key>}
     </div>
   );
 }

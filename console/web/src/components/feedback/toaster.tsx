@@ -21,6 +21,11 @@ const LEAVE_MS = 180;
 const MAX_TOASTS = 3;
 const ToastContext = createContext<{ show: (toast: ToastInput) => void } | null>(null);
 
+/** useToast, or nothing outside a <Toaster> (sign-in pages, isolated tests). */
+export function useOptionalToast(): { show: (toast: ToastInput) => void } | null {
+  return useContext(ToastContext);
+}
+
 export function useToast() {
   const context = useContext(ToastContext);
   if (!context) throw new Error("useToast must be used inside <Toaster>.");

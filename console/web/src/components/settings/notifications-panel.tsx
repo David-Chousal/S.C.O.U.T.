@@ -7,7 +7,7 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { AlertHistoryItem, AlertRule, AlertRuleInput, AlertsView, EmailDelivery, Fleet } from "@/lib/api/types";
 import { useWhen } from "@/lib/preferences-context";
-import { can, useSession } from "@/lib/session";
+import { can, GUEST_LOCK, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { AlertEditor, draftOfRule, emptyDraft, type Draft } from "./alert-editor";
 
@@ -97,7 +97,7 @@ function MasterBay({ data, allowed, reload }: BayProps) {
         your <span className="sc-num">{data.caps.person}</span> a day; the console sends at most <span className="sc-num">{data.caps.total}</span> alert
         emails a day for everyone.
       </p>
-      <span className="sc-row"><Key icon="bell" disabled={!allowed || busy} onClick={test}>Send test email</Key></span>
+      <span className="sc-row"><Key icon="bell" disabled={busy} locked={allowed ? undefined : GUEST_LOCK} onClick={test}>Send test email</Key></span>
     </section>
   );
 }
@@ -166,8 +166,8 @@ function RulesBay({ data, buoys, allowed, reload }: BayProps & { buoys: readonly
                       </label>
                     </td>
                     <td><span className="sc-row sc-alert-table__buttons">
-                      <Key size="sm" disabled={!allowed} onClick={() => edit(rule)} aria-label={`Edit ${rule.description}`}>Edit</Key>
-                      <Key size="sm" icon="trash" disabled={!allowed} aria-label={`Delete ${rule.description}`}
+                      <Key size="sm" locked={allowed ? undefined : GUEST_LOCK} onClick={() => edit(rule)} aria-label={`Edit ${rule.description}`}>Edit</Key>
+                      <Key size="sm" icon="trash" locked={allowed ? undefined : GUEST_LOCK} aria-label={`Delete ${rule.description}`}
                         onClick={() => run(() => api.deleteAlertRule(rule.id), "Alert not deleted")}>Delete</Key>
                     </span></td>
                   </tr>

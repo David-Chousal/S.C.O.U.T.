@@ -57,7 +57,7 @@ describe("LayoutBoard", () => {
 
   test("a guest sees the board but cannot customize it", () => {
     renderBoard(false);
-    expect((screen.getByRole("button", { name: /Customize/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: /Customize/ }).hasAttribute("data-locked")).toBe(true);
     expect(screen.queryByRole("tab", { name: "+ New view" })).toBeNull();
   });
 

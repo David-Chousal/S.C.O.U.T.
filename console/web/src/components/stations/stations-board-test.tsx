@@ -152,9 +152,9 @@ describe("StationsBoard", () => {
     expect(screen.getByRole("dialog", { name: "New shore station token" })).toBeDefined();
   });
 
-  test("a member sees the delete key disabled", async () => {
+  test("a member sees the delete and new-token keys locked to admins", async () => {
     renderBoard("member");
-    expect(((await screen.findByRole("button", { name: "Delete Old pier" })) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: "New token" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((await screen.findByRole("button", { name: "Delete Old pier" })).hasAttribute("data-locked")).toBe(true);
+    expect(screen.getByRole("button", { name: "New token" }).hasAttribute("data-locked")).toBe(true);
   });
 });
