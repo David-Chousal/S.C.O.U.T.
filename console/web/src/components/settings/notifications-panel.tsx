@@ -29,6 +29,16 @@ export function NotificationsPanel() {
 
   if (!view.data) return view.error ? <LoadFailure error={view.error} onRetry={view.reload} /> : <DelayedSkeleton rows={4} label="Loading your alerts" />;
   const buoys = (fleet.data?.buoys ?? []).filter((b) => !b.disconnected_at);
+  // Guests cannot have alerts: say what they do and who to ask, not a form they cannot use (P2-43).
+  if (!allowed) {
+    return (
+      <section className="sc-bay" aria-labelledby="alerts-guest-title">
+        <div className="sc-bay__head"><h2 className="sc-bay__title" id="alerts-guest-title">Email alerts</h2></div>
+        <p className="sc-help">Email alerts are for team members. They email you when a buoy goes silent, a battery runs low, the
+          housing gets damp, or heat stress reaches a level you pick. Ask a team member for access.</p>
+      </section>
+    );
+  }
   return (
     <>
       <MasterBay data={view.data} allowed={allowed} reload={view.reload} />
@@ -142,10 +152,8 @@ function RulesBay({ data, buoys, allowed, reload }: BayProps & { buoys: readonly
         <span className="sc-tag">{data.rules.length} {data.rules.length === 1 ? "rule" : "rules"}</span>
       </div>
       {!data.enabled && data.rules.length > 0 && <Banner tone="caution">Email alerts are off, so none of these send. Turn them on above.</Banner>}
-      <AlertEditor catalog={data} buoys={buoys} draft={draft} onDraft={setDraft} editing={Boolean(editing)} disabled={!allowed} onSave={save}
-        onCancel={() => { setEditing(null); setDraft(emptyDraft(data)); }} />
       {data.rules.length === 0
-        ? <p className="sc-help">No alerts yet. Start from a preset or build one above.</p>
+        ? <p className="sc-help">No alerts yet. Start from a preset or build one below.</p>
         : (
           <div className="sc-table-wrap">
             <table className="sc-table sc-alert-table">
@@ -176,6 +184,9 @@ function RulesBay({ data, buoys, allowed, reload }: BayProps & { buoys: readonly
             </table>
           </div>
         )}
+      {/* The list first, then the builder (audit 2, P2-59). */}
+      <AlertEditor catalog={data} buoys={buoys} draft={draft} onDraft={setDraft} editing={Boolean(editing)} disabled={!allowed} onSave={save}
+        onCancel={() => { setEditing(null); setDraft(emptyDraft(data)); }} />
     </section>
   );
 }

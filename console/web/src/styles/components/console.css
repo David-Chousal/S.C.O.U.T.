@@ -14,19 +14,16 @@
 .sc-pair dd small { display: block; font: var(--type-label); color: var(--ink-muted); letter-spacing: 0; }
 /* A secret shown once (invite link, reset link, device token). */
 .sc-secret { display: block; padding: var(--space-3); border: 1px dashed var(--line-strong); background: var(--surface-sunken); font: var(--type-mono); word-break: break-all; }
-.sc-login__art h1 { margin: 0; font: var(--type-hero); font-style: italic; letter-spacing: var(--track-tight); }
+.sc-login__slogan { margin: 0; font: var(--type-hero); font-style: italic; letter-spacing: var(--track-tight); }
 .sc-login__about { margin: 0; font: var(--type-title); opacity: .86; }
-.sc-login__slots { width: 100%; max-width: 520px; }
-.sc-login__slots svg { display: block; width: 100%; height: 40px; }
-.sc-login__slots rect { fill: var(--bg); opacity: .35; } .sc-login__slots rect.on { opacity: 1; }
-@container page (max-width: 639px) { .sc-pair { gap: var(--space-4); } }
+ @container page (max-width: 639px) { .sc-pair { gap: var(--space-4); } }
 .sc-pair .sc-account__value { font: var(--type-title); letter-spacing: 0; overflow-wrap: anywhere; }
 .sc-banner .sc-secret { margin-top: var(--space-2); }
 .sc-caption { caption-side: top; text-align: left; padding-bottom: var(--space-2); }
 /* Signed-out forms (login, invite, reset). */
 .sc-auth-form { display: grid; gap: var(--space-4); width: 100%; max-width: 380px; }
 .sc-auth-form__head { display: grid; gap: var(--space-1); }
-.sc-auth-form__head h2 { margin: 0; font: var(--type-display); letter-spacing: var(--track-tight); }
+.sc-auth-form__head h1 { margin: 0; font: var(--type-display); letter-spacing: var(--track-tight); }
 .sc-auth-form__submit { justify-content: space-between; }
 /* Guest sign-in sits under the team form, behind one key, so the team's path stays first. */
 .sc-auth-stack { display: grid; gap: var(--space-4); width: 100%; max-width: 380px; }

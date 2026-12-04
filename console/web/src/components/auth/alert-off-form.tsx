@@ -43,7 +43,7 @@ export function AlertOffForm() {
   if (state.kind === "done") {
     return (
       <div className="sc-auth-form" role="status">
-        <div className="sc-auth-form__head"><h2>Alert turned off</h2><span className="sc-help"><strong>{state.description}</strong> no longer emails you.</span></div>
+        <div className="sc-auth-form__head"><h1>Alert turned off</h1><span className="sc-help"><strong>{state.description}</strong> no longer emails you.</span></div>
         <span className="sc-help">Turn it back on, or change your other alerts, on the Notifications tab.</span>
         <a className="sc-link" href="/settings/?tab=notifications">Open Notifications</a>
       </div>
@@ -51,7 +51,7 @@ export function AlertOffForm() {
   }
   return (
     <form className="sc-auth-form" onSubmit={onSubmit}>
-      <div className="sc-auth-form__head"><h2>Turn off this alert?</h2><span className="sc-help"><strong>{state.description}</strong></span></div>
+      <div className="sc-auth-form__head"><h1>Turn off this alert?</h1><span className="sc-help"><strong>{state.description}</strong></span></div>
       <span className="sc-help">Only this alert stops. Your other alerts keep working. You can turn it back on from the Notifications tab.</span>
       {error && <Banner tone="failed">{error}</Banner>}
       <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Turn this alert off</button>
@@ -62,7 +62,7 @@ export function AlertOffForm() {
 function Gone({ message }: { message: string }) {
   return (
     <div className="sc-auth-form">
-      <div className="sc-auth-form__head"><h2>Link not valid</h2></div>
+      <div className="sc-auth-form__head"><h1>Link not valid</h1></div>
       <Banner tone="failed">{message}</Banner>
       <a className="sc-link" href="/settings/?tab=notifications">Manage alerts on the Notifications tab</a>
     </div>

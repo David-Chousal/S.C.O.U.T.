@@ -27,7 +27,7 @@ export function InvalidLink({ title, message, next }: InvalidLinkProps) {
   useEffect(() => { document.title = `${title} · S.C.O.U.T. Console`; }, [title]);
   return (
     <div className="sc-auth-form">
-      <div className="sc-auth-form__head"><h2>{title}</h2></div>
+      <div className="sc-auth-form__head"><h1>{title}</h1></div>
       {message && <Banner tone="failed">{message}</Banner>}
       <p className="sc-help">{next}</p>
       <a className="sc-link" href="/login/">Go to sign in</a>
@@ -72,7 +72,7 @@ export function InviteForm() {
   return (
     <form className="sc-auth-form" onSubmit={onSubmit}>
       <div className="sc-auth-form__head">
-        <h2>Join the console</h2>
+        <h1>Join the console</h1>
         <span className="sc-help">Invited as <strong>{invite.email}</strong> · {ROLE_LABEL[invite.role]}</span>
       </div>
       {error && <Banner tone="failed">{error}</Banner>}
@@ -119,7 +119,7 @@ export function ResetForm() {
   if (check.kind === "gone") return <InvalidLink title="Link not valid" message={check.message} next={RESET_NEXT} />;
   return (
     <form className="sc-auth-form" onSubmit={onSubmit}>
-      <div className="sc-auth-form__head"><h2>Set a new password</h2><span className="sc-help">Saving signs you out on every other device.</span></div>
+      <div className="sc-auth-form__head"><h1>Set a new password</h1><span className="sc-help">Saving signs you out on every other device.</span></div>
       {error && <Banner tone="failed">{error}</Banner>}
       <PasswordField label="New password · 12 characters or more" autoComplete="new-password" minLength={12} value={password} onChange={setPassword} />
       <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Save and sign in <kbd aria-hidden="true">⏎</kbd></button>

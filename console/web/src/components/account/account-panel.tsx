@@ -1,5 +1,7 @@
 "use client";
 
+import type { Providers } from "@/lib/api/types";
+import { useApi } from "@/lib/use-api";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/feedback/toaster";
 import { forgetSession } from "@/components/shell/session-cache";
@@ -34,6 +36,7 @@ export function AccountPanel() {
     }
   }
 
+  const providers = useApi<Providers>(api.providers);
   return (
     <>
       <section className="sc-bay" aria-labelledby="you-title">
@@ -42,7 +45,12 @@ export function AccountPanel() {
           <div><dt className="sc-tag">Email</dt><dd className="sc-account__value">{user.email}</dd></div>
           <div><dt className="sc-tag">Signs in with</dt><dd className="sc-account__value">{ways}</dd></div>
         </dl>
-        <p className="sc-help">Signing in with GitHub or Google under this same verified email links it to this account.</p>
+        {/* Only when a provider is set up: otherwise the sentence offers something that does not exist (audit 2, P2-61). */}
+        {(providers.data?.github || providers.data?.google) && (
+          <p className="sc-help">
+            Signing in with {[providers.data.github && "GitHub", providers.data.google && "Google"].filter(Boolean).join(" or ")} under this same verified email links it to this account.
+          </p>
+        )}
       </section>
       <section className="sc-bay" aria-labelledby="sessions-title">
         <div className="sc-bay__head"><h2 className="sc-bay__title" id="sessions-title">Sessions</h2></div>
