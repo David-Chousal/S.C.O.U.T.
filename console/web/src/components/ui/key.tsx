@@ -25,7 +25,7 @@ export function Key({ variant = "default", size = "md", icon, shortcut, iconOnly
     <button type={type} className={classes} {...rest}>
       {icon && <Icon name={icon} />}
       {!iconOnly && children}
-      {shortcut && <kbd>{shortcut}</kbd>}
+      {shortcut && <kbd aria-hidden="true">{shortcut}</kbd>}
     </button>
   );
 }

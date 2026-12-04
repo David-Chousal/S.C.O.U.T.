@@ -66,7 +66,7 @@ describe("LayoutBoard", () => {
     await userEvent.click(screen.getByRole("button", { name: /Customize/ }));
     expect(document.querySelectorAll(".sc-sketch")).toHaveLength(OVERVIEW.bays.length);
     expect(screen.queryByRole("region", { name: /Every metric/ })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Content" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Content" }));
     expect(document.querySelectorAll(".sc-sketch")).toHaveLength(0);
     expect(screen.getByRole("region", { name: /Every metric/ })).toBeDefined();
   });
@@ -89,7 +89,7 @@ describe("LayoutBoard", () => {
     const create = vi.spyOn(api, "createDashboard").mockResolvedValue({ id: "d1" });
     renderBoard();
     await userEvent.click(screen.getByRole("button", { name: /Customize/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Content" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Content" }));
     const height = screen.getByRole("slider", { name: /Height of Fleet status/ });
     expect(height.getAttribute("aria-valuetext")).toBe("Fits its content");
     height.focus();

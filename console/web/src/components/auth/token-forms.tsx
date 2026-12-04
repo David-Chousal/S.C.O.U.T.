@@ -69,7 +69,7 @@ export function InviteForm() {
         <input className="sc-input" autoComplete="name" maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
       </label>
       <PasswordField label="Password · 12 characters or more" autoComplete="new-password" minLength={12} value={password} onChange={setPassword} />
-      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Create account <kbd>⏎</kbd></button>
+      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Create account <kbd aria-hidden="true">⏎</kbd></button>
       <span className="sc-help">With GitHub or Google, the account&rsquo;s verified email must be {invite.email}.</span>
     </form>
   );
@@ -109,7 +109,7 @@ export function ResetForm() {
       <div className="sc-auth-form__head"><h2>Set a new password</h2><span className="sc-help">Saving signs you out on every other device.</span></div>
       {error && <Banner tone="failed">{error}</Banner>}
       <PasswordField label="New password · 12 characters or more" autoComplete="new-password" minLength={12} value={password} onChange={setPassword} />
-      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Save and sign in <kbd>⏎</kbd></button>
+      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Save and sign in <kbd aria-hidden="true">⏎</kbd></button>
     </form>
   );
 }

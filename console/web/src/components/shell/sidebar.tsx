@@ -37,7 +37,7 @@ export function Sidebar({ shortcuts = false, collapsed = false, width = SIDE.max
               title={collapsed ? item.label : undefined}>
               <Icon name={item.icon} size={20} />
               <span className={collapsed ? "sc-visually-hidden" : "sc-nav__label"}>{item.label}</span>
-              {shortcuts && !collapsed && <kbd>G {item.key.toUpperCase()}</kbd>}
+              {shortcuts && !collapsed && <kbd aria-hidden="true">G {item.key.toUpperCase()}</kbd>}
             </Link>
           ))}
         </div>

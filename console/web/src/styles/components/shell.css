@@ -26,7 +26,6 @@
 /* Collapse or expand the menu: an icon in line with the menu's own icons. */
 .sc-side__toggle { display: grid; place-items: center; flex: none; width: 36px; height: 34px; margin-top: auto; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
 .sc-side__toggle:hover { background: var(--surface-sunken); color: var(--ink); }
-.sc-side__toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* The drag handle on a panel's inner edge: an invisible hit area; the resize cursor is the only
    cue. Keyboard focus shows a neutral line, so the handle can still be found from the keyboard. */
 .sc-resize { position: absolute; top: 0; bottom: 0; z-index: var(--z-sticky); width: 8px; cursor: col-resize; touch-action: none; }
@@ -37,14 +36,12 @@
 /* The buoy-and-ripples mark (public/brand/scout-mark.png, from the site) used as a mask, so it is
    drawn in the ink colour and follows the light and dark themes. */
 .sc-logo { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-sm); color: var(--ink); }
-.sc-logo:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .sc-logo__mark { width: 26px; height: 26px; background: currentColor; -webkit-mask: url("/brand/scout-mark.png") center / contain no-repeat; mask: url("/brand/scout-mark.png") center / contain no-repeat; }
 .sc-nav { display: grid; gap: var(--space-0-5); }
 .sc-nav a { display: flex; align-items: center; gap: var(--space-3); height: 34px; padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-body-medium); text-decoration: none; }
 .sc-nav a:hover { background: var(--surface-sunken); color: var(--ink); }
 .sc-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); }
 .sc-nav a[aria-current="page"] .sc-ico { color: var(--accent); }
-.sc-nav a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .sc-nav kbd { margin-left: auto; color: var(--ink-muted); font: var(--type-label); }
 /* The page is a size container: its tables, forms and grids switch layout on the room the page
    actually has (@container page), which changes as the menu and Fred's panel resize. Anything
@@ -66,7 +63,6 @@
 .sc-account { position: relative; min-width: 0; }
 .sc-top__account { display: flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-small-medium); cursor: pointer; }
 .sc-top__account:hover, .sc-top__account[aria-expanded="true"] { background: var(--surface-sunken); }
-.sc-top__account:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .sc-top__account .sc-avatar { width: 24px; height: 24px; font: var(--type-label); }
 .sc-top__account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-top__account > .sc-ico { flex: none; color: var(--ink-muted); }
@@ -117,7 +113,6 @@
 .sc-account__foot { display: grid; gap: var(--space-0-5); padding-top: var(--space-2); border-top: 1px solid var(--line); }
 .sc-account__link { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-small-medium); text-align: left; text-decoration: none; cursor: pointer; }
 .sc-account__link:hover { background: var(--surface-sunken); }
-.sc-account__link:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 /* Ask Fred, the console's assistant (ADR-0013); its panel is in assistant.css. */
 /* Ask Fred is a plain key (key.css), like Printable report; while Fred is open it stays pressed. */

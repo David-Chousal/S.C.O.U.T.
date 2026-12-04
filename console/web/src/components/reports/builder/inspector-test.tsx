@@ -39,7 +39,7 @@ describe("Inspector", () => {
     const read = renderBuilder();
     await userEvent.click(paper().getByRole("group", { name: "Readings table block" }));
     await userEvent.click(screen.getAllByRole("button", { name: "Override" })[1]);
-    await userEvent.click(within(screen.getByRole("group", { name: "This block's range" })).getByRole("button", { name: "24 h" }));
+    await userEvent.click(within(screen.getByRole("radiogroup", { name: "This block's range" })).getByRole("radio", { name: "24 h" }));
     expect(read).toHaveBeenCalledWith(1, "2026-10-30T12:00:00Z", "2026-10-31T12:00:00Z");
   });
 
@@ -68,7 +68,7 @@ describe("Inspector", () => {
     await userEvent.click(paper().getByRole("group", { name: "Summary table block" }));
     expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull();
     expect(screen.getByText(/View only/)).toBeDefined();
-    await userEvent.click(screen.getByRole("button", { name: "24 h" }));
+    await userEvent.click(screen.getByRole("radio", { name: "24 h" }));
     expect(read).toHaveBeenCalledWith(1, "2026-10-30T12:00:00Z", "2026-10-31T12:00:00Z");
   });
 });

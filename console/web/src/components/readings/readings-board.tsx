@@ -49,7 +49,7 @@ function ReadingsTable({ readings }: { readings: Reading[] }) {
         <span className="sc-tag">Newest first · last {SHOWN}</span>
       </div>
       <div className="sc-table-wrap">
-        <table className="sc-table">
+        <table className="sc-table sc-table--read-across">
           <thead>
             <tr>
               <th scope="col">Taken</th>

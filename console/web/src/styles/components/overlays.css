@@ -26,7 +26,6 @@
 .sc-drill-row > i { width: 8px; height: 8px; border-radius: var(--radius-sm); }
 .sc-drill-row > .sc-ico { color: var(--ink-muted); }
 .sc-drill-row:hover > span { color: var(--accent); }
-.sc-drill-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 767px) { .sc-drawer--fixed { width: 100%; border-left: 0; } }
 .sc-drawer .sc-table th { background: var(--surface); }
 .sc-drawer .sc-table tbody tr:hover td { background: var(--surface-sunken); }

@@ -14,10 +14,12 @@
 .sc-health-table__sub { display: block; margin-top: var(--space-0-5); font: var(--type-small); color: var(--ink-muted); }
 .sc-cell-row { display: inline-flex; align-items: center; gap: var(--space-2); }
 .sc-status { display: inline-flex; align-items: center; gap: var(--space-2); }
-.sc-status i { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--ink-muted); }
-.sc-status--ok i { background: var(--positive); }
-.sc-status--stale i { background: var(--caution); }
-.sc-status--failed i { background: var(--negative); }
+/* One glyph per state, so status never rests on colour alone (audit 2, P2-12): live a filled
+   circle, late a half circle, silent a filled square, never heard an empty ring. */
+.sc-status i { width: var(--space-2); height: var(--space-2); flex: none; border-radius: var(--radius-full); box-shadow: inset 0 0 0 var(--stroke-1) currentColor; color: var(--ink-muted); }
+.sc-status--ok i { color: var(--positive); background: currentColor; }
+.sc-status--stale i { color: var(--caution); background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.sc-status--failed i { color: var(--negative); background: currentColor; border-radius: var(--radius-sm); }
 .sc-health-table td:last-child { min-width: 180px; white-space: normal; }
 .sc-health-table .sc-issue { height: auto; padding: var(--stroke-1) var(--space-2); font: var(--type-small-medium); letter-spacing: 0; text-transform: none; white-space: nowrap; }
 .sc-metric--seal .sc-metric__row { padding-block: calc(var(--grow, 0px) / var(--rows, 1) / 2); }
@@ -46,17 +48,15 @@
 .sc-tile:hover .sc-tile__corner, .sc-tile__corner:focus-visible, .sc-tile.is-sizing .sc-tile__corner, .sc-tile[data-sized] .sc-tile__corner { opacity: 1; }
 /* Devices without hover (touch) always show the tile controls. */
 @media (hover: none) { .sc-tile__corner, .sc-tile__grip { opacity: 1; } }
-.sc-tile__corner:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sc-tile.is-sizing > .sc-metric { border-color: var(--accent); }
 .sc-tile__size { position: absolute; right: 20px; bottom: 4px; padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent); font: var(--type-small-medium); white-space: nowrap; pointer-events: none; }
 /* The move grip: a tab on the tile's top edge, shown on hover or focus. */
-.sc-tile__grip { position: absolute; top: -1px; left: 50%; display: grid; place-items: center; width: 44px; height: 18px; padding: 0; transform: translateX(-50%);
+.sc-tile__grip { position: absolute; top: -1px; left: 50%; display: grid; place-items: center; width: var(--control-touch); height: var(--space-6); padding: 0; transform: translateX(-50%);
   border: 1px solid var(--line-strong); border-top: 0; border-radius: 0 0 var(--radius-sm) var(--radius-sm); background: var(--surface); color: var(--ink-muted);
   cursor: grab; touch-action: none; opacity: 0; transition: opacity var(--dur-2) var(--ease-out); }
 .sc-tile__grip svg { width: 20px; height: 8px; fill: currentColor; }
 .sc-tile:hover .sc-tile__grip, .sc-tile__grip:focus-visible, .sc-tile.is-moving .sc-tile__grip { opacity: 1; }
 .sc-tile__grip:hover { color: var(--ink); }
-.sc-tile__grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sc-tile.is-moving > .sc-metric { border: 1px dashed var(--accent); background: var(--accent-soft); opacity: .7; }
 .sc-metrics__grid.is-ordering, .sc-metrics__grid.is-ordering * { cursor: grabbing !important; user-select: none; }
 body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resize !important; user-select: none; }
@@ -95,7 +95,6 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 .sc-metric__name { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .sc-metric__name--plain { text-decoration: none; white-space: nowrap; }
 .sc-metric__open:hover .sc-metric__name { color: var(--accent); text-decoration-color: currentColor; }
-.sc-metric__open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sc-metric__trend { font: var(--type-small-medium); color: var(--ink); font-variant-numeric: tabular-nums; }
 .sc-qc { display: inline-flex; align-items: baseline; gap: var(--space-1); flex: none; font: var(--type-small-medium); white-space: nowrap; }
 .sc-qc i { font-style: normal; font-weight: 700; }
@@ -117,7 +116,10 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 .sc-detail__dot { fill: currentColor; opacity: .55; }
 .sc-detail__diel { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linejoin: round; }
 .sc-detail__tip { padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-sunken); font: var(--type-small); font-variant-numeric: tabular-nums; }
-.sc-spark svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Time range for every bay: 24 h to all history, with what is loaded */
 .sc-rangebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
+/* The resize corner draws 14 px but takes a 24 px hit area (WCAG 2.5.8, audit 1, A1); phones
+   cannot resize tiles usefully, so it hides there. */
+.sc-tile__corner::before { content: ""; position: absolute; inset: calc((var(--space-1) + var(--stroke-1)) * -1); }
+@container page (max-width: 639px) { .sc-tile__corner { display: none; } }

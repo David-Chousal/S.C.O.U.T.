@@ -11,7 +11,7 @@ export function Icon({ name, size = 16, label }: IconProps) {
   const className = size === 20 ? "sc-ico sc-ico--20" : "sc-ico";
   const a11y = label ? { role: "img", "aria-label": label } : { "aria-hidden": true };
   return (
-    <svg className={className} viewBox="0 0 16 16" {...a11y}>
+    <svg className={className} viewBox="0 0 16 16" data-icon={name} {...a11y}>
       <path d={ICON_PATHS[name]} />
     </svg>
   );

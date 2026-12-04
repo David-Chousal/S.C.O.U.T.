@@ -164,8 +164,8 @@ describe("SettingsBoard", () => {
     expect(screen.getByRole("tab", { name: "Notifications" }).getAttribute("aria-selected")).toBe("true");
     await userEvent.keyboard("{ArrowRight}");
     expect(screen.getByRole("tab", { name: "This browser" }).getAttribute("aria-selected")).toBe("true");
-    expect((screen.getByRole("button", { name: "Light" })).getAttribute("aria-pressed")).toBe("true");
-    await userEvent.click(screen.getByRole("button", { name: "Dark" }));
+    expect((screen.getByRole("radio", { name: "Light" })).getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(update).toHaveBeenCalledWith({ theme: "dark" });
     await userEvent.click(screen.getByRole("switch"));
     expect(update).toHaveBeenCalledWith({ shortcuts: true });

@@ -4,5 +4,4 @@
 .sc-bay__title { margin: 0; font: var(--type-title); letter-spacing: var(--track-snug); }
 .sc-bay--drill { position: relative; }
 .sc-stretch { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
-.sc-stretch:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .sc-bay--drill:hover > .sc-bay__head .sc-tag:first-child, .sc-bay--drill:focus-within > .sc-bay__head .sc-tag:first-child { color: var(--accent); }

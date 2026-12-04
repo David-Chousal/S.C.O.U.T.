@@ -1,5 +1,6 @@
 /* Signal meter: sync freshness as signal bars + a word */
-.sc-signal { display: inline-flex; align-items: flex-end; gap: var(--space-2); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
+/* Status words are sentence case, not shouted in mono capitals (audit 2, P2-06). */
+.sc-signal { display: inline-flex; align-items: flex-end; gap: var(--space-2); font: var(--type-small-medium); }
 .sc-signal__bars { display: inline-flex; align-items: flex-end; gap: var(--space-0-5); height: 13px; }
 .sc-signal__bars i { width: 3px; background: currentColor; }
 .sc-signal__bars i:nth-child(1) { height: 4px; } .sc-signal__bars i:nth-child(2) { height: 7px; }
@@ -14,6 +15,6 @@
 .sc-contact strong { color: var(--ink); font-weight: 600; }
 .sc-contact--ok { color: var(--positive); border-color: currentColor; }
 .sc-contact--ok strong { color: var(--positive); }
-.sc-contact__pulse { flex: none; width: 10px; height: 10px; margin-top: var(--space-1); border-radius: var(--radius-full); background: var(--caution); animation: sc-contact-pulse var(--dur-pulse) ease-in-out infinite; }
+.sc-contact__pulse { flex: none; width: 10px; height: 10px; margin-top: var(--space-1); border-radius: var(--radius-full); background: var(--caution); animation: sc-contact-pulse var(--dur-pulse) ease-in-out 3; }
 .sc-contact__note { color: var(--caution); }
 @keyframes sc-contact-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }

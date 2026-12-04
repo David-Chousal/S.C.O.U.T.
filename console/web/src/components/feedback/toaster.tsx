@@ -7,13 +7,16 @@ export interface ToastInput {
   tone?: "ok" | "failed" | "neutral";
   title: string;
   detail?: string;
+  /** One follow-up the person can take, such as Undo or Open (audit 2, P2-32). */
+  action?: { label: string; onSelect: () => void };
 }
 
 interface Toast extends ToastInput {
   id: number;
 }
 
-const AUTO_DISMISS_MS = 3000;
+// Long enough to read and to reach the action; pauses on hover and focus (WCAG 2.2.1).
+const AUTO_DISMISS_MS = 5000;
 const LEAVE_MS = 180;
 const MAX_TOASTS = 3;
 const ToastContext = createContext<{ show: (toast: ToastInput) => void } | null>(null);
@@ -53,16 +56,22 @@ function ToastView({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
       onClick={() => setLeaving(true)}
       title="Click to dismiss"
     >
-      <Icon name={failed ? "warning" : toast.tone === "ok" ? "check" : "info"} />
+      <Icon name={failed ? "failed" : toast.tone === "ok" ? "check" : "info"} />
       <div className="sc-toast__body">
         <strong>{toast.title}</strong>
         {toast.detail && <span>{toast.detail}</span>}
       </div>
+      {toast.action && (
+        <button type="button" className="sc-link sc-toast__action"
+          onClick={(event) => { event.stopPropagation(); toast.action?.onSelect(); setLeaving(true); }}>
+          {toast.action.label}
+        </button>
+      )}
     </div>
   );
 }
 
-/** Provides useToast() and renders the toast stack as a banner dropping in from the top of the screen. */
+/** Provides useToast() and renders the toast stack in the bottom-right corner (bottom centre on phones). */
 export function Toaster({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const nextId = useRef(1);

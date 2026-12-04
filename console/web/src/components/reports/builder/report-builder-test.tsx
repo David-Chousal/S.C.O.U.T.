@@ -23,7 +23,7 @@ describe("ReportBuilder", () => {
   test("starts with every buoy, the last 7 days and the three main variables", async () => {
     renderBuilder();
     expect(screen.getByRole("button", { name: "Reef north" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: "7 d" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("radio", { name: "7 d" }).getAttribute("aria-checked")).toBe("true");
     await userEvent.click(screen.getByRole("group", { name: "Summary table block" }));
     expect((screen.getByLabelText(/Water temperature/) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText(/^Flags/) as HTMLInputElement).checked).toBe(false);
@@ -68,7 +68,7 @@ describe("ReportBuilder", () => {
 test("clearing a custom day keeps the last whole day and the page keeps working", async () => {
   vi.spyOn(api, "readingsBetween").mockResolvedValue({ readings: [] });
   render(<Toaster><ReportBuilder buoys={[buoy(1, "Reef north")]} columns={COLUMNS} canDownload canEdit now={NOW} onCreated={vi.fn()} recent={null} /></Toaster>);
-  await userEvent.click(screen.getByRole("button", { name: "Custom" }));
+  await userEvent.click(screen.getByRole("radio", { name: "Custom" }));
   await userEvent.clear(screen.getByLabelText("From"));
   expect((screen.getByLabelText("From") as HTMLInputElement).value).toBe("2026-10-24");
   expect(screen.getByRole("button", { name: /CSV/ })).toBeDefined();
@@ -77,7 +77,7 @@ test("clearing a custom day keeps the last whole day and the page keeps working"
 test("a reversed custom day is refused with a message, and the range stays as it was", async () => {
   vi.spyOn(api, "readingsBetween").mockResolvedValue({ readings: [] });
   render(<Toaster><ReportBuilder buoys={[buoy(1, "Reef north")]} columns={COLUMNS} canDownload canEdit now={NOW} onCreated={vi.fn()} recent={null} /></Toaster>);
-  await userEvent.click(screen.getByRole("button", { name: "Custom" }));
+  await userEvent.click(screen.getByRole("radio", { name: "Custom" }));
   const from = screen.getByLabelText("From") as HTMLInputElement;
   fireEvent.change(from, { target: { value: "2026-12-30" } });
   expect(screen.getByRole("alert").textContent).toContain("must not be after");

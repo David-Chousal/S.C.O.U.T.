@@ -13,7 +13,7 @@
 .sc-viewbar .sc-tabs { border-bottom: 0; }
 .sc-viewbar .sc-tab:disabled { opacity: .45; cursor: not-allowed; }
 .sc-viewbar > .sc-key { margin-bottom: var(--space-2); }
-.sc-editbar__dirty { color: var(--caution) !important; }
+.sc-editbar__dirty.sc-editbar__dirty { color: var(--caution); }
 .sc-layout { display: grid; gap: var(--space-8); }
 .sc-layout--editing { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
 /* The library stays in view while the board scrolls, capped to the window with its own scroller,
@@ -79,7 +79,6 @@
 .sc-edit-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2); border-bottom: 1px solid var(--line); cursor: grab; touch-action: none; user-select: none; }
 .sc-edit-card__grip { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: grab; touch-action: none; }
 .sc-edit-card__grip:hover { background: var(--surface-sunken); color: var(--ink); }
-.sc-edit-card__grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sc-edit-card__name { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-body-strong); }
 .sc-edit-card__body { min-width: 0; padding: var(--space-4); }
 .sc-edit-card:not(.sc-edit-card--sketch) .sc-edit-card__body { pointer-events: none; user-select: none; }

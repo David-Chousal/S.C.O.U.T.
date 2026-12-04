@@ -52,7 +52,7 @@ export function LoginForm() {
       </label>
       <PasswordField label="Password" autoComplete="current-password" value={password} onChange={setPassword} />
       <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit" disabled={busy}>
-        {busy ? "Signing in…" : "Sign in"} <kbd>⏎</kbd>
+        {busy ? "Signing in…" : "Sign in"} <kbd aria-hidden="true">⏎</kbd>
       </button>
       <span className="sc-help">Forgot it? Ask an admin for a reset link.</span>
     </form>

@@ -38,9 +38,9 @@ describe("TopBar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Account: David Chousal" }));
     const panel = screen.getByRole("dialog", { name: "Account" });
     expect(panel.textContent).toContain("Guest · view only");
-    await userEvent.click(screen.getByRole("button", { name: "Dark" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(update).toHaveBeenCalledWith({ theme: "dark" });
-    await userEvent.click(screen.getByRole("button", { name: "My time zone" }));
+    await userEvent.click(screen.getByRole("radio", { name: "My time zone" }));
     expect(update).toHaveBeenCalledWith({ time: "local" });
     expect(screen.getByRole("link", { name: /Account settings/ }).getAttribute("href")).toMatch(/\?tab=account$/);
     await userEvent.click(screen.getByRole("button", { name: /Sign out/ }));

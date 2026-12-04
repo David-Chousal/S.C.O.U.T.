@@ -4,5 +4,4 @@
 .sc-switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: var(--radius-sm); background: var(--line-strong); transition: left var(--dur-1) var(--ease-out); }
 .sc-switch input:checked { border-color: var(--accent); background: var(--accent); }
 .sc-switch input:checked::after { left: 16px; background: var(--on-accent); }
-.sc-switch input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sc-switch__state { width: 26px; font: var(--type-label); letter-spacing: var(--track-caps); color: var(--ink-muted); }

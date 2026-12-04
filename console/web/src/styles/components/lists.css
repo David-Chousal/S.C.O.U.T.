@@ -10,7 +10,6 @@
 .sc-source { grid-template-columns: 32px minmax(0, 1fr) 132px; color: var(--ink); text-decoration: none; padding-inline: var(--space-2); }
 .sc-source:hover { background: var(--surface); }
 .sc-source[aria-current="page"] { background: var(--accent-soft); box-shadow: inset var(--stroke-2) 0 0 var(--accent); }
-.sc-source:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .sc-dataset { grid-template-columns: 72px minmax(0, 1fr) 160px; }
 .sc-dataset > :last-child { justify-self: end; }
 .sc-dataset__name { color: var(--ink); font: var(--type-body-medium); text-decoration: none; justify-self: start; }
