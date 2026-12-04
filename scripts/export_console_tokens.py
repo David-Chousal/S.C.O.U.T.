@@ -43,6 +43,43 @@ _NIGHT_SERIES = [oklch_to_hex(*lch) for lch in (
 _NIGHT_TEMP = oklch_to_hex(.76, .09, 350)
 
 
+_SANS, _MONO = "var(--font-sans)", "var(--font-mono)"
+# The app's six steps (audit 2, section 6.1), with weight variants of body and small.
+_APP_TYPE = (
+    ("display", f"700 32px/40px {_SANS}"), ("value", f"700 24px/32px {_SANS}"),
+    ("title", f"600 16px/24px {_SANS}"), ("body", f"400 14px/20px {_SANS}"),
+    ("body-medium", f"500 14px/20px {_SANS}"), ("body-strong", f"600 14px/20px {_SANS}"),
+    ("small", f"400 13px/20px {_SANS}"), ("small-medium", f"500 13px/20px {_SANS}"),
+    ("label", f"500 12px/16px {_MONO}"), ("mono", f"400 13px/20px {_MONO}"),
+)
+# Brand art, not UI text: the wordmark and the sign-in slogan.
+_BRAND_TYPE = (("wordmark", f"700 22px/1 {_SANS}"), ("hero", f"700 34px/38px {_SANS}"))
+# The report page preview is paper: its scale is mirrored in points by the PDF renderer
+# (1 px = 0.75 pt), so it keeps its own sizes, named by size and weight (audit 2, P2-02).
+_PRINT_TYPE = tuple((f"print-{size}{'-' + str(w) if w != 400 else ''}{'-mono' if mono else ''}",
+                     f"{w} {size}px/{lh} {_MONO if mono else _SANS}")
+                    for size, w, lh, mono in (
+    (8, 400, "1", True), (9, 400, "12px", True), (9, 500, "12px", True), (10, 400, "14px", False),
+    (10, 500, "14px", True), (11, 400, "15px", False), (11, 500, "15px", False), (11, 400, "16px", True),
+    (12, 400, "17px", False), (12, 700, "16px", False), (13, 400, "18px", False), (14, 400, "20px", False),
+    (14, 700, "20px", False), (18, 700, "24px", False), (20, 700, "26px", False), (22, 700, "28px", False),
+    (24, 700, "30px", False), (28, 700, "32px", False)))
+_TYPE = _APP_TYPE + _BRAND_TYPE + _PRINT_TYPE
+
+# Elevation (audit 2, P2-24): bevel for keys, a lift for hover and cards, pop for menus and
+# dialogs, plus the focus ring and the hairline rule drawn under tab strips.
+_SHADOWS = (
+    ("bevel", "inset 0 -3px 0 var(--line)"),
+    ("bevel-primary", {"light": "inset 0 -3px 0 rgba(0,0,0,0.28)",
+                       "dark": "inset 0 -3px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)"}),
+    ("bevel-pressed", {"light": "inset 0 -1px 0 rgba(0,0,0,0.28)", "dark": "inset 0 -1px 0 rgba(0,0,0,0.5)"}),
+    ("shadow-1", {"light": "0 3px 6px rgba(0,0,0,0.14)", "dark": "0 3px 6px rgba(0,0,0,0.4)"}),
+    ("shadow-pop", {"light": "0 8px 24px rgba(43,37,32,0.12)", "dark": "0 8px 24px rgba(0,0,0,0.5)"}),
+    ("ring", "0 0 0 2px var(--surface), 0 0 0 4px var(--focus)"),
+    ("rule-under", "inset 0 -1px 0 var(--line)"),
+)
+
+
 def _pair(light: str, dark: str, usage: str) -> dict:
     return {"light": light, "dark": dark, "usage": usage}
 
@@ -80,6 +117,11 @@ def colours() -> dict[str, dict]:
         "series-temp": _pair(DATA["data-temp"], _NIGHT_TEMP, "Water temperature, wherever it is plotted (Tideline data-temp)."),
         "series-turb": _pair(DATA["data-turb"], mix(DATA["data-turb"], .55, P["p-foam-0"]), "Turbidity, wherever it is plotted (Tideline data-turb)."),
         "series-other": _pair("{ink-muted}", "{ink-muted}", "Anything past the categorical set, grouped as Other."),
+        # Paper: the report page preview is always printed light, whatever the theme (audit 2, P2-14).
+        **{f"paper-{name}": _pair(light, light, f"Report page preview: the day theme's {name}, in both themes.")
+           for name, light in (("bg", "#ffffff"), ("surface-sunken", "#f1f1f0"), ("ink", P["p-stone-900"]),
+                               ("ink-muted", P["p-stone-600"]), ("line", P["p-stone-300"]),
+                               ("line-strong", P["p-stone-500"]))},
         # NOAA Coral Reef Watch's alert hues, the same fills the public site's Science page uses (SCO-314).
         # A fixed swatch in both themes, always with its level named on it in the on-alert colour.
         **{f"alert-{level}": _pair(fill, fill, f"Bleaching alert swatch, {level} (Tideline, NOAA CRW hue). Always with the level's name.")
@@ -105,15 +147,25 @@ def tokens() -> dict:
             "tokens": [{"name": name, "value": {"light": v["light"], "dark": v["dark"]}, "usage": v["usage"]}
                        for name, v in colours().items()],
         },
-        "spacing": {"tokens": [{"name": f"space-{n}", "value": f"{px}px"}
-                               for n, px in ((1, 4), (2, 8), (3, 12), (4, 16), (6, 24), (8, 32))]},
+        # Type, space, size, shape and motion follow the console design contract (ADR-0019,
+        # audit 2 section 6). Components use these and nothing else (stylelint enforces it).
+        "typeScale": {"tokens": [{"name": f"type-{n}", "value": v} for n, v in _TYPE]},
+        "track": {"tokens": [{"name": f"track-{n}", "value": v} for n, v in (
+            ("tight", "-0.02em"), ("snug", "-0.01em"), ("caps", "0.06em"))]},
+        "spacing": {"tokens": [{"name": f"space-{n}", "value": f"{px}px"} for n, px in (
+            ("0-5", 2), (1, 4), (2, 8), (3, 12), (4, 16), (5, 20), (6, 24), (8, 32), (10, 40), (12, 48))]},
+        "stroke": {"tokens": [{"name": f"stroke-{n}", "value": f"{n}px"} for n in (1, 2, 3)]},
         "radius": {"tokens": [{"name": "radius-sm", "value": "2px"}, {"name": "radius-md", "value": "4px"},
                               {"name": "radius-full", "value": "999px"}]},
-        "shadow": {"tokens": [{"name": "shadow-pop", "value": {"light": "0 8px 24px rgba(43,37,32,0.12)",
-                                                                "dark": "0 8px 24px rgba(0,0,0,0.5)"}}]},
+        "shadow": {"tokens": [{"name": n, "value": v} for n, v in _SHADOWS]},
         "size": {"tokens": [{"name": n, "value": v} for n, v in (
-            ("control-sm", "28px"), ("control", "34px"), ("control-touch", "44px"), ("row", "40px"),
-            ("topbar", "56px"), ("sidebar", "232px"), ("drawer", "440px"), ("dialog", "480px"), ("icon", "16px"))]},
+            ("control-sm", "24px"), ("control", "32px"), ("control-touch", "44px"), ("row", "40px"),
+            ("topbar", "52px"), ("sidebar", "248px"), ("drawer", "440px"), ("dialog", "480px"),
+            ("dialog-wide", "960px"), ("content", "1040px"), ("icon", "16px"))]},
+        "motion": {"tokens": [{"name": n, "value": v} for n, v in (
+            ("dur-1", "80ms"), ("dur-2", "160ms"), ("dur-3", "240ms"), ("dur-pulse", "1400ms"),
+            ("delay-tip", "400ms"), ("ease-out", "cubic-bezier(.2, .7, .2, 1)"),
+            ("ease-in", "cubic-bezier(.4, 0, 1, 1)"))]},
         "zIndex": {"tokens": [{"name": n, "value": v} for n, v in (
             ("z-sticky", "10"), ("z-drag", "20"), ("z-drawer", "30"), ("z-dialog", "40"), ("z-menu", "50"),
             ("z-toast", "60"), ("z-tooltip", "70"))]},

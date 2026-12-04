@@ -80,6 +80,15 @@ bar on phones) and adapts it:
   `analytics/telemetry/tests/test_console_tokens.py` fails on drift or on any text pair under
   WCAG AA in either theme. Then `cd web && npm run tokens` writes `src/styles/tokens.css`.
 - **Type is Tideline's:** DM Sans and JetBrains Mono, self-hosted (OFL licences beside the files).
+- **Only tokens in the CSS.** The same script writes the type scale (`--type-display`, `-value`,
+  `-title`, `-body` with `-medium` and `-strong`, `-small` with `-medium`, `-label`, `-mono`; brand
+  art `-wordmark` and `-hero`; and the report page's paper scale `--type-print-*`, mirrored by the
+  PDF), tracking, spacing (`--space-0-5` to `--space-12`), stroke widths, radii, shadows (`--bevel`,
+  `--bevel-primary`, `--bevel-pressed`, `--shadow-1`, `--shadow-pop`, `--ring`, `--rule-under`),
+  sizes, motion (`--dur-1/2/3`, `--ease-out`, `--ease-in`) and the paper palette (`--paper-*`).
+  `npm run lint` runs stylelint (`web/stylelint-config.mjs`), which refuses raw px in font,
+  spacing, radius and shadow declarations, raw times in transitions and animations, and any hex or
+  `rgb()` colour. The contract behind it is ADR-0019.
 - **Names follow CONVENTIONS.md:** kebab-case files (`buoy-bay.tsx`, tests `*-test.tsx`), class
   prefix `sc-`, plain route folders (no `(group)` folders).
 - Marketing-specific parts of COR (channels, CRM, attribution) are not carried over.

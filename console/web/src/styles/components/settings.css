@@ -20,13 +20,13 @@ a.sc-tab { text-decoration: none; }
 
 /* Alert builder: native selects and inputs dressed as slots. */
 .sc-alert-builder { display: grid; gap: var(--space-4); padding-bottom: var(--space-6); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
-select.sc-slot { appearance: none; padding-right: 22px; background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%), linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%); background-position: calc(100% - 12px) 55%, calc(100% - 8px) 55%; background-size: 4px 4px; background-repeat: no-repeat; }
-select.sc-slot option { font: 400 14px var(--font-sans); color: var(--ink); background: var(--surface); }
+select.sc-slot { appearance: none; padding-right: var(--space-6); background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%), linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%); background-position: calc(100% - 12px) 55%, calc(100% - 8px) 55%; background-size: 4px 4px; background-repeat: no-repeat; }
+select.sc-slot option { font: var(--type-body); color: var(--ink); background: var(--surface); }
 input.sc-slot { box-sizing: border-box; width: 96px; cursor: text; }
 input.sc-slot::placeholder { color: var(--ink-muted); }
 input.sc-slot::-webkit-inner-spin-button { appearance: none; margin: 0; }
 input.sc-slot--channel { width: 148px; }
-.sc-slot-number { display: inline-flex; align-items: baseline; gap: 3px; font: 500 15px/1 var(--font-mono); color: var(--ink-muted); }
+.sc-slot-number { display: inline-flex; align-items: baseline; gap: var(--space-1); font: var(--type-mono); color: var(--ink-muted); }
 
 /* Alert list: fixed state, history and action columns. */
 .sc-alert-table { table-layout: fixed; }
@@ -45,7 +45,7 @@ input.sc-slot--channel { width: 148px; }
 
 /* Recent alerts feed. */
 .sc-feed { display: grid; margin: 0; padding: 0; list-style: none; }
-.sc-feed__row { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); font: 400 14px/20px var(--font-sans); }
+.sc-feed__row { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); font: var(--type-body); }
 
 @container page (max-width: 767px) {
   .sc-settings-form { grid-template-columns: minmax(0, 1fr); }
