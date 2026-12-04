@@ -16,7 +16,7 @@
 - **Status** is the implementation state only: Open, Fixed (with a PR), Won't fix (with a
   reason) or Needs decision. A finding stays Open until its fix merges.
 - **Decision** records a team call that set or changed the finding's scope, when there was one.
-- **PR** is filled in when the fix merges.
+- **PR** names the pull request that fixes the finding; it says "in review" until it merges, and Status turns Fixed then.
 - Where the two reports disagree, the second pass and its §1 corrections win (for example, read
   `--failed` as `--negative`).
 
@@ -42,8 +42,8 @@ contract as an ADR.
 | L1 | Pages with one short table (Fleet, Stations, Team, Developer) leave 70–80 % of a 1440 px screen blank | Open | — | [SCO-331](https://linear.app/scout1/issue/SCO-331) | — |
 | L2 | Table columns are sized by content, so the same "Last heard / Status" pair lands at different x-positions on F | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | L3 | Header cells are padded 0 12px 8px, body cells 10px 12px, the actions cell 10px 16px 10px 12px | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
-| L4 | No --space-5 (20 px) and no --space-12 (48 px) | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
-| T1 | Ten font sizes on one page (10/11/12/13/14/15/16/24/26/28) | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
+| L4 | No --space-5 (20 px) and no --space-12 (48 px) | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
+| T1 | Ten font sizes on one page (10/11/12/13/14/15/16/24/26/28) | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
 | T2 | Mono 11 px uppercase with 0.06 em tracking is used 42 times on the Dashboard (table headers, tags, labels) | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | T3 | Sibling time columns use different faces: "15 d ago" mono 13 muted, "in 3 h 6 min" sans 14 ink. | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | T4 | tabular-nums is set on KPI and metric values but not on .sc-table body cells, which are sans 14 | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
@@ -73,15 +73,15 @@ contract as an ADR.
 | R4 | Two navigation systems on phones (hamburger and bottom bar) | Open | 2026-12-03: bar is Dashboard, Fleet, Readings, Activity, More | [SCO-326](https://linear.app/scout1/issue/SCO-326) | — |
 | R5 | On the phone the view-only note disappears and the first KPI sits at y = 613 px, below the brief and the range | Open | — | [SCO-328](https://linear.app/scout1/issue/SCO-328) | — |
 | R6 | The phone Fleet table shows Buoy, Status and ⋯ only | Open | — | [SCO-329](https://linear.app/scout1/issue/SCO-329) | — |
-| S1 | 117 untracked Finder copies ("name 2.tsx", "app 2/") sit under console/ | Open | 2026-12-03: David approved; the 137 untracked copies were deleted locally, the ignore rule lands in #376 | — | — |
-| S2 | niceTicks is documented as "four round-number ticks" but returns equal thirds of the domain. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | — |
-| S3 | Two chart wrappers (plot.tsx, trace-bay.tsx) each re-implement the ResizeObserver and padding. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | — |
+| S1 | 117 untracked Finder copies ("name 2.tsx", "app 2/") sit under console/ | Open | 2026-12-03: David approved; the 137 untracked copies were deleted locally, the ignore rule lands in #376 | — | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
+| S2 | niceTicks is documented as "four round-number ticks" but returns equal thirds of the domain. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | [#377](https://github.com/David-Chousal/S.C.O.U.T./pull/377) (in review) |
+| S3 | Two chart wrappers (plot.tsx, trace-bay.tsx) each re-implement the ResizeObserver and padding. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | [#377](https://github.com/David-Chousal/S.C.O.U.T./pull/377) (in review) |
 | D1 | No single statement of fleet health | Open | — | [SCO-328](https://linear.app/scout1/issue/SCO-328) | — |
 | D2 | The default 7 d range is empty when the fleet is quiet | Open | — | [SCO-328](https://linear.app/scout1/issue/SCO-328) | — |
-| D3 | Time-series x-domain runs to now | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | — |
-| D4 | Y ticks 21.00 / 21.27 / 21.54 / 21.81. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | — |
-| D5 | The water-temperature trace renders at a 600 px viewBox inside a 1144 px bay, centred with about 270 px dead s | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | — |
-| D6 | X-tick labels are "11-18", "11-22" (MM-DD) at quarter points of the span, not at midnights. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | — |
+| D3 | Time-series x-domain runs to now | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | [#377](https://github.com/David-Chousal/S.C.O.U.T./pull/377) (in review) |
+| D4 | Y ticks 21.00 / 21.27 / 21.54 / 21.81. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | [#377](https://github.com/David-Chousal/S.C.O.U.T./pull/377) (in review) |
+| D5 | The water-temperature trace renders at a 600 px viewBox inside a 1144 px bay, centred with about 270 px dead s | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | [#377](https://github.com/David-Chousal/S.C.O.U.T./pull/377) (in review) |
+| D6 | X-tick labels are "11-18", "11-22" (MM-DD) at quarter points of the span, not at midnights. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | [#377](https://github.com/David-Chousal/S.C.O.U.T./pull/377) (in review) |
 | D7 | Firmware shows as "vv0.1.0". | Open | — | [SCO-328](https://linear.app/scout1/issue/SCO-328) | — |
 | D8 | Methodology prose in the main flow: "Shaded band: the range's middle 50 % (IQR)…", plus a 60-word run-on list  | Open | — | [SCO-328](https://linear.app/scout1/issue/SCO-328) | — |
 | D9 | Metric tile copy: "no reading 24 h ago" sits where a delta usually goes, and "→ No clear trend" uses an arrow  | Open | — | [SCO-328](https://linear.app/scout1/issue/SCO-328) | — |
@@ -130,34 +130,34 @@ contract as an ADR.
 | AU2 | On wide screens the form sits in a 400 px right panel, vertically centred low, and the guest form opens below | Open | — | [SCO-333](https://linear.app/scout1/issue/SCO-333) | — |
 | AU3 | The decorative bar pattern at the bottom left reads as a loading indicator. | Open | — | [SCO-333](https://linear.app/scout1/issue/SCO-333) | — |
 | AU4 | Landmarks and H1 (A3), kbd name (A4). | Open | — | [SCO-333](https://linear.app/scout1/issue/SCO-333) | — |
-| P2-01 | 40 distinct size/line-height/weight combinations. | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
+| P2-01 | 40 distinct size/line-height/weight combinations. | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
 | P2-02 | 9 px text exists (9px/12px w400 and w500, 2× each). | Open | — | [SCO-332](https://linear.app/scout1/issue/SCO-332) | — |
-| P2-03 | Line-heights do not follow a rhythm: 11/14, 11/15, 11/16, 11/22; 12/16, 12/17, 12/18, 12/20; 14/20, 14/21, 14/ | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
-| P2-04 | Letter-spacing is applied ad hoc: .06em on mono caps, -.01em, -.02em and -.03em on headings and values. | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
+| P2-03 | Line-heights do not follow a rhythm: 11/14, 11/15, 11/16, 11/22; 12/16, 12/17, 12/18, 12/20; 14/20, 14/21, 14/ | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
+| P2-04 | Letter-spacing is applied ad hoc: .06em on mono caps, -.01em, -.02em and -.03em on headings and values. | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
 | P2-05 | Tooltips are set in mono 12/16 (.sc-tip, menu-tooltip.css) | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | P2-06 | Mono caps labels (.sc-tag) do triple duty: table headers, field labels, and status words ("SILENT", "DEFAULT") | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
-| P2-07 | Light --negative vs --caution: ΔE 31 for normal vision, 0.6 deutan, 12.0 protan | Open | 2026-12-03: change applies to console and public site | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
-| P2-08 | Dark --negative (#f18b71) vs --annotation (#fd9a73): ΔE 7.8 for normal vision | Open | 2026-12-03: change applies to console and public site | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
-| P2-09 | --series-2 equals --annotation exactly, in both themes. | Open | 2026-12-03: change applies to console and public site | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
+| P2-07 | Light --negative vs --caution: ΔE 31 for normal vision, 0.6 deutan, 12.0 protan | Open | 2026-12-03: change applies to console and public site | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#375](https://github.com/David-Chousal/S.C.O.U.T./pull/375) (in review) |
+| P2-08 | Dark --negative (#f18b71) vs --annotation (#fd9a73): ΔE 7.8 for normal vision | Open | 2026-12-03: change applies to console and public site | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#375](https://github.com/David-Chousal/S.C.O.U.T./pull/375) (in review) |
+| P2-09 | --series-2 equals --annotation exactly, in both themes. | Open | 2026-12-03: change applies to console and public site | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#375](https://github.com/David-Chousal/S.C.O.U.T./pull/375) (in review) |
 | P2-10 | --series-4 (#9e497d) vs --series-temp (#b15f82): ΔE 11.8 normal (dark 8.3) | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | — |
-| P2-11 | Dark-mode soft tints are nearly neutral: --negative-soft #38373a and --caution-soft #363e3a | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
+| P2-11 | Dark-mode soft tints are nearly neutral: --negative-soft #38373a and --caution-soft #363e3a | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#375](https://github.com/David-Chousal/S.C.O.U.T./pull/375) (in review) |
 | P2-12 | Status is encoded by colour plus a word in some places (Fleet "SILENT"), colour plus a dot elsewhere (Dashboar | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
-| P2-13 | Raw colours outside tokens: key bevel rgba(0,0,0,.28) and .14/.2 hover shadows (key.css:5,9-11), guide.css:60, | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
-| P2-14 | The report builder re-declares the light palette as hex (report-builder.css:23) | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
-| P2-15 | No ::selection colour, so selection is the browser default blue on stone | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | — |
-| P2-16 | No <meta name="theme-color">, no apple-touch-icon and no web manifest | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | — |
-| P2-17 | No @media (forced-colors: active) rules | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | — |
-| P2-18 | Raw pixel values in spacing properties: 2 px ×60, 1 px ×50, 6 px ×32, 4 px ×32, 3 px ×12, 5 px ×6, 7 px ×2, 10 | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
+| P2-13 | Raw colours outside tokens: key bevel rgba(0,0,0,.28) and .14/.2 hover shadows (key.css:5,9-11), guide.css:60, | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
+| P2-14 | The report builder re-declares the light palette as hex (report-builder.css:23) | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
+| P2-15 | No ::selection colour, so selection is the browser default blue on stone | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | [#378](https://github.com/David-Chousal/S.C.O.U.T./pull/378) (in review) |
+| P2-16 | No <meta name="theme-color">, no apple-touch-icon and no web manifest | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | [#378](https://github.com/David-Chousal/S.C.O.U.T./pull/378) (in review) |
+| P2-17 | No @media (forced-colors: active) rules | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | [#378](https://github.com/David-Chousal/S.C.O.U.T./pull/378) (in review) |
+| P2-18 | Raw pixel values in spacing properties: 2 px ×60, 1 px ×50, 6 px ×32, 4 px ×32, 3 px ×12, 5 px ×6, 7 px ×2, 10 | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
 | P2-19 | Dashboard vertical rhythm, measured: H1 → brief 32 px, brief → range 48 px, range → tabs 50 px, tabs → first b | Open | — | [SCO-328](https://linear.app/scout1/issue/SCO-328) | — |
 | P2-20 | Five control heights on one page: 18, 21, 28, 32 and 34 px | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | P2-21 | Segment widths follow their label (41–56 px), so the range control looks ragged. | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
-| P2-22 | Token drift between design values and the live app: --topbar is 56 px but the bar renders at 52 | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
-| P2-23 | Radii: --radius-sm (2 px) 42 uses, plus raw 2px 11×, 1px 3×, 10px once, 50% 5×. | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
-| P2-24 | Elevation has one token (--shadow-pop) but 18 distinct box-shadow values, mixing bevels, rings and drop shadow | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
+| P2-22 | Token drift between design values and the live app: --topbar is 56 px but the bar renders at 52 | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
+| P2-23 | Radii: --radius-sm (2 px) 42 uses, plus raw 2px 11×, 1px 3×, 10px once, 50% 5×. | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
+| P2-24 | Elevation has one token (--shadow-pop) but 18 distinct box-shadow values, mixing bevels, rings and drop shadow | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
 | P2-25 | The morning brief, segmented controls and inputs carry the key's 3 px bevel, so containers look pressable. | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
-| P2-26 | Nine container breakpoints (section 2, rank 9). | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
+| P2-26 | Nine container breakpoints (section 2, rank 9). | Open | 2026-12-03: moved to the navigation PR, so the breakpoints change with the icon rail | [SCO-326](https://linear.app/scout1/issue/SCO-326) | — |
 | P2-27 | 10 !important declarations (connections.css:11-12, layout-editing.css:16,92,108-109, overview.css:61-62, repor | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
-| P2-28 | 11 durations (1 ms, 60, 80, 120, 180, 200, 220, 240, 500 ms, 1.4 s) and 4 easings (ease, ease-in, ease-out, cu | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | — |
+| P2-28 | 11 durations (1 ms, 60, 80, 120, 180, 200, 220, 240, 500 ms, 1.4 s) and 4 easings (ease, ease-in, ease-out, cu | Open | — | [SCO-323](https://linear.app/scout1/issue/SCO-323) | [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376) (in review) |
 | P2-29 | Every key lifts 1 px and gains a drop shadow on hover (key.css:5) | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | P2-30 | Tooltips show after 500 ms and hide at 120 ms (fields.css:9-11) | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | P2-31 | The signal meter's sc-contact-pulse animates infinite at 1.4 s (signal-meter.css:17) | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
@@ -169,21 +169,21 @@ contract as an ADR.
 | P2-37 | The "Ask Fred" key keeps its resting look while the panel is open. | Open | — | [SCO-331](https://linear.app/scout1/issue/SCO-331) | — |
 | P2-38 | Menu icons carry the wrong meaning | Open | — | [SCO-326](https://linear.app/scout1/issue/SCO-326) | — |
 | P2-39 | At 720 × 450 (the 200 % zoom equivalent of 1440 × 900), fixed chrome takes 99 px of 450: 22 % of the screen | Open | — | [SCO-326](https://linear.app/scout1/issue/SCO-326) | — |
-| P2-40 | A failed background poll discards the table and shows only "Can't reach the console | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | — |
-| P2-41 | Pages that refresh every 30 s (Fleet, Stations) never say when the data is from. | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | — |
+| P2-40 | A failed background poll discards the table and shows only "Can't reach the console | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | [#378](https://github.com/David-Chousal/S.C.O.U.T./pull/378) (in review) |
+| P2-41 | Pages that refresh every 30 s (Fleet, Stations) never say when the data is from. | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | [#378](https://github.com/David-Chousal/S.C.O.U.T./pull/378) (in review) |
 | P2-42 | The banner icon does not follow its tone: failed banners use the warning triangle (icon = "warning" default, b | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | P2-43 | Guest Notifications: the full alert builder (presets, five fields, Add alert) is shown to an account that "can | Open | — | [SCO-333](https://linear.app/scout1/issue/SCO-333) | — |
-| P2-44 | 404: no app shell, out-of-date copy (section 2, rank 11), the action goes to Fleet, the title is just "S.C.O.U | Open | "Search with ⌘K" action dropped (no palette) | [SCO-327](https://linear.app/scout1/issue/SCO-327) | — |
-| P2-45 | Invalid invite: clear message, but no next step beyond "Go to sign in" | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | — |
+| P2-44 | 404: no app shell, out-of-date copy (section 2, rank 11), the action goes to Fleet, the title is just "S.C.O.U | Open | "Search with ⌘K" action dropped (no palette) | [SCO-327](https://linear.app/scout1/issue/SCO-327) | [#378](https://github.com/David-Chousal/S.C.O.U.T./pull/378) (in review) |
+| P2-45 | Invalid invite: clear message, but no next step beyond "Go to sign in" | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | [#378](https://github.com/David-Chousal/S.C.O.U.T./pull/378) (in review) |
 | P2-46 | The view-only line in the top bar is per-page and stale within a page | Open | — | [SCO-326](https://linear.app/scout1/issue/SCO-326) | — |
-| P2-47 | Loading is a mono status line ("CHECKING YOUR SESSION…"), while a hatched skeleton style (.sc-skel) already ex | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | — |
+| P2-47 | Loading is a mono status line ("CHECKING YOUR SESSION…"), while a hatched skeleton style (.sc-skel) already ex | Open | — | [SCO-327](https://linear.app/scout1/issue/SCO-327) | [#378](https://github.com/David-Chousal/S.C.O.U.T./pull/378) (in review) |
 | P2-48 | Sticky headers do not stick (section 2, rank 4). | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | P2-49 | Rows have hover backgrounds but are not clickable (Fleet, Stations, Team), so the hover promises an action tha | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | P2-50 | No sorting anywhere, though th[aria-sort] is styled (data-table.css:5). | Open | — | [SCO-331](https://linear.app/scout1/issue/SCO-331) | — |
 | P2-51 | No zebra striping, no row dividers on the Dashboard health table, and 1 px --line dividers elsewhere | Open | — | [SCO-324](https://linear.app/scout1/issue/SCO-324) | — |
 | P2-52 | The page header shows the report name twice: "S.C.O.U.T." eyebrow, then "Weekly field summary", then the subti | Open | — | [SCO-332](https://linear.app/scout1/issue/SCO-332) | — |
 | P2-53 | Units are spaced inconsistently in the report ("21.06°C", "—FAU", "4.05V") versus the app ("21.06 °C", "4.05 V | Open | — | [SCO-332](https://linear.app/scout1/issue/SCO-332) | — |
-| P2-54 | Report charts use different tick logic from the Dashboard: the report shows round ticks (21.0, 21.3, 21.5, 21. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | — |
+| P2-54 | Report charts use different tick logic from the Dashboard: the report shows round ticks (21.0, 21.3, 21.5, 21. | Open | — | [SCO-325](https://linear.app/scout1/issue/SCO-325) | [#377](https://github.com/David-Chousal/S.C.O.U.T./pull/377) (in review) |
 | P2-55 | "Weekly field summary" applied to a 30 d range keeps the "Weekly" name with no hint of the mismatch. | Open | — | [SCO-332](https://linear.app/scout1/issue/SCO-332) | — |
 | P2-56 | Empty "Notes" and "Turbidity (FAU) — No readings in this range" blocks print as-is. | Open | — | [SCO-332](https://linear.app/scout1/issue/SCO-332) | — |
 | P2-57 | The selected template is not highlighted in the Templates list after "Use". | Open | — | [SCO-332](https://linear.app/scout1/issue/SCO-332) | — |
@@ -197,8 +197,8 @@ contract as an ADR.
 | HP2 | Help: "You are here" diagram box pulls the eye (audit 1 §4.9) | Open | — | [SCO-331](https://linear.app/scout1/issue/SCO-331) | — |
 | CZ1 | Customize editor: two modes and a min-height knob (audit 1 §4.1) | Open | — | [SCO-328](https://linear.app/scout1/issue/SCO-328) | — |
 | EX7 | Guest view-only cues inconsistent; controls disabled (audit 1 exec #7) | Open | 2026-12-03: enabled controls that explain on use | [SCO-326](https://linear.app/scout1/issue/SCO-326) | — |
-| CP1 | Seven date formats for one instant (audit 2 §5.1) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | — |
-| CP2 | Relative-time wording, "since … ago" (audit 2 §5.2) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | — |
-| CP3 | Unit spacing, mV vs V, FAU vs V, "°C-wk" (audit 2 §5.3) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | — |
-| CP4 | Vocabulary: packet, transmission, reading; Silent vs Never heard (audit 2 §5.4) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | — |
-| CP5 | Bare dashes and errors with no action verb (audit 2 §5.5) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | — |
+| CP1 | Seven date formats for one instant (audit 2 §5.1) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | [#379](https://github.com/David-Chousal/S.C.O.U.T./pull/379) (in review) |
+| CP2 | Relative-time wording, "since … ago" (audit 2 §5.2) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | [#379](https://github.com/David-Chousal/S.C.O.U.T./pull/379) (in review) |
+| CP3 | Unit spacing, mV vs V, FAU vs V, "°C-wk" (audit 2 §5.3) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | [#379](https://github.com/David-Chousal/S.C.O.U.T./pull/379) (in review) |
+| CP4 | Vocabulary: packet, transmission, reading; Silent vs Never heard (audit 2 §5.4) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | [#379](https://github.com/David-Chousal/S.C.O.U.T./pull/379) (in review) |
+| CP5 | Bare dashes and errors with no action verb (audit 2 §5.5) | Open | — | [SCO-334](https://linear.app/scout1/issue/SCO-334) | [#379](https://github.com/David-Chousal/S.C.O.U.T./pull/379) (in review) |
