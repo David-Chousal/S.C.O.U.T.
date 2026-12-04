@@ -19,7 +19,7 @@
 
 ## Context
 
-The two-pass audit of 2026-12-03 found about 130 problems in the live console. Most trace back to
+The two-pass audit of 2026-12-03 found 169 problems in the live console. Most trace back to
 the same cause: there were tokens for colour but not for type, motion, elevation or breakpoints,
 and the tokens that did exist (`--topbar`, `--row`, `--sidebar`) were not read by the components.
 The result was 40 font declarations, 11 durations, 18 shadows, 9 breakpoints and 5 control
