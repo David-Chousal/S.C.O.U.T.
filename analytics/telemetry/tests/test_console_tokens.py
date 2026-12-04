@@ -39,6 +39,8 @@ TEXT = [(fg, bg) for fg in ("ink", "ink-muted") for bg in ("bg", "surface", "sur
     ("accent", "bg"), ("accent", "surface"), ("on-accent", "accent"), ("accent", "accent-soft"),
     ("ink", "accent-soft"), ("positive", "bg"), ("negative", "bg"), ("caution", "bg"),
     ("positive", "positive-soft"), ("negative", "negative-soft"), ("caution", "caution-soft"),
+    # Threshold lines carry their own label in the annotation colour (the bench monitor, charts).
+    ("annotation", "bg"), ("annotation", "surface"),
 ]
 MARKS = [("line-strong", "surface"), ("focus", "bg"), ("focus", "surface"),
          *((f"series-{i}", "bg") for i in range(1, 6)), ("series-temp", "bg"), ("series-turb", "bg")]

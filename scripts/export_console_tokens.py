@@ -37,7 +37,7 @@ _NIGHT_STATUS = {name: oklch_to_hex(*lch) for name, lch in _NIGHT_STATUS_LCH.ite
 _NIGHT_SOFT = {name: oklch_to_hex(.30, .04, lch[2]) for name, lch in _NIGHT_STATUS_LCH.items()}
 # Annotation (threshold lines): a quiet violet, outside every status hue and clear of every
 # series, drawn dashed (ADR-0019). It used to be series 2's orange.
-_ANNOTATION = (oklch_to_hex(.34, .10, 300), oklch_to_hex(.54, .10, 310))
+_ANNOTATION = (oklch_to_hex(.34, .10, 300), oklch_to_hex(.66, .16, 280))
 _NIGHT_SERIES = [oklch_to_hex(*lch) for lch in (
     (.76, .11, 245), (.78, .13, 42), (.78, .10, 165), (.76, .11, 345), (.88, .10, 230))]
 _NIGHT_TEMP = oklch_to_hex(.76, .09, 350)
