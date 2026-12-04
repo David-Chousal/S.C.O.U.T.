@@ -9,6 +9,8 @@
   opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2); }
 .sc-tip-host:hover .sc-tip--hover, .sc-tip-host:focus-within .sc-tip--hover {
   opacity: 1; visibility: visible; transition: opacity var(--dur-2) var(--ease-out) var(--delay-tip), visibility 0s linear var(--delay-tip); }
+/* Warm: once one tooltip has shown, the next shows at once (lib/tooltip-warmth.ts). */
+:root[data-tip-warm] .sc-tip-host:hover .sc-tip--hover { transition-delay: 0s; }
 /* Not while the field's own dropdown list is open: the list sits where the tip would. */
 .sc-tip-host:has([aria-expanded="true"]) .sc-tip--hover { opacity: 0; visibility: hidden; transition: none; }
 .sc-input { box-sizing: border-box; width: 100%; height: 34px; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink); font: var(--type-body); }

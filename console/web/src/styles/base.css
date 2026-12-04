@@ -12,5 +12,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sc-label, .sc-bay__head > .sc-tag, .sc-caption { font: var(--type-small-medium); letter-spacing: 0; text-transform: none; color: var(--ink-muted); }
 p.sc-help { margin: 0; }
 .sc-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* A unit after a value: 0.6 em, muted, a hairline away, never on the title (audit 1, T5). */
+.sc-unit { margin-left: var(--space-0-5); font-size: .6em; font-weight: 500; color: var(--ink-muted); letter-spacing: 0; }
 .sc-visually-hidden { position: absolute; width: 1px; height: 1px; margin: calc(var(--stroke-1) * -1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

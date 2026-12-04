@@ -51,7 +51,7 @@
 /* Readings: the newest values as four readouts above the table. */
 .sc-readings-latest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); margin: 0; }
 .sc-readings-latest dd { margin: var(--space-1) 0 0; font: var(--type-value); letter-spacing: var(--track-tight); font-variant-numeric: tabular-nums; }
-.sc-readings-latest dd small { margin-left: var(--space-1); font: var(--type-body-medium); color: var(--ink-muted); letter-spacing: 0; }
+.sc-readings-latest dd small { margin-left: var(--space-0-5); font-size: .6em; font-weight: 500; color: var(--ink-muted); letter-spacing: 0; }
 @container page (max-width: 767px) { .sc-readings-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
 /* Developer: a token's scopes and dates under its name. */
 /* The New API token card (a dialog). */

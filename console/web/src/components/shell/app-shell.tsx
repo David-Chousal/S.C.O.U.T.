@@ -1,5 +1,6 @@
 "use client";
 
+import { installTooltipWarmth } from "@/lib/tooltip-warmth";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { FredPanel } from "@/components/assistant/fred-panel";
@@ -73,6 +74,9 @@ export function AppShell({ title, actions, children }: AppShellProps) {
     setPreferences(next);
   }, [preferences]);
   const preferencesValue = useMemo(() => ({ preferences, update, stored }), [preferences, update, stored]);
+
+  // Follow-on tooltips show at once while the pointer moves between controls (P2-30).
+  useEffect(() => installTooltipWarmth(document), []);
 
   useEffect(() => {
     let live = true;
