@@ -226,10 +226,14 @@ never colour alone: each state has its own glyph.
 
 | Token | Hex | Glyph | Meaning | Min. contrast (any ground) |
 |---|---|---|---|---|
-| `--status-live` | `#1b714c` | ● filled dot | Last expected packet arrived | 4.87 |
-| `--status-stale` | `#815b1f` | ◐ half dot | 1–2 expected slots missed | 4.96 |
+| `--status-live` | `#1f744f` | ● filled dot | Last expected packet arrived | 4.67 |
+| `--status-stale` | `#965900` | ◐ half dot | 1–2 expected slots missed | 4.59 |
 | `--status-offline` | `#655f59` | ○ ring | 3+ slots missed (a full day) | 5.13 |
-| `--status-warning` | `#a33e25` | ▲ triangle | Packet arrived with a fault (SoH bit, QC fail, low battery) | 5.23 |
+| `--status-warning` | `#7b2813` | ▲ triangle | Packet arrived with a fault (SoH bit, QC fail, low battery) | 7.94 |
+
+Live, stale and warning stay at least ΔE 20 (CIELAB) apart under deuteranopia and protanopia
+(Machado 2009), checked by `test_console_tokens.py`; stale and warning were ΔE 0.6 apart for
+deuteranopes until 2026-12-03 (ADR-0019, PR #374).
 
 The thresholds are defined in [Data Visualization → Freshness](design-system-data-viz.md#freshness).
 
