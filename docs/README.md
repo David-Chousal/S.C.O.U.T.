@@ -67,6 +67,7 @@ Technical design and component specification.
 | [Shore Station (ESP32-S3)](engineering/shore-station.md) | Feather ESP32-S3 + RFM95W wing — LoRa RX, WiFi push, downlink/OTA; [first-boot checklist](engineering/first-boot-checklist.md) |
 | [Live Dashboard (GitHub Pages)](engineering/live-dashboard.md) | How the shore Pi republishes a self-contained static telemetry dashboard to GitHub Pages — no server |
 | [Console Review: Multiple Buoys and Stations, Database and Storage](engineering/console-multi-station-and-storage-review.md) | Answers Navid's 2026-10-30 questions from the code: buoy and station linking, deduplication, D1 storage against the free plan, and the gaps found |
+| [Console Copy and Format Guide](engineering/console-copy-guide.md) | How the team console writes dates, times, durations, numbers, units and words, so one fact reads the same on every page |
 | [Design System](engineering/design-system.md) | "Tideline" — brand foundations, voice, and every token for the site and dashboard, with computed contrast |
 | [Design System — Components](engineering/design-system-components.md) | Every component's anatomy, variants, states and accessibility notes; page templates |
 | [Design System — Data Visualization](engineering/design-system-data-viz.md) | Honest telemetry charts: colour scales, units, gaps, freshness, the three-slot packet |
