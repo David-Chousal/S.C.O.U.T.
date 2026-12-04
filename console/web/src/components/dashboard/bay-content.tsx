@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyRange } from "./empty-range";
 import { SignalMeter } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
 import type { Buoy, BuoySettings, HeatStressView, Reading } from "@/lib/api/types";
@@ -48,7 +49,7 @@ export function bayName(bay: BayConfig, data: BoardData): string {
 function Readout({ bay, data }: { bay: BayConfig; data: BoardData }) {
   const rows = data.readings[bay.buoy ?? 0] ?? [];
   const latest = [...rows].reverse().find((r) => r[bay.variable ?? ""]);
-  if (!latest) return <p className="sc-help">No reading in this time range.</p>;
+  if (!latest) return <EmptyRange what="readings" phrase={data.phrase} allHistory={data.allHistory} buoys={data.buoys.filter((b) => b.buoy_id === bay.buoy)} now={data.now} />;
   return (
     <div>
       <div className="sc-dash-readout">{latest[bay.variable ?? ""]}<small>{VARIABLES[bay.variable ?? ""]?.unit}</small></div>
@@ -73,7 +74,7 @@ function Fleet({ data }: { data: BoardData }) {
 
 function Latest({ bay, data }: { bay: BayConfig; data: BoardData }) {
   const rows = [...(data.readings[bay.buoy ?? 0] ?? [])].reverse().slice(0, 6);
-  if (rows.length === 0) return <p className="sc-help">No readings in this time range.</p>;
+  if (rows.length === 0) return <EmptyRange what="readings" phrase={data.phrase} allHistory={data.allHistory} buoys={data.buoys.filter((b) => b.buoy_id === bay.buoy)} now={data.now} />;
   const columns = ["temp_c", "turbidity_fau", "battery_v"];
   return (
     <table className="sc-table">

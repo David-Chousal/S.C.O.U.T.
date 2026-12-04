@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Buoy, Reading } from "@/lib/api/types";
 import { VARIABLES, variableLabel } from "@/lib/variables";
 import { GAP_MS, lastGap } from "@/lib/chart/axes";
+import { EmptyRange } from "./empty-range";
 import { Plot, timeTicks } from "./plot";
 
 /** Series colours in a fixed order, keyed to each buoy's place in the fleet list (so a buoy keeps
@@ -18,9 +19,10 @@ const HEIGHT = 220;
 const END_LABEL_ROOM = 72;
 export { GAP_MS };
 
-interface Series { buoy: Pick<Buoy, "buoy_id" | "label">; index: number; points: { t: number; v: number }[] }
+type TraceBuoy = Pick<Buoy, "buoy_id" | "label"> & Partial<Pick<Buoy, "clock_lost" | "reported_at" | "last_seen_at">>;
+interface Series { buoy: TraceBuoy; index: number; points: { t: number; v: number }[] }
 
-function seriesFor(buoys: Pick<Buoy, "buoy_id" | "label">[], readings: Record<number, Reading[]>, variable: string): Series[] {
+function seriesFor(buoys: TraceBuoy[], readings: Record<number, Reading[]>, variable: string): Series[] {
   return buoys.map((buoy, index) => ({
     buoy, index,
     points: (readings[buoy.buoy_id] ?? []).map((r) => ({ t: Date.parse(r.timestamp_utc), v: Number(r[variable]) }))
@@ -34,7 +36,7 @@ export function path(points: { t: number; v: number }[], x: (t: number) => numbe
 }
 
 interface TraceBayProps {
-  buoys: Pick<Buoy, "buoy_id" | "label">[];
+  buoys: TraceBuoy[];
   readings: Record<number, Reading[]>;
   variable: string;
   /** The time range, Unix ms, and the range in words. */
@@ -47,7 +49,10 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
   const [hover, setHover] = useState<number | null>(null);
   const series = seriesFor(buoys, readings, variable);
   const unit = VARIABLES[variable]?.unit ?? "";
-  if (series.length === 0) return <p className="sc-help">No {variableLabel(variable).toLowerCase()} readings in this time range.</p>;
+  if (series.length === 0) {
+    return <EmptyRange what={`${variableLabel(variable).toLowerCase()} readings`} phrase={phrase} allHistory={phrase === "all history"}
+      buoys={buoys.map((b) => ({ clock_lost: b.clock_lost ?? 0, reported_at: b.reported_at ?? null, last_seen_at: b.last_seen_at ?? null }))} now={now} />;
+  }
   const values = series.flatMap((s) => s.points.map((p) => p.v));
   const nearest = (s: Series, t: number) => s.points.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
 

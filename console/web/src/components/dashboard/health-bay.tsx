@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { Icon } from "@/components/ui/icon";
 import { freshness } from "@/components/stations/stations-board";
 import type { SignalState } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
@@ -10,6 +12,7 @@ import { startFor, type TimeWindow } from "@/lib/dashboard/range";
 import { delivery, durationLabel, issues, latestText, pointsFor, restarts, type Delivery, type Issue } from "@/lib/dashboard/metrics";
 import { COUNT_SIGNAL, lastHeard } from "@/lib/format";
 import { AlertChip, alertSlug } from "./heat-stress-bay";
+import { fleetStatus, type FleetStatus } from "./fleet-status";
 import { StatusDot } from "./status-dot";
 
 const HOUR = 3600 * 1000;
@@ -71,9 +74,11 @@ function rowFor(buoy: Buoy, props: HealthBayProps, now: number): BuoyHealthRow {
   };
 }
 
-function Kpi({ label, value, detail }: { label: string; value: string; detail?: ReactNode }) {
+type Tone = "ok" | "caution" | "failed" | "none";
+
+function Kpi({ label, value, detail, tone = "none" }: { label: string; value: string; detail?: ReactNode; tone?: Tone }) {
   return (
-    <div className="sc-kpi">
+    <div className={`sc-kpi sc-kpi--${tone}`}>
       <span className="sc-tag">{label}</span>
       <span className="sc-kpi__value">{value}</span>
       {detail && <span className="sc-help">{detail}</span>}
@@ -81,28 +86,41 @@ function Kpi({ label, value, detail }: { label: string; value: string; detail?: 
   );
 }
 
+const STRIP_ICON = { ok: "check", caution: "warning", failed: "failed" } as const;
+
+/** The one sentence the Dashboard leads with: is anything wrong, which buoy, and where to go. */
+function StatusStrip({ status }: { status: FleetStatus }) {
+  return (
+    <div className={`sc-strip sc-strip--${status.tone}`} role="status">
+      <Icon name={STRIP_ICON[status.tone]} />
+      <p className="sc-strip__text"><strong>{status.headline}</strong> <span>{status.detail}</span></p>
+      {status.action && <Link className="sc-link" href={status.action.href}>{status.action.label} →</Link>}
+    </div>
+  );
+}
+
+/** Four numbers, each coloured by its state (audit 1, C1 and section 6.1). */
 function Kpis({ rows, phrase }: { rows: BuoyHealthRow[]; phrase: string }) {
-  const live = rows.filter((r) => r.link.state === "ok").length;
+  const watched = rows.filter((r) => r.link.state !== "off");
+  const live = watched.filter((r) => r.link.state === "ok").length;
+  const silent = watched.some((r) => r.link.state === "failed");
   const received = rows.reduce((sum, r) => sum + r.delivered.received, 0);
   const expected = rows.reduce((sum, r) => sum + r.delivered.expected, 0);
+  const share = expected ? Math.min(received, expected) / expected : null;
   const powered = rows.filter((r) => r.battery !== null).sort((a, b) => (a.battery ?? 0) - (b.battery ?? 0));
   const heated = rows.filter((r) => r.heat?.current)
     .sort((a, b) => (b.heat?.current?.level ?? 0) - (a.heat?.current?.level ?? 0) || (b.heat?.current?.dhw ?? 0) - (a.heat?.current?.dhw ?? 0));
-  const current = rows.flatMap((r) => r.issues.filter((i) => i.current));
-  const commands = rows.filter((r) => r.buoy.state === "rejected" || r.buoy.settings_state === "rejected").length;
-  const resets = rows.reduce((sum, r) => sum + r.restarts, 0);
   const worst = heated[0]?.heat?.current;
   return (
     <div className="sc-kpis">
-      <Kpi label="Buoys live" value={`${live} of ${rows.length}`} detail={live === rows.length ? "All on schedule" : `${rows.length - live} late, silent or never heard`} />
-      <Kpi label={`Packets · ${phrase}`} value={expected ? `${Math.round((Math.min(received, expected) / expected) * 100)} %` : "—"}
-        detail={`${received} of ${expected} expected`} />
-      <Kpi label="Lowest battery" value={powered.length ? `${powered[0].battery?.toFixed(2)} V` : "—"} detail={powered[0]?.buoy.label ?? "No battery readings"} />
-      <Kpi label="Heat stress" value={worst ? `${worst.dhw.toFixed(1)} DHW` : "—"}
-        detail={worst ? <><AlertChip alert={worst.alert} /> {heated[0].buoy.label}</> : "No MMM set or no data"} />
-      <Kpi label="Active issues" value={String(current.length + commands)}
-        detail={current.length + commands === 0 ? "None in the newest packets" : `${commands} command${commands === 1 ? "" : "s"} rejected · ${current.length} flag${current.length === 1 ? "" : "s"}`} />
-      <Kpi label={`Restarts · ${phrase}`} value={String(resets)} detail="Uptime that went back to zero" />
+      <Kpi label="Buoys live" value={`${live} of ${watched.length}`} tone={silent ? "failed" : live < watched.length ? "caution" : "ok"}
+        detail={live === watched.length ? "All on schedule" : `${watched.length - live} late, silent or never heard`} />
+      <Kpi label={`Packets · ${phrase}`} value={share === null ? "No packets expected" : `${Math.round(share * 100)} %`}
+        tone={share === null ? "none" : share < 0.5 ? "failed" : share < 0.8 ? "caution" : "ok"} detail={`${received} of ${expected} expected`} />
+      <Kpi label="Lowest battery" value={powered.length ? `${powered[0].battery?.toFixed(2)} V` : "Not measured"} detail={powered[0]?.buoy.label ?? "No battery readings in range"} />
+      {worst
+        ? <Kpi label="Heat stress" value={`${worst.dhw.toFixed(1)} DHW`} detail={<><AlertChip alert={worst.alert} /> {heated[0].buoy.label}</>} />
+        : <Kpi label="Heat stress" value="Not set up" detail={<Link className="sc-link" href="/settings/">Set an MMM in Settings</Link>} />}
     </div>
   );
 }
@@ -133,7 +151,7 @@ function scheduleNote(buoy: Buoy): { state: SignalState; word: string } | null {
 
 function BuoyCell({ row }: { row: BuoyHealthRow }) {
   const details = [
-    row.firmware && `v${row.firmware}`,
+    row.firmware && `v${row.firmware.replace(/^v/, "")}`,
     row.uptime !== null && `up ${durationLabel(row.uptime)}`,
     row.restarts > 0 && `${row.restarts} restart${row.restarts === 1 ? "" : "s"}`,
   ].filter(Boolean).join(" · ");
@@ -162,13 +180,13 @@ function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
             return (
               <tr key={r.buoy.buoy_id}>
                 <BuoyCell row={r} />
-                <td><span className="sc-cell-row"><StatusDot state={r.link.state} word={r.link.word} /><span className="sc-help"><Ago ms={lastHeard(r.buoy)} /></span></span></td>
-                <td className="n">{r.delivered.received}<span className="sc-help"> / {r.delivered.expected}</span></td>
-                <td>{heat
+                <td data-label="Last heard"><span className="sc-cell-row"><StatusDot state={r.link.state} word={r.link.word} /><span className="sc-help"><Ago ms={lastHeard(r.buoy)} /></span></span></td>
+                <td className="n" data-label="Packets">{r.delivered.received}<span className="sc-help"> / {r.delivered.expected}</span></td>
+                <td data-label="Heat stress">{heat
                   ? <span className="sc-heat-cell"><i className={`sc-heat-cell__swatch sc-alert-chip--${alertSlug(heat.alert)}`} aria-hidden="true" />{heat.alert} <span className="sc-help">{heat.dhw.toFixed(1)} DHW</span></span>
                   : <span className="sc-help">—</span>}</td>
-                <td><span className="sc-cell-row">{r.buoy.tx_count_reported ?? "—"} a day{note && <StatusDot {...note} />}</span></td>
-                <td><IssueList list={r.issues} /></td>
+                <td data-label="Schedule"><span className="sc-cell-row">{r.buoy.tx_count_reported ?? "—"} a day{note && <StatusDot {...note} />}</span></td>
+                <td data-label="Flags"><IssueList list={r.issues} /></td>
               </tr>
             );
           })}
@@ -189,6 +207,7 @@ export function HealthBay(props: HealthBayProps) {
   const rows = props.buoys.map((buoy) => rowFor(buoy, props, now));
   return (
     <div className="sc-health">
+      <StatusStrip status={fleetStatus(rows.map((r) => ({ id: r.buoy.buoy_id, label: r.buoy.label, state: r.link.state, heard: lastHeard(r.buoy) })), now)} />
       <Kpis rows={rows} phrase={props.window.phrase} />
       <StatusTable rows={rows} />
     </div>

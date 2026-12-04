@@ -63,3 +63,26 @@ export const COUNT_SIGNAL: Record<CountState, { state: "ok" | "stale" | "failed"
   unreported: { state: "stale", lit: 1, word: "Pending", detail: "The buoy has not reported a count yet." },
   rejected: { state: "failed", lit: 1, word: "Rejected", detail: "The buoy refused the last command (its packet carried CMD_REJECTED)." },
 };
+
+// Copy-guide formats (docs/engineering/console-copy-guide.md): one format per place.
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** A time in a sentence: "Wed 18 Nov, 21:03 UTC" (the year only when it is not this year). */
+export function proseTime(ms: number, now: number = Date.now()): string {
+  const d = new Date(ms);
+  const year = d.getUTCFullYear() === new Date(now).getUTCFullYear() ? "" : ` ${d.getUTCFullYear()}`;
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year}, ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+}
+
+/** How long ago, in words for a sentence: "15 days ago", "3 hours ago", "just now". */
+export function agoWords(ms: number, now: number = Date.now()): string {
+  const seconds = Math.max(0, (now - ms) / 1000);
+  const units: [number, string][] = [[86400, "day"], [3600, "hour"], [60, "minute"]];
+  for (const [size, name] of units) {
+    const n = Math.floor(seconds / size);
+    if (n >= 1) return `${n} ${name}${n === 1 ? "" : "s"} ago`;
+  }
+  return "just now";
+}

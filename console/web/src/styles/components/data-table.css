@@ -1,5 +1,10 @@
 /* ───── Data table ───── */
-.sc-table-wrap { min-width: 0; overflow-x: auto; }
+.sc-table-wrap { min-width: 0; overflow-x: auto;
+  /* Scroll shadows: a 16 px fade appears on whichever side has more table (audit 1, R2). */
+  background: linear-gradient(90deg, var(--bg) 30%, transparent) left / var(--space-4) 100% no-repeat local,
+    linear-gradient(270deg, var(--bg) 30%, transparent) right / var(--space-4) 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 18%, transparent), transparent) left / var(--space-2) 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right / var(--space-2) 100% no-repeat scroll; }
 /* Where the table fits, the wrapper does not scroll, so its header can stick under the top bar
    as the page scrolls (audit 2, P2-48). Narrower, it scrolls sideways and the header stays put. */
 @container page (min-width: 1024px) { .sc-table-wrap { overflow-x: visible; } .sc-table thead th { top: var(--topbar); } }

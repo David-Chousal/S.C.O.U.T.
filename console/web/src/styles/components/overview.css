@@ -1,9 +1,9 @@
 /* The Overview's Fleet status and Every metric bays (components/dashboard/health-bay.tsx, metrics-bay.tsx) */
 
 /* KPI row: the fleet's headline numbers, one rail-free tile each, wrapping on narrow screens */
-.sc-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); }
+.sc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); }
 /* Six tiles fold evenly: 6 × 1, then 3 × 2, then 2 × 3, never a lone tile on its own row */
-@container sc-health (max-width: 1023px) { .sc-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container sc-health (max-width: 1023px) { .sc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container sc-health (max-width: 639px) { .sc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sc-kpi { display: grid; gap: var(--space-0-5); align-content: start; min-width: 0; }
 .sc-kpi__value { font: var(--type-value); letter-spacing: var(--track-tight); font-variant-numeric: tabular-nums; }
@@ -127,3 +127,28 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
    cannot resize tiles usefully, so it hides there. */
 .sc-tile__corner::before { content: ""; position: absolute; inset: calc((var(--space-1) + var(--stroke-1)) * -1); }
 @container page (max-width: 639px) { .sc-tile__corner { display: none; } }
+/* The status strip: the Dashboard's first line (audit 1, D1, section 6.1). A 3 px rule and an 8 %
+   tint in the state's colour, the state's glyph, one sentence and where to go. */
+.sc-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: var(--space-12); padding: var(--space-3) var(--space-4); border-left: var(--stroke-3) solid var(--positive); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--positive) 8%, var(--bg)); }
+.sc-strip--caution { border-left-color: var(--caution); background: color-mix(in srgb, var(--caution) 8%, var(--bg)); }
+.sc-strip--failed { border-left-color: var(--negative); background: color-mix(in srgb, var(--negative) 8%, var(--bg)); }
+.sc-strip > .sc-ico { flex: none; color: var(--positive); }
+.sc-strip--caution > .sc-ico { color: var(--caution); } .sc-strip--failed > .sc-ico { color: var(--negative); }
+.sc-strip__text { flex: 1 1 320px; margin: 0; font: var(--type-body); }
+.sc-strip__text strong { font: var(--type-title); }
+/* A KPI's value takes its state's colour, with a 3 px rule beside it (audit 1, C1). */
+.sc-kpi--ok, .sc-kpi--caution, .sc-kpi--failed { padding-left: var(--space-3); border-left: var(--stroke-3) solid var(--line); }
+.sc-kpi--ok { border-left-color: var(--positive); }
+.sc-kpi--caution { border-left-color: var(--caution); } .sc-kpi--caution .sc-kpi__value { color: var(--caution); }
+.sc-kpi--failed { border-left-color: var(--negative); } .sc-kpi--failed .sc-kpi__value { color: var(--negative); }
+/* Phones: each buoy is a card, not a row of a table wider than the screen (audit 1, R1). */
+@container sc-health (max-width: 639px) {
+  .sc-health-table, .sc-health-table tbody, .sc-health-table tr, .sc-health-table th, .sc-health-table td { display: block; }
+  .sc-health-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sc-health-table tr { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .sc-health-table tbody th, .sc-health-table td { height: auto; padding: var(--space-0-5) 0; border: 0; white-space: normal; }
+  .sc-health-table td:last-child { min-width: 0; }
+  .sc-health-table td.n { text-align: left; }
+  .sc-health-table td[data-label] { display: grid; grid-template-columns: 7.5em 1fr; gap: var(--space-2); align-items: baseline; }
+  .sc-health-table td[data-label]::before { content: attr(data-label); color: var(--ink-muted); font: var(--type-small); }
+}

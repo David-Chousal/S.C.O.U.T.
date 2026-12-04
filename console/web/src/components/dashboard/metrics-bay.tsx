@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyRange } from "./empty-range";
 import { useState, type CSSProperties } from "react";
 import { Ago } from "@/components/ui/ago";
 import type { Buoy, Reading } from "@/lib/api/types";
@@ -18,7 +19,7 @@ import { MetricGroup, type GroupTile } from "./metric-group";
 import { useTileColumns } from "./tile-frame";
 import { seriesColor } from "./trace-bay";
 
-type BayBuoy = Pick<Buoy, "buoy_id" | "label" | "tx_count_reported">;
+type BayBuoy = Pick<Buoy, "buoy_id" | "label" | "tx_count_reported" | "clock_lost" | "reported_at" | "last_seen_at">;
 
 const HOUSING_GROUP = "Power and housing";
 const HOUSING_SEAL = "housing-seal";
@@ -161,7 +162,7 @@ export function MetricsBay(props: MetricsBayProps) {
   const missing = groups.flatMap((g) => g.metrics.filter((m) => m.rows.length === 0).map((m) => variableLabel(m.column)));
   const opened = shown.find((m) => m.column === open);
   if (props.buoys.length === 0) return <p className="sc-help">No buoys yet.</p>;
-  if (shown.length === 0) return <p className="sc-help">No readings in this time range.</p>;
+  if (shown.length === 0) return <EmptyRange what="readings" phrase={props.window.phrase} allHistory={props.window.allHistory} buoys={props.buoys} now={props.window.now} />;
   return (
     <div className="sc-metrics" ref={rootRef}>
       <div className="sc-metrics__key">
