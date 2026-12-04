@@ -1,5 +1,6 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useState } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
@@ -71,8 +72,7 @@ export function TeamBoard() {
     void run(() => api.setDisabled(member.id, true), `Removed ${member.email}; their sessions ended`);
   }
 
-  if (error) return <Banner tone="failed">{error}</Banner>;
-  if (!data) return <span className="sc-tag" aria-busy="true">Loading the team…</span>;
+  if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={4} label="Loading the team" />;
   const admins = data.members.filter((m) => m.role === "admin" && !m.disabled).length;
 
   return (
