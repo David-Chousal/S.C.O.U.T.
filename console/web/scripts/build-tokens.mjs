@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const SOURCE = resolve(here, "../design/tokens.json");
 const TARGET = resolve(here, "../src/styles/tokens.css");
 const THEMED_FAMILIES = ["color", "shadow"];
-const PLAIN_FAMILIES = ["spacing", "radius", "size", "zIndex"];
+const PLAIN_FAMILIES = ["typeScale", "track", "spacing", "stroke", "radius", "size", "motion", "zIndex"];
 
 function resolveValue(value) {
   const alias = /^\{(.+)\}$/.exec(value);

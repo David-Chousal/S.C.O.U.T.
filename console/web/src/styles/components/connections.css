@@ -4,7 +4,7 @@
 .sc-conn__main { grid-area: main; }
 .sc-conn__signal { grid-area: signal; min-width: 0; }
 /* Signal over its schedule line: "Auto · next in 56m". */
-.sc-conn__health { display: grid; justify-items: start; gap: 2px; }
+.sc-conn__health { display: grid; justify-items: start; gap: var(--space-0-5); }
 .sc-conn__datasets { grid-area: datasets; }
 .sc-conn__actions { grid-area: actions; justify-content: flex-end; }
 .sc-conn--head > :nth-child(1) { grid-area: mark; } .sc-conn--head > :nth-child(2) { grid-area: main; } .sc-conn--head > :nth-child(3) { grid-area: signal; } .sc-conn--head > :nth-child(4) { grid-area: datasets; } .sc-conn--head > :nth-child(5) { grid-area: actions; }
@@ -16,9 +16,9 @@
   .sc-conn__actions { justify-content: flex-start; }
   .sc-conn--head { display: none; }
 }
-.sc-oauth { min-height: 100%; display: grid; place-items: center; padding-block: var(--space-8); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sc-oauth { min-height: 100%; display: grid; place-items: center; padding-block: var(--space-8); padding-left: max(var(--space-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-4), env(safe-area-inset-right, 0px)); }
 .sc-oauth__card { width: min(480px, 100%); display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-6) var(--space-6); border-top: 2px solid var(--rail); background: var(--surface); box-shadow: var(--shadow-pop); }
-.sc-oauth__title { margin: 0; font: 700 22px/28px var(--font-sans); letter-spacing: -.02em; text-wrap: balance; }
+.sc-oauth__title { margin: 0; font: var(--type-display); letter-spacing: var(--track-tight); text-wrap: balance; }
 .sc-crm__row { grid-template-columns: 32px minmax(0, 1fr) var(--conn-signal, 216px) 176px; }
 .sc-crm__settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
 @container page (max-width: 775px) { .sc-crm__settings { grid-template-columns: 1fr; } }

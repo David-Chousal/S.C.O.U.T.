@@ -5,7 +5,7 @@
 .sc-bay__resize { position: absolute; right: -6px; bottom: -6px; width: 10px; height: 10px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); cursor: nwse-resize; }
 .sc-bay--dragging { z-index: var(--z-drag); background: var(--surface); box-shadow: var(--shadow-pop); transform: rotate(-.6deg); }
 .sc-drop { display: grid; place-items: center; min-height: 96px; border: 2px dashed var(--accent); background: var(--accent-soft); }
-.sc-lib { display: grid; gap: 2px; }
+.sc-lib { display: grid; gap: var(--space-0-5); }
 .sc-lib__item { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2); border-bottom: 1px solid var(--line); }
 .sc-lib__item svg.glyph { width: 40px; height: 28px; }
 .sc-layout-board { display: grid; gap: var(--space-6); }
@@ -27,29 +27,29 @@
 .sc-trace { position: relative; }
 .sc-trace svg { display: block; width: 100%; height: 220px; overflow: visible; }
 .sc-trace__grid line { stroke: var(--line); stroke-width: 1; }
-.sc-trace__axis text { fill: var(--ink-muted); font: 400 11px/1 var(--font-mono); }
+.sc-trace__axis text { fill: var(--ink-muted); font: var(--type-label); }
 .sc-trace__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.sc-trace__end { font: 500 11px/1 var(--font-sans); fill: var(--ink); }
+.sc-trace__end { font: var(--type-small-medium); fill: var(--ink); }
 .sc-trace__cross { stroke: var(--line-strong); stroke-width: 1; }
 .sc-trace__dot { stroke: var(--surface); stroke-width: 2; }
-.sc-trace__tip { position: absolute; top: 0; pointer-events: none; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); font: 400 12px/18px var(--font-sans); white-space: nowrap; }
+.sc-trace__tip { position: absolute; top: 0; pointer-events: none; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); font: var(--type-small); white-space: nowrap; }
 .sc-trace__tip b { font-weight: 500; }
-.sc-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font: 400 12px/16px var(--font-sans); color: var(--ink-muted); }
-.sc-legend i { display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; border-radius: 1px; }
-.sc-dash-readout { font: 700 32px/36px var(--font-sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.sc-dash-readout small { margin-left: 4px; font: 500 14px/1 var(--font-sans); color: var(--ink-muted); }
+.sc-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font: var(--type-small); color: var(--ink-muted); }
+.sc-legend i { display: inline-block; width: 12px; height: 2px; margin-right: var(--space-2); vertical-align: middle; border-radius: var(--radius-sm); }
+.sc-dash-readout { font: var(--type-value); letter-spacing: var(--track-tight); font-variant-numeric: tabular-nums; }
+.sc-dash-readout small { margin-left: var(--space-1); font: var(--type-body-medium); color: var(--ink-muted); }
 .sc-lib__item--pick { grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding-block: var(--space-3); }
 /* Name and a description that wraps in full, rather than the list rows' one-line mono ellipsis */
-.sc-lib__text { display: grid; gap: 2px; min-width: 0; }
-.sc-lib__text strong { font: 500 14px/20px var(--font-sans); }
-.sc-lib__desc { font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
-.sc-lib__state { margin-top: 2px; }
+.sc-lib__text { display: grid; gap: var(--space-0-5); min-width: 0; }
+.sc-lib__text strong { font: var(--type-body-medium); }
+.sc-lib__desc { font: var(--type-small); color: var(--ink-muted); }
+.sc-lib__state { margin-top: var(--space-0-5); }
 .sc-lib__choices { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-2); }
 .sc-lib__choices .sc-input { height: 28px; }
 /* The heat-stress bay (SCO-314): CRW alert chips, the now-table, reference lines and the charts. */
 .sc-heat { display: grid; gap: var(--space-4); }
 .sc-heat__pick { max-width: 240px; }
-.sc-alert-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--radius-sm); font: 500 12px/1 var(--font-sans); white-space: nowrap; }
+.sc-alert-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font: var(--type-small-medium); white-space: nowrap; }
 .sc-alert-chip--nostress { background: var(--alert-nostress); color: var(--on-alert-nostress); }
 .sc-alert-chip--watch { background: var(--alert-watch); color: var(--on-alert-watch); }
 .sc-alert-chip--warning { background: var(--alert-warning); color: var(--on-alert-warning); }
@@ -66,7 +66,7 @@
 .sc-heat-charts > p { grid-column: 1 / -1; margin: 0; }
 .sc-heat-charts svg { height: 200px; }
 .sc-heat-ref line { stroke-width: 1.5; stroke-dasharray: 4 3; }
-.sc-heat-ref text { font: 400 11px/1 var(--font-mono); fill: var(--ink-muted); }
+.sc-heat-ref text { font: var(--type-label); fill: var(--ink-muted); }
 .sc-heat-ref--annotation line { stroke: var(--annotation); }
 .sc-heat-ref--muted line { stroke: var(--line-strong); }
 @container page (max-width: 520px) { .sc-heat-legend li { grid-template-columns: 1fr; gap: var(--space-1); } }
@@ -80,30 +80,30 @@
 .sc-edit-card__grip { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: grab; touch-action: none; }
 .sc-edit-card__grip:hover { background: var(--surface-sunken); color: var(--ink); }
 .sc-edit-card__grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.sc-edit-card__name { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--font-sans); }
+.sc-edit-card__name { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-body-strong); }
 .sc-edit-card__body { min-width: 0; padding: var(--space-4); }
 .sc-edit-card:not(.sc-edit-card--sketch) .sc-edit-card__body { pointer-events: none; user-select: none; }
 /* Touch keeps native scrolling over sketches and library entries; touch drags use the grip. */
 .sc-edit-card--sketch { cursor: grab; touch-action: pan-y; user-select: none; }
 .sc-edit-card--sketch .sc-edit-card__body { padding: var(--space-2) var(--space-4); }
 .sc-edit-card--sketch:hover { border-color: var(--accent); }
-.sc-bay-slot.is-picked .sc-edit-card { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.sc-bay-slot.is-picked .sc-edit-card { border-color: var(--accent); box-shadow: 0 0 0 var(--stroke-2) var(--accent); }
 .sc-bay-slot.is-picked .sc-edit-card__grip { background: var(--accent); color: var(--on-accent); }
 .is-dragging-over, .is-dragging-over * { cursor: grabbing !important; }
 
 /* Resize: the card's right edge is a handle. Drag it (the width snaps to what the bay allows) or
  * focus it and use the arrow keys. A readout names the width while dragging. */
 .sc-edit-card__resize { position: absolute; top: 0; right: -9px; bottom: 0; z-index: 1; display: grid; place-items: center; width: 16px; cursor: ew-resize; touch-action: none; outline: none; }
-.sc-edit-card__resize::after { content: ""; width: 4px; height: min(40px, 50%); border-radius: 2px; background: var(--line-strong); transition: background-color 120ms ease-out, height 120ms ease-out; }
+.sc-edit-card__resize::after { content: ""; width: 4px; height: min(40px, 50%); border-radius: var(--radius-sm); background: var(--line-strong); transition: background-color var(--dur-1) var(--ease-out), height var(--dur-1) var(--ease-out); }
 .sc-edit-card__resize:hover::after, .sc-edit-card__resize:focus-visible::after, .is-resizing .sc-edit-card__resize::after { height: min(64px, 70%); background: var(--accent); }
-.sc-edit-card__resize:focus-visible::after { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+.sc-edit-card__resize:focus-visible::after { box-shadow: var(--ring); }
 .sc-edit-card__resize-y { position: absolute; left: 0; right: 0; bottom: -9px; z-index: 1; display: grid; place-items: center; height: 16px; cursor: ns-resize; touch-action: none; outline: none; }
-.sc-edit-card__resize-y::after { content: ""; width: min(40px, 50%); height: 4px; border-radius: 2px; background: var(--line-strong); transition: background-color 120ms ease-out, width 120ms ease-out; }
+.sc-edit-card__resize-y::after { content: ""; width: min(40px, 50%); height: 4px; border-radius: var(--radius-sm); background: var(--line-strong); transition: background-color var(--dur-1) var(--ease-out), width var(--dur-1) var(--ease-out); }
 .sc-edit-card__resize-y:hover::after, .sc-edit-card__resize-y:focus-visible::after, .is-resizing .sc-edit-card__resize-y::after { width: min(64px, 70%); background: var(--accent); }
-.sc-edit-card__resize-y:focus-visible::after { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+.sc-edit-card__resize-y:focus-visible::after { box-shadow: var(--ring); }
 .sc-edit-card__resize-y .sc-edit-card__width { top: auto; right: auto; bottom: 14px; transform: none; }
 .sc-bay-slot.is-resizing .sc-edit-card { border-color: var(--accent); }
-.sc-edit-card__width { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); padding: 4px 8px; border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent); font: 500 12px/16px var(--font-sans); white-space: nowrap; pointer-events: none; }
+.sc-edit-card__width { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent); font: var(--type-small-medium); white-space: nowrap; pointer-events: none; }
 body:has(.is-resizing), body:has(.is-resizing) * { user-select: none; }
 body:has(.is-resizing-width) * { cursor: ew-resize !important; }
 body:has(.is-resizing-height) * { cursor: ns-resize !important; }
@@ -112,13 +112,13 @@ body:has(.is-resizing-height) * { cursor: ns-resize !important; }
 .sc-grid12--sketch { --sketch-row: 26px; gap: var(--space-4) var(--space-4); }
 .sc-sketch { display: flex; align-items: center; gap: var(--space-4); min-width: 0; overflow: hidden; }
 .sc-sketch__glyph { flex: none; width: 56px; height: 28px; fill: none; stroke: var(--ink-muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.sc-sketch__desc { min-width: 0; font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+.sc-sketch__desc { min-width: 0; font: var(--type-small); color: var(--ink-muted); }
 
 /* Where a dragged bay will land, and the card following the pointer */
-.sc-drop-slot { display: grid; place-items: center; min-height: 72px; border: 2px dashed var(--accent); border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent); font: 500 13px/18px var(--font-sans); }
-.sc-drag-ghost { position: fixed; z-index: var(--z-drag); display: grid; gap: 2px; min-width: 180px; max-width: 280px; padding: var(--space-2) var(--space-3); transform: translate(12px, 12px) rotate(-1.5deg);
+.sc-drop-slot { display: grid; place-items: center; min-height: 72px; border: 2px dashed var(--accent); border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent); font: var(--type-small-medium); }
+.sc-drag-ghost { position: fixed; z-index: var(--z-drag); display: grid; gap: var(--space-0-5); min-width: 180px; max-width: 280px; padding: var(--space-2) var(--space-3); transform: translate(12px, 12px) rotate(-1.5deg);
   border: 1px solid var(--accent); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); pointer-events: none; }
-.sc-drag-ghost strong { font: 600 13px/18px var(--font-sans); }
-.sc-drag-ghost span { font: 400 12px/16px var(--font-sans); color: var(--ink-muted); }
+.sc-drag-ghost strong { font: var(--type-small-medium); }
+.sc-drag-ghost span { font: var(--type-small); color: var(--ink-muted); }
 .sc-lib__item--drag .sc-lib__text { cursor: grab; touch-action: pan-y; user-select: none; }
 .sc-lib__item--drag:hover { background: var(--surface-sunken); }
