@@ -67,6 +67,8 @@ Technical design and component specification.
 | [Shore Station (ESP32-S3)](engineering/shore-station.md) | Feather ESP32-S3 + RFM95W wing — LoRa RX, WiFi push, downlink/OTA; [first-boot checklist](engineering/first-boot-checklist.md) |
 | [Live Dashboard (GitHub Pages)](engineering/live-dashboard.md) | How the shore Pi republishes a self-contained static telemetry dashboard to GitHub Pages — no server |
 | [Console Review: Multiple Buoys and Stations, Database and Storage](engineering/console-multi-station-and-storage-review.md) | Answers Navid's 2026-10-30 questions from the code: buoy and station linking, deduplication, D1 storage against the free plan, and the gaps found |
+| [Console Design Audit](engineering/console-design-audit-2026-12-03.md) | First pass over the live console (2026-12-03): the ten highest-impact changes, page-by-page findings with severity and effort, redesigns for the Dashboard, a buoy page and an Activity page, and a backlog with Linear titles |
+| [Console Design Audit, Second Pass](engineering/console-design-audit-pass-2-2026-12-03.md) | Token-, pixel- and state-level findings (P2-01 to P2-63), colour-blind simulation of the status and series colours, corrections to the first pass, and the design contract every console screen is held to |
 | [Design System](engineering/design-system.md) | "Tideline" — brand foundations, voice, and every token for the site and dashboard, with computed contrast |
 | [Design System — Components](engineering/design-system-components.md) | Every component's anatomy, variants, states and accessibility notes; page templates |
 | [Design System — Data Visualization](engineering/design-system-data-viz.md) | Honest telemetry charts: colour scales, units, gaps, freshness, the three-slot packet |

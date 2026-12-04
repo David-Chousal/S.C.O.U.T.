@@ -437,3 +437,22 @@ depends on them.
 | `react-pdf-renderer` | react-pdf. *`@react-pdf/renderer` documentation*. [link](https://react-pdf.org), read 2026-11-18 | 🔓 | — | The library behind Download PDF (MIT), loaded only on click; [Console report builder plan](../../engineering/console-report-builder-plan.md) |
 | `npm-compare-pdf-libraries` | npm-compare. *@react-pdf/renderer vs jspdf vs pdf-lib vs pdfkit vs pdfmake*. [link](https://npm-compare.com/@react-pdf/renderer,jspdf,pdf-lib,pdfkit,pdfmake,react-pdf), read 2026-11-18 | 🔓 | — | Comparison behind choosing react-pdf over jsPDF and pdf-lib; [Console report builder plan](../../engineering/console-report-builder-plan.md) |
 | `pkgpulse-react-pdf-2026` | PkgPulse. *react-pdf vs @react-pdf/renderer vs jsPDF in 2026*. [link](https://www.pkgpulse.com/guides/react-pdf-vs-react-pdf-renderer-vs-jspdf-pdf-in-react-2026), read 2026-11-18 | 🔓 | — | Bundle size and text fidelity of the PDF options; [Console report builder plan](../../engineering/console-report-builder-plan.md) |
+
+## Console design audit (2026-12-03)
+
+Used by the two console design audits ([first pass](../../engineering/console-design-audit-2026-12-03.md),
+[second pass](../../engineering/console-design-audit-pass-2-2026-12-03.md)). `wcag-22` and
+`machado-2009` above were also used: the second pass reruns the CVD simulation on the console's
+status and series tokens.
+
+| Key | Work | Access | Local | Relevance / used in |
+|---|---|---|---|---|
+| `nngroup-empty-states` | Nielsen Norman Group. *Designing Empty States in Complex Applications: 3 Guidelines*. [link](https://www.nngroup.com/articles/empty-state-interface-design/), read 2026-12-03 | 🔓 | — | Empty states should show status and a path forward; basis for the "last reading · show 30 d" empty states |
+| `w3c-understanding-2-5-8` | W3C. *Understanding SC 2.5.8 Target Size (Minimum)*. [link](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum), read 2026-12-03 | 🔓 | — | 24 × 24 px minimum targets; tile resize corners and grips |
+| `govuk-frontend-4-6-0` | GOV.UK Frontend v4.6.0 release notes (disabled controls). [link](https://github.com/alphagov/govuk-frontend/releases/tag/v4.6.0), read 2026-12-03 | 🔓 | — | Avoid disabled controls; guest view-only recommendations |
+| `cms-design-button` | CMS Design System. *Button*. [link](https://design.cms.gov/components/button), read 2026-12-03 | 🔓 | — | Disabled buttons are unreachable by assistive tech |
+| `spectrum-table` | Adobe Spectrum. *Table*. [link](https://spectrum.adobe.com/page/table), read 2026-12-03 | 🔓 | — | Right-aligned numeric columns with tabular figures |
+| `primer-data-table` | GitHub Primer. *Data table guidelines*. [link](https://primer-docs-preview.github.com/product/components/data-table/guidelines), read 2026-12-03 | 🔓 | — | Same, numeric alignment and tabular numerals |
+| `eui-table-layout` | Elastic EUI. *Table layout guidelines*. [link](https://eui.elastic.co/docs/components/tables/layout-guidelines/), read 2026-12-03 | 🔓 | — | Same |
+| `linear-command-menu` | Linear changelog. *New command menu* (2019-12-18). [link](https://linear.app/changelog/2019-12-18-new-command-menu), read 2026-12-03 | 🔓 | — | ⌘K command palette and keyboard-first navigation |
+| `android-adaptive-navigation` | Android Developers. *Build adaptive navigation*. [link](https://developer.android.com/develop/adaptive-apps/guides/build-adaptive-navigation), read 2026-12-03 | 🔓 | — | Bottom bar, rail and drawer by window size class; phone and tablet navigation |
