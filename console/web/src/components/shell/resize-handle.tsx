@@ -14,13 +14,16 @@ interface ResizeHandleProps {
    * transition while a pointer is moving it. */
   onDragging?: (dragging: boolean) => void;
   className?: string;
+  /** False keeps it out of the tab order: the menu has its own collapse key, and its width is a
+   * rare change that should not cost every keyboard user a stop (audit 2, P2-35). */
+  focusable?: boolean;
 }
 
 const STEP = 16;
 
 /** A vertical splitter: drag it, or focus it and use the arrow keys (Home and End jump to the
  * limits). It reports widths; the caller decides what they mean. */
-export function ResizeHandle({ label, value, min, max, grows, onResize, onDragging, className }: ResizeHandleProps) {
+export function ResizeHandle({ label, value, min, max, grows, onResize, onDragging, className, focusable = true }: ResizeHandleProps) {
   const start = useRef<{ x: number; value: number } | null>(null);
   const sign = grows === "right" ? 1 : -1;
 
@@ -58,7 +61,7 @@ export function ResizeHandle({ label, value, min, max, grows, onResize, onDraggi
 
   return (
     <div role="separator" aria-orientation="vertical" aria-label={label} aria-valuenow={Math.round(value)}
-      aria-valuemin={min} aria-valuemax={max} tabIndex={0} className={`sc-resize${className ? ` ${className}` : ""}`}
+      aria-valuemin={min} aria-valuemax={max} tabIndex={focusable ? 0 : -1} className={`sc-resize${className ? ` ${className}` : ""}`}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
       onKeyDown={onKeyDown} />
   );

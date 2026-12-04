@@ -26,7 +26,7 @@
 .sc-drill-row > i { width: 8px; height: 8px; border-radius: var(--radius-sm); }
 .sc-drill-row > .sc-ico { color: var(--ink-muted); }
 .sc-drill-row:hover > span { color: var(--accent); }
-@media (max-width: 767px) { .sc-drawer--fixed { width: 100%; border-left: 0; } }
+@media (max-width: 639px) { .sc-drawer--fixed { width: 100%; border-left: 0; } }
 .sc-drawer .sc-table th { background: var(--surface); }
 .sc-drawer .sc-table tbody tr:hover td { background: var(--surface-sunken); }
 .sc-drill-row--static { grid-template-columns: 8px minmax(0, 1fr); cursor: default; }

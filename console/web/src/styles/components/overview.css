@@ -3,8 +3,8 @@
 /* KPI row: the fleet's headline numbers, one rail-free tile each, wrapping on narrow screens */
 .sc-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); }
 /* Six tiles fold evenly: 6 × 1, then 3 × 2, then 2 × 3, never a lone tile on its own row */
-@container sc-health (max-width: 860px) { .sc-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container sc-health (max-width: 420px) { .sc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container sc-health (max-width: 1023px) { .sc-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container sc-health (max-width: 639px) { .sc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sc-kpi { display: grid; gap: var(--space-0-5); align-content: start; min-width: 0; }
 .sc-kpi__value { font: var(--type-value); letter-spacing: var(--track-tight); font-variant-numeric: tabular-nums; }
 .sc-kpi .sc-help { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }

@@ -25,13 +25,15 @@ interface ActionMenuProps {
   disabled?: boolean;
   /** The trigger's icon: ⋯ by default. */
   icon?: IconName;
+  /** "bar": an icon over its label, for the phone bottom bar's More. */
+  trigger?: "key" | "bar";
 }
 
 function menuItems(menu: HTMLElement | null): HTMLElement[] {
   return menu ? [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')] : [];
 }
 
-export function ActionMenu({ label, items, disabled = false, icon = "more" }: ActionMenuProps) {
+export function ActionMenu({ label, items, disabled = false, icon = "more", trigger = "key" }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -69,15 +71,16 @@ export function ActionMenu({ label, items, disabled = false, icon = "more" }: Ac
       <button
         ref={triggerRef}
         type="button"
-        className="sc-key sc-key--sm sc-key--icon"
-        aria-label={label}
+        className={trigger === "bar" ? "sc-bottomnav__more" : "sc-key sc-key--sm sc-key--icon"}
+        aria-label={trigger === "bar" ? undefined : label}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         disabled={disabled || items.length === 0}
         onClick={() => setOpen((isOpen) => !isOpen)}
       >
-        <Icon name={icon} />
+        <Icon name={icon} size={trigger === "bar" ? 20 : 16} />
+        {trigger === "bar" && "More"}
       </button>
       {open && createPortal(
         <div ref={menuRef} id={menuId} role="menu" aria-label={label} className="sc-menu sc-popover" onKeyDown={onMenuKeyDown}>

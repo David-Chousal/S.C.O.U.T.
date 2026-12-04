@@ -22,7 +22,7 @@
   max-height: calc(100dvh - var(--bar-h, 0px) - 2 * var(--space-4)); }
 .sc-lib-rail > .sc-lib { align-content: start; overflow-y: auto; overscroll-behavior: contain; padding-right: var(--space-1); scrollbar-gutter: stable; }
 .sc-bay-slot { position: relative; min-width: 0; }
-@container page (max-width: 775px) { .sc-layout--editing { grid-template-columns: 1fr; } .sc-lib-rail { position: static; max-height: none; } .sc-lib-rail > .sc-lib { overflow: visible; } }
+@container page (max-width: 639px) { .sc-layout--editing { grid-template-columns: 1fr; } .sc-lib-rail { position: static; max-height: none; } .sc-lib-rail > .sc-lib { overflow: visible; } }
 /* Dashboard bays: the trend chart and its hover readout. */
 .sc-trace { position: relative; }
 .sc-trace svg { display: block; width: 100%; height: 220px; overflow: visible; }
@@ -69,7 +69,7 @@
 .sc-heat-ref text { font: var(--type-label); fill: var(--ink-muted); }
 .sc-heat-ref--annotation line { stroke: var(--annotation); }
 .sc-heat-ref--muted line { stroke: var(--line-strong); }
-@container page (max-width: 520px) { .sc-heat-legend li { grid-template-columns: 1fr; gap: var(--space-1); } }
+@container page (max-width: 639px) { .sc-heat-legend li { grid-template-columns: 1fr; gap: var(--space-1); } }
 
 /* Customize: each bay is one card (grip, name, width as fractions, remove) over its sketch or its
  * real content. Dragging lifts the bay out, a ghost follows the pointer, and a placeholder opens

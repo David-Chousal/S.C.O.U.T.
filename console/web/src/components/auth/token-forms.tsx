@@ -47,7 +47,7 @@ export function InviteForm() {
     event.preventDefault();
     try {
       await api.acceptInvite(token, name.trim(), password);
-      router.replace("/fleet/");
+      router.replace("/dashboard/");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The account was not created.");
     }
@@ -95,7 +95,7 @@ export function ResetForm() {
     event.preventDefault();
     try {
       await api.resetPassword(token, password);
-      router.replace("/fleet/");
+      router.replace("/dashboard/");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The password was not changed.");
     }

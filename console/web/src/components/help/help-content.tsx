@@ -146,15 +146,16 @@ export const ROLES: readonly { role: string; can: string }[] = [
 ];
 
 export const SHORTCUTS: readonly { keys: readonly string[]; action: string; together?: boolean }[] = [
-  { keys: ["G", "H"], action: "Dashboard" },
+  { keys: ["G", "D"], action: "Dashboard" },
   { keys: ["G", "F"], action: "Fleet" },
-  { keys: ["G", "R"], action: "Readings" },
-  { keys: ["G", "E"], action: "Reports" },
   { keys: ["G", "S"], action: "Stations" },
+  { keys: ["G", "R"], action: "Readings" },
+  { keys: ["G", "A"], action: "Activity" },
+  { keys: ["G", "E"], action: "Reports" },
   { keys: ["G", "T"], action: "Team" },
-  { keys: ["G", "P"], action: "Settings" },
-  { keys: ["G", "D"], action: "Developer" },
-  { keys: ["G", "Y"], action: "Help" },
+  { keys: ["G", ","], action: "Settings" },
+  { keys: ["G", "V"], action: "Developer" },
+  { keys: ["?"], action: "Every shortcut" },
   { keys: ["A"], action: "Ask Fred" },
   { keys: ["E"], action: "Customize (on Dashboard)" },
   { keys: ["⌘", "S"], action: "Save (on Dashboard)", together: true },

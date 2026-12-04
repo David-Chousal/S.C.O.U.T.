@@ -1,15 +1,13 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { AuditTable } from "@/components/audit/audit-table";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { can, useSession } from "@/lib/session";
 import { DeveloperBoard } from "./developer-board";
 import { StoragePanel } from "./storage-panel";
 
 const ALL_TABS = [
   { id: "tokens", label: "API tokens" },
-  { id: "audit", label: "Audit log" },
   { id: "storage", label: "Storage" },
 ] as const;
 type TabId = (typeof ALL_TABS)[number]["id"];
@@ -21,17 +19,18 @@ function tabOf(tabs: readonly Tab[], wanted: string | null): TabId {
 
 const PANELS: Record<TabId, () => ReactNode> = {
   tokens: () => <DeveloperBoard />,
-  audit: () => <AuditTable />,
   storage: () => <StoragePanel />,
 };
 
-/** The Developer page: API tokens, the audit log and, for admins, storage (R2 use, backups and
- * Fred's use today) as tabs. "?tab=audit" opens the log, so the old /audit/ address and links can
- * land on it, and keeps following the address when it changes. Tabs follow the WAI-ARIA pattern. */
+/** The Developer page: API tokens and, for admins, storage (R2 use, backups and Fred's use today)
+ * as tabs. The audit log moved to Activity; "?tab=audit" links are sent there. Tabs follow the
+ * WAI-ARIA pattern. */
 export function DeveloperTabs() {
   const { user } = useSession();
+  const router = useRouter();
   const TABS = ALL_TABS.filter((tab) => tab.id !== "storage" || can(user.role, "storage.read"));
   const tabParam = useSearchParams()?.get("tab") ?? null;
+  useEffect(() => { if (tabParam === "audit") router.replace("/activity/"); }, [tabParam, router]);
   const [active, setActive] = useState<TabId>(() => tabOf(TABS, tabParam));
   const [seenParam, setSeenParam] = useState(tabParam);
   if (tabParam !== seenParam) {

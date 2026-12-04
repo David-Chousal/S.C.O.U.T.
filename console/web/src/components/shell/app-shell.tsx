@@ -57,14 +57,14 @@ export function AppShell({ title, actions, children }: AppShellProps) {
   const [fredMounted, setFredMounted] = useState(false);
   // The open page's "View only: …" note, shown in the top bar (lib/view-only-note.tsx).
   const [viewOnlyNote, setViewOnlyNote] = useState<string | null>(null);
-  const { shellRef, layout, fred, fredMax, dragging, setDragging, resizeSide, toggleSide, resizeFred } = useShellLayout(fredOpen);
+  const { shellRef, layout, collapsed, fred, fredMax, dragging, setDragging, resizeSide, toggleSide, resizeFred } = useShellLayout(fredOpen);
   const toggleFred = useCallback(() => {
     setFredMounted(true);
     setFredOpen((open) => !open);
   }, []);
   const closeFred = useCallback(() => {
     setFredOpen(false);
-    document.querySelector<HTMLButtonElement>(".sc-ask")?.focus();
+    document.querySelector<HTMLButtonElement>(".sc-nav__fred")?.focus();
   }, []);
 
   const update = useCallback((change: Partial<Preferences>) => {
@@ -101,8 +101,8 @@ export function AppShell({ title, actions, children }: AppShellProps) {
     // The frame stays up while the session loads, so the page never flashes blank.
     return (
       <div className="sc-shell" ref={shellRef}>
-        <TopBar railMenu={layout.sideCollapsed} />
-        <Sidebar shortcuts={preferences.shortcuts} collapsed={layout.sideCollapsed} width={layout.sideWidth} />
+        <TopBar railMenu={collapsed} />
+        <Sidebar shortcuts={preferences.shortcuts} collapsed={collapsed} width={layout.sideWidth} />
         <div className="sc-shell__page">
           <main className="sc-main" aria-busy={load.kind === "loading"}>
             <PageHead title={title} />
@@ -120,11 +120,12 @@ export function AppShell({ title, actions, children }: AppShellProps) {
       <Toaster>
         <div ref={shellRef}
           className={`sc-shell${fredOpen ? " sc-shell--fred" : ""}${dragging ? " sc-shell--resizing" : ""}`}>
-          <TopBar user={load.session.user} fredOpen={fredOpen} onToggleFred={toggleFred} railMenu={layout.sideCollapsed} note={viewOnlyNote} />
-          <Sidebar shortcuts={preferences.shortcuts} collapsed={layout.sideCollapsed} width={layout.sideWidth}
-            onResize={resizeSide} onDragging={setDragging} onToggle={toggleSide} />
+          <a className="sc-skip" href="#main">Skip to content</a>
+          <TopBar user={load.session.user} fredOpen={fredOpen} onToggleFred={toggleFred} railMenu={collapsed} note={viewOnlyNote} />
+          <Sidebar shortcuts={preferences.shortcuts} collapsed={collapsed} width={layout.sideWidth}
+            onResize={resizeSide} onDragging={setDragging} onToggle={toggleSide} fredOpen={fredOpen} onToggleFred={toggleFred} />
           <div className="sc-shell__page">
-            <main className="sc-main">
+            <main className="sc-main" id="main" tabIndex={-1}>
               <PageHead title={title} actions={actions} />
               <ViewOnlyNoteContext value={setViewOnlyNote}>{children}</ViewOnlyNoteContext>
             </main>

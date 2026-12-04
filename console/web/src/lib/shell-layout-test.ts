@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { clampFred, DEFAULT_LAYOUT, dragSide, FRED, PAGE_MIN, parseLayout, SIDE, sideOf } from "./shell-layout";
+import { clampFred, DEFAULT_LAYOUT, dragSide, FRED, isCollapsed, PAGE_MIN, parseLayout, SIDE, sideOf } from "./shell-layout";
 
 describe("dragSide", () => {
   test("never wider than today's menu, and stops at the narrowest labelled width", () => {
@@ -31,6 +31,13 @@ describe("parseLayout", () => {
     expect(parseLayout(null)).toEqual(DEFAULT_LAYOUT);
     expect(parseLayout("{bad")).toEqual(DEFAULT_LAYOUT);
     expect(parseLayout(JSON.stringify({ sideWidth: 9999, fredWidth: "x", sideCollapsed: true })))
-      .toEqual({ sideWidth: SIDE.max, sideCollapsed: true, fredWidth: FRED.start });
+      .toEqual({ sideWidth: SIDE.max, sideCollapsed: true, sideOpenNarrow: false, fredWidth: FRED.start });
+  });
+
+  test("under 1024 px the menu is an icon rail unless opened there", () => {
+    expect(isCollapsed({ ...DEFAULT_LAYOUT }, 900)).toBe(true);
+    expect(isCollapsed({ ...DEFAULT_LAYOUT, sideOpenNarrow: true }, 900)).toBe(false);
+    expect(isCollapsed({ ...DEFAULT_LAYOUT }, 1280)).toBe(false);
+    expect(isCollapsed({ ...DEFAULT_LAYOUT, sideCollapsed: true }, 1280)).toBe(true);
   });
 });

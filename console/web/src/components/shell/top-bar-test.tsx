@@ -24,11 +24,11 @@ function renderBar(update = vi.fn()) {
 afterEach(() => vi.restoreAllMocks());
 
 describe("TopBar", () => {
-  test("holds the mark, the account and Ask Fred, but no page title", () => {
+  test("holds the mark and the account, but no page title; Fred opens from the menu", () => {
     renderBar();
     expect(screen.getByRole("link", { name: /S\.C\.O\.U\.T\. Console/ }).getAttribute("href")).toMatch(/^\/dashboard\/?$/);
     expect(screen.getByRole("button", { name: "Account: David Chousal" })).toBeDefined();
-    expect(screen.getByRole("button", { name: /Ask Fred/ })).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Ask Fred/ })).toBeNull();
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
   });
 
@@ -56,23 +56,7 @@ describe("TopBar", () => {
   });
 });
 
-describe("Ask Fred", () => {
-  test("asks the shell to open Fred and says whether it is open", async () => {
-    const onToggleFred = vi.fn();
-    const { rerender } = render(<TopBar user={user} onToggleFred={onToggleFred} />);
-    const ask = screen.getByRole("button", { name: /Ask Fred/ });
-    expect(ask.getAttribute("aria-expanded")).toBe("false");
-    await userEvent.click(ask);
-    expect(onToggleFred).toHaveBeenCalledTimes(1);
-    rerender(<TopBar user={user} onToggleFred={onToggleFred} fredOpen />);
-    expect(screen.getByRole("button", { name: /Ask Fred/ }).getAttribute("aria-expanded")).toBe("true");
-  });
-
-  test("is disabled before the session loads", () => {
-    render(<TopBar />);
-    expect((screen.getByRole("button", { name: /Ask Fred/ }) as HTMLButtonElement).disabled).toBe(true);
-  });
-
+describe("TopBar notes and layout", () => {
   test("shows the page's view-only note as plain text in the bar", () => {
     const { container } = render(<TopBar user={user} onToggleFred={vi.fn()} note="View only: making API tokens needs the member role." />);
     const note = container.querySelector(".sc-top__note");
@@ -84,16 +68,6 @@ describe("Ask Fred", () => {
     const { container } = render(<TopBar user={user} onToggleFred={vi.fn()} railMenu />);
     expect(container.querySelector(".sc-top__end .sc-top__account")).not.toBeNull();
     expect(container.querySelector(".sc-top__brand .sc-top__account")).toBeNull();
-  });
-});
-
-describe("More pages (phones)", () => {
-  test("lists the pages the bottom bar has no room for", async () => {
-    renderBar();
-    await userEvent.click(screen.getByRole("button", { name: "More pages" }));
-    const items = screen.getAllByRole("menuitem");
-    expect(items.map((i) => i.textContent)).toEqual(["Stations", "Reports", "Developer", "Help"]);
-    expect(items[3].getAttribute("href")).toMatch(/^\/help\/?$/);
   });
 });
 

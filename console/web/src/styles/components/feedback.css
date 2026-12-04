@@ -31,7 +31,7 @@
 /* Notifications drop in from the top edge, centred, and slide back up when they leave. */
 /* Bottom right, out of the way of the page's own controls; bottom centre above the phone bar. */
 .sc-toasts { position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: var(--z-toast); display: grid; justify-items: end; gap: var(--space-2); width: min(360px, calc(100vw - 2 * var(--space-4))); pointer-events: none; }
-@media (max-width: 767px) { .sc-toasts { right: 50%; bottom: calc(var(--control-touch) + var(--space-4)); translate: 50% 0; justify-items: stretch; } }
+@media (max-width: 639px) { .sc-toasts { right: 50%; bottom: calc(var(--control-touch) + var(--space-4)); translate: 50% 0; justify-items: stretch; } }
 .sc-toasts > .sc-toast { pointer-events: auto; animation: sc-toast-in var(--dur-2) var(--ease-out); }
 .sc-toasts > .sc-toast--leaving { animation: sc-toast-out var(--dur-2) var(--ease-in) forwards; }
 @keyframes sc-toast-in { from { opacity: 0; transform: translateY(var(--space-3)); } }

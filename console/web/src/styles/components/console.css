@@ -19,7 +19,7 @@
 .sc-login__slots { width: 100%; max-width: 520px; }
 .sc-login__slots svg { display: block; width: 100%; height: 40px; }
 .sc-login__slots rect { fill: var(--bg); opacity: .35; } .sc-login__slots rect.on { opacity: 1; }
-@container page (max-width: 767px) { .sc-pair { gap: var(--space-4); } }
+@container page (max-width: 639px) { .sc-pair { gap: var(--space-4); } }
 .sc-pair .sc-account__value { font: var(--type-title); letter-spacing: 0; overflow-wrap: anywhere; }
 .sc-banner .sc-secret { margin-top: var(--space-2); }
 .sc-caption { caption-side: top; text-align: left; padding-bottom: var(--space-2); }
@@ -52,7 +52,7 @@
 .sc-readings-latest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); margin: 0; }
 .sc-readings-latest dd { margin: var(--space-1) 0 0; font: var(--type-value); letter-spacing: var(--track-tight); font-variant-numeric: tabular-nums; }
 .sc-readings-latest dd small { margin-left: var(--space-0-5); font-size: .6em; font-weight: 500; color: var(--ink-muted); letter-spacing: 0; }
-@container page (max-width: 767px) { .sc-readings-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
+@container page (max-width: 639px) { .sc-readings-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
 /* Developer: a token's scopes and dates under its name. */
 /* The New API token card (a dialog). */
 .sc-token-card { gap: var(--space-4); }
@@ -73,7 +73,7 @@ a.sc-key { text-decoration: none; }
 .sc-print__buoy { display: grid; gap: var(--space-4); break-inside: avoid-page; }
 .sc-print__buoy h2 { margin: 0; font: var(--type-print-18-700); }
 .sc-print__buoy h2 small { margin-left: var(--space-2); font: var(--type-print-13); color: var(--ink-muted); }
-@container page (max-width: 767px) { .sc-report-form { grid-template-columns: minmax(0, 1fr); } }
+@container page (max-width: 639px) { .sc-report-form { grid-template-columns: minmax(0, 1fr); } }
 @media print {
   :root { color-scheme: light; }
   body { background: var(--paper-bg); }

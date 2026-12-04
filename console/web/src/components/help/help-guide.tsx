@@ -208,7 +208,7 @@ export function HelpGuide() {
         </GuideSection>
 
         <GuideSection id="fred" eyebrow="Anyone" title="Ask Fred"
-          lead={<>Fred is the console&rsquo;s assistant. Open it with <b>Ask Fred</b> in the top bar on any page.</>}>
+          lead={<>Fred is the console&rsquo;s assistant. Open it with <b>Fred</b> in the menu (under Produce, or More on a phone) on any page.</>}>
           <p className="sc-guide__text">
             Ask about a page, the project or the live fleet: &ldquo;Which buoys missed a transmission today?&rdquo;, &ldquo;Why is buoy 2
             still Pending?&rdquo;, &ldquo;Why can&rsquo;t we send audio over LoRa?&rdquo; Fred looks things up with the same data the pages
@@ -231,7 +231,7 @@ export function HelpGuide() {
         <GuideSection id="api" eyebrow="Developer" title="Use the data in scripts and notebooks">
           <p className="sc-guide__text">
             Make a personal token on <b>Developer → API tokens</b> and send it as a header with every request to <code>/api/v1</code>. It acts
-            with your role, limited to the scopes you gave it. Every change anyone makes is listed on <b>Developer → Audit log</b>.
+            with your role, limited to the scopes you gave it. Every change anyone makes is listed on <b>Activity</b>.
           </p>
           <CopyCommand command="Authorization: Bearer sct_…" />
         </GuideSection>

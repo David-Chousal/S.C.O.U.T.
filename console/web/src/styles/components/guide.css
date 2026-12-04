@@ -3,7 +3,7 @@
 .sc-guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); min-width: 0; }
 .sc-guide__body { display: grid; gap: var(--space-12); min-width: 0; }
 .sc-guide__index { display: none; }
-@container page (min-width: 1032px) {
+@container page (min-width: 1024px) {
   .sc-guide { grid-template-columns: minmax(0, 1fr) 208px; column-gap: var(--space-8); }
   .sc-guide__intro { grid-column: 1 / -1; }
   .sc-guide__tasks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -91,7 +91,7 @@
 .sc-guide__shortcuts dd { margin: 0; font: var(--type-body); }
 .sc-guide kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 var(--space-1); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: inset 0 calc(var(--stroke-2) * -1) 0 var(--line); font: var(--type-label); color: var(--ink); }
 
-@container page (max-width: 767px) {
+@container page (max-width: 639px) {
   .sc-guide { gap: var(--space-10); }
   .sc-guide__tasks, .sc-guide__reference { grid-template-columns: 1fr; }
   .sc-guide__body { gap: var(--space-10); }

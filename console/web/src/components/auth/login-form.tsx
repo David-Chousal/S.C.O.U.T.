@@ -29,7 +29,7 @@ export function LoginForm() {
     setBusy(true);
     try {
       await api.signIn(email.trim(), password);
-      router.replace("/fleet/");
+      router.replace("/dashboard/");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Sign-in failed.");
       setBusy(false);

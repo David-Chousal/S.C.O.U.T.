@@ -1,4 +1,7 @@
+"use client";
+
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { usePreferences } from "@/lib/preferences-context";
 import { Icon } from "./icon";
 import type { IconName } from "./icon-paths";
 
@@ -20,12 +23,14 @@ export function Key({ variant = "default", size = "md", icon, shortcut, iconOnly
     iconOnly && "sc-key--icon",
     className,
   ].filter(Boolean).join(" ");
+  // A keycap only when shortcuts are on, so a key never shows a shortcut that does nothing (D13).
+  const { preferences } = usePreferences();
 
   return (
     <button type={type} className={classes} {...rest}>
       {icon && <Icon name={icon} />}
       {!iconOnly && children}
-      {shortcut && <kbd aria-hidden="true">{shortcut}</kbd>}
+      {shortcut && preferences.shortcuts && <kbd aria-hidden="true">{shortcut}</kbd>}
     </button>
   );
 }

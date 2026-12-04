@@ -63,7 +63,7 @@
   .sc-shell--fred .sc-fred-dock { transform: none; }
   .sc-fred { width: 100%; }
 }
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   /* Phones: the whole screen, over the top bar and the bottom menu. */
   .sc-fred-dock { top: 0; z-index: var(--z-dialog); width: 100vw; border-left: 0; box-shadow: none; }
   .sc-fred { padding: var(--space-3) var(--space-4) var(--space-4); }
