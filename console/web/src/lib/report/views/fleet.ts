@@ -32,7 +32,7 @@ export function heatStressView(block: BlockOfKind<"heatStress">, ctx: ViewContex
       rows: [[num(buoy.mmm.value_c, 2, " °C"), num(now?.sst, 2, " °C"), num(now?.hotspot, 2, " °C"), num(now?.dhw, 1, " °C-wk"), now?.alert ?? "—"]],
     };
     const chart = block.options.charts ? chartGeometry({
-      width: ctx.contentWidth, height: 140, from: Date.parse(range.from), to: Date.parse(range.to), digits: 1, floor: 0,
+      width: ctx.contentWidth, height: 140, from: Date.parse(range.from), to: Date.parse(range.to), floor: 0,
       series: [{ label: `${heading} DHW`, color: seriesHex(index), points: days.map((d) => ({ t: NOON(d.day), v: d.dhw })) }],
       references: [{ value: 4, label: "Alert 1 at 4", color: ANNOTATION_HEX }],
     }) : null;

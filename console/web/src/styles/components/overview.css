@@ -105,6 +105,10 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 
 /* Metric detail: plots on one common scale, diel view, stats and QC tables */
 .sc-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* The silence after the last reading: a hatched band, labelled with the date data stopped (D3). */
+.sc-plot { position: relative; }
+.sc-plot__gap rect:first-of-type { fill: var(--surface-sunken); }
+.sc-plot__gap pattern line { stroke: var(--line); stroke-width: 1; }
 .sc-detail__section { display: grid; gap: var(--space-2); min-width: 0; }
 .sc-detail__chart { position: relative; }
 .sc-detail__ref line { stroke: var(--annotation); stroke-width: 1px; stroke-dasharray: 4 3; }

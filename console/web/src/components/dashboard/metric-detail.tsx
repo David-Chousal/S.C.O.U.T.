@@ -10,6 +10,7 @@ import { startFor, type TimeWindow } from "@/lib/dashboard/range";
 import type { QcTest } from "@/lib/dashboard/qc";
 import { completeness, daysTo, dielMeans } from "@/lib/dashboard/stats";
 import { VARIABLES, variableLabel } from "@/lib/variables";
+import { lastGap } from "@/lib/chart/axes";
 import { padded, Plot, timeTicks, type Scale } from "./plot";
 import { seriesColor } from "./trace-bay";
 
@@ -83,12 +84,12 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
   const profile = rows[0].analysis.profile;
   const domain = valueDomain(rows, profile.form);
   const unit = VARIABLES[column]?.unit ?? "";
-  const digits = Math.max(...rows.map((r) => r.analysis.digits));
   const [t0, now] = [window.from, window.now];
   const ticks = timeTicks(t0, now);
   return (
     <div className="sc-detail__chart">
-      <Plot height={240} xDomain={[t0, now]} yDomain={domain} xTicks={ticks} yDigits={digits} onHover={setHover}
+      <Plot height={240} xDomain={[t0, now]} yDomain={domain} xTicks={ticks} unit={unit} onHover={setHover}
+        gap={lastGap(rows.map(({ analysis }) => analysis.points), now)}
         ariaLabel={`${variableLabel(column)}, ${window.phrase}, every buoy on one scale`}>
         {(scale) => (
           <>
@@ -99,7 +100,7 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
               </g>
             ))}
             <Marks rows={rows} scale={scale} form={profile.form} domain={domain} />
-            {hover !== null && <line className="sc-trace__cross" x1={scale.x(hover)} x2={scale.x(hover)} y1={10} y2={scale.height - 24} />}
+            {hover !== null && <line className="sc-trace__cross" x1={scale.x(hover)} x2={scale.x(hover)} y1={scale.top} y2={scale.bottom} />}
           </>
         )}
       </Plot>
@@ -119,12 +120,11 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
 
 function DielChart({ rows, column, phrase }: { rows: BuoyAnalysis[]; column: string; phrase: string }) {
   const domain = valueDomain(rows, rows[0].analysis.profile.form);
-  const digits = Math.max(...rows.map((r) => r.analysis.digits));
   const hourOf = (t: number) => (t % DAY_MS) / HOUR_MS;
   const ticks = [0, 6, 12, 18, 24].map((h) => ({ value: h, label: `${String(h).padStart(2, "0")}:00` }));
   const clamp = (v: number) => Math.min(domain[1], Math.max(domain[0], v));
   return (
-    <Plot height={200} xDomain={[0, 24]} yDomain={domain} xTicks={ticks} yDigits={digits}
+    <Plot height={200} xDomain={[0, 24]} yDomain={domain} xTicks={ticks} unit={VARIABLES[column]?.unit}
       ariaLabel={`${variableLabel(column)} by hour of day (UTC), every reading of the ${phrase}`}>
       {({ x, y }) => rows.map(({ buoy, index, analysis }) => {
         const usable = analysis.points.filter((_, i) => analysis.qc.flags[i].code !== 4);
