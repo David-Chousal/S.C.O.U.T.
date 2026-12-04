@@ -88,3 +88,6 @@ a.sc-key { text-decoration: none; }
 .sc-buoy__facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-6); margin: 0; }
 .sc-buoy__fact { display: grid; gap: var(--space-1); align-content: start; }
 .sc-buoy__fact dd { margin: 0; font: var(--type-body); }
+/* How old the latest reading is, tinted as Fleet judges a buoy (audit 1, RD3). */
+.sc-age--late { color: var(--caution); }
+.sc-age--silent { color: var(--negative); }

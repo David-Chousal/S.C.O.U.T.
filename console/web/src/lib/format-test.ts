@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import estimates from "../../../worker/battery-life.json";
 import { freshness } from "@/components/stations/stations-board";
 import type { Estimates } from "./api/types";
-import { agoWords, lastHeard, lifeFor, months, packetLabel, plural, proseTime, utc } from "./format";
+import { agoWords, lastHeard, lifeFor, months, packetLabel, plural, proseTime, tableTime, utc } from "./format";
 import { can, needs } from "./session";
 
 const HOUR = 3600 * 1000;
@@ -82,5 +82,13 @@ describe("copy-guide formats", () => {
     expect(agoWords(T, T + 3 * 3600 * 1000)).toBe("3 hours ago");
     expect(agoWords(T, T + 60 * 1000)).toBe("1 minute ago");
     expect(agoWords(T, T + 20 * 1000)).toBe("just now");
+  });
+});
+
+describe("tableTime", () => {
+  test("day, short month and 24 h time, the year only when it is not this year", () => {
+    const now = Date.UTC(2026, 11, 4);
+    expect(tableTime(Date.UTC(2026, 10, 18, 21, 3), now)).toBe("18 Nov 21:03");
+    expect(tableTime(Date.UTC(2025, 10, 18, 21, 3), now)).toBe("18 Nov 2025 21:03");
   });
 });

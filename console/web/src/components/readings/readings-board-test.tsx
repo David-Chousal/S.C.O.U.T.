@@ -36,16 +36,29 @@ describe("ReadingsBoard", () => {
     expect(within(rows[2]).getByText("26.1")).toBeDefined();
   });
 
-  test("a value that was not measured reads as a dash, not a blank", async () => {
+  test("a value that was not measured says so, not a bare dash", async () => {
     renderBoard([reading(1, "26.1")]);
     const latest = await screen.findByRole("region", { name: "Latest reading" });
-    expect(within(latest).getAllByText("—").length).toBeGreaterThan(0);
+    expect(within(latest).getAllByText("Not measured").length).toBeGreaterThan(0);
+  });
+
+  test("the zone sits once in the header; cells read as day, month and time", async () => {
+    renderBoard([reading(1, "26.1")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getByRole("columnheader", { name: "Taken (UTC)" })).toBeDefined();
+    expect(screen.getByText("30 Oct 01:10")).toBeDefined();
+  });
+
+  test("with one buoy there is no buoy picker", async () => {
+    renderBoard([reading(1, "26.1")], [buoy(1, "Reef north")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.queryByRole("radiogroup", { name: "Buoy" })).toBeNull();
   });
 
   test("switching buoy loads that buoy's readings", async () => {
     const load = renderBoard([reading(1, "26.1")]);
     await screen.findByRole("region", { name: "Latest reading" });
-    await userEvent.click(screen.getByRole("button", { name: "Reef south" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Reef south" }));
     expect(load).toHaveBeenLastCalledWith(2, 50);
   });
 

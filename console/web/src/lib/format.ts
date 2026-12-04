@@ -86,3 +86,10 @@ export function agoWords(ms: number, now: number = Date.now()): string {
   }
   return "just now";
 }
+
+/** A time in a table cell, zone in the column header: "18 Nov 21:03" (the year when not this year). */
+export function tableTime(ms: number, now: number = Date.now()): string {
+  const d = new Date(ms);
+  const year = d.getUTCFullYear() === new Date(now).getUTCFullYear() ? "" : ` ${d.getUTCFullYear()}`;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+}

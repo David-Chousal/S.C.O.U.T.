@@ -6,7 +6,9 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { Ago } from "@/components/ui/ago";
 import { api } from "@/lib/api/client";
 import type { Fleet, Reading } from "@/lib/api/types";
-import { useWhen } from "@/lib/preferences-context";
+import { Segmented } from "@/components/ui/segmented";
+import { tableTime } from "@/lib/format";
+import { usePreferences, useWhen } from "@/lib/preferences-context";
 import { useApi } from "@/lib/use-api";
 
 const SHOWN = 50;
@@ -20,19 +22,24 @@ const COLUMNS = [
 ] as const;
 
 const value = (reading: Reading, key: string) => reading[key] || "—";
+const HOUR = 3600 * 1000;
+/** Late past two missed slots (9 h at 3 a day), silent past a day and a bit, as Fleet judges it (RD3). */
+const ageClass = (ms: number, now: number) => (now - ms > 26 * HOUR ? " sc-age--silent" : now - ms > 9 * HOUR ? " sc-age--late" : "");
 
 function Latest({ reading }: { reading: Reading }) {
+  const [now] = useState(() => Date.now());
+  const taken = Date.parse(reading.timestamp_utc);
   return (
     <section className="sc-bay" aria-label="Latest reading">
       <div className="sc-bay__head">
         <h2 className="sc-bay__title">Latest reading</h2>
-        <span className="sc-tag">Taken <Ago ms={Date.parse(reading.timestamp_utc)} /></span>
+        <span className={`sc-help${ageClass(taken, now)}`}>Taken <Ago ms={taken} /></span>
       </div>
       <dl className="sc-readings-latest">
         {COLUMNS.map((column) => (
           <div key={column.key}>
             <dt className="sc-tag">{column.label}</dt>
-            <dd>{value(reading, column.key)}<small>{reading[column.key] ? column.unit : ""}</small></dd>
+            <dd>{reading[column.key] ? <>{reading[column.key]}<small>{column.unit}</small></> : <span className="sc-help">Not measured</span>}</dd>
           </div>
         ))}
       </dl>
@@ -42,17 +49,18 @@ function Latest({ reading }: { reading: Reading }) {
 
 function ReadingsTable({ readings }: { readings: Reading[] }) {
   const when = useWhen();
+  const utcZone = usePreferences().preferences.time !== "local";
   return (
     <section className="sc-bay" aria-labelledby="readings-title">
       <div className="sc-bay__head">
         <h2 className="sc-bay__title" id="readings-title">Readings</h2>
-        <span className="sc-tag">Newest first · last {SHOWN}</span>
+        <span className="sc-help">Newest first · the last {SHOWN}</span>
       </div>
       <div className="sc-table-wrap">
         <table className="sc-table sc-table--read-across">
           <thead>
             <tr>
-              <th scope="col">Taken</th>
+              <th scope="col">{utcZone ? "Taken (UTC)" : "Taken"}</th>
               {COLUMNS.map((column) => <th key={column.key} scope="col" className="n">{column.label} ({column.unit})</th>)}
               <th scope="col">Flags</th>
             </tr>
@@ -60,7 +68,7 @@ function ReadingsTable({ readings }: { readings: Reading[] }) {
           <tbody>
             {readings.map((reading) => (
               <tr key={`${reading.record_seq}-${reading.timestamp_utc}`}>
-                <td className="sc-audit-table__when">{when(Date.parse(reading.timestamp_utc))}</td>
+                <td className="sc-audit-table__when">{utcZone ? tableTime(Date.parse(reading.timestamp_utc)) : when(Date.parse(reading.timestamp_utc))}</td>
                 {COLUMNS.map((column) => <td key={column.key} className="n">{value(reading, column.key)}</td>)}
                 <td><span className="sub">{reading.flags?.replaceAll("|", " · ") || "—"}</span></td>
               </tr>
@@ -115,12 +123,10 @@ export function ReadingsBoard() {
   }
   return (
     <>
-      <div className="sc-seg" role="group" aria-label="Buoy">
-        {fleet.data.buoys.map((buoy) => (
-          <button key={buoy.buoy_id} type="button" aria-pressed={buoy.buoy_id === buoyId}
-            onClick={() => pick(buoy.buoy_id)}>{buoy.label}</button>
-        ))}
-      </div>
+      {fleet.data.buoys.length > 1 && (
+        <Segmented label="Buoy" value={String(buoyId)} onChange={(id) => pick(Number(id))}
+          options={fleet.data.buoys.map((buoy) => ({ value: String(buoy.buoy_id), label: buoy.label }))} />
+      )}
       {readings === null && <DelayedSkeleton rows={8} label="Loading readings" />}
       {readings?.length === 0 && (
         <EmptyState status="No readings" title="No readings yet">
