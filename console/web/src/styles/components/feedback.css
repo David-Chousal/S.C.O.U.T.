@@ -34,3 +34,12 @@
 @keyframes sc-toast-in { from { opacity: 0; transform: translateY(calc(-100% - var(--space-3))); } }
 @keyframes sc-toast-out { to { opacity: 0; transform: translateY(calc(-100% - var(--space-3))); } }
 @media (prefers-reduced-motion: reduce) { .sc-toasts > .sc-toast, .sc-toasts > .sc-toast--leaving { animation-duration: 1ms; } }
+/* Load states (audit 2, P2-40, P2-41, P2-47). Data from a failed refresh stays on screen, dimmed;
+   the freshness note turns caution once a polled page has not refreshed for 90 s. */
+.sc-stale { opacity: .6; }
+.sc-freshness { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sc-freshness--late { color: var(--caution); }
+.sc-skeleton { display: grid; gap: var(--space-4); padding-block: var(--space-4); }
+.sc-skeleton__row { height: var(--space-3); }
+.sc-skeleton__row:nth-child(3n + 2) { width: 80%; }
+.sc-skeleton__row:nth-child(3n) { width: 60%; }

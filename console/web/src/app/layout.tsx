@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { THEME_BOOT_SCRIPT } from "@/lib/preferences";
 import "@/styles";
@@ -21,6 +21,14 @@ export const metadata: Metadata = {
   title: { default: "S.C.O.U.T. Console", template: "%s · S.C.O.U.T. Console" },
   description: "The S.C.O.U.T. team console: fleet settings, shore stations and the team.",
   robots: { index: false, follow: false },
+};
+
+// The phone's browser chrome follows the theme (audit 2, P2-16): the page ground, day and night.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09181f" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

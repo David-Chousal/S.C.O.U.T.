@@ -1,7 +1,7 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useState } from "react";
-import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
@@ -63,7 +63,7 @@ export function ReportsBoard() {
   // Only a first load that failed replaces the page; a later refresh that fails keeps the editor.
   if (!fleet.data || !list.data || !layouts.data) {
     const error = fleet.error || list.error || layouts.error;
-    return error ? <Banner tone="failed">{error}</Banner> : <span className="sc-tag" aria-busy="true">Loading…</span>;
+    return error ? <LoadFailure error={error} onRetry={() => window.location.reload()} /> : <DelayedSkeleton rows={6} label="Loading reports" />;
   }
   // Decided once, when everything has loaded: later reloads of the lists must not reopen the page.
   const opened = start ?? chooseStart({ search: window.location.search, draft: readDraft(user.id), layouts: layouts.data.layouts,

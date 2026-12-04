@@ -1,5 +1,6 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useCallback, useEffect, useState } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { Key } from "@/components/ui/key";
@@ -86,9 +87,9 @@ export function DashboardBoard() {
   const readingsBanner = readingsError && (
     <Banner tone="failed" action={<Key size="sm" onClick={retry} disabled={loading}>Try again</Key>}>{readingsError}</Banner>
   );
-  if (error) return <Banner tone="failed">{error}</Banner>;
+  if (error) return <LoadFailure error={error} onRetry={() => window.location.reload()} />;
   if (!data && readingsBanner) return readingsBanner;
-  if (!views || !data) return <span className="sc-tag" aria-busy="true">Loading the dashboard…</span>;
+  if (!views || !data) return <DelayedSkeleton rows={6} label="Loading the dashboard" />;
   const overview: SavedView = { id: DEFAULT_VIEW_ID, name: "Overview", shared: true, bays: systemDefault(data.buoys.map((b) => b.buoy_id)) };
   return (
     <>

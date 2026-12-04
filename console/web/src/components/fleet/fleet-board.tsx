@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Banner } from "@/components/feedback/banner";
+import { DelayedSkeleton, Freshness, LoadFailure } from "@/components/feedback/load-state";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
@@ -26,17 +26,22 @@ export function FleetBoard() {
   // New packets, and each buoy's status, update without a reload.
   usePoll(() => { settings.reload(); setNow(Date.now()); }, 30 * 1000);
 
-  if (settings.error) return <Banner tone="failed">{settings.error}</Banner>;
-  if (!settings.data) return <span className="sc-tag" aria-busy="true">Loading the fleet…</span>;
+  if (!settings.data) {
+    return settings.error ? <LoadFailure error={settings.error} onRetry={settings.reload} /> : <DelayedSkeleton rows={4} label="Loading the fleet" />;
+  }
+  // A failed poll keeps the last fleet on screen, dimmed, under a caution banner (P2-40).
+  const refreshNote = <Freshness updatedAt={settings.updatedAt} error={settings.error} onRetry={settings.reload} />;
   const canAdd = can(user.role, "buoys.add");
   const { buoys } = settings.data;
 
   return (
     <>
-      <section className="sc-bay" aria-labelledby="buoys-title">
+      {settings.error && refreshNote}
+      <section className={settings.error ? "sc-bay sc-stale" : "sc-bay"} aria-labelledby="buoys-title">
         <div className="sc-bay__head">
           <h2 className="sc-bay__title" id="buoys-title">Buoys</h2>
           <span className="sc-row">
+            {!settings.error && refreshNote}
             <span className="sc-tag">{buoys.length === 1 ? "1 buoy" : `${buoys.length} buoys`}</span>
             <Key size="sm" variant="primary" icon="plus" disabled={!canAdd} onClick={() => setAdding(true)}
               title={canAdd ? undefined : `Adding a buoy needs the ${needs("buoys.add")} role`}>Add buoy</Key>
