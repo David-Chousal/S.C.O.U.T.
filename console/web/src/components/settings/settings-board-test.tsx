@@ -47,80 +47,10 @@ let lastRerender = () => {};
 afterEach(() => vi.restoreAllMocks());
 
 describe("SettingsBoard", () => {
-  test("shows no firmware-defaults section: each setting explains itself on hover", async () => {
+  test("holds only you and this browser: buoy settings live on each buoy's page", async () => {
     renderBoard("member");
-    expect(await screen.findByLabelText("Reading interval")).toBeDefined();
-    expect(screen.queryByText("Firmware defaults")).toBeNull();
-  });
-
-  test("a member can rename a buoy; the save key wakes once the name changes", async () => {
-    const rename = vi.spyOn(api, "renameBuoy").mockResolvedValue({ ok: true });
-    renderBoard("member");
-    const input = await screen.findByLabelText("Name in the console");
-    const save = screen.getByRole("button", { name: "Save name" }) as HTMLButtonElement;
-    expect(save.disabled).toBe(true);
-    await userEvent.clear(input);
-    await userEvent.type(input, "Reef north");
-    await userEvent.click(save);
-    expect(rename).toHaveBeenCalledWith(1, "Reef north");
-  });
-
-  test("a member changes remote settings; only the changed ones are sent", async () => {
-    const send = vi.spyOn(api, "requestSettings").mockResolvedValue({ ok: true });
-    renderBoard("member");
-    const interval = await screen.findByLabelText("Reading interval");
-    await userEvent.click(interval);
-    await userEvent.click(screen.getByRole("option", { name: "15 min" }));
-    const humidity = screen.getByLabelText("Housing humidity alert");
-    await userEvent.clear(humidity);
-    await userEvent.type(humidity, "80");
-    await userEvent.click(screen.getByRole("button", { name: "Send 2 changes" }));
-    expect(send).toHaveBeenCalledWith(1, { sample_interval_min: 15, humidity_alert_pct: 80 });
-  });
-
-  test("a new transmit count asks first, showing battery life, and sends only on confirm", async () => {
-    const send = vi.spyOn(api, "requestSettings").mockResolvedValue({ ok: true });
-    renderBoard("member");
-    await userEvent.click(await screen.findByLabelText("Transmits a day"));
-    await userEvent.click(screen.getByRole("option", { name: "1" }));
-    await userEvent.click(screen.getByRole("button", { name: "Send 1 change" }));
-    expect(send).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Change SCOUT-01 to 1 a day?" })).toBeDefined();
-    expect(screen.getByText("After · 1 a day")).toBeDefined();
-    await userEvent.click(screen.getByRole("button", { name: "Change to 1 a day" }));
-    expect(send).toHaveBeenCalledWith(1, { tx_count: 1 });
-  });
-
-  test("the hydrophone clip offers Off, and the radio never appears as a control", async () => {
-    renderBoard("member");
-    const clip = await screen.findByLabelText("Hydrophone clip");
-    await userEvent.click(clip);
-    expect(screen.getAllByRole("option", { name: "Off" }).length).toBe(1);
-    expect(clip).toBeDefined();
-    expect(screen.queryByLabelText("Radio")).toBeNull();
-  });
-
-  test("a guest sees the buoy settings but cannot rename; the view-only note goes to the top bar", async () => {
-    vi.spyOn(api, "settings").mockResolvedValue(DATA);
-    const session: Session = { csrf: "t", user: { id: "u", email: "u@scout.test", name: "U", role: "guest", hasPassword: true, github: false, google: false, selfSignup: false } };
-    render(
-      <SessionContext value={session}>
-        <Toaster><SettingsBoard /></Toaster>
-      </SessionContext>,
-    );
-    await screen.findByLabelText("Name in the console");
-    expect(screen.getByRole("button", { name: "Save name" }).hasAttribute("data-locked")).toBe(true);
-    expect(screen.getByRole("button", { name: "No changes" }).hasAttribute("data-locked")).toBe(true);
-    expect(screen.queryByText(/View only/)).toBeNull();
-  });
-
-  test("each setting's description is a hover tooltip, still linked to its field for screen readers", async () => {
-    renderBoard("member");
-    const interval = await screen.findByLabelText("Reading interval");
-    const tip = document.getElementById(interval.getAttribute("aria-describedby") ?? "");
-    expect(tip?.classList.contains("sc-tip--hover")).toBe(true);
-    expect(tip?.textContent).toContain("Default 30 min");
-    expect(tip?.closest(".sc-tip-host")?.contains(interval)).toBe(true);
+    expect(screen.queryByRole("tab", { name: "Buoys" })).toBeNull();
+    expect((await screen.findByRole("tab", { name: "Account" })).getAttribute("aria-selected")).toBe("true");
   });
 
   test("the Account tab holds sign out, and ?tab=account opens it", async () => {
@@ -142,9 +72,9 @@ describe("SettingsBoard", () => {
   });
 
   test("a link to ?tab=account switches tabs even when Settings is already open", async () => {
-    window.history.replaceState(null, "", "/settings/");
+    window.history.replaceState(null, "", "/settings/?tab=browser");
     renderBoard("member");
-    expect((await screen.findByRole("tab", { name: "Buoys" })).getAttribute("aria-selected")).toBe("true");
+    expect((await screen.findByRole("tab", { name: "This browser" })).getAttribute("aria-selected")).toBe("true");
     window.history.replaceState(null, "", "/settings/?tab=account");
     lastRerender();
     expect(screen.getByRole("tab", { name: "Account" }).getAttribute("aria-selected")).toBe("true");
@@ -155,9 +85,7 @@ describe("SettingsBoard", () => {
     vi.spyOn(api, "alerts").mockRejectedValue(new Error("not loaded in this test"));
     vi.spyOn(api, "fleet").mockRejectedValue(new Error("not loaded in this test"));
     const update = renderBoard("guest");
-    await userEvent.click(screen.getByRole("tab", { name: "Buoys" }));
-    await userEvent.keyboard("{ArrowRight}");
-    expect(screen.getByRole("tab", { name: "Account" }).getAttribute("aria-selected")).toBe("true");
+    await userEvent.click(screen.getByRole("tab", { name: "Account" }));
     await userEvent.keyboard("{ArrowRight}");
     expect(screen.getByRole("tab", { name: "Notifications" }).getAttribute("aria-selected")).toBe("true");
     await userEvent.keyboard("{ArrowRight}");

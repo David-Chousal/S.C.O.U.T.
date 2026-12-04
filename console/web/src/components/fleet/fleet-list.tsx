@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ActionMenu, type ActionMenuItem } from "@/components/overlays/action-menu";
 import { SignalMeter } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
@@ -44,7 +45,7 @@ function menuFor(buoy: Buoy, canManage: boolean, onDisconnect?: (buoy: Buoy) => 
 export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onDisconnect, onDelete }: FleetListProps) {
   return (
     <div className="sc-table-wrap">
-      <table className="sc-table sc-fleet-table">
+      <table className="sc-table sc-fleet-table sc-table--rows-link">
         <thead>
           <tr>
             <th scope="col">Buoy</th><th scope="col">Transmits</th><th scope="col">Last heard</th>
@@ -62,10 +63,11 @@ export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onD
             const transmits = transmitsLabel(buoy);
             return (
               <tr key={buoy.buoy_id}>
-                <th scope="row">{buoy.label}<span className="sub">ID {buoy.buoy_id}</span></th>
+                <th scope="row"><Link className="sc-row-link" href={`/fleet/?buoy=${buoy.buoy_id}`}>{buoy.label}</Link><span className="sub">ID {buoy.buoy_id}</span></th>
                 <td>{transmits.main}<span className="sub">{transmits.sub}</span></td>
                 <td><Ago ms={lastHeard(buoy)} />{buoy.clock_lost ? <span className="sub">buoy clock lost</span> : null}</td>
-                <td>{next ? <>{untilLabel(next, now)}<span className="sub">{utcClock(next)}</span></> : "—"}</td>
+                <td>{!next ? "—" : health.state === "ok" ? <>{untilLabel(next, now)}<span className="sub">{utcClock(next)}</span></>
+                  : <span className="sc-help">Expected {utcClock(next)} (unconfirmed)</span>}</td>
                 <td><SignalMeter state={health.state} lit={health.lit} word={health.word} /></td>
                 <td className="sc-fleet-table__go">
                   {off ? (

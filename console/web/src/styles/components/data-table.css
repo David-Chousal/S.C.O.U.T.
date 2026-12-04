@@ -116,3 +116,9 @@
 .sc-activity__change { color: var(--ink); font: var(--type-small); overflow-wrap: anywhere; }
 .sc-activity__change del { color: var(--ink-muted); }
 .sc-activity__change ins { text-decoration: none; font-weight: 500; }
+/* A row that is a link: the name is the link, and its hit area covers the row (audit 1, F2). */
+.sc-table--rows-link tbody tr { position: relative; }
+.sc-row-link { color: var(--ink); font: var(--type-body-medium); text-decoration: none; }
+.sc-row-link::after { content: ""; position: absolute; inset: 0; }
+.sc-row-link:hover { text-decoration: underline; }
+.sc-table--rows-link td:last-child { position: relative; z-index: 1; }

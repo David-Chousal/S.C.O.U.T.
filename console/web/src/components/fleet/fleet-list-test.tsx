@@ -23,7 +23,7 @@ describe("FleetList", () => {
     expect(transmitsLabel(buoy({ tx_count_reported: null })).main).toBe("Not reported yet");
   });
 
-  test("each row has its status and a Settings link, and no dropdown", () => {
+  test("each row links to its buoy page; a buoy that is not live gets an unconfirmed next time", () => {
     const now = Date.now();
     render(<FleetList buoys={[buoy({ reported_at: now - 60_000 }), buoy({ buoy_id: 2, label: "Reef south", reported_at: null, last_seen_at: null })]}
       remote={REMOTE} slotsSod={firmware.slotsSod} now={now} />);
@@ -31,7 +31,9 @@ describe("FleetList", () => {
     expect(screen.getByText("Not heard")).toBeDefined();
     const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
     expect(headers).toEqual(["Buoy", "Transmits", "Last heard", "Next transmission", "Status", "Actions"]);
-    expect(screen.getAllByText(/^in \d/).length).toBe(2);
+    expect(screen.getAllByText(/^in \d/).length).toBe(1);
+    expect(screen.getByText(/^Expected \d\d:\d\d UTC \(unconfirmed\)$/)).toBeDefined();
+    expect(screen.getByRole("link", { name: "Reef south" }).getAttribute("href")).toMatch(/^\/fleet\/?\?buoy=2$/);
   });
 
   test("each buoy's ⋯ menu opens its readings and its settings; admins also get Disconnect", async () => {

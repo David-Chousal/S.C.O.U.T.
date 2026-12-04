@@ -34,7 +34,7 @@ function setParam(key: string, value: string | null) {
 
 /** What changed, by whom and when, grouped by day (audit 1, section 6.3). Filters live in the
  * address so a view can be linked; sign-ins are hidden unless asked for (DV2). */
-export function ActivityFeed() {
+export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } = {}) {
   const params = useSearchParams();
   const { data, error, updatedAt, reload } = useApi<{ entries: AuditEntry[] }>(api.audit);
   const [kind, setKind] = useState<string>(() => params?.get("kind") ?? "");
@@ -44,7 +44,8 @@ export function ActivityFeed() {
 
   if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={8} label="Loading activity" />;
   const people = [...new Set(data.entries.map((e) => e.actor_label))].sort();
-  const shown = data.entries.filter((e) => (signIns || kindOf(e.action) !== "signins")
+  const about = (e: AuditEntry) => !buoy || (e.action.startsWith("buoy.") && (e.target === String(buoy.id) || e.target === buoy.label));
+  const shown = data.entries.filter((e) => about(e) && (signIns || kindOf(e.action) !== "signins")
     && (!kind || kindOf(e.action) === kind) && (!person || e.actor_label === person));
   const groups = groupByDay(shown, now);
 

@@ -1,6 +1,8 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { BuoyPage } from "@/components/buoy/buoy-page";
 import { DelayedSkeleton, Freshness, LoadFailure } from "@/components/feedback/load-state";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Key } from "@/components/ui/key";
@@ -17,6 +19,12 @@ import { FleetList } from "./fleet-list";
 /** The Fleet page: every buoy at a glance, and adding one. Readings live on the Dashboard and
  * Reports, settings on Settings → Buoys. */
 export function FleetBoard() {
+  const wanted = Number(useSearchParams()?.get("buoy") ?? NaN);
+  if (Number.isInteger(wanted) && wanted > 0) return <BuoyPage buoyId={wanted} />;
+  return <FleetOverview />;
+}
+
+function FleetOverview() {
   const { user } = useSession();
   const settings = useApi<BuoySettings>(api.settings);
   const [adding, setAdding] = useState(false);
