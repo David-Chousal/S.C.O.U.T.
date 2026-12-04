@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AuditTable } from "@/components/audit/audit-table";
+import { Suspense } from "react";
+import { ActivityFeed } from "@/components/activity/activity-feed";
 import { AppShell } from "@/components/shell/app-shell";
 
 export const metadata: Metadata = { title: "Activity" };
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Activity" };
 export default function ActivityPage() {
   return (
     <AppShell title="Activity">
-      <AuditTable />
+      <Suspense fallback={null}><ActivityFeed /></Suspense>
     </AppShell>
   );
 }

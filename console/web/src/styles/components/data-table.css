@@ -103,3 +103,16 @@
   .sc-audit-table td:nth-child(3) { font-weight: 500; }
   .sc-audit-table td:empty { display: none; }
 }
+/* Activity (audit 1, section 6.3): filters in a row, then days with sticky headings and one
+   sentence per change, the time in mono beside it. */
+.sc-activity__filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-4); }
+.sc-activity__filter { display: grid; gap: var(--space-1); min-width: 180px; }
+.sc-activity__day { display: grid; }
+.sc-activity__heading { position: sticky; top: var(--topbar); z-index: var(--z-sticky); margin: 0; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
+.sc-activity__list { display: grid; margin: 0; padding: 0; list-style: none; }
+.sc-activity__row { display: grid; grid-template-columns: var(--space-12) minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.sc-activity__time { color: var(--ink-muted); font: var(--type-mono); font-variant-numeric: tabular-nums; }
+.sc-activity__what { display: grid; gap: var(--space-1); font: var(--type-body); }
+.sc-activity__change { color: var(--ink); font: var(--type-small); overflow-wrap: anywhere; }
+.sc-activity__change del { color: var(--ink-muted); }
+.sc-activity__change ins { text-decoration: none; font-weight: 500; }
