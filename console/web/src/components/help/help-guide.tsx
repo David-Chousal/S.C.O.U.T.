@@ -173,24 +173,24 @@ export function HelpGuide() {
           </p>
         </GuideSection>
 
-        <GuideSection id="shore" eyebrow="Admin" title="Connect a shore station">
+        <GuideSection id="shore" eyebrow="Needs admin" title="Connect a shore station">
           <Steps steps={SHORE_STEPS} done={<>the check under its new token turns green and says <b>Connected</b>.</>} />
           <ShoreFallback />
         </GuideSection>
 
-        <GuideSection id="buoy" eyebrow="Member" title="Add a buoy">
+        <GuideSection id="buoy" eyebrow="Needs member" title="Add a buoy">
           <Steps steps={BUOY_STEPS} done={<>the <b>Add buoy</b> dialog turns green and says <b>Connected</b>.</>} />
         </GuideSection>
 
-        <GuideSection id="settings" eyebrow="Member" title="Change how a buoy behaves"
-          lead={<>Open <b>Settings → Buoys</b>. Each setting that can change by radio has its own control.</>}>
+        <GuideSection id="settings" eyebrow="Needs member" title="Change how a buoy behaves"
+          lead={<>Open the buoy from <b>Fleet</b>, then its <b>Settings</b> tab. Each setting that can change by radio has its own control.</>}>
           <p className="sc-guide__text">
             You can change transmits a day, slot phase, reading interval, hydrophone clip, power thresholds and the housing humidity alert.
             The shore station sends the whole set right after the buoy&rsquo;s next packet.
           </p>
           <dl className="sc-guide__states">
             <div><dt>Pending</dt><dd>Sent, waiting for a packet from the buoy that reports the same settings.</dd></div>
-            <div><dt>Confirmed</dt><dd>The buoy is running the new settings.</dd></div>
+            <div><dt>In sync</dt><dd>The buoy is running the new settings.</dd></div>
             <div><dt>Rejected</dt><dd>The buoy refused the change and kept its old settings.</dd></div>
           </dl>
           <p className="sc-guide__text sc-guide__aside">The radio and the listen window never change by radio; they need a firmware update.</p>

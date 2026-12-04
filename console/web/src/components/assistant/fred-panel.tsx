@@ -179,11 +179,11 @@ export function FredPanel({ user, open = true, onClose }: FredPanelProps) {
   }
 
   return (
-    <aside className="sc-fred" role="dialog" aria-label="Ask Fred" onKeyDown={onKeyDown}>
+    <aside className="sc-fred" aria-label="Ask Fred" onKeyDown={onKeyDown}>
       <div className="sc-drawer__head">
         <h2 className="sc-drawer__title">Fred</h2>
         <div className="sc-fred__head-keys">
-          <Key size="sm" onClick={startOver} disabled={turns.length === 0}>New conversation</Key>
+          {turns.length > 0 && <Key size="sm" onClick={startOver}>New conversation</Key>}
           <Key size="sm" icon="close" iconOnly aria-label="Close Fred" onClick={onClose} />
         </div>
       </div>

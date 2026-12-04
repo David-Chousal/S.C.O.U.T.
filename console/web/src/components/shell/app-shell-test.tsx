@@ -46,13 +46,13 @@ describe("AppShell", () => {
   test("Fred docks in the shell's third column, so the page squeezes rather than being covered", async () => {
     await renderShell();
     expect(shell().style.getPropertyValue("--fred-col")).toBe("0px");
-    expect(screen.queryByRole("dialog", { name: "Ask Fred" })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Ask Fred" })).toBeNull();
     await userEvent.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "Fred" }));
-    expect(screen.getByRole("dialog", { name: "Ask Fred" })).toBeDefined();
+    expect(screen.getByRole("complementary", { name: "Ask Fred" })).toBeDefined();
     expect(shell().classList.contains("sc-shell--fred")).toBe(true);
     expect(shell().style.getPropertyValue("--fred-col")).toBe(`${FRED.start}px`);
     await userEvent.click(screen.getByRole("button", { name: "Close Fred" }));
-    expect(screen.queryByRole("dialog", { name: "Ask Fred" })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Ask Fred" })).toBeNull();
     expect(shell().style.getPropertyValue("--fred-col")).toBe("0px");
     expect(document.activeElement?.className).toContain("sc-nav__fred");
   });

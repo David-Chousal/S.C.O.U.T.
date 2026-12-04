@@ -77,6 +77,7 @@
 .sc-top__account > .sc-ico { flex: none; color: var(--ink-muted); }
 .sc-top__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); min-width: 0; padding-right: var(--space-6); }
 .sc-main { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-6); min-width: 0; }
+.sc-main--list > * { width: 100%; max-width: var(--content); }
 .sc-grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); }
 .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; } .span-8 { grid-column: span 8; } .span-12 { grid-column: 1 / -1; }
 @media (max-width: 639px) {

@@ -85,8 +85,10 @@ describe("TeamBoard actions menu", () => {
     expect(itemsIn()).toEqual(["Remove"]);
   });
 
-  test("a member sees the menus switched off", async () => {
+  test("a member sees each role as plain text and no actions menu (audit 1, TM3)", async () => {
     renderBoard("member");
-    expect(((await menuFor("John")) as HTMLButtonElement).disabled).toBe(true);
+    expect(await screen.findByText("Admin")).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Actions for John/ })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: /Role for/ })).toBeNull();
   });
 });

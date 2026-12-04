@@ -109,13 +109,13 @@ export function TeamBoard() {
                       </span>
                     </td>
                     <td>
-                      <Select className="sc-team-table__select" aria-label={`Role for ${member.email}`} value={member.role} options={ROLE_OPTIONS}
-                        disabled={!canManage || Boolean(member.self_signup)}
+                      {!canManage ? <span>{ROLE_LABEL[member.role]}</span> : <Select className="sc-team-table__select" aria-label={`Role for ${member.email}`} value={member.role} options={ROLE_OPTIONS}
+                        disabled={Boolean(member.self_signup)}
                         title={member.self_signup ? "Signed in with just an email, so anyone could use it. Invite them to give them a role." : undefined}
-                        onChange={(role) => run(() => api.setRole(member.id, role), `${member.email} is now ${ROLE_LABEL[role]}`)} />
+                        onChange={(role) => run(() => api.setRole(member.id, role), `${member.email} is now ${ROLE_LABEL[role]}`)} />}
                     </td>
                     <td className="n sc-team-table__menu">
-                      <ActionMenu label={`Actions for ${member.name || member.email}`} items={actionsFor(member)} disabled={!canManage} />
+                      {canManage && <ActionMenu label={`Actions for ${member.name || member.email}`} items={actionsFor(member)} />}
                     </td>
                   </tr>
                 );

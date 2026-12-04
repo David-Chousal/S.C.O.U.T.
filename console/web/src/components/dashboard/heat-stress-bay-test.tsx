@@ -32,7 +32,7 @@ describe("HeatStressBay", () => {
     const missing = screen.getByRole("row", { name: /Reef south/ });
     expect(within(missing).getByText(/No MMM set/)).toBeDefined();
     expect(screen.getByText(/No MMM is set for this buoy/)).toBeDefined();
-    expect(within(missing).getByRole("link", { name: "Open Settings → Buoys" }).getAttribute("href")).toMatch(/^\/settings\/?\?buoy=2$/);
+    expect(within(missing).getByRole("link", { name: "Set its MMM" }).getAttribute("href")).toMatch(/^\/fleet\/?\?buoy=2&tab=heat$/);
   });
 
   test("draws the temperature with its MMM and MMM + 1 °C lines, and DHW with the Alert 1 floor", () => {

@@ -17,7 +17,7 @@ import { DeleteBuoyDialog, DisconnectDialog } from "./buoy-dialogs";
 import { FleetList } from "./fleet-list";
 
 /** The Fleet page: every buoy at a glance, and adding one. Readings live on the Dashboard and
- * Reports, settings on Settings → Buoys. */
+ * Reports, a buoy's settings on its own page (/fleet/?buoy=N). */
 export function FleetBoard() {
   const wanted = Number(useSearchParams()?.get("buoy") ?? NaN);
   if (Number.isInteger(wanted) && wanted > 0) return <BuoyPage buoyId={wanted} />;
@@ -47,11 +47,10 @@ function FleetOverview() {
       {settings.error && refreshNote}
       <section className={settings.error ? "sc-bay sc-stale" : "sc-bay"} aria-labelledby="buoys-title">
         <div className="sc-bay__head">
-          <h2 className="sc-bay__title" id="buoys-title">Buoys</h2>
+          <h2 className="sc-bay__title" id="buoys-title">Buoys ({buoys.length})</h2>
           <span className="sc-row">
             {!settings.error && refreshNote}
-            <span className="sc-tag">{buoys.length === 1 ? "1 buoy" : `${buoys.length} buoys`}</span>
-            <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "buoys.add")} onClick={() => setAdding(true)}
+                        <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "buoys.add")} onClick={() => setAdding(true)}
               title={canAdd ? undefined : `Adding a buoy needs the ${needs("buoys.add")} role`}>Add buoy</Key>
           </span>
         </div>

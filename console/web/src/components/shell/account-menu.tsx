@@ -15,7 +15,9 @@ import { forgetSession } from "./session-cache";
 export function initials(user: Pick<User, "name" | "email">): string {
   const source = user.name.trim() || user.email;
   const parts = source.split(/[\s@._-]+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
+  // One word ("David"): its first two letters, so every avatar has two (audit 1, TM2).
+  const pair = parts.length > 1 ? (parts[0][0] ?? "") + (parts[1][0] ?? "") : (parts[0] ?? "").slice(0, 2);
+  return pair.toUpperCase() || "?";
 }
 
 /** The account in the top bar: who is signed in, the two settings people change most (theme and

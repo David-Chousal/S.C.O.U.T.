@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Developer" };
 
 export default function Page() {
   return (
-    <AppShell title="Developer">
+    <AppShell title="Developer" width="list">
       <Suspense fallback={null}><DeveloperTabs /></Suspense>
     </AppShell>
   );

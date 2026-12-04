@@ -111,8 +111,7 @@ export function StationInfoDialog({ device, answers, buoys, onClose }: StationIn
   if (!device) return null;
   const heard = device.heard ?? [];
   const rows: [string, React.ReactNode][] = [
-    ["Token", device.revoked_at ? <>Revoked {when(device.revoked_at)}</> : "Active"],
-    ["Made", when(device.created_at)],
+    // Status first: when it last checked in is what says whether it is working (audit 1, ST2).
     ["Last checked in", device.last_seen_at ? <Ago ms={device.last_seen_at} /> : "Never"],
     ["Answers", device.revoked_at ? "No buoys (revoked)"
       : answers.length ? answers.map((b) => `${b.label} (${b.answering_station ? ROUTE_REASON[b.answering_station.reason] : ""})`).join(", ")
@@ -120,6 +119,8 @@ export function StationInfoDialog({ device, answers, buoys, onClose }: StationIn
     ["Heard in the last 24 h", heard.length
       ? heard.map((h) => `${labelOf(buoys, h.buoy_id)}: ${h.packets} ${h.packets === 1 ? "packet" : "packets"}`).join(", ")
       : "No buoys"],
+    ["Token", device.revoked_at ? <>Revoked {when(device.revoked_at)}</> : "Active"],
+    ["Made", when(device.created_at)],
     ["How it connects", "Pushes each reading over WiFi with its token, and asks for settings changes every minute. It answers only the buoys listed above, so two stations never reply to the same packet. Its WiFi is set from a phone on its SCOUT-Setup network."],
   ];
   return (

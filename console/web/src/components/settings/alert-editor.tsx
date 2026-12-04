@@ -140,7 +140,7 @@ export function AlertEditor({ catalog, buoys, draft, onDraft, editing, disabled,
             <Select aria-label="Bleaching alert level" value={draft.value || DEFAULT_BLEACHING_LEVEL} disabled={disabled}
               options={catalog.bleachingLevels.map((level) => ({ value: String(level.value), label: level.label }))}
               onChange={(value) => set({ value })} />
-            <span className="sc-help">NOAA Coral Reef Watch&apos;s level for the buoy&apos;s newest daily mean. Needs the buoy&apos;s MMM (Settings → Buoys).</span>
+            <span className="sc-help">NOAA Coral Reef Watch&apos;s level for the buoy&apos;s newest daily mean. Needs the buoy&apos;s MMM, set on its page under Heat stress.</span>
           </div>
         )}
         {draft.kind === "silence" && (

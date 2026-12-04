@@ -79,5 +79,6 @@ describe("initials", () => {
   test("come from the name, else the email", () => {
     expect(initials({ name: "Isabella Rodriguez", email: "" })).toBe("IR");
     expect(initials({ name: "", email: "john.ryan@scout.test" })).toBe("JR");
+    expect(initials({ name: "David", email: "" })).toBe("DA");
   });
 });

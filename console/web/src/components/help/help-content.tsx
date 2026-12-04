@@ -22,9 +22,9 @@ export interface HelpProblem {
 
 /** The four jobs people open Help for, in the order they usually meet them. */
 export const TASKS: readonly HelpTask[] = [
-  { id: "shore", icon: "connections", title: "Connect a shore station", summary: "Get readings flowing from the pier to the console.", who: "Admin" },
-  { id: "buoy", icon: "plus", title: "Add a buoy", summary: "Bring a new buoy online and give it a name.", who: "Member" },
-  { id: "settings", icon: "settings", title: "Change how a buoy behaves", summary: "Change its schedule, interval or alerts by radio.", who: "Member" },
+  { id: "shore", icon: "connections", title: "Connect a shore station", summary: "Get readings flowing from the pier to the console.", who: "Needs admin" },
+  { id: "buoy", icon: "plus", title: "Add a buoy", summary: "Bring a new buoy online and give it a name.", who: "Needs member" },
+  { id: "settings", icon: "settings", title: "Change how a buoy behaves", summary: "Change its schedule, interval or alerts by radio.", who: "Needs member" },
   { id: "trouble", icon: "warning", title: "Fix something that looks wrong", summary: "Stale buoys, rejected pushes, gaps in a chart.", who: "Anyone" },
 ];
 
@@ -81,7 +81,7 @@ export const BUOY_STEPS: readonly HelpStep[] = [
   },
   {
     title: "Give it a name",
-    body: <>Open <b>Settings → Buoys</b>. The name is just a label in the console; the buoy keeps its ID.</>,
+    body: <>Open the buoy from <b>Fleet</b>, then <b>Settings</b>. The name is just a label in the console; the buoy keeps its ID.</>,
   },
 ];
 
@@ -120,8 +120,8 @@ export const PROBLEMS: readonly HelpProblem[] = [
     fix: (
       <>The <b>Heat stress</b> bay on the Dashboard runs NOAA Coral Reef Watch&rsquo;s method on the buoy&rsquo;s own water temperature:
         a daily mean, the HotSpot above the site&rsquo;s MMM (its warmest month&rsquo;s normal temperature), Degree Heating Weeks over
-        12 weeks and the alert level, from No Stress to Alert Level 5. It needs the buoy&rsquo;s MMM: a member opens{" "}
-        <b>Settings → Buoys</b>, picks the buoy, types its latitude and longitude under <b>Heat stress</b> and presses{" "}
+        12 weeks and the alert level, from No Stress to Alert Level 5. It needs the buoy&rsquo;s MMM: a member{" "}
+        opens the buoy from <b>Fleet</b>, types its latitude and longitude under <b>Heat stress</b> and presses{" "}
         <b>Look up from NOAA</b>, or types the MMM by hand. A day counts only with at least half of its transmits (2 of 3), so a quiet
         buoy leaves a gap. The numbers are indicative: the buoy reads water temperature day and night, NOAA&rsquo;s satellite reads
         the surface at night.</>

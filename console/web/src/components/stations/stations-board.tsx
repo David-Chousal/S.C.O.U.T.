@@ -92,7 +92,7 @@ export function StationsBoard() {
           <h2 className="sc-bay__title" id="shore-title">Shore stations</h2>
           <span className="sc-row">
             {!error && refreshNote}
-            <span className="sc-tag">{plural(active.length, "active token")}</span>
+            <span className="sc-help">{plural(active.length, "station")} · {active.filter((d) => freshness(d.last_seen_at, now, 2 * HOUR).state === "failed").length} silent</span>
             <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
               title={allowed ? undefined : "Making a token needs the admin role"}>New token</Key>
           </span>

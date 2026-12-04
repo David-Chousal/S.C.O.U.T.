@@ -58,7 +58,7 @@ export function AddBuoyDialog({ open, onClose, onAdded }: AddBuoyDialogProps) {
     return (
       <Dialog open={open} title="Buoy added" onClose={close} footer={<Key variant="primary" onClick={close} data-autofocus>Done</Key>}>
         <Banner tone="ok" icon="check">
-          <strong>{outcome.title}.</strong> Its settings can be set now, on Settings → Buoys.
+          <strong>{outcome.title}.</strong> Its settings can be set now, on its page under Fleet.
         </Banner>
         <FirstContact read={() => heardFrom(outcome.buoyId)} onHeard={onAdded}
           waiting="Power it on near a shore station; it sends a first packet straight away, and this turns green within seconds." />

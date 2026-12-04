@@ -8,7 +8,7 @@ import { api } from "@/lib/api/client";
 import type { Buoy } from "@/lib/api/types";
 import { utc } from "@/lib/format";
 
-/** Settings → Buoys → Heat stress (SCO-314, ADR-0017): a buoy's position and site MMM, the
+/** A buoy page's Heat stress tab (SCO-314, ADR-0017): a buoy's position and site MMM, the
  * climatology Degree Heating Weeks needs. Look it up from NOAA Coral Reef Watch's 5 km product for
  * the position, or type it in (e.g. off the site's CRW virtual station). Guests see it read-only. */
 
