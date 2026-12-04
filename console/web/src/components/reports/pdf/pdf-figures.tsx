@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import type { ChartGeometry } from "@/lib/report/chart";
 import { PT_PER_PX } from "@/lib/report/page";
 import type { BuoySection, ChartsView, HeatStressBlockView, KeyFiguresView } from "@/lib/report/views/types";
-import { Circle, G, Line, Path, Svg, Text, View } from "./primitives";
+import { PAPER_SUNKEN_HEX } from "@/lib/report/palette";
+import { Circle, G, Line, Path, Rect, Svg, Text, View } from "./primitives";
 import { PdfTable } from "./pdf-tables";
 import { MONO, S, T } from "./styles";
 
@@ -12,6 +13,8 @@ export function PdfChart({ chart }: { chart: ChartGeometry }) {
   return (
     <View>
       <Svg width={chart.width * PT_PER_PX} height={chart.height * PT_PER_PX} viewBox={`0 0 ${chart.width} ${chart.height}`}>
+        {chart.gap && <Rect x={chart.gap.x} y={chart.top} width={chart.right - chart.gap.x} height={chart.bottom - chart.top} fill={PAPER_SUNKEN_HEX} />}
+        {chart.gap && chart.right - chart.gap.x > 90 && <Text x={chart.gap.x + 4} y={chart.top + 10} style={axis}>{chart.gap.label}</Text>}
         {chart.yTicks.map((t, i) => <Line key={`g${i}`} x1={chart.left} x2={chart.right} y1={t.y} y2={t.y} stroke="#ddd6d0" strokeWidth={0.75} />)}
         {chart.yTicks.map((t, i) => <Text key={`y${i}`} x={chart.left - 6} y={t.y + 3} textAnchor="end" style={axis}>{t.label}</Text>)}
         {chart.xTicks.map((t, i) => <Text key={`x${i}`} x={t.x} y={chart.height - 6} textAnchor="middle" style={axis}>{t.label}</Text>)}

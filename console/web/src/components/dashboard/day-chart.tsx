@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type PointerEvent } from "react";
+import { niceTicks } from "@/lib/chart/axes";
 
 /** A daily line chart for the heat-stress bay, drawn by the same rules as the trend bay
  * (trace-bay.tsx): the line's end is labelled, hover shows a crosshair and readout, the pen
@@ -30,11 +31,6 @@ interface DayChartProps {
   ariaLabel: string;
 }
 
-function ticks(min: number, max: number): number[] {
-  const step = (max - min) / 3 || 1;
-  return [0, 1, 2, 3].map((i) => min + step * i);
-}
-
 export function DayChart({ points, label, unit, color, references, floor, digits, ariaLabel }: DayChartProps) {
   // The wrapper is held in state, not a ref, so the observer attaches whenever it mounts: the
   // chart can render empty first and get its points later.
@@ -53,8 +49,8 @@ export function DayChart({ points, label, unit, color, references, floor, digits
   const values = [...present.map((p) => p.v), ...references.map((r) => r.value), ...(floor === undefined ? [] : [floor])];
   const [lo, hi] = [Math.min(...values), Math.max(...values)];
   const padY = (hi - lo) * 0.08 || 1;
-  const y0 = floor === undefined ? lo - padY : Math.max(floor, lo - padY);
-  const y1 = hi + padY;
+  const yTicks = niceTicks([floor === undefined ? lo - padY : Math.max(floor, lo - padY), hi + padY]);
+  const [y0, y1] = [yTicks[0].value, yTicks[yTicks.length - 1].value];
   const t0 = noon(points[0].day);
   const t1 = Math.max(noon(points[points.length - 1].day), t0 + DAY_MS);
   const x = (t: number) => PAD.left + ((t - t0) / (t1 - t0)) * (width - PAD.left - PAD.right);
@@ -76,9 +72,9 @@ export function DayChart({ points, label, unit, color, references, floor, digits
     <div className="sc-trace" ref={setBox}>
       <svg viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={ariaLabel} onPointerMove={onMove} onPointerLeave={() => setHover(null)}
         style={{ height: HEIGHT }}>
-        <g className="sc-trace__grid">{ticks(y0, y1).map((v) => <line key={v} x1={PAD.left} x2={width - PAD.right} y1={y(v)} y2={y(v)} />)}</g>
+        <g className="sc-trace__grid">{yTicks.map((t) => <line key={t.value} x1={PAD.left} x2={width - PAD.right} y1={y(t.value)} y2={y(t.value)} />)}</g>
         <g className="sc-trace__axis">
-          {ticks(y0, y1).map((v) => <text key={v} x={PAD.left - 6} y={y(v) + 4} textAnchor="end">{v.toFixed(digits)}</text>)}
+          {yTicks.map((t) => <text key={t.value} x={PAD.left - 6} y={y(t.value) + 4} textAnchor="end">{t.label}</text>)}
           {weeks.map((w) => <text key={w} x={x(t1 - w * 7 * DAY_MS)} y={HEIGHT - 6} textAnchor="middle">{w === 0 ? "latest" : `${w}w ago`}</text>)}
         </g>
         {references.map((r) => (

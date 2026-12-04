@@ -1,4 +1,5 @@
 import type { ChartGeometry } from "@/lib/report/chart";
+import { PAPER_SUNKEN_HEX } from "@/lib/report/palette";
 import type { ChartsView, HeatStressBlockView, KeyFiguresView } from "@/lib/report/views/types";
 import { ReportTable, Section } from "./table-block";
 
@@ -7,6 +8,8 @@ export function ChartSvg({ chart }: { chart: ChartGeometry }) {
   return (
     <figure className="sc-rb-chart">
       <svg viewBox={`0 0 ${chart.width} ${chart.height}`} width="100%" role="img" aria-label={chart.legend.map((l) => l.label).join(", ")}>
+        {chart.gap && <rect x={chart.gap.x} y={chart.top} width={chart.right - chart.gap.x} height={chart.bottom - chart.top} fill={PAPER_SUNKEN_HEX} />}
+        {chart.gap && chart.right - chart.gap.x > 90 && <text x={chart.gap.x + 4} y={chart.top + 10} className="sc-rb-chart__axis">{chart.gap.label}</text>}
         {chart.yTicks.map((t, i) => <line key={`g${i}`} x1={chart.left} x2={chart.right} y1={t.y} y2={t.y} stroke="#ddd6d0" strokeWidth={0.75} />)}
         {chart.yTicks.map((t, i) => <text key={`y${i}`} x={chart.left - 6} y={t.y + 3} textAnchor="end" className="sc-rb-chart__axis">{t.label}</text>)}
         {chart.xTicks.map((t, i) => <text key={`x${i}`} x={t.x} y={chart.height - 6} textAnchor="middle" className="sc-rb-chart__axis">{t.label}</text>)}

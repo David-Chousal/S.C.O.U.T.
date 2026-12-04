@@ -64,7 +64,7 @@ export function timeSeriesView(block: BlockOfKind<"timeSeries">, ctx: ViewContex
         ? [...new Set(group.map((g) => mmm(g.id)).filter((v): v is number => v !== null))].map((value) => ({ value, label: `MMM ${value} °C`, color: ANNOTATION_HEX }))
         : [];
       const partial = group.some((g) => g.entry.status === "ready" && g.entry.truncated) ? INCOMPLETE : "";
-      const chart = chartGeometry({ width: ctx.contentWidth, height: 180, from, to, series, references: refs, digits: column === "battery_v" ? 2 : 1 });
+      const chart = chartGeometry({ width: ctx.contentWidth, height: 180, from, to, series, references: refs });
       sections.push(chart ? { heading, note: partial, status: "ready", message: "", body: chart } : { heading, note: partial, status: "empty", message: "No readings in this range.", body: null });
     }
   }
