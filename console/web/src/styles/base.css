@@ -16,3 +16,13 @@ p.sc-help { margin: 0; }
 .sc-unit { margin-left: var(--space-0-5); font-size: .6em; font-weight: 500; color: var(--ink-muted); letter-spacing: 0; }
 .sc-visually-hidden { position: absolute; width: 1px; height: 1px; margin: calc(var(--stroke-1) * -1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* Selection and scrollbars in the console's own colours (audit 2, P2-15). */
+::selection { background: var(--accent-soft); color: var(--ink); }
+* { scrollbar-color: var(--line-strong) transparent; }
+/* Windows High Contrast drops backgrounds and box-shadows, so selection and focus need outlines
+   there (audit 2, P2-17). */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  [aria-pressed="true"], [aria-checked="true"], [aria-current="page"], [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .sc-skel { background: GrayText; }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { GUEST_LOCK } from "@/lib/session";
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useState, type FormEvent } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
@@ -115,8 +116,7 @@ export function DeveloperBoard() {
   const [now] = useState(() => Date.now());
   const allowed = can(user.role, "tokens.write");
 
-  if (list.error) return <Banner tone="failed">{list.error}</Banner>;
-  if (!list.data) return <span className="sc-tag" aria-busy="true">Loading tokens…</span>;
+  if (!list.data) return list.error ? <LoadFailure error={list.error} onRetry={list.reload} /> : <DelayedSkeleton rows={3} label="Loading tokens" />;
   return (
     <>
       <section className="sc-bay" aria-labelledby="tokens-title">

@@ -1,7 +1,7 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useState } from "react";
-import { Banner } from "@/components/feedback/banner";
 import { EmptyState } from "@/components/feedback/empty-state";
 import type { Buoy, BuoySettings } from "@/lib/api/types";
 import { can, useSession } from "@/lib/session";
@@ -20,8 +20,7 @@ export function BuoySettingsPanel({ data, error, reload }: { data: BuoySettings 
   const { user } = useSession();
   const canEdit = can(user.role, "settings.write");
   const [picked, setPicked] = useState<number | null>(null);
-  if (error) return <Banner tone="failed">{error}</Banner>;
-  if (!data) return <span className="sc-tag" aria-busy="true">Loading buoy settings…</span>;
+  if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={4} label="Loading buoy settings" />;
   const selected = picked ?? (typeof window === "undefined" ? data.buoys[0]?.buoy_id ?? 0 : selectedFromUrl(data.buoys));
   const buoy = data.buoys.find((b) => b.buoy_id === selected);
 

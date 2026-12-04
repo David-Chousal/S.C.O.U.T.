@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Banner } from "@/components/feedback/banner";
+import { DelayedSkeleton, Freshness, LoadFailure } from "@/components/feedback/load-state";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { SignalMeter, type SignalState } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
@@ -69,8 +70,13 @@ export function StationsBoard() {
   }
 
   const error = settings.error || devices.error;
-  if (error) return <Banner tone="failed">{error}</Banner>;
-  if (!settings.data || !devices.data) return <span className="sc-tag" aria-busy="true">Loading stations…</span>;
+  const retry = () => { settings.reload(); devices.reload(); };
+  if (!settings.data || !devices.data) {
+    return error ? <LoadFailure error={error} onRetry={retry} /> : <DelayedSkeleton rows={3} label="Loading stations" />;
+  }
+  // A failed poll keeps the last stations on screen, dimmed, under a caution banner (P2-40).
+  const updatedAt = Math.min(settings.updatedAt ?? 0, devices.updatedAt ?? 0) || null;
+  const refreshNote = <Freshness updatedAt={updatedAt} error={error} onRetry={retry} />;
   const buoys = settings.data.buoys;
   const routes = commandRoutes(buoys, active);
   const orphans = routes.orphans.filter((b) => !b.disconnected_at);
@@ -80,10 +86,12 @@ export function StationsBoard() {
 
   return (
     <>
-      <section className="sc-bay" aria-labelledby="shore-title">
+      {error && refreshNote}
+      <section className={error ? "sc-bay sc-stale" : "sc-bay"} aria-labelledby="shore-title">
         <div className="sc-bay__head">
           <h2 className="sc-bay__title" id="shore-title">Shore stations</h2>
           <span className="sc-row">
+            {!error && refreshNote}
             <span className="sc-tag">{plural(active.length, "active token")}</span>
             <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
               title={allowed ? undefined : "Making a token needs the admin role"}>New token</Key>

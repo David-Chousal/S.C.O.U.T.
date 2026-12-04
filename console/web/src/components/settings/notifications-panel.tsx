@@ -1,5 +1,6 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useState } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
@@ -26,8 +27,7 @@ export function NotificationsPanel() {
   const fleet = useApi<Fleet>(api.fleet);
   const allowed = can(user.role, "alerts.write");
 
-  if (view.error) return <Banner tone="failed">{view.error}</Banner>;
-  if (!view.data) return <span className="sc-tag" aria-busy="true">Loading your alerts…</span>;
+  if (!view.data) return view.error ? <LoadFailure error={view.error} onRetry={view.reload} /> : <DelayedSkeleton rows={4} label="Loading your alerts" />;
   const buoys = (fleet.data?.buoys ?? []).filter((b) => !b.disconnected_at);
   return (
     <>

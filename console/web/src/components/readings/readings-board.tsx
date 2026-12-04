@@ -1,7 +1,7 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useEffect, useState } from "react";
-import { Banner } from "@/components/feedback/banner";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Ago } from "@/components/ui/ago";
 import { api } from "@/lib/api/client";
@@ -108,8 +108,8 @@ export function ReadingsBoard() {
     };
   }, [buoyId]);
 
-  if (fleet.error || error) return <Banner tone="failed">{fleet.error || error}</Banner>;
-  if (!fleet.data) return <span className="sc-tag" aria-busy="true">Loading buoys…</span>;
+  if (fleet.error || error) return <LoadFailure error={fleet.error || error} onRetry={() => window.location.reload()} />;
+  if (!fleet.data) return <DelayedSkeleton rows={6} label="Loading buoys" />;
   if (fleet.data.buoys.length === 0) {
     return <EmptyState status="No buoys" title="No buoys yet">A buoy appears when its shore station first pushes a reading.</EmptyState>;
   }
@@ -121,7 +121,7 @@ export function ReadingsBoard() {
             onClick={() => pick(buoy.buoy_id)}>{buoy.label}</button>
         ))}
       </div>
-      {readings === null && <span className="sc-tag" aria-busy="true">Loading readings…</span>}
+      {readings === null && <DelayedSkeleton rows={8} label="Loading readings" />}
       {readings?.length === 0 && (
         <EmptyState status="No readings" title="No readings yet">
           This buoy is listed, but no shore station has pushed one of its readings.

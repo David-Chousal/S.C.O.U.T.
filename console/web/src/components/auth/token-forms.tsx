@@ -15,15 +15,28 @@ function useToken(): string {
   return useSearchParams()?.get("token") ?? "";
 }
 
-function Gone({ title, message }: { title: string; message: string }) {
+interface InvalidLinkProps {
+  title: string;
+  message: string;
+  /** What the person can do about it (audit 2, P2-45). */
+  next: string;
+}
+
+/** An invite or reset link that cannot be used: why, what to do next, and the way back. */
+export function InvalidLink({ title, message, next }: InvalidLinkProps) {
+  useEffect(() => { document.title = `${title} · S.C.O.U.T. Console`; }, [title]);
   return (
     <div className="sc-auth-form">
       <div className="sc-auth-form__head"><h2>{title}</h2></div>
-      <Banner tone="failed">{message}</Banner>
+      {message && <Banner tone="failed">{message}</Banner>}
+      <p className="sc-help">{next}</p>
       <a className="sc-link" href="/login/">Go to sign in</a>
     </div>
   );
 }
+
+const INVITE_NEXT = "Ask the person who invited you for a new link; invites last 7 days.";
+const RESET_NEXT = "Ask an admin for a new reset link.";
 
 /** /invite/?token=…: join with a password, or with GitHub / Google under the invited email. */
 export function InviteForm() {
@@ -53,9 +66,9 @@ export function InviteForm() {
     }
   }
 
-  if (!token) return <Gone title="Invite not valid" message="This link has no invite in it." />;
+  if (!token) return <InvalidLink title="Invite not valid" message="This link has no invite in it." next={INVITE_NEXT} />;
   if (check.kind === "checking") return <span className="sc-tag" aria-busy="true">Checking the invite…</span>;
-  if (check.kind === "gone" || !invite) return <Gone title="Invite not valid" message={check.kind === "gone" ? check.message : ""} />;
+  if (check.kind === "gone" || !invite) return <InvalidLink title="Invite not valid" message={check.kind === "gone" ? check.message : ""} next={INVITE_NEXT} />;
   return (
     <form className="sc-auth-form" onSubmit={onSubmit}>
       <div className="sc-auth-form__head">
@@ -101,9 +114,9 @@ export function ResetForm() {
     }
   }
 
-  if (!token) return <Gone title="Link not valid" message="This link has no reset token in it." />;
+  if (!token) return <InvalidLink title="Link not valid" message="This link has no reset token in it." next={RESET_NEXT} />;
   if (check.kind === "checking") return <span className="sc-tag" aria-busy="true">Checking the link…</span>;
-  if (check.kind === "gone") return <Gone title="Link not valid" message={check.message} />;
+  if (check.kind === "gone") return <InvalidLink title="Link not valid" message={check.message} next={RESET_NEXT} />;
   return (
     <form className="sc-auth-form" onSubmit={onSubmit}>
       <div className="sc-auth-form__head"><h2>Set a new password</h2><span className="sc-help">Saving signs you out on every other device.</span></div>
