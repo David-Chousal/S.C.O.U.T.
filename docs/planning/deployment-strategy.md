@@ -35,6 +35,8 @@ adjacent to the boat. This is option O5 in [Hawaii permitting](../research/hawai
 - **Status:** club email drafted, not sent.
 - **First deployment (tentative, set 2026-11-06):** Monday 2026-12-14, the day after the Honolulu Marathon. Depends on the club's written yes ([SCO-194](https://linear.app/scout1/issue/SCO-194)); the date is not yet checked against all three members' availability and no backup site is chosen.
 
+**Reported 2026-12-04 (John, [meeting notes](meeting-notes.md)):** after contact with DLNR, the Coast Guard and the Army Corps of Engineers, the approach is a float that never touches the seafloor, hung from four loops as a vertically suspended appendage of a registered vessel, with no navigation light at this size and place. The written replies are not filed here yet ([SCO-185](https://linear.app/scout1/issue/SCO-185)).
+
 ## Why California stands in for Hawaii
 
 The differences between the two sites, and which ones limit what a California test shows, are in
