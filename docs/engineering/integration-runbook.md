@@ -397,7 +397,7 @@ at switch-on (rail dip < ~100 mV).
 
 ---
 
-### Stage 4 — Data transmission, buoy → shore 🟡 PARTIAL (bench chain shown in [RR-32](../../hardware/test/rr-32-shore-link-and-console-bench-2026-11-17.md), 2026-11-17; loss, TX current and range not yet measured) · [SCO-155](https://linear.app/scout1/issue/SCO-155), [SCO-98](https://linear.app/scout1/issue/SCO-98), [SCO-24](https://linear.app/scout1/issue/SCO-24)
+### Stage 4 — Data transmission, buoy → shore 🟡 PARTIAL (bench chain shown in [RR-32](../../hardware/test/rr-32-shore-link-and-console-bench-2026-11-17.md), 2026-11-17; bench loss 0 of 108 in [RR-33](../../hardware/test/rr-33-lora-frame-loss-bench-2026-12-05.md), 2026-12-05; TX current and range not yet measured) · [SCO-155](https://linear.app/scout1/issue/SCO-155), [SCO-98](https://linear.app/scout1/issue/SCO-98), [SCO-24](https://linear.app/scout1/issue/SCO-24)
 
 > ⚠️ **Never power an RFM95 without its antenna.** Transmitting unterminated can destroy the PA.
 
@@ -434,7 +434,8 @@ the register values and sensitivity become verified only here. Then try the real
 it becomes ✅ only with a test record carrying the numbers above (standing rule 8).
 **2026-11-17:** that report cannot have been this station's radio (its CS/RST/IRQ pads were
 still unwired); the first recorded run is [RR-32](../../hardware/test/rr-32-shore-link-and-console-bench-2026-11-17.md): 16 of 16 frames valid, RSSI −28 to −40 dBm,
-all pushed to the console. Loss over 100+ frames, airtime and TX current are still to measure.
+all pushed to the console. **2026-12-05:** loss over 100+ frames measured in [RR-33](../../hardware/test/rr-33-lora-frame-loss-bench-2026-12-05.md):
+0 lost in 108 on the bench. Airtime and TX current are still to measure.
 
 **4b — The shore station: ESP32-S3 + LoRa FeatherWing, pushing to the console** ⚠️ UNVERIFIED ·
 [SCO-24](https://linear.app/scout1/issue/SCO-24), [SCO-237](https://linear.app/scout1/issue/SCO-237).
