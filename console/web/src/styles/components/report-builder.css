@@ -10,7 +10,7 @@
 .sc-report-bar__page { width: 170px; }
 .sc-report-range { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-report-range__days { display: inline-flex; align-items: center; gap: var(--space-1); }
-.sc-report-range__days .sc-input { height: 28px; width: 140px; }
+.sc-report-range__days .sc-input { height: var(--control); width: 140px; }
 .sc-report-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
 .sc-report-side--left { grid-area: left; }
 .sc-report-side--right { grid-area: right; }
@@ -73,7 +73,7 @@
 .sc-inspector__var-head .sc-link { font: var(--type-small-medium); }
 .sc-inspector__inherited { margin: 0; color: var(--ink-muted); font: var(--type-small); }
 .sc-inspector__field { display: grid; gap: var(--space-1); }
-.sc-inspector__field .sc-input { height: 30px; max-width: 120px; }
+.sc-inspector__field .sc-input { height: var(--control); max-width: 120px; }
 .sc-inspector .sc-seg { flex-wrap: wrap; height: auto; min-height: 28px; }
 .sc-rb-tools { position: absolute; top: -40px; right: -6px; z-index: 2; display: flex; gap: var(--space-0-5); padding: var(--space-0-5); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); }
 .sc-rb-tags { position: absolute; top: -18px; left: 0; display: flex; gap: var(--space-1); }

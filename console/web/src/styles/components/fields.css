@@ -13,7 +13,7 @@
 :root[data-tip-warm] .sc-tip-host:hover .sc-tip--hover { transition-delay: 0s; }
 /* Not while the field's own dropdown list is open: the list sits where the tip would. */
 .sc-tip-host:has([aria-expanded="true"]) .sc-tip--hover { opacity: 0; visibility: hidden; transition: none; }
-.sc-input { box-sizing: border-box; width: 100%; height: 34px; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink); font: var(--type-body); }
+.sc-input { box-sizing: border-box; width: 100%; height: var(--control); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink); font: var(--type-body); }
 .sc-input::placeholder { color: var(--ink-muted); font-style: italic; }
 .sc-input:focus, .sc-input:focus-visible { border-color: var(--accent); background-color: var(--surface); }
 .sc-input--mono { font: var(--type-mono); }

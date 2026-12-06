@@ -45,7 +45,7 @@ function renderBoard(role: Role, update = vi.fn(), preferences: Preferences = DE
 afterEach(() => { vi.restoreAllMocks(); window.history.replaceState(null, "", "/"); });
 
 describe("BuoyPage settings tab (moved from Settings, 2026-12-03)", () => {
-  test("shows no firmware-defaults section: each setting explains itself on hover", async () => {
+  test("shows no firmware-defaults section: each setting explains itself", async () => {
     renderBoard("member");
     expect(await screen.findByLabelText("Reading interval")).toBeDefined();
     expect(screen.queryByText("Firmware defaults")).toBeNull();
@@ -72,7 +72,7 @@ describe("BuoyPage settings tab (moved from Settings, 2026-12-03)", () => {
     const humidity = screen.getByLabelText("Housing humidity alert");
     await userEvent.clear(humidity);
     await userEvent.type(humidity, "80");
-    await userEvent.click(screen.getByRole("button", { name: "Send 2 changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send to the buoy" }));
     expect(send).toHaveBeenCalledWith(1, { sample_interval_min: 15, humidity_alert_pct: 80 });
   });
 
@@ -81,7 +81,7 @@ describe("BuoyPage settings tab (moved from Settings, 2026-12-03)", () => {
     renderBoard("member");
     await userEvent.click(await screen.findByLabelText("Transmits a day"));
     await userEvent.click(screen.getByRole("option", { name: "1" }));
-    await userEvent.click(screen.getByRole("button", { name: "Send 1 change" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send to the buoy" }));
     expect(send).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog", { name: "Change SCOUT-01 to 1 a day?" })).toBeDefined();
     expect(screen.getByText("After · 1 a day")).toBeDefined();
@@ -109,17 +109,36 @@ describe("BuoyPage settings tab (moved from Settings, 2026-12-03)", () => {
     );
     await screen.findByLabelText("Name in the console");
     expect(screen.getByRole("button", { name: "Save name" }).hasAttribute("data-locked")).toBe(true);
-    expect(screen.getByRole("button", { name: "No changes" }).hasAttribute("data-locked")).toBe(true);
+    expect(screen.getByRole("button", { name: "Send to the buoy" }).hasAttribute("data-locked")).toBe(true);
     expect(screen.queryByText(/View only/)).toBeNull();
   });
 
-  test("each setting's description is a hover tooltip, still linked to its field for screen readers", async () => {
+  test("each setting's description shows under its field and is linked to it (audit 1, SE6)", async () => {
     renderBoard("member");
     const interval = await screen.findByLabelText("Reading interval");
-    const tip = document.getElementById(interval.getAttribute("aria-describedby") ?? "");
-    expect(tip?.classList.contains("sc-tip--hover")).toBe(true);
-    expect(tip?.textContent).toContain("Default 30 min");
-    expect(tip?.closest(".sc-tip-host")?.contains(interval)).toBe(true);
+    const help = document.getElementById(interval.getAttribute("aria-describedby") ?? "");
+    expect(help?.classList.contains("sc-tip--hover")).toBe(false);
+    expect(help?.classList.contains("sc-help")).toBe(true);
+    expect(help?.textContent).toContain("Default 30 min");
+  });
+
+  test("power thresholds show their unit in the field and the value in volts (audit 1, SE1)", async () => {
+    renderBoard("member");
+    const field = await screen.findByLabelText(/Conserve below/);
+    expect(field.parentElement?.textContent).toContain("mV");
+    expect(document.getElementById(field.getAttribute("aria-describedby") ?? "")?.textContent).toMatch(/= \d\.\d\d V/);
+  });
+
+  test("the settings state reads In sync, with the digests behind Technical details (audit 1, SE2)", async () => {
+    renderBoard("member");
+    await screen.findByLabelText("Reading interval");
+    expect(screen.queryByText(/Wanted digest/)?.closest("details")).not.toBeNull();
+  });
+
+  test("the transmit count shows battery life as it changes (audit 1, SE5)", async () => {
+    renderBoard("member");
+    const count = await screen.findByLabelText(/Transmits a day|Packets a day/);
+    expect(document.getElementById(count.getAttribute("aria-describedby") ?? "")?.textContent).toMatch(/Battery about \d+\.\d mo on 2 D cells/);
   });
 });
 

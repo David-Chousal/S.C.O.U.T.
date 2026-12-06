@@ -76,7 +76,7 @@
 .sc-team-table__role { width: 160px; }
 /* One ⋯ menu per row. */
 .sc-team-table__actions { width: 64px; }
-.sc-team-table__select { height: 28px; width: 128px; }
+.sc-team-table__select { height: var(--control-sm); width: 128px; }
 .sc-person { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .sc-invite-roles { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
 .sc-invite-roles legend { margin-bottom: var(--space-2); }
