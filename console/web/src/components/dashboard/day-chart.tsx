@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type PointerEvent } from "react";
 import { niceTicks } from "@/lib/chart/axes";
+import { dayMonth } from "@/lib/format";
 
 /** A daily line chart for the heat-stress bay, drawn by the same rules as the trend bay
  * (trace-bay.tsx): the line's end is labelled, hover shows a crosshair and readout, the pen
@@ -94,7 +95,7 @@ export function DayChart({ points, label, unit, color, references, floor, digits
       </svg>
       {hovered && (
         <div className="sc-trace__tip" style={{ left: Math.min(x(hovered.t) + 12, width - 180) }}>
-          <b>{new Date(hovered.t).toISOString().slice(0, 10)} UTC</b>
+          <b>{dayMonth(hovered.t)} (UTC day)</b>
           <div>{label}: {hovered.v.toFixed(digits)} {unit}</div>
         </div>
       )}

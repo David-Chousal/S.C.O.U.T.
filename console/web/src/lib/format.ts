@@ -93,3 +93,15 @@ export function tableTime(ms: number, now: number = Date.now()): string {
   const year = d.getUTCFullYear() === new Date(now).getUTCFullYear() ? "" : ` ${d.getUTCFullYear()}`;
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
 }
+
+/** A date with no time: "18 Nov" (the year when not this year). */
+export function dayMonth(ms: number, now: number = Date.now()): string {
+  const d = new Date(ms);
+  const year = d.getUTCFullYear() === new Date(now).getUTCFullYear() ? "" : ` ${d.getUTCFullYear()}`;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year}`;
+}
+
+/** A hover readout: a table cell with the zone, "18 Nov 21:03 UTC". */
+export function hoverTime(ms: number, now: number = Date.now()): string {
+  return `${tableTime(ms, now)} UTC`;
+}

@@ -5,7 +5,7 @@ import { SignalMeter } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
 import type { Buoy, BuoySettings, HeatStressView, Reading } from "@/lib/api/types";
 import { BAY_KINDS, type BayConfig } from "@/lib/dashboard/layout";
-import { lastHeard } from "@/lib/format";
+import { lastHeard, tableTime } from "@/lib/format";
 import { VARIABLES, variableLabel } from "@/lib/variables";
 import { freshness } from "@/components/stations/stations-board";
 import { HealthBay } from "./health-bay";
@@ -83,7 +83,7 @@ function Latest({ bay, data }: { bay: BayConfig; data: BoardData }) {
       <tbody>
         {rows.map((r) => (
           <tr key={`${r.record_seq}-${r.timestamp_utc}`}>
-            <td className="sc-audit-table__when">{r.timestamp_utc.slice(5, 16).replace("T", " ")}</td>
+            <td className="sc-audit-table__when">{tableTime(Date.parse(r.timestamp_utc), data.now)}</td>
             {columns.map((c) => <td key={c} className="n">{r[c] || "—"}</td>)}
           </tr>
         ))}

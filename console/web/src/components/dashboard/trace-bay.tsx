@@ -6,6 +6,7 @@ import { VARIABLES, variableLabel } from "@/lib/variables";
 import { GAP_MS, lastGap } from "@/lib/chart/axes";
 import { EmptyRange } from "./empty-range";
 import { Plot, timeTicks } from "./plot";
+import { hoverTime, tableTime } from "@/lib/format";
 
 /** Series colours in a fixed order, keyed to each buoy's place in the fleet list (so a buoy keeps
  * its colour when others are filtered out). The order was chosen with the dataviz validator:
@@ -68,7 +69,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
         ariaLabel={`${variableLabel(variable)}, ${phrase}`}
         overlay={({ x, width }) => hover !== null && (
           <div className="sc-trace__tip" style={{ left: Math.min(x(hover) + 12, width - 180) }}>
-            <b>{new Date(hover).toISOString().slice(5, 16).replace("T", " ")} UTC</b>
+            <b>{hoverTime(hover, now)}</b>
             {series.map((s) => { const p = nearest(s, hover); return <div key={s.buoy.buoy_id}>{s.buoy.label}: {p.v} {unit}</div>; })}
           </div>
         )}>
@@ -94,7 +95,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
           <thead><tr><th scope="col">Buoy</th><th scope="col">Taken (UTC)</th><th scope="col" className="n">{variableLabel(variable)} ({unit})</th></tr></thead>
           <tbody>
             {series.flatMap((s) => s.points.slice(-10).map((p) => (
-              <tr key={`${s.buoy.buoy_id}-${p.t}`}><th scope="row">{s.buoy.label}</th><td className="sc-audit-table__when">{new Date(p.t).toISOString().slice(0, 16).replace("T", " ")}</td><td className="n">{p.v}</td></tr>
+              <tr key={`${s.buoy.buoy_id}-${p.t}`}><th scope="row">{s.buoy.label}</th><td className="sc-audit-table__when">{tableTime(p.t, now)}</td><td className="n">{p.v}</td></tr>
             )))}
           </tbody>
         </table>

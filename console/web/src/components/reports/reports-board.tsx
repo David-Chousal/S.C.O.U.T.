@@ -11,6 +11,7 @@ import { can, GUEST_LOCK, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { chooseStart, readDraft, type SavedLayout } from "@/lib/report/saved";
 import { ReportBuilder } from "./builder/report-builder";
+import { dayMonth } from "@/lib/format";
 
 function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; canDownload: boolean; now: number }) {
   const when = useWhen();
@@ -32,7 +33,7 @@ function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; c
           return (
             <div key={report.id} className="sc-list__row">
               <span className="sc-list__main">
-                <strong>{report.params.from.slice(0, 10)} to {report.params.to.slice(0, 10)}</strong>
+                <strong>{dayMonth(Date.parse(report.params.from), now)} to {dayMonth(Date.parse(report.params.to), now)}</strong>
                 <span>{report.rows.toLocaleString("en-US")} readings · buoys {report.params.buoys.join(", ")} · made {when(report.created_at)}</span>
               </span>
               <span className="sc-list__end">

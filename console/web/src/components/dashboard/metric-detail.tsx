@@ -13,6 +13,7 @@ import { VARIABLES, variableLabel } from "@/lib/variables";
 import { lastGap } from "@/lib/chart/axes";
 import { padded, Plot, timeTicks, type Scale } from "./plot";
 import { seriesColor } from "./trace-bay";
+import { hoverTime } from "@/lib/format";
 
 const DAY_MS = 24 * 3600 * 1000;
 const HOUR_MS = 3600 * 1000;
@@ -49,7 +50,7 @@ function valueDomain(rows: BuoyAnalysis[], form: string): [number, number] {
 }
 
 const nearest = (points: Point[], t: number) => points.reduce((best, p, i) => (Math.abs(p.t - t) < Math.abs(points[best].t - t) ? i : best), 0);
-const when = (t: number) => `${new Date(t).toISOString().slice(5, 16).replace("T", " ")} UTC`;
+const when = (t: number) => hoverTime(t);
 
 function Marks({ rows, scale, form, domain }: { rows: BuoyAnalysis[]; scale: Scale; form: string; domain: [number, number] }) {
   const { x, y } = scale;

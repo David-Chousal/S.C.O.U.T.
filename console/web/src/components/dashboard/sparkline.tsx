@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { MetricForm, Reference } from "@/lib/dashboard/metric-profiles";
 import type { Point } from "@/lib/dashboard/metrics";
 import type { QcFlag } from "@/lib/dashboard/qc";
+import { hoverTime } from "@/lib/format";
 
 const W = 160;
 const H = 36;
@@ -32,7 +33,7 @@ interface SparklineProps {
   phrase: string;
 }
 
-const tipTime = (t: number) => `${new Date(t).toISOString().slice(5, 16).replace("T", " ")} UTC`;
+const tipTime = (t: number) => hoverTime(t);
 
 /** A sparkline for a stat tile over the chosen range: shared time axis, the tile's value scale, the IQR as a band,
  * suspect points ringed and failed points filled (QARTOD flags), counts as bars, and the

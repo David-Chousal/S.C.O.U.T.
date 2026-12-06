@@ -3,6 +3,7 @@
 import { Segmented } from "@/components/ui/segmented";
 import { RANGES, type RangeId } from "@/lib/dashboard/range";
 import type { BoardData } from "./bay-content";
+import { dayMonth } from "@/lib/format";
 
 interface RangeBarProps {
   range: RangeId;
@@ -11,7 +12,7 @@ interface RangeBarProps {
   data: BoardData;
 }
 
-const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const day = (ms: number) => dayMonth(ms);
 
 /** The time range every bay shows, from 24 hours to all history, with what is loaded. */
 export function RangeBar({ range, onChange, loading, data }: RangeBarProps) {

@@ -14,7 +14,7 @@ describe("Sparkline", () => {
     fireEvent.focus(chart);
     expect(screen.getByRole("status").textContent).toContain("26.9 °C");
     fireEvent.keyDown(chart, { key: "ArrowLeft" });
-    expect(screen.getByRole("status").textContent).toContain("26.4 °C · 11-10 08:00 UTC");
+    expect(screen.getByRole("status").textContent).toContain("26.4 °C · 10 Nov 08:00 UTC");
     fireEvent.keyDown(chart, { key: "Home" });
     expect(screen.getByRole("status").textContent).toContain("26.1 °C");
     fireEvent.blur(chart);

@@ -4,6 +4,7 @@ import type { BlockOfKind } from "../document";
 import { ANNOTATION_HEX, seriesHex } from "../palette";
 import { effectiveVariables, formatWhen, resolveRange, apiTime, zoneLabel } from "../variables";
 import type { BuoySection, HeatSection, HeatStressBlockView, Remote, TableBlockView, TableView, ViewContext } from "./types";
+import { proseTime } from "@/lib/format";
 
 const num = (value: number | null | undefined, digits: number, unit = "") => (value === null || value === undefined ? "—" : `${value.toFixed(digits)}${unit}`);
 const NOON = (day: string) => Date.parse(`${day}T12:00:00Z`);
@@ -42,7 +43,7 @@ export function heatStressView(block: BlockOfKind<"heatStress">, ctx: ViewContex
     const peak = top ? `peak ${top.dhw.toFixed(1)} °C-weeks, worst ${heat.alert_levels[worst] ?? top.alert}` : "";
     return { heading, note: peak, status: "ready", message: "", body: { facts, chart } };
   });
-  return { kind: "heatStress", sections, footnote: `NOAA Coral Reef Watch method; levels run ${ALERT_LEVELS[0]} to ${ALERT_LEVELS.at(-1)}. Generated ${heat.generated_at.slice(0, 16).replace("T", " ")} UTC.` };
+  return { kind: "heatStress", sections, footnote: `NOAA Coral Reef Watch method; levels run ${ALERT_LEVELS[0]} to ${ALERT_LEVELS.at(-1)}. Generated ${proseTime(Date.parse(heat.generated_at))}.` };
 }
 
 export function buoyHealthView(block: BlockOfKind<"buoyHealth">, ctx: ViewContext): TableBlockView {

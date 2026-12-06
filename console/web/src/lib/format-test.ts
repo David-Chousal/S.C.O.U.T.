@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import estimates from "../../../worker/battery-life.json";
 import { freshness } from "@/components/stations/stations-board";
 import type { Estimates } from "./api/types";
-import { agoWords, lastHeard, lifeFor, months, packetLabel, plural, proseTime, tableTime, utc } from "./format";
+import { agoWords, dayMonth, hoverTime, lastHeard, lifeFor, months, packetLabel, plural, proseTime, tableTime, utc } from "./format";
 import { can, needs } from "./session";
 
 const HOUR = 3600 * 1000;
@@ -90,5 +90,21 @@ describe("tableTime", () => {
     const now = Date.UTC(2026, 11, 4);
     expect(tableTime(Date.UTC(2026, 10, 18, 21, 3), now)).toBe("18 Nov 21:03");
     expect(tableTime(Date.UTC(2025, 10, 18, 21, 3), now)).toBe("18 Nov 2025 21:03");
+  });
+});
+
+describe("dayMonth", () => {
+  const now = Date.UTC(2026, 11, 6);
+  test("writes a date without a time as day and short month", () => {
+    expect(dayMonth(Date.UTC(2026, 10, 18, 21, 3), now)).toBe("18 Nov");
+  });
+  test("adds the year when it is not this year", () => {
+    expect(dayMonth(Date.UTC(2025, 10, 18), now)).toBe("18 Nov 2025");
+  });
+});
+
+describe("hoverTime", () => {
+  test("writes a hover readout as a table cell with the zone", () => {
+    expect(hoverTime(Date.UTC(2026, 10, 18, 21, 3), Date.UTC(2026, 11, 6))).toBe("18 Nov 21:03 UTC");
   });
 });
