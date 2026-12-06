@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/ui/icon";
+import { Key } from "@/components/ui/key";
 import type { IconName } from "@/components/ui/icon-paths";
 import { useDismiss, usePopover } from "./use-popover";
 
@@ -33,7 +34,16 @@ function menuItems(menu: HTMLElement | null): HTMLElement[] {
   return menu ? [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')] : [];
 }
 
-export function ActionMenu({ label, items, disabled = false, icon = "more", trigger = "key" }: ActionMenuProps) {
+/** A menu of one item is a wasted click: show that item as the row's key instead (audit 1, K4). */
+export function ActionMenu(props: ActionMenuProps) {
+  const [only] = props.items;
+  if (props.items.length !== 1 || props.trigger === "bar" || !only.onSelect || only.danger) return <ActionMenuPopover {...props} />;
+  return (
+    <Key size="sm" icon={only.icon} disabled={props.disabled} title={props.label} onClick={only.onSelect}>{only.label}</Key>
+  );
+}
+
+function ActionMenuPopover({ label, items, disabled = false, icon = "more", trigger = "key" }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);

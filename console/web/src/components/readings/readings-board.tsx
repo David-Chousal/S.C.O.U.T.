@@ -8,6 +8,8 @@ import { api } from "@/lib/api/client";
 import type { Fleet, Reading } from "@/lib/api/types";
 import { Segmented } from "@/components/ui/segmented";
 import { tableTime } from "@/lib/format";
+import { SortHeader } from "@/components/table/sort-header";
+import { nextSort, sortRows, type Sort } from "@/lib/table-sort";
 import { usePreferences, useWhen } from "@/lib/preferences-context";
 import { useApi } from "@/lib/use-api";
 
@@ -50,23 +52,26 @@ function Latest({ reading }: { reading: Reading }) {
 function ReadingsTable({ readings }: { readings: Reading[] }) {
   const when = useWhen();
   const utcZone = usePreferences().preferences.time !== "local";
+  const [sort, setSort] = useState<Sort>({ key: "timestamp_utc", dir: "descending" });
+  const sorted = sortRows(readings, sort, (reading, key) => String(reading[key] ?? ""));
+  const onSort = (key: string) => setSort(nextSort(sort, key, key === "timestamp_utc" ? "descending" : "ascending"));
   return (
     <section className="sc-bay" aria-labelledby="readings-title">
       <div className="sc-bay__head">
         <h2 className="sc-bay__title" id="readings-title">Readings</h2>
-        <span className="sc-help">Newest first · the last {SHOWN}</span>
+        <span className="sc-help">The last {SHOWN} · select a heading to sort</span>
       </div>
       <div className="sc-table-wrap">
         <table className="sc-table sc-table--read-across">
           <thead>
             <tr>
-              <th scope="col">{utcZone ? "Taken (UTC)" : "Taken"}</th>
-              {COLUMNS.map((column) => <th key={column.key} scope="col" className="n">{column.label} ({column.unit})</th>)}
+              <SortHeader column="timestamp_utc" sort={sort} onSort={onSort}>{utcZone ? "Taken (UTC)" : "Taken"}</SortHeader>
+              {COLUMNS.map((column) => <SortHeader key={column.key} column={column.key} sort={sort} onSort={onSort} numeric>{column.label} ({column.unit})</SortHeader>)}
               <th scope="col">Flags</th>
             </tr>
           </thead>
           <tbody>
-            {readings.map((reading) => (
+            {sorted.map((reading) => (
               <tr key={`${reading.record_seq}-${reading.timestamp_utc}`}>
                 <td className="sc-audit-table__when">{utcZone ? tableTime(Date.parse(reading.timestamp_utc)) : when(Date.parse(reading.timestamp_utc))}</td>
                 {COLUMNS.map((column) => <td key={column.key} className="n">{value(reading, column.key)}</td>)}

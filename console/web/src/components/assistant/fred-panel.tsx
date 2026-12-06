@@ -6,16 +6,12 @@ import { Banner } from "@/components/feedback/banner";
 import { Icon } from "@/components/ui/icon";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
-import type { FredCard, FredContext, FredEvent, FredMessage, User } from "@/lib/api/types";
+import type { Fleet, FredCard, FredContext, FredEvent, FredMessage, User } from "@/lib/api/types";
+import { lastHeard } from "@/lib/format";
+import { useApi } from "@/lib/use-api";
 import { FredConfirmCard } from "./fred-card";
 import { FredMarkdown } from "./fred-markdown";
-
-
-const SUGGESTIONS = [
-  "Which buoys missed a transmission today?",
-  "Why can't we send audio over LoRa?",
-  "What does Pending mean on Settings?",
-];
+import { fredSuggestions } from "./suggestions";
 
 export interface FredTurn {
   id: number;
@@ -103,6 +99,8 @@ interface FredPanelProps {
 }
 
 export function FredPanel({ user, open = true, onClose }: FredPanelProps) {
+  const fleet = useApi<Fleet>(api.fleet);
+  const [now] = useState(() => Date.now());
   const pathname = usePathname() ?? "/";
   const [turns, setTurns] = useState<FredTurn[]>([]);
   const [draft, setDraft] = useState("");
@@ -191,7 +189,7 @@ export function FredPanel({ user, open = true, onClose }: FredPanelProps) {
         <div className="sc-fred__empty">
           <p>Ask about the console, the project or the live fleet{user.role === "guest" ? "." : ". Fred can also draft changes for you to confirm."}</p>
           <div className="sc-fred__suggest">
-            {SUGGESTIONS.map((s) => <Key key={s} size="sm" onClick={() => void send(s)}>{s}</Key>)}
+            {fredSuggestions((fleet.data?.buoys ?? []).map((b) => ({ label: b.label, heard: lastHeard(b) })), now).map((s) => <Key key={s} size="sm" onClick={() => void send(s)}>{s}</Key>)}
           </div>
         </div>
       ) : (

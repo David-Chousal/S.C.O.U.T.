@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { api } from "@/lib/api/client";
 import type { Buoy, Fleet, Reading } from "@/lib/api/types";
@@ -34,6 +34,15 @@ describe("ReadingsBoard", () => {
     const rows = screen.getAllByRole("row");
     expect(rows).toHaveLength(3);
     expect(within(rows[2]).getByText("26.1")).toBeDefined();
+  });
+
+  test("a heading sorts the table by that column", async () => {
+    renderBoard([reading(2, "26.4"), reading(1, "26.1"), reading(3, "25.9")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getByRole("columnheader", { name: "Taken (UTC)" }).getAttribute("aria-sort")).toBe("descending");
+    fireEvent.click(screen.getByRole("button", { name: "Water (°C)" }));
+    const cells = screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[1].textContent);
+    expect(cells).toEqual(["25.9", "26.1", "26.4"]);
   });
 
   test("a value that was not measured says so, not a bare dash", async () => {

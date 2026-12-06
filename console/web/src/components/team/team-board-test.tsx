@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
@@ -27,6 +27,7 @@ function renderBoard(role: Role = "admin") {
 }
 
 const menuFor = (name: string) => screen.findByRole("button", { name: `Actions for ${name}` });
+const rowOf = async (name: string) => (await screen.findAllByRole("row")).find((row) => row.textContent?.includes(name)) as HTMLElement;
 const itemsIn = () => screen.getAllByRole("menuitem").map((item) => item.textContent);
 
 afterEach(() => vi.restoreAllMocks());
@@ -78,9 +79,8 @@ describe("TeamBoard actions menu", () => {
 
   test("you cannot remove yourself; a self-signed-up guest gets no reset link", async () => {
     renderBoard();
-    await userEvent.click(await menuFor("Ada"));
-    expect(itemsIn()).toEqual(["Reset link"]);
-    await userEvent.keyboard("{Escape}");
+    // Ada's only action is a plain key, not a one-item menu (K4).
+    expect(within(await rowOf("Ada")).getByRole("button", { name: "Reset link" })).toBeDefined();
     await userEvent.click(await menuFor("Vic"));
     expect(itemsIn()).toEqual(["Remove"]);
   });

@@ -55,8 +55,10 @@
   .sc-fleet-table th:nth-child(n), .sc-buoy-table th:nth-child(n), .sc-stations-table th:nth-child(n) { width: auto; }
 }
 /* Stations table: same rhythm as Fleet, status before the actions. */
-.sc-stations-table { table-layout: fixed; }
-.sc-stations-table th:nth-child(2) { width: 160px; } .sc-stations-table th:nth-child(3) { width: 190px; }
+/* The name hugs its text and Status takes the slack, so an 11-character name is not 700 px wide (audit 1, ST3). */
+.sc-stations-table { table-layout: auto; }
+.sc-stations-table th:nth-child(1), .sc-stations-table th:nth-child(2) { white-space: nowrap; }
+.sc-stations-table th:nth-child(3) { width: 100%; }
 .sc-stations-table th:nth-child(4) { width: 96px; }
 .sc-stations-table__when { color: var(--ink); font: var(--type-body); }
 /* The buoys a station commands, as chips. */

@@ -11,6 +11,8 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings, Device } from "@/lib/api/types";
 import { plural } from "@/lib/format";
+import { SortHeader } from "@/components/table/sort-header";
+import { nextSort, sortRows, type Sort } from "@/lib/table-sort";
 import { can, lockReason, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { usePoll } from "@/lib/use-poll";
@@ -41,6 +43,8 @@ export function StationsBoard() {
   const settings = useApi<BuoySettings>(api.settings);
   const devices = useApi<{ devices: Device[] }>(api.devices);
   const [adding, setAdding] = useState(false);
+  const [sort, setSort] = useState<Sort>({ key: "name", dir: "ascending" });
+  const onSort = (key: string) => setSort(nextSort(sort, key, key === "last_seen_at" ? "descending" : "ascending"));
   const [assigning, setAssigning] = useState<Device | null>(null);
   const [info, setInfo] = useState<Device | null>(null);
   const [revoking, setRevoking] = useState<Device | null>(null);
@@ -104,10 +108,11 @@ export function StationsBoard() {
         ) : (
           <div className="sc-table-wrap">
             <table className="sc-table sc-stations-table">
-              <thead><tr><th scope="col">Station</th><th scope="col">Last seen</th>
+              <thead><tr><SortHeader column="name" sort={sort} onSort={onSort}>Station</SortHeader>
+                <SortHeader column="last_seen_at" sort={sort} onSort={onSort}>Last seen</SortHeader>
                 <th scope="col">Status</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
               <tbody>
-                {devices.data.devices.map((device) => (
+                {sortRows(devices.data.devices, sort, (d, key) => String(key === "name" ? d.name : d.last_seen_at ?? "")).map((device) => (
                   <tr key={device.id}>
                     <th scope="row">{device.name}</th>
                     <td className="sc-stations-table__when"><Ago ms={device.last_seen_at} /></td>
