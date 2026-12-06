@@ -91,6 +91,34 @@ def _simulate(hexval: str, kind: str) -> tuple[float, float, float]:
     return tuple(min(1.0, max(0.0, sum(row[j] * linear[j] for j in range(3)))) for row in matrix)
 
 
+def _cielab(linear: tuple[float, float, float]) -> tuple[float, float, float]:
+    r, g, b = linear
+    x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047
+    y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b
+    z = (0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883
+
+    def f(t: float) -> float:
+        return t ** (1 / 3) if t > 216 / 24389 else (24389 / 27 * t + 16) / 116
+
+    fx, fy, fz = f(x), f(y), f(z)
+    return 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)
+
+
+def delta_e(a: str, b: str, kind: str = "normal") -> float:
+    """CIELAB ΔE (CIE76, D65) between two hex colours as seen with ``kind`` vision.
+
+    The console's colour-vision check (ADR-0019) uses this scale: under 20 is hard to tell
+    apart in a chart, under 10 is effectively one colour.
+    """
+    return math.dist(_cielab(_simulate(a, kind)), _cielab(_simulate(b, kind)))
+
+
+def chroma(hexval: str) -> float:
+    """CIELAB chroma: 0 for a grey, about 10 and up for a colour that reads as tinted."""
+    _, a, b = _cielab(_simulate(hexval, "normal"))
+    return math.hypot(a, b)
+
+
 def min_separation(colours: list[str], kind: str) -> float:
     """Smallest pairwise ΔE (OKLab × 100) in ``colours`` as seen with ``kind`` vision."""
     seen = [_oklab(_simulate(c, kind)) for c in colours]

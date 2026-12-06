@@ -28,14 +28,18 @@ OUT = _ROOT / "console" / "web" / "design" / "tokens.json"
 
 P = {name: hexval for name, (_, hexval) in PRIMITIVES.items()}
 
-# Status hues lifted for the night ground (same hue and chroma as Tideline's STATUS, lighter).
-_NIGHT_STATUS = {
-    "live": oklch_to_hex(.78, .11, 160),
-    "stale": oklch_to_hex(.80, .10, 75),
-    "warning": oklch_to_hex(.74, .13, 35),
-}
+# Status hues lifted for the night ground (Tideline's STATUS hues, lighter), spread so each pair
+# stays at least ΔE 20 apart for deuteranopes and protanopes (ADR-0019).
+_NIGHT_STATUS_LCH = {"live": (.84, .10, 165), "stale": (.84, .12, 80), "warning": (.74, .12, 35)}
+_NIGHT_STATUS = {name: oklch_to_hex(*lch) for name, lch in _NIGHT_STATUS_LCH.items()}
+# Night status grounds: a dark tint in the status hue, not the status colour faded over the
+# surface, which came out grey (audit 2, P2-11).
+_NIGHT_SOFT = {name: oklch_to_hex(.30, .04, lch[2]) for name, lch in _NIGHT_STATUS_LCH.items()}
+# Annotation (threshold lines): a quiet violet, outside every status hue and clear of every
+# series, drawn dashed (ADR-0019). It used to be series 2's orange.
+_ANNOTATION = (oklch_to_hex(.34, .10, 300), oklch_to_hex(.66, .16, 280))
 _NIGHT_SERIES = [oklch_to_hex(*lch) for lch in (
-    (.76, .11, 245), (.78, .13, 42), (.78, .10, 165), (.76, .11, 345), (.80, .09, 225))]
+    (.76, .11, 245), (.78, .13, 42), (.78, .10, 165), (.76, .11, 345), (.88, .10, 230))]
 _NIGHT_TEMP = oklch_to_hex(.76, .09, 350)
 
 
@@ -100,13 +104,13 @@ def colours() -> dict[str, dict]:
         "accent-soft": _pair(P["p-lagoon-100"], P["p-lagoon-800"], "Selected rows, active chips, nav hover. Text on it is ink or accent."),
         "on-accent": _pair(P["p-stone-0"], P["p-abyss-950"], "Text and icons on an accent fill."),
         "focus": _pair("{accent}", "{accent}", "Focus ring: solid 2px, 2px offset."),
-        "annotation": _pair(CATEGORICAL[1], _NIGHT_SERIES[1], "Chart annotations: thresholds such as the bleaching MMM + 1 °C line. Never text, never status."),
+        "annotation": _pair(*_ANNOTATION, "Chart annotations: thresholds such as the bleaching MMM + 1 °C line, always dashed. Never text, never status, never a series colour."),
         "positive": _pair(STATUS["live"], _NIGHT_STATUS["live"], "Live, confirmed, good change. Always with a word or sign."),
-        "positive-soft": _pair(mix(STATUS["live"], .12, day_surface), mix(_NIGHT_STATUS["live"], .16, night_surface), "Ground of a confirmed or live chip."),
+        "positive-soft": _pair(mix(STATUS["live"], .12, day_surface), _NIGHT_SOFT["live"], "Ground of a confirmed or live chip."),
         "negative": _pair(STATUS["warning"], _NIGHT_STATUS["warning"], "Failed, rejected, destructive. Always with a word or icon."),
-        "negative-soft": _pair(mix(STATUS["warning"], .12, day_surface), mix(_NIGHT_STATUS["warning"], .16, night_surface), "Ground of a rejected or failed chip."),
+        "negative-soft": _pair(mix(STATUS["warning"], .12, day_surface), _NIGHT_SOFT["warning"], "Ground of a rejected or failed chip."),
         "caution": _pair(STATUS["stale"], _NIGHT_STATUS["stale"], "Stale data, pending changes, sign-off outstanding."),
-        "caution-soft": _pair(mix(STATUS["stale"], .12, day_surface), mix(_NIGHT_STATUS["stale"], .16, night_surface), "Ground of a pending or stale chip."),
+        "caution-soft": _pair(mix(STATUS["stale"], .12, day_surface), _NIGHT_SOFT["stale"], "Ground of a pending or stale chip."),
         "scrim": _pair("rgba(43,37,32,0.48)", "rgba(5,15,20,0.64)", "Backdrop behind dialogs."),
         **{f"series-{i + 1}": _pair(CATEGORICAL[i], _NIGHT_SERIES[i], f"Categorical series {i + 1} (Tideline's Okabe–Ito set): one per buoy.")
            for i in range(len(CATEGORICAL))},
