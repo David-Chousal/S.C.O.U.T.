@@ -21,6 +21,10 @@ interface ViewTabsProps {
 export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNew, onCustomize, editActions }: ViewTabsProps) {
   return (
     <div className="sc-viewbar">
+      {/* One view is not a choice: the tab strip appears only with two or more (audit 1, K3). */}
+      {views.length < 2 ? (
+        canEdit && !editing ? <button type="button" className="sc-link" onClick={onNew}>+ New view</button> : <span />
+      ) : (
       <div className="sc-tabs" role="tablist" aria-label="Dashboard views">
         {views.map((view) => (
           <button key={view.id} type="button" role="tab" className="sc-tab" aria-selected={view.id === activeViewId}
@@ -30,6 +34,7 @@ export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNe
         ))}
         {canEdit && <button type="button" className="sc-tab" disabled={editing} onClick={onNew}>+ New view</button>}
       </div>
+      )}
       {editing ? editActions : <Key size="sm" icon="layout" shortcut="E" locked={canEdit ? undefined : GUEST_LOCK} onClick={onCustomize}>Customize</Key>}
     </div>
   );

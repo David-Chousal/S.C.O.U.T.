@@ -89,6 +89,7 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 .sc-key-mark { display: inline-block; width: 10px; height: 10px; border-radius: var(--radius-full); vertical-align: -1px; }
 .sc-key-mark--suspect { border: 2px solid var(--caution); }
 .sc-key-mark--fail { background: var(--negative); }
+.sc-key-mark--band { width: var(--space-4); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--ink) 12%, transparent); }
 
 /* Tile head: the metric name opens its analysis; a QC chip in words */
 .sc-metric__open { display: inline; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }

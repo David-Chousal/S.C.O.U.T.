@@ -46,7 +46,7 @@ function tileDomain(rows: BuoyAnalysis[]): [number, number] {
   return values.length ? [Math.min(...values), Math.max(...values)] : [0, 1];
 }
 
-const ARROW: Record<Trend["direction"], string> = { rising: "▲ Rising", falling: "▼ Falling", steady: "→ No clear trend", "too few": "Too few for a trend" };
+const ARROW: Record<Trend["direction"], string> = { rising: "▲ Rising", falling: "▼ Falling", steady: "— No clear trend", "too few": "Too few for a trend" };
 
 function TrendLine({ trend, digits, unit }: { trend: Trend; digits: number; unit: string }) {
   const rate = trend.direction === "rising" || trend.direction === "falling" ? ` ${signed(trend.slopePerDay, digits + 1)} ${unit}/day` : "";
@@ -84,7 +84,7 @@ function Tile({ column, rows, multi, window, onOpen }: { column: string; rows: B
           <span className="sc-metric__figure">
             <span className="sc-metric__value">{a.stats.latest.v.toFixed(a.digits)}</span>
             <span className="sc-metric__change" title="Change from the reading closest to 24 h earlier">
-              {a.stats.change === null ? "no reading 24 h ago" : `${signed(a.stats.change, a.digits)} in 24 h`}
+              {a.stats.change === null ? "Δ 24 h: n/a" : `Δ 24 h: ${signed(a.stats.change, a.digits)}`}
             </span>
           </span>
           <Sparkline points={a.points} from={window.from} to={window.now} color={seriesColor(index)} unit={unit} digits={a.digits}
@@ -138,7 +138,15 @@ function StatsTable({ shown }: { shown: { column: string; rows: BuoyAnalysis[] }
  * IQR as a band and QC-flagged points marked, the median and IQR, and a robust trend. A tile
  * opens the metric's full analysis; its grip moves it within its section. Metrics with nothing in the window are named, not hidden. */
 export function MetricsBay(props: MetricsBayProps) {
-  const [open, setOpen] = useState<string | null>(null);
+  // The open analysis is kept in the address (?metric=temp_c), so it can be linked (audit 1, D11).
+  const [open, setOpenState] = useState<string | null>(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("metric")));
+  const setOpen = (column: string | null) => {
+    setOpenState(column);
+    const url = new URL(window.location.href);
+    if (column) url.searchParams.set("metric", column);
+    else url.searchParams.delete("metric");
+    window.history.replaceState(null, "", url);
+  };
   // The bay renders only after readings load in the browser, so storage is there on first render.
   const [sizes, setSizes] = useState<TileSizes>(loadTileSizes);
   const [columns, rootRef] = useTileColumns();
@@ -171,7 +179,8 @@ export function MetricsBay(props: MetricsBayProps) {
             {props.buoys.map((b, i) => <li key={b.buoy_id}><i style={{ background: seriesColor(i) }} />{b.label}</li>)}
           </ul>
         )}
-        <span className="sc-help">Shaded band: the range&apos;s middle 50 % (IQR). <i className="sc-key-mark sc-key-mark--suspect" /> suspect, <i className="sc-key-mark sc-key-mark--fail" /> failed QC. Choose a metric&apos;s name for its full analysis.</span>
+        {/* A key, not a paragraph (audit 1, D8): what the marks mean, the method one click away. */}
+        <span className="sc-help sc-metrics__legend"><i className="sc-key-mark sc-key-mark--band" /> middle 50 % · <i className="sc-key-mark sc-key-mark--suspect" /> suspect · <i className="sc-key-mark sc-key-mark--fail" /> failed QC</span>
       </div>
       {groups.map((group) => {
         const tiles: GroupTile[] = group.metrics.filter((m) => m.rows.length > 0).map((m) => ({
@@ -187,9 +196,11 @@ export function MetricsBay(props: MetricsBayProps) {
         );
       })}
       {missing.length > 0 && (
-        <p className="sc-help">No data in this time range: {missing.join(", ")}. Blank columns are not measured on the radio link
-          (the housing temperature and humidity values stay on the SD card, and Housing seal shows their alarm instead;
-          turbidity is not yet calibrated to FAU) or had no recording.</p>
+        <details className="sc-help">
+          <summary>{missing.length} {missing.length === 1 ? "measure has" : "measures have"} no data in this range</summary>
+          {missing.join(", ")}. Some are not sent over the radio (housing temperature and humidity stay on the SD card; Housing
+          seal shows their alarm instead), turbidity is not yet calibrated to FAU, and the rest had no recording.
+        </details>
       )}
       <StatsTable shown={shown} />
       {opened && <MetricDetail column={opened.column} rows={opened.rows} window={props.window} readings={props.readings} onClose={() => setOpen(null)} />}

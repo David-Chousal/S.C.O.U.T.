@@ -75,7 +75,8 @@ function Fleet({ data }: { data: BoardData }) {
 function Latest({ bay, data }: { bay: BayConfig; data: BoardData }) {
   const rows = [...(data.readings[bay.buoy ?? 0] ?? [])].reverse().slice(0, 6);
   if (rows.length === 0) return <EmptyRange what="readings" phrase={data.phrase} allHistory={data.allHistory} buoys={data.buoys.filter((b) => b.buoy_id === bay.buoy)} now={data.now} />;
-  const columns = ["temp_c", "turbidity_fau", "battery_v"];
+  // Turbidity as the tiles show it, the sensor voltage, until it is calibrated to FAU (audit 1, D10).
+  const columns = ["temp_c", "turbidity_v", "battery_v"];
   return (
     <table className="sc-table">
       <thead><tr><th scope="col">Taken (UTC)</th>{columns.map((c) => <th key={c} scope="col" className="n">{variableLabel(c)}</th>)}</tr></thead>

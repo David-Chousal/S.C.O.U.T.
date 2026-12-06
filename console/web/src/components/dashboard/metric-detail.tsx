@@ -169,8 +169,8 @@ function StatsTable({ rows, column, window, readings }: { rows: BuoyAnalysis[]; 
                 <th scope="row">{buoy.label}</th>
                 <td className="n">{a.stats.count} of {expected} ({Math.round(completeness(a.stats.count, expected) * 100)} %)</td>
                 <td className="n">{a.spread ? a.spread.median.toFixed(a.digits) : "—"}</td>
-                <td className="n">{a.spread ? `${a.spread.q1.toFixed(a.digits)} to ${a.spread.q3.toFixed(a.digits)}` : "no usable readings"}</td>
-                <td className="n">{a.stats.min === null ? "—" : `${fixed(a.stats.min, a.digits)} to ${fixed(a.stats.max, a.digits)}`}</td>
+                <td className="n">{a.spread ? `${a.spread.q1.toFixed(a.digits)}–${a.spread.q3.toFixed(a.digits)}` : "no usable readings"}</td>
+                <td className="n">{a.stats.min === null ? "—" : `${fixed(a.stats.min, a.digits)}–${fixed(a.stats.max, a.digits)}`}</td>
                 <td>{trendText(row, unit)}{left !== null && <span className="sc-help"> · about {Math.round(left)} days to the 3.1 V critical level at this rate (estimate)</span>}</td>
                 <td className="n">{a.qc.pass} / {a.qc.suspect} / {a.qc.fail}</td>
               </tr>
