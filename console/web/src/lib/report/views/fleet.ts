@@ -29,7 +29,7 @@ export function heatStressView(block: BlockOfKind<"heatStress">, ctx: ViewContex
     const now = buoy.current;
     const facts: TableView = {
       headers: ["MMM", "Water today", "Hot spot", "DHW", "Alert level"], numeric: [true, true, true, true, false], widths: [1, 1, 1, 1, 1.6],
-      rows: [[num(buoy.mmm.value_c, 2, " °C"), num(now?.sst, 2, " °C"), num(now?.hotspot, 2, " °C"), num(now?.dhw, 1, " °C-wk"), now?.alert ?? "—"]],
+      rows: [[num(buoy.mmm.value_c, 2, " °C"), num(now?.sst, 2, " °C"), num(now?.hotspot, 2, " °C"), num(now?.dhw, 1, " °C-weeks"), now?.alert ?? "—"]],
     };
     const chart = block.options.charts ? chartGeometry({
       width: ctx.contentWidth, height: 140, from: Date.parse(range.from), to: Date.parse(range.to), floor: 0,
@@ -39,7 +39,7 @@ export function heatStressView(block: BlockOfKind<"heatStress">, ctx: ViewContex
     // The peak over the days shown, not the console's whole 84-day window.
     const top = days.reduce<(typeof days)[number] | null>((best, d) => (!best || d.dhw > best.dhw ? d : best), null);
     const worst = days.reduce((level, d) => Math.max(level, d.level), -1);
-    const peak = top ? `peak ${top.dhw.toFixed(1)} °C-wk, worst ${heat.alert_levels[worst] ?? top.alert}` : "";
+    const peak = top ? `peak ${top.dhw.toFixed(1)} °C-weeks, worst ${heat.alert_levels[worst] ?? top.alert}` : "";
     return { heading, note: peak, status: "ready", message: "", body: { facts, chart } };
   });
   return { kind: "heatStress", sections, footnote: `NOAA Coral Reef Watch method; levels run ${ALERT_LEVELS[0]} to ${ALERT_LEVELS.at(-1)}. Generated ${heat.generated_at.slice(0, 16).replace("T", " ")} UTC.` };

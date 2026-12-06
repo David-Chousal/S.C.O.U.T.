@@ -24,7 +24,8 @@ export function titleView(block: BlockOfKind<"title">, ctx: ViewContext): TitleV
   return {
     kind: "title",
     title: ctx.title,
-    subtitle: fillFields(block.options.subtitle, values),
+    // A subtitle that only repeats the title is left out (audit 2, P2-52).
+    subtitle: ((sub) => (sub.trim() === ctx.title.trim() ? "" : sub))(fillFields(block.options.subtitle, values)),
     lines: [values.buoys, `${values.period} (${values.zone})`, `Made ${values.made}`],
   };
 }

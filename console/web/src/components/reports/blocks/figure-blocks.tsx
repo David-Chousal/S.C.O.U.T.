@@ -37,7 +37,7 @@ export function KeyFiguresUnit({ view, unit }: { view: KeyFiguresView; unit: num
           {tiles.map((t, i) => (
             <div key={i} className="sc-rb-tile">
               <span className="sc-rb-tile__label">{t.label}</span>
-              <span className="sc-rb-tile__value">{t.value}{t.unit && <small>{t.unit}</small>}</span>
+              <span className="sc-rb-tile__value">{t.value}{t.unit && <small>{"\u2009"}{t.unit}</small>}</span>
               <span className="sc-rb-tile__caption">{t.caption}</span>
             </div>
           ))}

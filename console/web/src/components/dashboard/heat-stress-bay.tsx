@@ -48,7 +48,7 @@ function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
     <div className="sc-table-wrap">
       <table className="sc-table sc-heat-table">
         <thead>
-          <tr><th scope="col">Buoy</th><th scope="col">Alert level</th><th scope="col" className="n">DHW (°C-wk)</th>
+          <tr><th scope="col">Buoy</th><th scope="col">Alert level</th><th scope="col" className="n">DHW (°C-weeks)</th>
             <th scope="col" className="n">Daily mean (°C)</th><th scope="col" className="n">MMM (°C)</th><th scope="col">As of (UTC)</th></tr>
         </thead>
         <tbody>
@@ -98,7 +98,7 @@ function BuoyCharts({ buoy }: { buoy: BuoyHeatStress }) {
       </div>
       <div>
         <h3 className="sc-tag">Degree Heating Weeks · {buoy.label}</h3>
-        <DayChart points={buoy.series.map((d) => ({ day: d.day, value: d.dhw }))} label="DHW" unit="°C-wk" color="var(--ink)"
+        <DayChart points={buoy.series.map((d) => ({ day: d.day, value: d.dhw }))} label="DHW" unit="°C-weeks" color="var(--ink)"
           references={dhwRefs} floor={0} digits={1} ariaLabel={`${buoy.label} Degree Heating Weeks over 12 weeks, with CRW's alert floors`} />
       </div>
       <p className="sc-help">{source}. Daily means need half of a day&apos;s {buoy.samples_per_day ?? 3} transmits. Indicative: a buoy

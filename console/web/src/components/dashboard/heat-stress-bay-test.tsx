@@ -69,7 +69,7 @@ describe("HeatStressBay", () => {
   test("a chart that starts empty starts measuring its width once its points arrive", () => {
     const observed: Element[] = [];
     vi.stubGlobal("ResizeObserver", class { observe(element: Element) { observed.push(element); } disconnect() {} });
-    const props = { label: "DHW", unit: "°C-wk", color: "var(--ink)", references: [], digits: 1, ariaLabel: "DHW chart" };
+    const props = { label: "DHW", unit: "°C-weeks", color: "var(--ink)", references: [], digits: 1, ariaLabel: "DHW chart" };
     const { rerender } = render(<DayChart {...props} points={[{ day: "2027-03-01", value: null }]} />);
     expect(observed.length).toBe(0);
     rerender(<DayChart {...props} points={[{ day: "2027-03-01", value: 1 }, { day: "2027-03-02", value: 2 }]} />);

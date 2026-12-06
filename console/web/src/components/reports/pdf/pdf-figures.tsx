@@ -55,7 +55,7 @@ export function PdfKeyFigures({ view, unit }: { view: KeyFiguresView; unit: numb
           {tiles.map((t, i) => (
             <View key={i} style={T.tile}>
               <Text style={T.tileLabel}>{t.label}</Text>
-              <Text style={T.tileValue}>{t.value}{t.unit ? <Text style={T.tileUnit}>{t.unit}</Text> : null}</Text>
+              <Text style={T.tileValue}>{t.value}{t.unit ? <Text style={T.tileUnit}>{`\u2009${t.unit}`}</Text> : null}</Text>
               <Text style={T.tileCaption}>{t.caption}</Text>
             </View>
           ))}

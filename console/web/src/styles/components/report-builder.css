@@ -154,3 +154,4 @@
 .sc-rb-image figcaption { color: var(--ink-muted); font: var(--type-print-11); }
 .sc-rb-outline li.is-drop-after::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm); background: var(--accent); }
 .sc-report-range__problem { flex-basis: 100%; color: var(--negative); }
+.sc-lib__item--pick.is-active { box-shadow: inset var(--stroke-2) 0 0 var(--accent); background: var(--accent-soft); }

@@ -23,10 +23,10 @@ interface TemplatesTabProps {
 
 interface Choice { label: string; doc: ReportDocument; reportId: string | null }
 
-function Row({ name, detail, children }: { name: string; detail: string; children: ReactNode }) {
+function Row({ name, detail, active = false, children }: { name: string; detail: string; active?: boolean; children: ReactNode }) {
   return (
-    <div className="sc-lib__item sc-lib__item--pick">
-      <span className="sc-lib__text"><strong>{name}</strong><span className="sc-lib__desc">{detail}</span></span>
+    <div className={`sc-lib__item sc-lib__item--pick${active ? " is-active" : ""}`} aria-current={active ? "true" : undefined}>
+      <span className="sc-lib__text"><strong>{name}</strong><span className="sc-lib__desc">{active ? "In use · " : ""}{detail}</span></span>
       <span className="sc-row sc-rb-row-keys">{children}</span>
     </div>
   );
@@ -38,7 +38,10 @@ const owner = (l: SavedLayout) => `${l.shared ? "Team" : "Only you"}${l.author ?
 export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOpen, onLayoutsChanged }: TemplatesTabProps) {
   const { show } = useToast();
   const [pending, setPending] = useState<Choice | null>(null);
-  const choose = (choice: Choice) => (dirty ? setPending(choice) : onOpen(choice.doc, choice.reportId));
+  // The template or report last opened here is marked "In use" (audit 2, P2-57).
+  const [inUse, setInUse] = useState<string | null>(null);
+  const open = (choice: Choice) => { setInUse(choice.label); onOpen(choice.doc, choice.reportId); };
+  const choose = (choice: Choice) => (dirty ? setPending(choice) : open(choice));
   const reports = layouts.filter((l) => l.kind === "report");
   const templates = layouts.filter((l) => l.kind === "template");
   const act = async (work: () => Promise<unknown>, done: string) => {
@@ -56,19 +59,19 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
       <h3 className="sc-label">Saved reports</h3>
       {reports.length === 0 && <p className="sc-help">None yet. Save this one from the toolbar.</p>}
       {reports.map((l) => (
-        <Row key={l.id} name={l.name} detail={owner(l)}>
+        <Row key={l.id} name={l.name} detail={owner(l)} active={inUse === l.name}>
           <Key size="sm" onClick={() => choose({ label: l.name, doc: l.doc, reportId: l.id })}>Open</Key>
           {canEdit && <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
         </Row>
       ))}
       <h3 className="sc-label">Templates</h3>
       {BUILT_IN_TEMPLATES.map((t) => (
-        <Row key={t.id} name={t.name} detail={t.description}>
+        <Row key={t.id} name={t.name} detail={t.description} active={inUse === t.name}>
           <Key size="sm" onClick={() => choose({ label: t.name, doc: builtInDocument(t, variables), reportId: null })}>Use</Key>
         </Row>
       ))}
       {templates.map((l) => (
-        <Row key={l.id} name={l.name} detail={owner(l)}>
+        <Row key={l.id} name={l.name} detail={owner(l)} active={inUse === l.name}>
           <Key size="sm" onClick={() => choose({ label: l.name, doc: fromTemplate(l.doc, variables), reportId: null })}>Use</Key>
           {isAdmin && l.shared && (
             <Key size="sm" aria-pressed={l.is_default} onClick={() => act(() => api.setDefaultTemplate(l.id, !l.is_default),
@@ -79,7 +82,7 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
       ))}
       <Dialog open={pending !== null} title="Replace this report?" onClose={() => setPending(null)}
         footer={<><Key onClick={() => setPending(null)}>Keep editing</Key>
-          <Key variant="primary" onClick={() => { if (pending) onOpen(pending.doc, pending.reportId); setPending(null); }}>Replace</Key></>}>
+          <Key variant="primary" onClick={() => { if (pending) open(pending); setPending(null); }}>Replace</Key></>}>
         <p>The report on the page has changes that are not saved. {pending?.reportId
           ? `Opening “${pending.label}” replaces it, and the changes are lost.`
           : `Starting from “${pending?.label}” replaces its layout; undo brings it back.`}</p>
