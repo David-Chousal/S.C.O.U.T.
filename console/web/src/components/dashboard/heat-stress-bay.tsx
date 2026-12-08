@@ -94,12 +94,12 @@ function BuoyCharts({ buoy }: { buoy: BuoyHeatStress }) {
   return (
     <div className="sc-heat-charts">
       <div>
-        <h3 className="sc-tag">Daily-mean water temperature · {buoy.label}</h3>
+        <h3 className="sc-tag sc-heat-charts__title">Daily-mean water temperature</h3>
         <DayChart points={buoy.series.map((d) => ({ day: d.day, value: d.sst }))} label="Daily mean" unit="°C" color="var(--series-temp)"
           references={tempRefs} digits={2} ariaLabel={`${buoy.label} daily-mean water temperature over 12 weeks, with its MMM and bleaching threshold`} />
       </div>
       <div>
-        <h3 className="sc-tag">Degree Heating Weeks · {buoy.label}</h3>
+        <h3 className="sc-tag sc-heat-charts__title">Degree Heating Weeks</h3>
         <DayChart points={buoy.series.map((d) => ({ day: d.day, value: d.dhw }))} label="DHW" unit="°C-weeks" color="var(--ink)"
           references={dhwRefs} floor={0} digits={1} ariaLabel={`${buoy.label} Degree Heating Weeks over 12 weeks, with CRW's alert floors`} />
       </div>

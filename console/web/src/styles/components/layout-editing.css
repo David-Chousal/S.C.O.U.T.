@@ -62,9 +62,13 @@
 .sc-heat-legend li { display: grid; grid-template-columns: 132px 1fr; gap: var(--space-3); align-items: center; }
 .sc-heat-legend li .sc-alert-chip { justify-self: start; }
 .sc-heat-table__note { color: var(--ink-muted); white-space: normal; }
-.sc-heat-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
+/* The two charts share the bay's width equally, side by side; one above the other on phones. */
+.sc-heat-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-8); }
+@container page (max-width: 639px) { .sc-heat-charts { grid-template-columns: minmax(0, 1fr); } }
 .sc-heat-charts > p { grid-column: 1 / -1; margin: 0; }
 .sc-heat-charts svg { height: 200px; }
+/* One line each, so the two charts start and end at the same height side by side; the buoy picker above names the buoy. */
+.sc-heat-charts__title { margin: 0 0 var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-heat-ref line { stroke-width: 1.5; stroke-dasharray: 4 3; }
 .sc-heat-ref text { font: var(--type-label); fill: var(--ink-muted); }
 .sc-heat-ref--annotation line { stroke: var(--annotation); }
