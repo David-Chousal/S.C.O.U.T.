@@ -22,7 +22,7 @@
    wide to centre it. (Centring the icons in the rail made them jump right while the column was
    still animating from its full width.) */
 .sc-nav__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:is(.sc-nav a, .sc-nav__fred, .sc-nav__help) > .sc-ico { flex: none; }
+:is(.sc-nav a, .sc-nav__fred) > .sc-ico { flex: none; }
 /* Collapse or expand the menu: an icon in line with the menu's own icons. */
 .sc-side__toggle { display: grid; place-items: center; flex: none; width: var(--control); height: var(--control); margin-top: auto; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
 .sc-side__toggle:hover { background: var(--surface-sunken); color: var(--ink); }
@@ -42,15 +42,14 @@
 .sc-nav__group { display: grid; gap: var(--space-0-5); }
 .sc-nav__heading { padding: var(--space-1) var(--space-2); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; white-space: nowrap; }
 .sc-nav__foot { display: flex; align-items: center; gap: var(--space-1); margin-top: auto; }
-.sc-nav__foot .sc-nav__help { flex: 1; min-width: 0; }
 .sc-nav__foot .sc-side__toggle { margin-top: 0; }
 .sc-nav__fred { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
 .sc-nav__fred[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
 .sc-nav__fred[aria-pressed="true"] .sc-ico { color: var(--accent); }
-.sc-nav a, .sc-nav__fred, .sc-nav__help { display: flex; align-items: center; gap: var(--space-3); height: var(--control); padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-body-medium); text-decoration: none; }
-.sc-nav a:hover, .sc-nav__fred:hover, .sc-nav__help:hover { background: var(--surface-sunken); color: var(--ink); }
-:is(.sc-nav a, .sc-nav__help)[aria-current="page"] { background: var(--accent-soft); color: var(--ink); }
-:is(.sc-nav a, .sc-nav__help)[aria-current="page"] .sc-ico { color: var(--accent); }
+.sc-nav a, .sc-nav__fred { display: flex; align-items: center; gap: var(--space-3); height: var(--control); padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-body-medium); text-decoration: none; }
+.sc-nav a:hover, .sc-nav__fred:hover { background: var(--surface-sunken); color: var(--ink); }
+.sc-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); }
+.sc-nav a[aria-current="page"] .sc-ico { color: var(--accent); }
 .sc-nav kbd { margin-left: auto; color: var(--ink-muted); font: var(--type-label); }
 /* The page is a size container: its tables, forms and grids switch layout on the room the page
    actually has (@container page), which changes as the menu and Fred's panel resize. Anything

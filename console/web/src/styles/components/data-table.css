@@ -8,17 +8,19 @@
 /* Where the table fits, the wrapper does not scroll, so its header can stick under the top bar
    as the page scrolls (audit 2, P2-48). Narrower, it scrolls sideways and the header stays put. */
 @container page (min-width: 1024px) { .sc-table-wrap { overflow-x: visible; } .sc-table thead th { top: var(--topbar); } }
-.sc-table { width: 100%; border-collapse: collapse; font: var(--type-body); font-variant-numeric: tabular-nums; }
+.sc-table { width: 100%; border-collapse: collapse; font: var(--type-small); font-variant-numeric: tabular-nums; }
 .sc-table thead th { position: sticky; top: 0; z-index: var(--z-sticky); padding: 0 var(--space-3) var(--space-2); border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left; white-space: nowrap; }
 .sc-table th[aria-sort] { color: var(--ink); }
 .sc-table th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-.sc-table td { height: var(--row); padding: var(--space-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
+.sc-table td { height: var(--row); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
+/* Touch screens keep a 44 px row to tap. */
+@media (pointer: coarse) { .sc-table td { height: var(--control-touch); } }
 /* A row header reads as the row's first cell, not as another column header. */
-.sc-table tbody th { padding: var(--space-3) var(--space-3); border-bottom: 1px solid var(--line); font: var(--type-body-medium); text-align: left; vertical-align: middle; }
+.sc-table tbody th { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); font: var(--type-small-medium); text-align: left; vertical-align: middle; }
 /* The first and last cells keep the same 12 px inset as the rest, so text never touches the edge
    of a tinted row (hover, selected). */
 .sc-table .n { text-align: right; }
-.sc-table td.n { font: var(--type-mono); font-variant-numeric: tabular-nums; }
+.sc-table td.n { font: var(--type-small); font-variant-numeric: tabular-nums; }
 /* Hover only where the row does something (audit 2, P2-49): a linked or selectable row, or a
    dense reading table where the tint helps the eye across (P2-51). */
 :is(.sc-table--rows-link, .sc-table--read-across, .sc-buoy-table) tbody tr:hover > * { background: color-mix(in srgb, var(--surface-sunken) 45%, var(--bg)); }
@@ -46,7 +48,7 @@
 .sc-buoy-table__changed { color: var(--ink-muted); }
 /* Relative times read as words in the body face, like their sibling columns; an absolute time
    under one is the mono .sub line (audit 1, T3). */
-.sc-buoy-table__when, .sc-fleet-table td:nth-child(3) { color: var(--ink); font: var(--type-body); }
+.sc-buoy-table__when, .sc-fleet-table td:nth-child(3) { color: var(--ink); font: var(--type-small); }
 @container page (max-width: 639px) {
   .sc-fleet-table, .sc-buoy-table { table-layout: auto; }
   .sc-fleet-table th:nth-child(n), .sc-buoy-table th:nth-child(n) { width: auto; }
@@ -69,7 +71,7 @@
 .sc-stations-table { table-layout: fixed; }
 .sc-stations-table th:nth-child(1) { width: 28%; } .sc-stations-table th:nth-child(2) { width: 120px; }
 .sc-stations-table th:nth-child(4) { width: 56px; }
-.sc-stations-table__when { color: var(--ink); font: var(--type-body); }
+.sc-stations-table__when { color: var(--ink); font: var(--type-small); }
 /* The buoys a station commands, as chips. */
 .sc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-small-medium); white-space: nowrap; }

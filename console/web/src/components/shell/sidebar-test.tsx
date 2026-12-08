@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("Sidebar", () => {
-  test("groups the destinations into Monitor, Produce and Manage, with Help at the foot", () => {
+  test("groups the destinations into Monitor, Produce and Manage, then Help in its own Support section", () => {
     render(<Sidebar onToggleFred={() => {}} />);
     const main = screen.getByRole("navigation", { name: "Main" });
     const groups = [...main.querySelectorAll(".sc-nav__group")].map((group) => ({
@@ -19,8 +19,10 @@ describe("Sidebar", () => {
       { heading: "Monitor", items: ["Dashboard", "Fleet", "Stations", "Readings", "Activity"] },
       { heading: "Produce", items: ["Reports", "Fred"] },
       { heading: "Manage", items: ["Team", "Settings", "Developer"] },
+      { heading: "Support", items: ["Help"] },
     ]);
-    expect(within(main).getByRole("link", { name: /Help/ }).closest(".sc-nav__foot")).not.toBeNull();
+    // The foot holds only the collapse key, so the rail's two icons never crowd each other.
+    expect(within(main).getByRole("link", { name: /Help/ }).closest(".sc-nav__foot")).toBeNull();
   });
 
   test("marks the current page, trailing slash or not", () => {

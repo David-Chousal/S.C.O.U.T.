@@ -88,7 +88,8 @@ describe("ReadingsBoard", () => {
   test("a range picker sets the window the page asks for (RD1)", async () => {
     const load = renderBoard([reading(1, "26.1")]);
     await screen.findByRole("region", { name: "Latest reading" });
-    await userEvent.click(screen.getByRole("radio", { name: "30 d" }));
+    await userEvent.click(screen.getByRole("button", { name: "Time range" }));
+    await userEvent.click(screen.getByRole("option", { name: "Last 30 days" }));
     const [, from, to] = load.mock.lastCall ?? [];
     expect(Date.parse(String(to)) - Date.parse(String(from))).toBe(30 * 86400_000);
   });

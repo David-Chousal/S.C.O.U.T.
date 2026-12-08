@@ -46,7 +46,7 @@ function Overview({ buoy, data, now }: { buoy: Buoy; data: BuoySettings; now: nu
       <Fact label="Schedule">{packetsADay(buoy.tx_count_reported ?? settings.tx_count ?? 3)}</Fact>
       <Fact label="Settings"><span className={`sc-badge sc-badge--${buoy.settings_state}`}>{SETTINGS_WORD[buoy.settings_state] ?? buoy.settings_state}</span></Fact>
       <Fact label="Site MMM">{buoy.mmm_c === null || buoy.mmm_c === undefined ? "Not set" : `${buoy.mmm_c.toFixed(2)} °C`}</Fact>
-      <Fact label="Readings"><Link className="sc-link" href={`/readings/?buoy=${buoy.buoy_id}`}>Open its readings</Link></Fact>
+      <Fact label="Readings"><Link className="sc-link sc-link--go" href={`/readings/?buoy=${buoy.buoy_id}`}>Open its readings <span className="sc-link__arrow" aria-hidden="true">→</span></Link></Fact>
     </dl>
   );
 }

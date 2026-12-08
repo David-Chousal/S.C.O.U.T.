@@ -67,13 +67,18 @@ export function Sidebar({ shortcuts = false, collapsed = false, width = SIDE.max
               )}
             </div>
           ))}
+          {/* Help is its own section under Manage, so the rail's foot holds only the collapse key
+              and the two icons never crowd each other. */}
+          <div className="sc-nav__group" role="group" aria-label="Support">
+            <span className={collapsed ? "sc-visually-hidden" : "sc-nav__heading"} aria-hidden="true">Support</span>
+            <Link href={HELP_ITEM.href} aria-current={isCurrent(pathname, HELP_ITEM.href) ? "page" : undefined}
+              title={collapsed ? HELP_ITEM.label : undefined}>
+              <Icon name={HELP_ITEM.icon} size={20} />
+              {label(HELP_ITEM.label)}
+            </Link>
+          </div>
         </div>
         <div className="sc-nav__foot">
-          <Link href={HELP_ITEM.href} className="sc-nav__help" aria-current={isCurrent(pathname, HELP_ITEM.href) ? "page" : undefined}
-            title={collapsed ? HELP_ITEM.label : undefined}>
-            <Icon name={HELP_ITEM.icon} size={20} />
-            {label(HELP_ITEM.label)}
-          </Link>
           {onToggle && (
             <button type="button" className="sc-side__toggle" onClick={onToggle} aria-expanded={!collapsed}
               aria-label={collapsed ? "Expand menu" : "Collapse menu"} title={collapsed ? "Expand menu" : "Collapse menu"}>

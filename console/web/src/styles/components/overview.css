@@ -123,26 +123,24 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 .sc-detail__tip { padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-sunken); font: var(--type-small); font-variant-numeric: tabular-nums; }
 
 /* Time range for every bay: 24 h to all history, with what is loaded */
-/* A control row sits 16 px above what it controls, inside the page's 32 px rhythm (audit 2, P2-19). */
-.sc-rangebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-bottom: calc(var(--space-4) - var(--space-8)); }
 /* The resize corner draws 14 px but takes a 24 px hit area (WCAG 2.5.8, audit 1, A1); phones
    cannot resize tiles usefully, so it hides there. */
 .sc-tile__corner::before { content: ""; position: absolute; inset: calc((var(--space-1) + var(--stroke-1)) * -1); }
 @container page (max-width: 639px) { .sc-tile__corner { display: none; } }
 /* The status strip: the Dashboard's first line (audit 1, D1, section 6.1). A 3 px rule and an 8 %
    tint in the state's colour, the state's glyph, one sentence and where to go. */
-.sc-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: var(--space-12); padding: var(--space-3) var(--space-4); border-left: var(--stroke-3) solid var(--positive); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--positive) 8%, var(--bg)); }
-.sc-strip--caution { border-left-color: var(--caution); background: color-mix(in srgb, var(--caution) 8%, var(--bg)); }
-.sc-strip--failed { border-left-color: var(--negative); background: color-mix(in srgb, var(--negative) 8%, var(--bg)); }
+.sc-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: var(--space-12); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: color-mix(in srgb, var(--positive) 8%, var(--bg)); }
+.sc-strip--caution { background: color-mix(in srgb, var(--caution) 8%, var(--bg)); }
+.sc-strip--failed { background: color-mix(in srgb, var(--negative) 8%, var(--bg)); }
 .sc-strip > .sc-ico { flex: none; color: var(--positive); }
 .sc-strip--caution > .sc-ico { color: var(--caution); } .sc-strip--failed > .sc-ico { color: var(--negative); }
 .sc-strip__text { flex: 1 1 320px; margin: 0; font: var(--type-body); }
 .sc-strip__text strong { font: var(--type-title); }
 /* A KPI's value takes its state's colour, with a 3 px rule beside it (audit 1, C1). */
-.sc-kpi--ok, .sc-kpi--caution, .sc-kpi--failed { padding-left: var(--space-3); border-left: var(--stroke-3) solid var(--line); }
-.sc-kpi--ok { border-left-color: var(--positive); }
-.sc-kpi--caution { border-left-color: var(--caution); } .sc-kpi--caution .sc-kpi__value { color: var(--caution); }
-.sc-kpi--failed { border-left-color: var(--negative); } .sc-kpi--failed .sc-kpi__value { color: var(--negative); }
+/* A figure's state is its colour and a dot before its label, not a bar down its side. */
+.sc-kpi--ok > .sc-tag::before, .sc-kpi--caution > .sc-tag::before, .sc-kpi--failed > .sc-tag::before { content: ""; display: inline-block; width: var(--space-2); height: var(--space-2); margin-right: var(--space-2); border-radius: var(--radius-full); background: var(--positive); vertical-align: 1px; }
+.sc-kpi--caution > .sc-tag::before { background: var(--caution); } .sc-kpi--caution .sc-kpi__value { color: var(--caution); }
+.sc-kpi--failed > .sc-tag::before { background: var(--negative); } .sc-kpi--failed .sc-kpi__value { color: var(--negative); }
 /* Phones: each buoy is a card, not a row of a table wider than the screen (audit 1, R1). */
 @container sc-health (max-width: 639px) {
   .sc-health-table, .sc-health-table tbody, .sc-health-table tr, .sc-health-table th, .sc-health-table td { display: block; }

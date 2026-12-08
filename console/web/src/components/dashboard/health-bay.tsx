@@ -9,7 +9,7 @@ import { Ago } from "@/components/ui/ago";
 import type { Buoy, BuoyHeatStress, BuoySettings, HeatStressView, Reading } from "@/lib/api/types";
 import { buoyHealth, runningSettings, slotsInUse } from "@/lib/buoy-status";
 import { startFor, type TimeWindow } from "@/lib/dashboard/range";
-import { delivery, durationLabel, issues, latestText, pointsFor, restarts, type Delivery, type Issue } from "@/lib/dashboard/metrics";
+import { delivery, issues, pointsFor, type Delivery, type Issue } from "@/lib/dashboard/metrics";
 import { COUNT_SIGNAL, lastHeard, packetsADay } from "@/lib/format";
 import { AlertChip, alertSlug } from "./heat-stress-bay";
 import { fleetStatus, type FleetStatus } from "./fleet-status";
@@ -33,9 +33,6 @@ interface BuoyHealthRow {
   link: ReturnType<typeof freshness>;
   delivered: Delivery;
   battery: number | null;
-  uptime: number | null;
-  restarts: number;
-  firmware: string | null;
   heat: BuoyHeatStress | undefined;
   issues: Issue[];
 }
@@ -62,13 +59,10 @@ function useLinkClock(start: number): number {
 function rowFor(buoy: Buoy, props: HealthBayProps, now: number): BuoyHealthRow {
   const rows = props.readings[buoy.buoy_id] ?? [];
   const battery = pointsFor(rows, "battery_v").at(-1)?.v ?? null;
-  const uptime = pointsFor(rows, "uptime_s").at(-1)?.v ?? null;
   const link = buoy.disconnected_at ? { state: "off" as const, lit: 0, word: "Disconnected" } : linkHealth(buoy, props, now);
   return {
-    buoy, link, battery, uptime,
+    buoy, link, battery,
     delivered: delivery(rows, buoy, startFor(props.window, rows), props.window.now),
-    restarts: restarts(rows),
-    firmware: latestText(rows, "fw_version"),
     heat: props.heat?.buoys.find((b) => b.buoy_id === buoy.buoy_id),
     issues: issues(rows),
   };
@@ -94,7 +88,7 @@ function StatusStrip({ status }: { status: FleetStatus }) {
     <div className={`sc-strip sc-strip--${status.tone}`} role="status">
       <Icon name={STRIP_ICON[status.tone]} />
       <p className="sc-strip__text"><strong>{status.headline}</strong> <span>{status.detail}</span></p>
-      {status.action && <Link className="sc-link" href={status.action.href}>{status.action.label} →</Link>}
+      {status.action && <Link className="sc-link sc-link--go" href={status.action.href}>{status.action.label} <span className="sc-link__arrow" aria-hidden="true">→</span></Link>}
     </div>
   );
 }
@@ -149,16 +143,11 @@ function scheduleNote(buoy: Buoy): { state: SignalState; word: string } | null {
   return null;
 }
 
+/** The buoy's name, linking to its page: firmware, uptime and the rest live there, not in this table. */
 function BuoyCell({ row }: { row: BuoyHealthRow }) {
-  const details = [
-    row.firmware && `v${row.firmware.replace(/^v/, "")}`,
-    row.uptime !== null && `up ${durationLabel(row.uptime)}`,
-    row.restarts > 0 && `${row.restarts} restart${row.restarts === 1 ? "" : "s"}`,
-  ].filter(Boolean).join(" · ");
   return (
     <th scope="row">
-      <span className="sc-health-table__name">{row.buoy.label}</span>
-      {details && <span className="sc-health-table__sub">{details}</span>}
+      <Link className="sc-row-link" href={`/fleet/?buoy=${row.buoy.buoy_id}`}>{row.buoy.label}</Link>
     </th>
   );
 }
@@ -199,7 +188,7 @@ function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
 /** Fleet status, the top of the Overview: the fleet's headline numbers (live, packets delivered,
  * lowest battery, worst heat stress, active issues, restarts), then one row per buoy: when it was last
  * heard, delivery, heat stress, its schedule (with a note only when a command or settings
- * change is pending or rejected) and every flag in range, with firmware and uptime under the name.
+ * change is pending or rejected) and every flag in range; firmware and uptime are on the buoy page.
  * Faded flags are past; solid ones are in the newest packet. */
 export function HealthBay(props: HealthBayProps) {
   const now = useLinkClock(props.window.now);

@@ -5,7 +5,7 @@ import { niceTicks } from "@/lib/chart/axes";
 import { dayMonth } from "@/lib/format";
 
 /** A daily line chart for the heat-stress bay, drawn by the same rules as the trend bay
- * (trace-bay.tsx): the line's end is labelled, hover shows a crosshair and readout, the pen
+ * (trace-bay.tsx), without an end label that would clash with the reference labels: hover shows a crosshair and readout, the pen
  * lifts across silence of more than 26 hours, and every chart can be read as a table.
  * Reference lines (MMM, MMM + 1 °C, the DHW alert floors) are labelled at the right edge. */
 
@@ -58,7 +58,6 @@ export function DayChart({ points, label, unit, color, references, floor, digits
   const y = (v: number) => PAD.top + (1 - (v - y0) / (y1 - y0)) * (HEIGHT - PAD.top - PAD.bottom);
   const d = present.map((p, i) => `${i === 0 || p.t - present[i - 1].t > GAP_MS ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
   const nearest = (t: number) => present.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
-  const last = present[present.length - 1];
   // An 84-day series starts 83 days back, so "12w ago" sits a day before its first point.
   const weeks = [12, 8, 4, 0].filter((w) => t1 - w * 7 * DAY_MS >= t0 - DAY_MS);
 
@@ -85,7 +84,6 @@ export function DayChart({ points, label, unit, color, references, floor, digits
           </g>
         ))}
         <path className="sc-trace__line" d={d} style={{ stroke: color }} />
-        <text className="sc-trace__end" x={x(last.t) + 6} y={y(last.v) - 8}>{last.v.toFixed(digits)} {unit}</text>
         {hovered && (
           <g>
             <line className="sc-trace__cross" x1={x(hovered.t)} x2={x(hovered.t)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />

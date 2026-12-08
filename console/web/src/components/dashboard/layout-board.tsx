@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { useToast } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
@@ -20,6 +20,8 @@ interface LayoutBoardProps {
   data: BoardData;
   canEdit: boolean;
   onChanged: () => void;
+  /** The view's filters (the time range), shown beside Customize. */
+  filters?: ReactNode;
 }
 
 const STEP: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
@@ -27,7 +29,7 @@ const isTyping = (target: EventTarget | null) => target instanceof HTMLElement &
 const failure = (error: unknown) => (error instanceof Error ? error.message : undefined);
 
 /** The dashboard: saved views as tabs, the bay grid, and Customize mode (COR's layout editor). */
-export function LayoutBoard({ views, data, canEdit, onChanged }: LayoutBoardProps) {
+export function LayoutBoard({ views, data, canEdit, onChanged, filters }: LayoutBoardProps) {
   const { show } = useToast();
   const [activeViewId, setActiveViewId] = useState(views[0].id);
   const view = views.find((entry) => entry.id === activeViewId) ?? views[0];
@@ -193,7 +195,7 @@ export function LayoutBoard({ views, data, canEdit, onChanged }: LayoutBoardProp
 
   return (
     <div className="sc-layout-board">
-      <ViewTabs views={views} activeViewId={view.id} editing={editing} canEdit={canEdit}
+      <ViewTabs views={views} activeViewId={view.id} editing={editing} canEdit={canEdit} filters={filters}
         onSelect={setActiveViewId} onNew={() => setDialog("new")} onCustomize={() => enter()}
         editActions={<EditBar dirty={dirty} saving={busy} canDelete={view.id !== DEFAULT_VIEW_ID} preview={preview} onPreview={setPreview}
           onReset={() => setDialog("reset")} onDelete={() => setDialog("delete")} onCancel={cancel} onSave={save} />} />

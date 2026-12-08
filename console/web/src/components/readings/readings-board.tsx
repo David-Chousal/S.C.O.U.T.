@@ -4,6 +4,7 @@ import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Key } from "@/components/ui/key";
+import { RangeSelect } from "@/components/ui/range-select";
 import { RANGES, requestBounds, rangeOption, type RangeId } from "@/lib/dashboard/range";
 import { mergePage, olderBound, qcMarks, readingsCsv, rowKey, type QcMarks } from "@/lib/readings/explorer";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -82,7 +83,7 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
         <h2 className="sc-bay__title" id="readings-title">Readings</h2>
         <span className="sc-row">
           <span className="sc-help">{readings.length} shown · {phrase}</span>
-          <Link className="sc-link" href="/dashboard/?metric=temp_c">Chart on the Dashboard</Link>
+          <Link className="sc-link sc-link--go" href="/dashboard/?metric=temp_c">Chart on the Dashboard <span className="sc-link__arrow" aria-hidden="true">→</span></Link>
           <Key size="sm" icon="export" onClick={onDownload}>Download CSV</Key>
         </span>
       </div>
@@ -220,8 +221,7 @@ export function ReadingsBoard() {
           <Segmented label="Buoy" value={String(buoyId)} onChange={(id) => pick(Number(id))}
             options={fleet.data.buoys.map((b) => ({ value: String(b.buoy_id), label: b.label }))} />
         )}
-        <Segmented label="Time range" value={range} onChange={(id) => pickRange(id as RangeId)}
-          options={RANGES.map((r) => ({ value: r.id, label: r.label }))} />
+        <RangeSelect value={range} onChange={pickRange} />
       </span>
       {loaded === null && <DelayedSkeleton rows={8} label="Loading readings" />}
       {loaded?.rows.length === 0 && (

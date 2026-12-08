@@ -65,7 +65,7 @@ function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
                 </>
               ) : (
                 <td colSpan={5} className="sc-heat-table__note">
-                  {b.mmm ? b.note : <>No MMM set. <Link className="sc-link" href={`/fleet/?buoy=${b.buoy_id}&tab=heat`}>Set its MMM</Link></>}
+                  {b.mmm ? b.note : <>No MMM set. <Link className="sc-link sc-link--go" href={`/fleet/?buoy=${b.buoy_id}&tab=heat`}>Set its MMM <span className="sc-link__arrow" aria-hidden="true">→</span></Link></>}
                 </td>
               )}
             </tr>

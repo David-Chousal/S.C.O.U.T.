@@ -11,7 +11,7 @@ import { fetchHistory, loadRange, rangeOption, requestBounds, saveRange, windowS
 import { can, useSession } from "@/lib/session";
 import type { BoardData } from "./bay-content";
 import { LayoutBoard } from "./layout-board";
-import { RangeBar } from "./range-bar";
+import { RangeSelect } from "@/components/ui/range-select";
 
 const failureText = (failure: unknown, fallback: string) => (failure instanceof Error ? failure.message : fallback);
 
@@ -91,9 +91,12 @@ export function DashboardBoard() {
   const overview: SavedView = { id: DEFAULT_VIEW_ID, name: "Overview", shared: true, bays: systemDefault(data.buoys.map((b) => b.buoy_id)) };
   return (
     <>
-      <RangeBar range={range} onChange={choose} loading={loading} data={data} />
       {readingsBanner}
-      <LayoutBoard views={[overview, ...views]} data={{ ...data, heat, schedule }} canEdit={canEdit} onChanged={loadViews} />
+      {/* Only what needs saying: loading for screen readers, and a cut-short history when it is. */}
+      <span className="sc-visually-hidden" role="status" aria-live="polite">{loading ? "Loading readings…" : ""}</span>
+      {data.truncated && <p className="sc-help">The history is longer than one load allows, so the oldest readings are left out.</p>}
+      <LayoutBoard views={[overview, ...views]} data={{ ...data, heat, schedule }} canEdit={canEdit} onChanged={loadViews}
+        filters={<RangeSelect value={range} onChange={choose} />} />
     </>
   );
 }

@@ -15,10 +15,12 @@ interface ViewTabsProps {
   onCustomize: () => void;
   /** Shown in place of Customize while editing. */
   editActions?: ReactNode;
+  /** The view's filters (the time range), just before Customize. */
+  filters?: ReactNode;
 }
 
 /** Saved views as tabs (shared ones marked), with + New view and the Customize key (or the edit keys while editing). */
-export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNew, onCustomize, editActions }: ViewTabsProps) {
+export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNew, onCustomize, editActions, filters }: ViewTabsProps) {
   return (
     <div className="sc-viewbar">
       {/* One view is not a choice: the tab strip appears only with two or more (audit 1, K3). */}
@@ -35,7 +37,12 @@ export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNe
         {canEdit && <button type="button" className="sc-tab" disabled={editing} onClick={onNew}>+ New view</button>}
       </div>
       )}
-      {editing ? editActions : <Key size="sm" icon="layout" shortcut="E" locked={canEdit ? undefined : GUEST_LOCK} onClick={onCustomize}>Customize</Key>}
+      {editing ? editActions : (
+        <span className="sc-viewbar__end">
+          {filters}
+          <Key size="sm" icon="layout" shortcut="E" locked={canEdit ? undefined : GUEST_LOCK} onClick={onCustomize}>Customize</Key>
+        </span>
+      )}
     </div>
   );
 }

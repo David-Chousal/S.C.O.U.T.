@@ -9,10 +9,11 @@
 .sc-lib__item { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2); border-bottom: 1px solid var(--line); }
 .sc-lib__item svg.glyph { width: 40px; height: 28px; }
 .sc-layout-board { display: grid; gap: var(--space-4); }
-.sc-viewbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-3); border-bottom: 1px solid var(--line); }
+.sc-viewbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-3); }
 .sc-viewbar .sc-tabs { border-bottom: 0; }
 .sc-viewbar .sc-tab:disabled { opacity: .45; cursor: not-allowed; }
-.sc-viewbar > .sc-key { margin-bottom: var(--space-2); }
+.sc-viewbar > .sc-key, .sc-viewbar__end { margin-bottom: var(--space-2); }
+.sc-viewbar__end { display: flex; align-items: center; gap: var(--space-2); }
 .sc-editbar__dirty.sc-editbar__dirty { color: var(--caution); }
 .sc-layout { display: grid; gap: var(--space-8); }
 .sc-layout--editing { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }

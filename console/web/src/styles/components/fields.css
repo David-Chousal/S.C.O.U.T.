@@ -20,6 +20,9 @@
 .sc-input--select { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); text-align: left; cursor: pointer; }
 .sc-input--select .sc-ico { flex: none; color: var(--ink-muted); }
 .sc-input--select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A filter: a compact key with its icon, not a form field ("Last 7 days" beside Customize). */
+.sc-input--filter { width: auto; height: var(--control-sm); gap: var(--space-2); padding: 0 var(--space-2); background: var(--surface); font: var(--type-small-medium); }
+.sc-input--filter:hover { background: var(--surface-sunken); }
 .sc-input[aria-invalid="true"] { border-color: var(--negative); border-width: 1.5px; }
 /* A stored value stays in normal ink while it cannot be edited; only the border says so (audit 1, SE3). */
 .sc-input[readonly], .sc-input:disabled { background-color: var(--surface-sunken); color: var(--ink); cursor: default; }
