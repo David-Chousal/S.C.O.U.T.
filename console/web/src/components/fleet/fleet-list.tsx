@@ -86,7 +86,7 @@ export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onD
                 </td>
                 <td className="sc-fleet-table__go">
                   {off ? (
-                    <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${buoy.label}`} title="Delete from the console"
+                    <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${buoy.label}`} title="Delete from the console"
                       disabled={!onDelete} locked={canManage ? undefined : "Only an admin can delete a buoy. Ask an admin."} onClick={() => onDelete?.(buoy)} />
                   ) : <ActionMenu label={`Actions for ${buoy.label}`} items={menuFor(buoy, canManage, onDisconnect)} />}
                 </td>

@@ -175,7 +175,7 @@ function RulesBay({ data, buoys, allowed, reload }: BayProps & { buoys: readonly
                     </td>
                     <td><span className="sc-row sc-alert-table__buttons">
                       <Key size="sm" locked={allowed ? undefined : GUEST_LOCK} onClick={() => edit(rule)} aria-label={`Edit ${rule.description}`}>Edit</Key>
-                      <Key size="sm" icon="trash" locked={allowed ? undefined : GUEST_LOCK} aria-label={`Delete ${rule.description}`}
+                      <Key size="sm" variant="danger" iconOnly icon="trash" locked={allowed ? undefined : GUEST_LOCK} aria-label={`Delete ${rule.description}`}
                         onClick={() => run(() => api.deleteAlertRule(rule.id), "Alert not deleted")}>Delete</Key>
                     </span></td>
                   </tr>

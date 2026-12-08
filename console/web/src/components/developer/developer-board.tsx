@@ -7,7 +7,7 @@ import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
 import { Dialog } from "@/components/overlays/dialog";
 import { Ago } from "@/components/ui/ago";
-import { HoldKey } from "@/components/ui/hold-key";
+import { ConfirmKey } from "@/components/ui/confirm-key";
 import { Key } from "@/components/ui/key";
 import { Select } from "@/components/ui/select";
 import { api } from "@/lib/api/client";
@@ -102,7 +102,8 @@ function TokenRow({ token, allowed, now, onRevoked }: { token: ApiToken; allowed
       <span className="sc-list__end">
         {token.revoked_at || expired
           ? <span className="sc-badge sc-badge--muted">{token.revoked_at ? "Revoked" : "Expired"}</span>
-          : <HoldKey size="sm" label="Hold to revoke" holdLabel={`Hold to revoke ${token.name}`} locked={allowed ? undefined : GUEST_LOCK} onConfirm={revoke} />}
+          : <ConfirmKey size="sm" variant="danger" label="Revoke" title={`Revoke the token ${token.name}?`} confirmLabel="Revoke token"
+              locked={allowed ? undefined : GUEST_LOCK} onConfirm={revoke}>Anything using it stops working at once. This cannot be undone.</ConfirmKey>}
       </span>
     </div>
   );

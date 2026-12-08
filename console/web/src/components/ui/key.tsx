@@ -7,7 +7,8 @@ import { Icon } from "./icon";
 import type { IconName } from "./icon-paths";
 
 interface KeyProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "default" | "primary" | "hold";
+  /** "danger": the red key for every delete, revoke and sign out (decided 2026-12-08). */
+  variant?: "default" | "primary" | "danger";
   size?: "md" | "sm";
   icon?: IconName;
   shortcut?: string;
@@ -31,7 +32,7 @@ export function Key({ variant = "default", size = "md", icon, shortcut, iconOnly
   const { preferences } = usePreferences();
   const toast = useOptionalToast();
   const press: KeyProps["onClick"] = locked
-    ? (event) => { event.preventDefault(); toast?.show({ tone: "neutral", title: "View only", detail: locked }); }
+    ? (event) => { event.preventDefault(); toast?.show({ tone: "neutral", title: locked }); }
     : onClick;
 
   return (

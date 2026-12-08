@@ -9,12 +9,12 @@
 .sc-key--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: var(--bevel-primary); }
 .sc-key--primary:hover:where(:not(:disabled, [aria-disabled="true"], .is-busy)) { background: var(--accent); filter: brightness(.92); }
 .sc-key--primary:active:where(:not(:disabled)), .sc-key--primary.is-pressed { box-shadow: var(--bevel-pressed); }
+.sc-key--danger { background: var(--negative); border-color: var(--negative); color: var(--on-accent); box-shadow: var(--bevel-primary); }
+.sc-key--danger:hover:where(:not(:disabled, [aria-disabled="true"])) { background: var(--negative); filter: brightness(.92); }
+.sc-key--danger:active:where(:not(:disabled)) { box-shadow: var(--bevel-pressed); }
+.sc-key--danger:disabled { background: var(--negative); }
 .sc-key--primary kbd { border-color: currentColor; color: inherit; opacity: .75; }
 /* Neutral at rest so a row of them does not shout; red only once you reach for one. */
-.sc-key--hold { overflow: hidden; }
-.sc-key--hold:hover:not(:disabled), .sc-key--hold:focus-visible, .sc-key--hold.is-pressed { color: var(--negative); border-color: var(--negative); }
-.sc-key--hold::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--held, 0%); background: var(--negative-soft); z-index: 0; }
-.sc-key--hold > * { position: relative; z-index: 1; }
 .sc-link { display: inline-flex; align-items: center; gap: var(--space-1); background: none; border: 0; padding: 0; color: var(--accent); font: var(--type-body-medium); text-decoration: none; cursor: pointer; }
 /* Links are the accent colour alone. A plain link underlines on hover; a go-link's arrow steps right. */
 .sc-link:not(.sc-link--go):hover { text-decoration: underline; text-underline-offset: var(--space-0-5); }

@@ -69,4 +69,14 @@ describe("Toaster", () => {
     setup({ tone: "failed", title: "Not saved", detail: "Only an admin can do that." });
     expect(screen.getByRole("alert").textContent).not.toContain("Try again");
   });
+
+  test("a sideways swipe dismisses it", () => {
+    setup({ tone: "failed", title: "Not saved" });
+    const toast = screen.getByRole("alert");
+    fireEvent.pointerDown(toast, { clientX: 100, clientY: 10 });
+    fireEvent.pointerMove(toast, { clientX: 180, clientY: 12 });
+    fireEvent.pointerUp(toast);
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });

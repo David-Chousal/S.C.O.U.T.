@@ -124,7 +124,7 @@ export function StationsBoard() {
                       </span>}</td>
                     <td className="sc-stations-table__actions">
                       {device.revoked_at ? (
-                        <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
+                        <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
                           title="Delete from the console" onClick={() => setDeleting(device)} />
                       ) : <ActionMenu label={`Actions for ${device.name}`} items={menuFor(device)} />}
                     </td>

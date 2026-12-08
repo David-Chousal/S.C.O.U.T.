@@ -4,7 +4,7 @@ import { GUEST_LOCK } from "@/lib/session";
 import { useState, type FormEvent } from "react";
 import { useToast } from "@/components/feedback/toaster";
 import { SignalMeter } from "@/components/status/signal-meter";
-import { HoldKey } from "@/components/ui/hold-key";
+import { ConfirmKey } from "@/components/ui/confirm-key";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { Buoy, CountState, Estimates, RemoteSetting } from "@/lib/api/types";
@@ -210,8 +210,10 @@ export function RemoteSettings({ buoy, remote, slotsSod, estimates, canEdit, onS
           <Key type="submit" variant="primary" disabled={saving} locked={canEdit ? undefined : GUEST_LOCK}>{saving ? "Sending…" : "Send to the buoy"}</Key>
           {changed.length > 0 && <span className="sc-help">{changed.length} unsaved</span>}
           {changed.length > 0 && <button type="button" className="sc-link" onClick={() => setForm(initial)}>Undo</button>}
-          <HoldKey label="Hold to restore defaults" holdLabel={`Hold to restore ${buoy.label}'s defaults`}
-            locked={canEdit ? undefined : GUEST_LOCK} onConfirm={restore} />
+          <ConfirmKey label="Restore defaults" title={`Restore ${buoy.label}'s defaults?`} confirmLabel="Restore defaults"
+            locked={canEdit ? undefined : GUEST_LOCK} onConfirm={restore}>
+            Every setting goes back to the firmware&apos;s default. The buoy picks them up after its next packet.
+          </ConfirmKey>
         </div>
       </form>
       <TransmitConfirm open={confirming} buoyLabel={buoy.label} from={fromCount} to={form.tx_count}

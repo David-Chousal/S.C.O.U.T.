@@ -111,7 +111,7 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
       {reports.map((l) => (
         <Row key={l.id} name={l.name} detail={owner(l)} active={inUse === l.name}>
           <Key size="sm" onClick={() => choose({ label: l.name, doc: l.doc, reportId: l.id })}>Open</Key>
-          {canEdit && <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
+          {canEdit && <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
         </Row>
       ))}
       <h3 className="sc-label">Templates</h3>
@@ -130,7 +130,7 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
             <Key size="sm" aria-pressed={l.is_default} onClick={() => act(() => api.setDefaultTemplate(l.id, !l.is_default),
               l.is_default ? "No default template now" : `“${l.name}” starts new reports`)}>{l.is_default ? "Default" : "Make default"}</Key>
           )}
-          {canEdit && <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
+          {canEdit && <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
         </Card>
       ))}
       </div>

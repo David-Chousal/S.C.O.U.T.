@@ -7,7 +7,7 @@ import { useToast } from "@/components/feedback/toaster";
 import { ActionMenu, type ActionMenuItem } from "@/components/overlays/action-menu";
 import { Dialog } from "@/components/overlays/dialog";
 import { initials } from "@/components/shell/account-menu";
-import { HoldKey } from "@/components/ui/hold-key";
+import { ConfirmKey } from "@/components/ui/confirm-key";
 import { Key } from "@/components/ui/key";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { api } from "@/lib/api/client";
@@ -135,8 +135,9 @@ export function TeamBoard() {
               <div key={invite.id} className="sc-list__row">
                 <span className="sc-list__main"><strong>{invite.email}</strong><span>{ROLE_LABEL[invite.role]} · expires {when(invite.expires_at)}</span></span>
                 <span className="sc-list__end">
-                  <HoldKey size="sm" label="Hold to revoke" holdLabel={`Hold to revoke the invite for ${invite.email}`} locked={lockReason(user.role, "invites.write")}
-                    onConfirm={() => run(() => api.revokeInvite(invite.id), `Revoked the invite for ${invite.email}`)} />
+                  <ConfirmKey size="sm" variant="danger" label="Revoke" title={`Revoke the invite for ${invite.email}?`} confirmLabel="Revoke invite"
+                    locked={lockReason(user.role, "invites.write")}
+                    onConfirm={() => run(() => api.revokeInvite(invite.id), `Revoked the invite for ${invite.email}`)}>Its link stops working.</ConfirmKey>
                 </span>
               </div>
             ))}

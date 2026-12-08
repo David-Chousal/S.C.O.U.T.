@@ -10,32 +10,30 @@
 .sc-banner strong { font-weight: 500; }
 .sc-banner > span:not(.sc-banner__end) { flex: 1 1 220px; min-width: 0; }
 .sc-banner__end { margin-left: auto; display: flex; gap: var(--space-2); align-items: center; }
-.sc-toast { box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--space-3); width: min(360px, 100%); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-top: var(--stroke-2) solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop); text-align: left; cursor: pointer; }
-.sc-toast > .sc-ico { flex: none; }
-.sc-toast--ok { border-top-color: var(--positive); } .sc-toast--ok > .sc-ico { color: var(--positive); }
-.sc-toast--failed { border-top-color: var(--negative); } .sc-toast--failed > .sc-ico { color: var(--negative); }
-.sc-toast__body { display: grid; flex: 1; gap: var(--space-0-5); min-width: 0; }
-.sc-toast__action { flex: none; align-self: center; }
-.sc-toast__body strong { font: var(--type-body-medium); }
-.sc-toast__body span { font: var(--type-small); color: var(--ink-muted); }
+.sc-toast { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); max-width: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop); text-align: left; cursor: pointer; touch-action: none; user-select: none; }
+.sc-toast > .sc-ico { flex: none; color: var(--ink-muted); }
+.sc-toast--ok > .sc-ico { color: var(--positive); }
+.sc-toast--failed > .sc-ico { color: var(--negative); }
+.sc-toast__body { flex: 1; min-width: 0; margin: 0; font: var(--type-small); }
+.sc-toast__action { flex: none; }
+.sc-toast__body strong { font: var(--type-small-medium); }
+.sc-toast__body span { color: var(--ink-muted); }
 .sc-progress { display: grid; gap: var(--space-2); }
 .sc-progress__track { position: relative; height: 2px; background: var(--line); }
 .sc-progress__track b { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: var(--accent); transition: width var(--dur-3) var(--ease-out); }
 .sc-progress__meta { display: flex; justify-content: space-between; gap: var(--space-3); }
 .sc-empty { display: grid; place-items: start; padding: var(--space-8); border: 1px dashed var(--line-strong); background: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 8px); }
-.sc-empty__card { display: grid; justify-items: start; gap: var(--space-3); max-width: 460px; padding: var(--space-4) var(--space-6) var(--space-6); border-top: 2px solid var(--rail); background: var(--bg); }
+.sc-empty__card { display: grid; justify-items: start; gap: var(--space-3); max-width: 460px; padding: var(--space-4) var(--space-6) var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg); }
 .sc-empty__title { margin: 0; font: var(--type-title); letter-spacing: var(--track-tight); }
 .sc-empty__card p { margin: 0; color: var(--ink-muted); }
 .sc-skel { display: block; height: 12px; background: repeating-linear-gradient(135deg, var(--line-strong) 0 1px, transparent 1px 5px); }
 .sc-skel--num { height: 40px; width: 60%; }
-/* Notifications drop in from the top edge, centred, and slide back up when they leave. */
-/* Bottom right, out of the way of the page's own controls; bottom centre above the phone bar. */
-.sc-toasts { position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: var(--z-toast); display: grid; justify-items: end; gap: var(--space-2); width: min(360px, calc(100vw - 2 * var(--space-4))); pointer-events: none; }
-@media (max-width: 639px) { .sc-toasts { right: 50%; bottom: calc(var(--control-touch) + var(--space-4)); translate: 50% 0; justify-items: stretch; } }
+/* Notifications: small banners that drop in from the top centre and slide back up as they leave. */
+.sc-toasts { position: fixed; top: var(--space-3); left: 50%; translate: -50% 0; z-index: var(--z-toast); display: grid; justify-items: center; gap: var(--space-2); width: max-content; max-width: min(480px, calc(100vw - 2 * var(--space-4))); pointer-events: none; }
 .sc-toasts > .sc-toast { pointer-events: auto; animation: sc-toast-in var(--dur-2) var(--ease-out); }
 .sc-toasts > .sc-toast--leaving { animation: sc-toast-out var(--dur-2) var(--ease-in) forwards; }
-@keyframes sc-toast-in { from { opacity: 0; transform: translateY(var(--space-3)); } }
-@keyframes sc-toast-out { to { opacity: 0; transform: translateY(var(--space-3)); } }
+@keyframes sc-toast-in { from { opacity: 0; transform: translateY(calc(var(--space-6) * -1)); } }
+@keyframes sc-toast-out { to { opacity: 0; transform: translateY(calc(var(--space-6) * -1)); } }
 @media (prefers-reduced-motion: reduce) { .sc-toasts > .sc-toast, .sc-toasts > .sc-toast--leaving { animation-duration: var(--dur-1); } }
 /* Load states (audit 2, P2-40, P2-41, P2-47). Data from a failed refresh stays on screen, dimmed;
    the freshness note turns caution once a polled page has not refreshed for 90 s. */

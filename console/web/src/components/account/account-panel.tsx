@@ -5,7 +5,7 @@ import { useApi } from "@/lib/use-api";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/feedback/toaster";
 import { forgetSession } from "@/components/shell/session-cache";
-import { HoldKey } from "@/components/ui/hold-key";
+import { ConfirmKey } from "@/components/ui/confirm-key";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import { ROLE_LABEL, useSession } from "@/lib/session";
@@ -56,8 +56,10 @@ export function AccountPanel() {
         <div className="sc-bay__head"><h2 className="sc-bay__title" id="sessions-title">Sessions</h2></div>
         <p className="sc-help">Sign out of this browser, or on every device, this one included. Use the second if a laptop or phone went missing.</p>
         <span className="sc-row">
-          <Key icon="logout" onClick={signOut}>Sign out</Key>
-          <HoldKey label="Hold to sign out everywhere" holdLabel="Hold to sign out on every device" onConfirm={signOutEverywhere} />
+          <Key variant="danger" icon="logout" onClick={signOut}>Sign out</Key>
+          <ConfirmKey label="Sign out everywhere" title="Sign out on every device?" confirmLabel="Sign out everywhere" onConfirm={signOutEverywhere}>
+            Every browser and phone signed in as you is signed out, this one included.
+          </ConfirmKey>
         </span>
       </section>
     </>

@@ -9,7 +9,7 @@ a.sc-tab { text-decoration: none; }
 /* Send, Undo and Hold to restore: one height and one width, sized to the longest label. */
 /* Send, the unsaved count and Undo on the left; hold-to-restore alone on the right (audit 1, K5). */
 .sc-remote-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
-.sc-remote-form__actions > .sc-key--hold { margin-left: auto; }
+.sc-remote-form__actions > .sc-key:last-of-type { margin-left: auto; }
 @container page (max-width: 1023px) { .sc-remote-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sc-settings-form > .sc-fieldset { align-content: start; }
 .sc-settings-choices { display: grid; align-content: start; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
