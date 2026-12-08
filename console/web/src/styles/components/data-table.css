@@ -31,12 +31,15 @@
 .sc-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-3); }
 /* Fleet and Settings buoy tables: one row per buoy. */
 .sc-fleet-table, .sc-buoy-table { table-layout: fixed; }
-.sc-fleet-table th:nth-child(1) { width: 22%; } .sc-fleet-table th:nth-child(3) { width: 130px; }
-.sc-fleet-table th:nth-child(4) { width: 170px; } .sc-fleet-table th:nth-child(5) { width: 96px; } .sc-fleet-table th:nth-child(6) { width: 112px; }
-.sc-fleet-table th:nth-child(7) { width: 130px; } .sc-fleet-table th:nth-child(8) { width: 96px; }
+/* Shared column widths for the same kinds of column on Fleet and Stations (audit 1, L2): a time
+   120 px, status 120 px, a number 96 px, actions 56 px. Fleet's name gets 20 %, not Stations' 28 %,
+   so its eight columns fit the 1040 px list width. */
+.sc-fleet-table th:nth-child(1) { width: 20%; } .sc-fleet-table th:nth-child(3) { width: 120px; }
+.sc-fleet-table th:nth-child(4) { width: 140px; } .sc-fleet-table th:nth-child(5) { width: 96px; } .sc-fleet-table th:nth-child(6) { width: 124px; }
+.sc-fleet-table th:nth-child(7) { width: 120px; } .sc-fleet-table th:nth-child(8) { width: 56px; }
 /* The age beside a quiet buoy's status shows only where Last heard is hidden (audit 1, R6). */
 .sc-fleet-table__age { display: none; margin-left: var(--space-1); color: var(--ink-muted); font: var(--type-small); }
-.sc-table td.sc-fleet-table__go { padding-right: var(--space-4); text-align: right; }
+.sc-table td.sc-fleet-table__go { text-align: right; }
 .sc-buoy-table th:nth-child(1) { width: 26%; } .sc-buoy-table th:nth-child(2) { width: 150px; } .sc-buoy-table th:nth-child(4) { width: 130px; }
 .sc-buoy-table tbody tr { cursor: pointer; }
 .sc-buoy-table__pick { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
@@ -55,22 +58,24 @@
 /* Between phone width and roomy, the fixed columns stop fitting (a page squeezed by the menu or
    Fred's panel): let the browser size them from their content, every column still shown. */
 @container page (max-width: 1023px) {
+  /* Eight columns do not fit: Transmits and Readings · 7 d give way; both are on the buoy page. */
+  .sc-fleet-table :is(th, td):is(:nth-child(2), :nth-child(6)) { display: none; }
   .sc-fleet-table, .sc-buoy-table, .sc-stations-table { table-layout: auto; }
   .sc-fleet-table th:nth-child(n), .sc-buoy-table th:nth-child(n), .sc-stations-table th:nth-child(n) { width: auto; }
 }
 /* Stations table: same rhythm as Fleet, status before the actions. */
-/* The name hugs its text and Status takes the slack, so an 11-character name is not 700 px wide (audit 1, ST3). */
-.sc-stations-table { table-layout: auto; }
-.sc-stations-table th:nth-child(1), .sc-stations-table th:nth-child(2) { white-space: nowrap; }
-.sc-stations-table th:nth-child(3) { width: 100%; }
-.sc-stations-table th:nth-child(4) { width: 96px; }
+/* The shared widths (L2): the name gets 28 %, not the slack, so an 11-character name is not 700 px
+   wide (audit 1, ST3); Status takes the rest. */
+.sc-stations-table { table-layout: fixed; }
+.sc-stations-table th:nth-child(1) { width: 28%; } .sc-stations-table th:nth-child(2) { width: 120px; }
+.sc-stations-table th:nth-child(4) { width: 56px; }
 .sc-stations-table__when { color: var(--ink); font: var(--type-body); }
 /* The buoys a station commands, as chips. */
 .sc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-small-medium); white-space: nowrap; }
 .sc-assign { display: grid; gap: var(--space-0-5); margin: var(--space-3) 0 0; padding: 0; border: 0; }
 .sc-assign__row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-.sc-table td.sc-stations-table__actions { padding-right: var(--space-4); text-align: right; }
+.sc-table td.sc-stations-table__actions { text-align: right; }
 @container page (max-width: 639px) {
   .sc-stations-table { table-layout: auto; }
   .sc-stations-table th:nth-child(n) { width: auto; }

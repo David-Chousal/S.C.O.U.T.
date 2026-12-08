@@ -30,7 +30,7 @@ describe("FleetList", () => {
     expect(screen.getByText("Live")).toBeDefined();
     expect(screen.getByText("Not heard")).toBeDefined();
     const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
-    expect(headers).toEqual(["Buoy", "Transmits", "Last heard", "Next transmission", "Battery (V)", "Readings · 7 d", "Status", "Actions"]);
+    expect(headers).toEqual(["Buoy", "Transmits", "Last heard", "Next transmission", "Battery (V)", "7 d readings", "Status", "Actions"]);
     expect(screen.getAllByText(/^in \d/).length).toBe(1);
     expect(screen.getByText(/^Expected \d\d:\d\d UTC \(unconfirmed\)$/)).toBeDefined();
     expect(screen.getByRole("link", { name: "Reef south" }).getAttribute("href")).toMatch(/^\/fleet\/?\?buoy=2$/);

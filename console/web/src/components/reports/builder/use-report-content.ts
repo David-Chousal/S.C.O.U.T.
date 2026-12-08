@@ -7,7 +7,7 @@ import type { BlockKind, ReportDocument } from "@/lib/report/document";
 import { pageBox } from "@/lib/report/page";
 import { useReadingsStore } from "@/lib/report/readings-store";
 import { buildView, type BlockView, type ViewContext } from "@/lib/report/views";
-import { emptyForPrint } from "@/lib/report/views/empty";
+import { collapseEmpty, emptyForPrint } from "@/lib/report/views/empty";
 import type { Remote } from "@/lib/report/views/types";
 import type { PageContent } from "./report-pages";
 import { usePagination, type FlowItem } from "./use-pagination";
@@ -52,7 +52,7 @@ export function useReportContent(doc: ReportDocument, now: number, buoys: Report
   }), [doc.variables, doc.title, contentWidth, contentHeight, now, readings.get, readings.version, buoys, heat, alerts]);
   const views = useMemo(() => new Map(doc.blocks.flatMap((b): [string, BlockView][] => {
     const view = buildView(b, ctx);
-    return view ? [[b.id, view]] : [];
+    return view ? [[b.id, collapseEmpty(view)]] : [];
   })), [doc.blocks, ctx]);
   const items: FlowItem[] = doc.blocks.map((b) => ({ id: b.id, pageBreak: b.kind === "pageBreak", hidden: b.hidden || emptyForPrint(views.get(b.id)), rows: ROW_SPLIT.includes(b.kind) }));
   const pagination = usePagination(items, pageBox(doc.page).contentHeight - ZOOM_SLACK_PX, `${doc.page.size}${doc.page.orientation}|${doc.title}`, views);

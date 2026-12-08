@@ -159,7 +159,7 @@ def tokens() -> dict:
                               {"name": "radius-full", "value": "999px"}]},
         "shadow": {"tokens": [{"name": n, "value": v} for n, v in _SHADOWS]},
         "size": {"tokens": [{"name": n, "value": v} for n, v in (
-            ("control-sm", "24px"), ("control", "32px"), ("control-touch", "44px"), ("row", "40px"),
+            ("control-sm", "24px"), ("control", "32px"), ("control-touch", "44px"), ("row", "44px"),
             ("topbar", "52px"), ("sidebar", "248px"), ("drawer", "440px"), ("dialog", "480px"),
             ("dialog-wide", "960px"), ("content", "1040px"), ("icon", "16px"))]},
         "motion": {"tokens": [{"name": n, "value": v} for n, v in (

@@ -50,11 +50,11 @@
 .sc-readings-latest dd { margin: var(--space-1) 0 0; font: var(--type-value); letter-spacing: var(--track-tight); font-variant-numeric: tabular-nums; }
 .sc-readings-latest dd small { margin-left: var(--space-0-5); font-size: .6em; font-weight: 500; color: var(--ink-muted); letter-spacing: 0; }
 /* QC marks on the Readings table: the word beside the value, tinted by flag (audit 1, RD1). */
-.sc-table td.sc-qc--3 { background: var(--caution-soft); }
-.sc-table td.sc-qc--4 { background: var(--negative-soft); }
-.sc-qc__mark { font: var(--type-small-medium); }
-.sc-qc--3 .sc-qc__mark { color: var(--caution); }
-.sc-qc--4 .sc-qc__mark { color: var(--negative); }
+.sc-table td.sc-qcell--3 { background: var(--caution-soft); }
+.sc-table td.sc-qcell--4 { background: var(--negative-soft); }
+.sc-qcell__mark { font: var(--type-small-medium); }
+.sc-qcell--3 .sc-qcell__mark { color: var(--caution); }
+.sc-qcell--4 .sc-qcell__mark { color: var(--negative); }
 .sc-readings-more { justify-content: center; padding-top: var(--space-4); }
 @container page (max-width: 639px) { .sc-readings-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
 /* Developer: a token's scopes and dates under its name. */

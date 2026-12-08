@@ -97,9 +97,9 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
                 {COLUMNS.map((column) => {
                   const flag = marks.get(rowKey(reading))?.[column.key];
                   return (
-                    <td key={column.key} className={flag ? `n sc-qc sc-qc--${flag.code}` : "n"}>
+                    <td key={column.key} className={flag ? `n sc-qcell sc-qcell--${flag.code}` : "n"}>
                       {value(reading, column.key)}
-                      {flag && <span className="sc-qc__mark" title={flag.tests.join(", ")}> {QC_WORD[flag.code]}</span>}
+                      {flag && <span className="sc-qcell__mark" title={flag.tests.join(", ")}> {QC_WORD[flag.code]}</span>}
                     </td>
                   );
                 })}

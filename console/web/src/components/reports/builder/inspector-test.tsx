@@ -32,7 +32,7 @@ describe("Inspector", () => {
     expect(within(summary).queryByText("Reef north")).toBeNull();
     expect(within(summary).getByText("Reef south")).toBeDefined();
     await userEvent.click(screen.getByRole("button", { name: "Use report's" }));
-    expect(within(summary).getByText("Reef north")).toBeDefined();
+    expect(within(summary).getByText("Reef north, Reef south")).toBeDefined();
   });
 
   test("a range override fetches that block's own range", async () => {

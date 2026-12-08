@@ -33,7 +33,8 @@ describe("ReportBuilder", () => {
     renderBuilder();
     const paper = within(screen.getByLabelText("Report preview"));
     expect(paper.getByText("2026-10-24 to 2026-10-31 (UTC)")).toBeDefined();
-    expect(await paper.findAllByText("No readings in this range.")).toHaveLength(4);
+    // Each block whose buoys are all empty says so once (RP3), not once per buoy.
+    expect(await paper.findAllByText("No readings in this range. Widen the dates under Report settings.")).toHaveLength(2);
   });
 
   test("CSV asks for the report's range and hands back the link", async () => {
