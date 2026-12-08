@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Key } from "@/components/ui/key";
 import { RangeSelect } from "@/components/ui/range-select";
-import { RANGES, requestBounds, rangeOption, type RangeId } from "@/lib/dashboard/range";
+import { parseCustom, phraseIn, RANGES, requestBounds, rangeOption, type RangeId } from "@/lib/dashboard/range";
 import { mergePage, olderBound, qcMarks, readingsCsv, rowKey, type QcMarks } from "@/lib/readings/explorer";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Ago } from "@/components/ui/ago";
@@ -136,7 +136,7 @@ function buoyFromUrl(ids: number[]): number | null {
 function rangeFromUrl(): RangeId {
   if (typeof window === "undefined") return "7d";
   const wanted = new URLSearchParams(window.location.search).get("range");
-  return RANGES.find((r) => r.id === wanted)?.id ?? "7d";
+  return RANGES.find((r) => r.id === wanted)?.id ?? (wanted && parseCustom(wanted) ? (wanted as RangeId) : "7d");
 }
 
 function setParam(key: string, value: string) {
@@ -218,14 +218,14 @@ export function ReadingsBoard() {
     <>
       <span className="sc-row">
         {fleet.data.buoys.length > 1 && (
-          <Segmented label="Buoy" value={String(buoyId)} onChange={(id) => pick(Number(id))}
+          <Segmented size="sm" label="Buoy" value={String(buoyId)} onChange={(id) => pick(Number(id))}
             options={fleet.data.buoys.map((b) => ({ value: String(b.buoy_id), label: b.label }))} />
         )}
         <RangeSelect value={range} onChange={pickRange} />
       </span>
       {loaded === null && <DelayedSkeleton rows={8} label="Loading readings" />}
       {loaded?.rows.length === 0 && (
-        <EmptyState status="No readings" title={`No readings in the ${phrase}`}>
+        <EmptyState status="No readings" title={`No readings ${phraseIn(phrase)}`}>
           {range === "all" ? "This buoy is listed, but no shore station has pushed one of its readings."
             : <Key size="sm" onClick={() => pickRange("all")}>Show all history</Key>}
         </EmptyState>

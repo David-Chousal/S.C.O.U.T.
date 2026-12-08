@@ -7,7 +7,7 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings, Fleet, HeatStressView } from "@/lib/api/types";
 import { DEFAULT_VIEW_ID, normalizeBays, systemDefault, type SavedView } from "@/lib/dashboard/layout";
-import { fetchHistory, loadRange, rangeOption, requestBounds, saveRange, windowStart, type RangeId } from "@/lib/dashboard/range";
+import { fetchHistory, loadRange, rangeEnd, rangeOption, requestBounds, saveRange, windowStart, type RangeId } from "@/lib/dashboard/range";
 import { can, useSession } from "@/lib/session";
 import type { BoardData } from "./bay-content";
 import { LayoutBoard } from "./layout-board";
@@ -17,7 +17,8 @@ const failureText = (failure: unknown, fallback: string) => (failure instanceof 
 
 /** Every buoy's readings over the chosen range, oldest first; "all" pages back through the whole history. */
 async function loadReadings(range: RangeId): Promise<BoardData> {
-  const now = Date.now();
+  // A custom range's window ends on its last day, not now.
+  const now = rangeEnd(range, Date.now());
   const [from, to] = requestBounds(range, now);
   const fleet: Fleet = await api.fleet();
   const histories = await Promise.all(fleet.buoys.map((b) =>

@@ -1,5 +1,6 @@
 import type { Buoy } from "@/lib/api/types";
 import { lastHeard, proseTime } from "@/lib/format";
+import { phraseIn } from "@/lib/dashboard/range";
 
 interface EmptyRangeProps {
   /** What is missing, as a plural noun: "readings", "water temperature readings". */
@@ -17,7 +18,7 @@ export function EmptyRange({ what, phrase, allHistory, buoys, now }: EmptyRangeP
   if (allHistory || last === 0) return <p className="sc-help">No {what} have arrived yet.</p>;
   return (
     <p className="sc-help">
-      No {what} in the {phrase}. Last reading {proseTime(last, now)}. <a className="sc-link" href="?range=all">Show all history</a>
+      No {what} {phraseIn(phrase)}. Last reading {proseTime(last, now)}. <a className="sc-link" href="?range=all">Show all history</a>
     </p>
   );
 }
