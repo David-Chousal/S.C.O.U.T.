@@ -26,7 +26,7 @@ function renderBuilder({ canEdit = true, isAdmin = false, layouts = [TEAM, REPOR
 }
 const pageOrder = () => within(screen.getByLabelText("Report preview")).queryAllByRole("group").map((g) => g.getAttribute("aria-label"));
 const tab = () => userEvent.click(screen.getByRole("tab", { name: "Templates" }));
-const row = (name: string) => screen.getByText(name).closest(".sc-lib__item") as HTMLElement;
+const row = (name: string) => screen.getByText(name).closest(".sc-lib__item, .sc-rb-tcard") as HTMLElement;
 
 describe("Templates", () => {
   test("lists the five built-ins and the team's templates", async () => {

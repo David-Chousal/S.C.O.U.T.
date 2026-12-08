@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
+import type { IconName } from "@/components/ui/icon-paths";
 import { BLOCK_INFO, createBlock, type BlockKind } from "@/lib/report/document";
 import type { BlockDrag } from "./use-block-drag";
 
@@ -30,10 +31,18 @@ export function BlocksTab({ canEdit, onAdd, drag }: BlocksTabProps) {
   );
 }
 
-export interface LibraryTab { id: string; label: string; content: ReactNode }
+export interface LibraryTab { id: string; label: string; icon: IconName; content: ReactNode }
+
+interface LibraryPanelProps {
+  tabs: LibraryTab[];
+  footer?: ReactNode;
+  /** While a block's options are open, the panel is an icon strip so the page gets the room (audit 1, RP2). */
+  collapsed?: boolean;
+  onExpand?: () => void;
+}
 
 /** The left panel: tabs for the library, with anything else (recent CSVs) below them. */
-export function LibraryPanel({ tabs, footer }: { tabs: LibraryTab[]; footer?: ReactNode }) {
+export function LibraryPanel({ tabs, footer, collapsed = false, onExpand }: LibraryPanelProps) {
   const [active, setActive] = useState(tabs[0]?.id);
   const current = tabs.find((t) => t.id === active) ?? tabs[0];
   /** The WAI-ARIA tabs pattern: arrows move between tabs, Home and End go to the ends. */
@@ -46,6 +55,16 @@ export function LibraryPanel({ tabs, footer }: { tabs: LibraryTab[]; footer?: Re
     setActive(tab.id);
     event.currentTarget.querySelector<HTMLButtonElement>(`[data-tab="${tab.id}"]`)?.focus();
   };
+  if (collapsed) {
+    return (
+      <div className="sc-rb-strip" role="group" aria-label="Report library">
+        {tabs.map((tab) => (
+          <button key={tab.id} type="button" className="sc-key sc-key--icon" aria-label={tab.label} title={tab.label}
+            onClick={() => { setActive(tab.id); onExpand?.(); }}><Icon name={tab.icon} /></button>
+        ))}
+      </div>
+    );
+  }
   return (
     <>
       <div className="sc-tabs" role="tablist" aria-label="Report library" onKeyDown={onKey}>

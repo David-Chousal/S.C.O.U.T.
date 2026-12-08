@@ -52,6 +52,9 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
   const saving = useSavedReport({ doc, reset, replace: (next) => dispatch({ type: "replace", document: next }), start: opened, layouts, onLayoutsChanged, userId });
   const { content, failed, retry, loading, column, editPages, printPages } = useReportContent(doc, now, buoys);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Picking a block on the page folds the library to an icon strip; any strip key opens it again (RP2).
+  const [libraryOpen, setLibraryOpen] = useState(true);
+  const pickOnPage = (id: string | null) => { setSelectedId(id); setLibraryOpen(id === null); };
   const selected = doc.blocks.find((b) => b.id === selectedId) ?? null;
   const { area: dropArea, pointer: drag } = useBlockDrag(dispatch, setSelectedId);
   const actions = (
@@ -68,25 +71,25 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
   );
 
   return (
-    <div className="sc-report-builder">
+    <div className={`sc-report-builder${canEdit && selected && !libraryOpen ? " is-library-folded" : ""}`}>
       <ReportToolbar title={title} buoys={buoys} variables={doc.variables} onVariables={(variables) => dispatch({ type: "setVariables", variables })}
         page={doc.page} onPage={(page) => dispatch({ type: "setPage", page })} actions={actions} />
       <aside className="sc-report-side sc-report-side--left" aria-label="Report library">
-        <LibraryPanel footer={recent} tabs={[
-          { id: "templates", label: "Templates", content: <TemplatesTab layouts={layouts} variables={doc.variables} canEdit={canEdit} isAdmin={isAdmin}
+        <LibraryPanel footer={recent} collapsed={canEdit && Boolean(selected) && !libraryOpen} onExpand={() => setLibraryOpen(true)} tabs={[
+          { id: "templates", label: "Templates", icon: "document", content: <TemplatesTab layouts={layouts} variables={doc.variables} canEdit={canEdit} isAdmin={isAdmin}
             dirty={saving.dirty} onOpen={(next, id) => { saving.open(next, id); setSelectedId(null); }} onLayoutsChanged={onLayoutsChanged} /> },
-          { id: "blocks", label: "Blocks", content: <BlocksTab canEdit={canEdit} drag={drag} onAdd={(block) => {
+          { id: "blocks", label: "Blocks", icon: "layout", content: <BlocksTab canEdit={canEdit} drag={drag} onAdd={(block) => {
             dispatch({ type: "add", block, after: selected?.id ?? null });
             setSelectedId(block.id);
           }} /> },
-          { id: "outline", label: "Outline", content: <OutlineTab blocks={doc.blocks} selectedId={selected?.id ?? null} canEdit={canEdit} onSelect={setSelectedId} dispatch={dispatch} /> },
+          { id: "outline", label: "Outline", icon: "table", content: <OutlineTab blocks={doc.blocks} selectedId={selected?.id ?? null} canEdit={canEdit} onSelect={setSelectedId} dispatch={dispatch} /> },
         ]} />
       </aside>
       <div className="sc-report-stage">
         {failed && (
           <Banner tone="failed" action={<button type="button" className="sc-link" onClick={retry}>Try again</button>}>Some of this report&apos;s data did not load.</Banner>
         )}
-        <ReportPreview content={content} pages={editPages} selectedId={selected?.id ?? null} onSelect={setSelectedId} canEdit={canEdit} dispatch={dispatch} drag={drag} dropArea={dropArea} />
+        <ReportPreview content={content} pages={editPages} selectedId={selected?.id ?? null} onSelect={pickOnPage} canEdit={canEdit} dispatch={dispatch} drag={drag} dropArea={dropArea} />
         <MeasureColumn content={content} columnRef={column} />
       </div>
       <aside className="sc-report-side sc-report-side--right" aria-label="Block options">

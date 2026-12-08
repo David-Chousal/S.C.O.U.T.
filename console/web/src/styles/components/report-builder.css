@@ -2,12 +2,22 @@
  * Toolbar over three panes: library on the left, the paper preview in the centre, the selected
  * block's options on the right. The paper keeps light ink on white in either theme, as printed. */
 .sc-report-builder { display: grid; grid-template-columns: 240px minmax(0, 1fr) 280px; grid-template-areas: "bar bar bar" "left stage right"; gap: var(--space-4) var(--space-6); align-items: start; }
+.sc-report-builder.is-library-folded { grid-template-columns: var(--control) minmax(0, 1fr) 280px; }
+.sc-rb-strip { display: grid; gap: var(--space-2); }
 .sc-report-bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
 .sc-report-bar__title { flex: 1 1 200px; min-width: 0; }
 .sc-report-bar__vars, .sc-report-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-report-bar__actions { margin-left: auto; }
 .sc-report-bar__vars > * { flex: 0 0 auto; }
 .sc-report-bar__page { width: 170px; }
+/* Report settings: a summary key on the bar; the controls open in a panel below it (RP1). */
+.sc-report-bar { flex-wrap: nowrap; }
+.sc-report-settings { position: relative; min-width: 0; }
+.sc-report-settings > summary { gap: var(--space-2); max-width: 100%; list-style: none; }
+.sc-report-settings > summary::-webkit-details-marker { display: none; }
+.sc-report-settings__summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-report-settings__panel { position: absolute; top: calc(100% + var(--space-2)); left: 0; z-index: var(--z-menu); display: grid; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); grid-template-columns: auto auto; align-items: center; gap: var(--space-3) var(--space-4); padding: var(--space-4); }
+@container page (max-width: 1023px) { .sc-report-bar { flex-wrap: wrap; } }
 .sc-report-range { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-report-range__days { display: inline-flex; align-items: center; gap: var(--space-1); }
 .sc-report-range__days .sc-input { height: var(--control); width: 140px; }
@@ -155,3 +165,14 @@
 .sc-rb-outline li.is-drop-after::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm); background: var(--accent); }
 .sc-report-range__problem { flex-basis: 100%; color: var(--negative); }
 .sc-lib__item--pick.is-active { box-shadow: inset var(--stroke-2) 0 0 var(--accent); background: var(--accent-soft); }
+
+/* Template cards: the first page drawn small above the name, two to a row (audit 1, RP5). */
+.sc-rb-tgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.sc-rb-tcard { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.sc-rb-tcard.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.sc-rb-tcard__name { font: var(--type-small-medium); }
+.sc-thumb { width: 100%; height: auto; }
+.sc-thumb__paper { fill: var(--surface); stroke: var(--line); }
+.sc-thumb rect:not(.sc-thumb__paper, .sc-thumb__soft) { fill: var(--ink-muted); }
+.sc-thumb__soft { fill: var(--surface-sunken); }
+.sc-thumb__line { fill: none; stroke: var(--accent); stroke-width: 1.5; }

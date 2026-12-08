@@ -79,19 +79,40 @@ interface ReportToolbarProps {
   actions: ReactNode;
 }
 
+/** "SCOUT-01, SCOUT-02 · 7 d · UTC · Letter, portrait": the settings at a glance. */
+export function settingsSummary(buoys: Pick<Buoy, "buoy_id" | "label">[], variables: ReportVariables, pageValue: string): string {
+  const picked = buoys.filter((b) => variables.buoys.includes(b.buoy_id)).map((b) => b.label);
+  const who = picked.length === 0 ? "No buoys" : picked.length > 2 ? `${picked.length} buoys` : picked.join(", ");
+  const range = variables.range.preset === "custom" ? `${variables.range.from} to ${variables.range.to}`
+    : RANGE_OPTIONS.find((o) => o.value === variables.range.preset)?.label ?? "";
+  const paper = PAGES.find((p) => p.value === pageValue)?.label ?? "";
+  return [who, range, variables.zone === "utc" ? "UTC" : "Local", paper].join(" · ");
+}
+
 /** The report-wide controls: every block takes these unless it overrides them. */
 export function ReportToolbar({ title, buoys, variables, onVariables, page, onPage, actions }: ReportToolbarProps) {
   const pageValue = `${page.size}-${page.orientation}` as PageValue;
   return (
     <div className="sc-report-bar" role="toolbar" aria-label="Report">
       <div className="sc-report-bar__title">{title}</div>
-      <div className="sc-report-bar__vars">
-        <BuoyPick buoys={buoys} picked={variables.buoys} onChange={(picked) => onVariables({ ...variables, buoys: picked })} />
-        <RangePick range={variables.range} onChange={(range) => onVariables({ ...variables, range })} />
-        <Segmented size="sm" label="Time zone" options={ZONES} value={variables.zone} onChange={(zone) => onVariables({ ...variables, zone })} />
-        <Select aria-label="Page size" className="sc-report-bar__page" value={pageValue} options={PAGES}
-          onChange={(value) => { const [size, orientation] = value.split("-") as [PageSetup["size"], PageSetup["orientation"]]; onPage({ size, orientation }); }} />
-      </div>
+      {/* One compact group that opens below the bar, so the bar stays on one row (audit 1, RP1). */}
+      <details className="sc-report-settings">
+        <summary className="sc-key sc-key--sm">
+          <span className="sc-tag">Report settings</span>
+          <span className="sc-report-settings__summary">{settingsSummary(buoys, variables, pageValue)}</span>
+        </summary>
+        <div className="sc-report-settings__panel">
+          <span className="sc-fieldset__label"><span className="sc-tag">Buoys</span></span>
+          <BuoyPick buoys={buoys} picked={variables.buoys} onChange={(picked) => onVariables({ ...variables, buoys: picked })} />
+          <span className="sc-fieldset__label"><span className="sc-tag">Date range</span></span>
+          <RangePick range={variables.range} onChange={(range) => onVariables({ ...variables, range })} />
+          <span className="sc-fieldset__label"><span className="sc-tag">Time zone</span></span>
+          <Segmented size="sm" label="Time zone" options={ZONES} value={variables.zone} onChange={(zone) => onVariables({ ...variables, zone })} />
+          <span className="sc-fieldset__label"><span className="sc-tag">Paper</span></span>
+          <Select aria-label="Page size" className="sc-report-bar__page" value={pageValue} options={PAGES}
+            onChange={(value) => { const [size, orientation] = value.split("-") as [PageSetup["size"], PageSetup["orientation"]]; onPage({ size, orientation }); }} />
+        </div>
+      </details>
       <div className="sc-report-bar__actions">{actions}</div>
     </div>
   );

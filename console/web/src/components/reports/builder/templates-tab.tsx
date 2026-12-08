@@ -5,10 +5,11 @@ import { Dialog } from "@/components/overlays/dialog";
 import { useToast } from "@/components/feedback/toaster";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
-import type { ReportDocument } from "@/lib/report/document";
+import type { Block, ReportDocument } from "@/lib/report/document";
 import type { SavedLayout } from "@/lib/report/saved";
 import { BUILT_IN_TEMPLATES, builtInDocument, fromTemplate } from "@/lib/report/templates";
 import type { ReportVariables } from "@/lib/report/variables";
+import { TemplateThumb } from "./template-thumb";
 
 interface TemplatesTabProps {
   layouts: SavedLayout[];
@@ -27,6 +28,18 @@ function Row({ name, detail, active = false, children }: { name: string; detail:
   return (
     <div className={`sc-lib__item sc-lib__item--pick${active ? " is-active" : ""}`} aria-current={active ? "true" : undefined}>
       <span className="sc-lib__text"><strong>{name}</strong><span className="sc-lib__desc">{active ? "In use · " : ""}{detail}</span></span>
+      <span className="sc-row sc-rb-row-keys">{children}</span>
+    </div>
+  );
+}
+
+/** A template as a card: its first page drawn small above its name, in a two-column grid (audit 1, RP5). */
+function Card({ name, detail, blocks, active = false, children }: { name: string; detail: string; blocks: readonly Block[]; active?: boolean; children: ReactNode }) {
+  return (
+    <div className={`sc-rb-tcard${active ? " is-active" : ""}`} aria-current={active ? "true" : undefined}>
+      <TemplateThumb blocks={blocks} />
+      <strong className="sc-rb-tcard__name">{name}</strong>
+      <span className="sc-lib__desc">{active ? "In use · " : ""}{detail}</span>
       <span className="sc-row sc-rb-row-keys">{children}</span>
     </div>
   );
@@ -65,21 +78,23 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
         </Row>
       ))}
       <h3 className="sc-label">Templates</h3>
+      <div className="sc-rb-tgrid">
       {BUILT_IN_TEMPLATES.map((t) => (
-        <Row key={t.id} name={t.name} detail={t.description} active={inUse === t.name}>
+        <Card key={t.id} name={t.name} detail={t.description} blocks={t.blocks()} active={inUse === t.name}>
           <Key size="sm" onClick={() => choose({ label: t.name, doc: builtInDocument(t, variables), reportId: null })}>Use</Key>
-        </Row>
+        </Card>
       ))}
       {templates.map((l) => (
-        <Row key={l.id} name={l.name} detail={owner(l)} active={inUse === l.name}>
+        <Card key={l.id} name={l.name} detail={owner(l)} blocks={l.doc.blocks} active={inUse === l.name}>
           <Key size="sm" onClick={() => choose({ label: l.name, doc: fromTemplate(l.doc, variables), reportId: null })}>Use</Key>
           {isAdmin && l.shared && (
             <Key size="sm" aria-pressed={l.is_default} onClick={() => act(() => api.setDefaultTemplate(l.id, !l.is_default),
               l.is_default ? "No default template now" : `“${l.name}” starts new reports`)}>{l.is_default ? "Default" : "Make default"}</Key>
           )}
           {canEdit && <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
-        </Row>
+        </Card>
       ))}
+      </div>
       <Dialog open={pending !== null} title="Replace this report?" onClose={() => setPending(null)}
         footer={<><Key onClick={() => setPending(null)}>Keep editing</Key>
           <Key variant="primary" onClick={() => { if (pending) open(pending); setPending(null); }}>Replace</Key></>}>
