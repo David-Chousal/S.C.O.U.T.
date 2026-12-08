@@ -59,4 +59,14 @@ describe("Toaster", () => {
     act(() => vi.advanceTimersByTime(200));
     expect(screen.queryByRole("alert")).toBeNull();
   });
+
+  test("a failure with no reason still says what to do next (CP5)", () => {
+    setup({ tone: "failed", title: "Not saved" });
+    expect(screen.getByRole("alert").textContent).toContain("Try again. If it keeps failing, reload the page or ask an admin.");
+  });
+
+  test("a failure that gives its own reason keeps it", () => {
+    setup({ tone: "failed", title: "Not saved", detail: "Only an admin can do that." });
+    expect(screen.getByRole("alert").textContent).not.toContain("Try again");
+  });
 });

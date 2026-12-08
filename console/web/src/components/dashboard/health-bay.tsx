@@ -10,7 +10,7 @@ import type { Buoy, BuoyHeatStress, BuoySettings, HeatStressView, Reading } from
 import { buoyHealth, runningSettings, slotsInUse } from "@/lib/buoy-status";
 import { startFor, type TimeWindow } from "@/lib/dashboard/range";
 import { delivery, durationLabel, issues, latestText, pointsFor, restarts, type Delivery, type Issue } from "@/lib/dashboard/metrics";
-import { COUNT_SIGNAL, lastHeard } from "@/lib/format";
+import { COUNT_SIGNAL, lastHeard, packetsADay } from "@/lib/format";
 import { AlertChip, alertSlug } from "./heat-stress-bay";
 import { fleetStatus, type FleetStatus } from "./fleet-status";
 import { StatusDot } from "./status-dot";
@@ -185,7 +185,7 @@ function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
                 <td data-label="Heat stress">{heat
                   ? <span className="sc-heat-cell"><i className={`sc-heat-cell__swatch sc-alert-chip--${alertSlug(heat.alert)}`} aria-hidden="true" />{heat.alert} <span className="sc-help">{heat.dhw.toFixed(1)} DHW</span></span>
                   : <span className="sc-help">—</span>}</td>
-                <td data-label="Schedule"><span className="sc-cell-row">{r.buoy.tx_count_reported ?? "—"} a day{note && <StatusDot {...note} />}</span></td>
+                <td data-label="Schedule"><span className="sc-cell-row">{packetsADay(r.buoy.tx_count_reported ?? 3)}{note && <StatusDot {...note} />}</span></td>
                 <td data-label="Flags"><IssueList list={r.issues} /></td>
               </tr>
             );

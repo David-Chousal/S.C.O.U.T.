@@ -29,7 +29,9 @@ const COLUMNS = [
   { key: "internal_humidity_pct", label: "Housing humidity", unit: "%" },
 ] as const;
 
-const value = (reading: Reading, key: string) => reading[key] || "—";
+const measured = (reading: Reading, key: string) => (reading[key] ?? "").trim() !== "";
+/** A blank is "not measured", said in words rather than a bare dash (audit 2, CP5). */
+const value = (reading: Reading, key: string) => (measured(reading, key) ? reading[key] : <span className="sc-help">Not measured</span>);
 const HOUR = 3600 * 1000;
 /** Late past two missed slots (9 h at 3 a day), silent past a day and a bit, as Fleet judges it (RD3). */
 const ageClass = (ms: number, now: number) => (now - ms > 26 * HOUR ? " sc-age--silent" : now - ms > 9 * HOUR ? " sc-age--late" : "");
@@ -71,6 +73,9 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
   const [sort, setSort] = useState<Sort>({ key: "timestamp_utc", dir: "descending" });
   const sorted = sortRows(readings, sort, (reading, key) => String(reading[key] ?? ""));
   const onSort = (key: string) => setSort(nextSort(sort, key, key === "timestamp_utc" ? "descending" : "ascending"));
+  // A column with no value in any loaded reading becomes one sentence, not a column of blanks (CP5).
+  const columns = COLUMNS.filter((c) => readings.some((r) => measured(r, c.key)));
+  const unmeasured = COLUMNS.filter((c) => !columns.includes(c)).map((c) => c.label.toLowerCase());
   return (
     <section className="sc-bay" aria-labelledby="readings-title">
       <div className="sc-bay__head">
@@ -81,12 +86,13 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
           <Key size="sm" icon="export" onClick={onDownload}>Download CSV</Key>
         </span>
       </div>
+      {unmeasured.length > 0 && <p className="sc-help">Not measured in these readings: {unmeasured.join(", ")}.</p>}
       <div className="sc-table-wrap">
         <table className="sc-table sc-table--read-across">
           <thead>
             <tr>
               <SortHeader column="timestamp_utc" sort={sort} onSort={onSort}>{utcZone ? "Taken (UTC)" : "Taken"}</SortHeader>
-              {COLUMNS.map((column) => <SortHeader key={column.key} column={column.key} sort={sort} onSort={onSort} numeric>{column.label} ({column.unit})</SortHeader>)}
+              {columns.map((column) => <SortHeader key={column.key} column={column.key} sort={sort} onSort={onSort} numeric>{column.label} ({column.unit})</SortHeader>)}
               <th scope="col">Flags</th>
             </tr>
           </thead>
@@ -94,7 +100,7 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
             {sorted.map((reading) => (
               <tr key={`${reading.record_seq}-${reading.timestamp_utc}`}>
                 <td className="sc-audit-table__when">{utcZone ? tableTime(Date.parse(reading.timestamp_utc)) : when(Date.parse(reading.timestamp_utc))}</td>
-                {COLUMNS.map((column) => {
+                {columns.map((column) => {
                   const flag = marks.get(rowKey(reading))?.[column.key];
                   return (
                     <td key={column.key} className={flag ? `n sc-qcell sc-qcell--${flag.code}` : "n"}>
@@ -103,7 +109,7 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
                     </td>
                   );
                 })}
-                <td><span className="sub">{reading.flags?.replaceAll("|", " · ") || "—"}</span></td>
+                <td><span className="sub">{reading.flags?.replaceAll("|", " · ") || "None"}</span></td>
               </tr>
             ))}
           </tbody>

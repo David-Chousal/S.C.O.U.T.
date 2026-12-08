@@ -83,9 +83,9 @@ describe("BuoyPage settings tab (moved from Settings, 2026-12-03)", () => {
     await userEvent.click(screen.getByRole("option", { name: "1" }));
     await userEvent.click(screen.getByRole("button", { name: "Send to the buoy" }));
     expect(send).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Change SCOUT-01 to 1 a day?" })).toBeDefined();
-    expect(screen.getByText("After · 1 a day")).toBeDefined();
-    await userEvent.click(screen.getByRole("button", { name: "Change to 1 a day" }));
+    expect(screen.getByRole("dialog", { name: "Change SCOUT-01 to 1 packet a day?" })).toBeDefined();
+    expect(screen.getByText("After · 1 packet a day")).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Change to 1 packet a day" }));
     expect(send).toHaveBeenCalledWith(1, { tx_count: 1 });
   });
 

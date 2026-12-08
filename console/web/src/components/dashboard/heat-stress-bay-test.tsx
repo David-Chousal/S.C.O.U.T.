@@ -44,12 +44,12 @@ describe("HeatStressBay", () => {
     expect(container.querySelectorAll(".sc-heat-ref--annotation").length).toBeGreaterThanOrEqual(3);
   });
 
-  test("a missing day lifts the pen, and the table view lists it as a dash", () => {
+  test("a missing day lifts the pen, and the table view says No data (CP5)", () => {
     const { container } = render(<HeatStressBay view={VIEW} />);
     const temperature = container.querySelectorAll(".sc-trace__line")[0].getAttribute("d") ?? "";
     expect(temperature.match(/M/g)?.length).toBe(2);
     const table = container.querySelectorAll("details table")[0];
-    expect(within(table as HTMLElement).getByRole("row", { name: /2027-03-13 —/ })).toBeDefined();
+    expect(within(table as HTMLElement).getByRole("row", { name: /2027-03-13 No data/ })).toBeDefined();
   });
 
   test("the legend names every CRW level", async () => {

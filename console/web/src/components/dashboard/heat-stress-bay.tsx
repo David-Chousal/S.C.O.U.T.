@@ -41,7 +41,7 @@ function Legend() {
   );
 }
 
-const fmt = (value: number | null | undefined, digits: number) => (value === null || value === undefined ? "—" : value.toFixed(digits));
+const fmt = (value: number | null | undefined, digits: number, missing = "No data") => (value === null || value === undefined ? missing : value.toFixed(digits));
 
 function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
   return (
@@ -60,7 +60,7 @@ function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
                   <td><AlertChip alert={b.current.alert} /></td>
                   <td className="n">{fmt(b.current.dhw, 1)}</td>
                   <td className="n">{fmt(b.current.sst, 2)}</td>
-                  <td className="n">{fmt(b.mmm.value_c, 2)}</td>
+                  <td className="n">{fmt(b.mmm.value_c, 2, "No MMM")}</td>
                   <td className="sc-audit-table__when">{b.current.day}{b.current.days_old > 1 ? ` · ${b.current.days_old} days old` : ""}</td>
                 </>
               ) : (

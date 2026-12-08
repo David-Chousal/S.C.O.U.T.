@@ -5,7 +5,7 @@ import { SignalMeter } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
 import type { Buoy, BuoySettings, HeatStressView, Reading } from "@/lib/api/types";
 import { BAY_KINDS, type BayConfig } from "@/lib/dashboard/layout";
-import { lastHeard, tableTime } from "@/lib/format";
+import { lastHeard, tableTime, packetsADay } from "@/lib/format";
 import { VARIABLES, variableLabel } from "@/lib/variables";
 import { freshness } from "@/components/stations/stations-board";
 import { HealthBay } from "./health-bay";
@@ -64,7 +64,7 @@ function Fleet({ data }: { data: BoardData }) {
     <div className="sc-list">
       {data.buoys.map((buoy) => (
         <div key={buoy.buoy_id} className="sc-list__row">
-          <span className="sc-list__main"><strong>{buoy.label}</strong><span>heard <Ago ms={lastHeard(buoy)} /> · {buoy.tx_count_reported ?? "—"} a day</span></span>
+          <span className="sc-list__main"><strong>{buoy.label}</strong><span>heard <Ago ms={lastHeard(buoy)} /> · {packetsADay(buoy.tx_count_reported ?? 3)}</span></span>
           <span className="sc-list__end"><SignalMeter {...freshness(lastHeard(buoy), data.now, 9 * HOUR)} /></span>
         </div>
       ))}
@@ -84,7 +84,7 @@ function Latest({ bay, data }: { bay: BayConfig; data: BoardData }) {
         {rows.map((r) => (
           <tr key={`${r.record_seq}-${r.timestamp_utc}`}>
             <td className="sc-audit-table__when">{tableTime(Date.parse(r.timestamp_utc), data.now)}</td>
-            {columns.map((c) => <td key={c} className="n">{r[c] || "—"}</td>)}
+            {columns.map((c) => <td key={c} className="n">{r[c] || <span className="sc-help">Not measured</span>}</td>)}
           </tr>
         ))}
       </tbody>

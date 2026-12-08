@@ -10,7 +10,7 @@ import { RemoteSettings } from "@/components/settings/remote-settings";
 import { api } from "@/lib/api/client";
 import type { Buoy, BuoySettings } from "@/lib/api/types";
 import { buoyHealth, nextTransmit, runningSettings, slotsInUse, utcClock } from "@/lib/buoy-status";
-import { agoWords, lastHeard, proseTime } from "@/lib/format";
+import { agoWords, lastHeard, proseTime, packetsADay } from "@/lib/format";
 import { can, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 
@@ -42,8 +42,8 @@ function Overview({ buoy, data, now }: { buoy: Buoy; data: BuoySettings; now: nu
   return (
     <dl className="sc-buoy__facts">
       <Fact label="Last heard">{heard ? `${agoWords(heard, now)} · ${proseTime(heard, now)}` : "Never heard"}</Fact>
-      <Fact label="Next packet">{next === null ? "—" : health.state === "ok" ? utcClock(next) : `Expected ${utcClock(next)} (unconfirmed)`}</Fact>
-      <Fact label="Schedule">{buoy.tx_count_reported ?? settings.tx_count ?? "—"} packets a day</Fact>
+      <Fact label="Next packet">{next === null ? "Not scheduled" : health.state === "ok" ? utcClock(next) : `Expected ${utcClock(next)} (unconfirmed)`}</Fact>
+      <Fact label="Schedule">{packetsADay(buoy.tx_count_reported ?? settings.tx_count ?? 3)}</Fact>
       <Fact label="Settings"><span className={`sc-badge sc-badge--${buoy.settings_state}`}>{SETTINGS_WORD[buoy.settings_state] ?? buoy.settings_state}</span></Fact>
       <Fact label="Site MMM">{buoy.mmm_c === null || buoy.mmm_c === undefined ? "Not set" : `${buoy.mmm_c.toFixed(2)} °C`}</Fact>
       <Fact label="Readings"><Link className="sc-link" href={`/readings/?buoy=${buoy.buoy_id}`}>Open its readings</Link></Fact>

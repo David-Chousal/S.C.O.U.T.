@@ -16,7 +16,7 @@ export function AccountPanel() {
   const { user } = useSession();
   const router = useRouter();
   const { show } = useToast();
-  const ways = user.selfSignup ? "guest sign-in (name and email)" : [user.hasPassword && "password", user.github && "GitHub", user.google && "Google"].filter(Boolean).join(" · ") || "—";
+  const ways = user.selfSignup ? "guest sign-in (name and email)" : [user.hasPassword && "password", user.github && "GitHub", user.google && "Google"].filter(Boolean).join(" · ") || "No sign-in method yet";
 
   async function signOut() {
     // Leaving even if the request fails: the session cookie is the server's to clear, and a

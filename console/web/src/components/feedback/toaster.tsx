@@ -3,6 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 
+/** What a failure without its own reason tells the person to do (audit 2, CP5: every error has a verb). */
+const NEXT_STEP = "Try again. If it keeps failing, reload the page or ask an admin.";
+
 export interface ToastInput {
   tone?: "ok" | "failed" | "neutral";
   title: string;
@@ -64,7 +67,7 @@ function ToastView({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
       <Icon name={failed ? "failed" : toast.tone === "ok" ? "check" : "info"} />
       <div className="sc-toast__body">
         <strong>{toast.title}</strong>
-        {toast.detail && <span>{toast.detail}</span>}
+        {(toast.detail || failed) && <span>{toast.detail || NEXT_STEP}</span>}
       </div>
       {toast.action && (
         <button type="button" className="sc-link sc-toast__action"

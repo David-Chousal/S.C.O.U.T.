@@ -30,6 +30,6 @@ describe("buoy status", () => {
     expect(buoyHealth(now - 2 * HOUR, slots, now).word).toBe("Live");
     expect(buoyHealth(now - 12 * HOUR, slots, now).word).toBe("Late");
     expect(buoyHealth(now - 30 * HOUR, slots, now).word).toBe("Silent");
-    expect(buoyHealth(null, slots, now).word).toBe("Not heard");
+    expect(buoyHealth(null, slots, now).word).toBe("Never heard");
   });
 });

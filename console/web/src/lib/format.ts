@@ -105,3 +105,6 @@ export function dayMonth(ms: number, now: number = Date.now()): string {
 export function hoverTime(ms: number, now: number = Date.now()): string {
   return `${tableTime(ms, now)} UTC`;
 }
+
+/** A transmit schedule in the copy guide's words: "1 packet a day", "3 packets a day". */
+export const packetsADay = (count: number): string => `${plural(count, "packet")} a day`;

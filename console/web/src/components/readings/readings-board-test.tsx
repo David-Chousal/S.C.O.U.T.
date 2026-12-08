@@ -45,6 +45,13 @@ describe("ReadingsBoard", () => {
     expect(cells).toEqual(["25.9", "26.1", "26.4"]);
   });
 
+  test("a column with no value in any reading is one sentence, not a column of blanks (CP5)", async () => {
+    renderBoard([reading(2, "26.4"), reading(1, "26.1")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getByText("Not measured in these readings: housing humidity.")).toBeDefined();
+    expect(screen.queryByRole("columnheader", { name: /Housing humidity/ })).toBeNull();
+  });
+
   test("a value that was not measured says so, not a bare dash", async () => {
     renderBoard([reading(1, "26.1")]);
     const latest = await screen.findByRole("region", { name: "Latest reading" });

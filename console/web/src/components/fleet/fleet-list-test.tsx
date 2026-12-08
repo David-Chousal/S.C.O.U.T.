@@ -18,8 +18,8 @@ function buoy(overrides: Partial<Buoy> = {}): Buoy {
 
 describe("FleetList", () => {
   test("says what was asked only when it differs from what the buoy reports", () => {
-    expect(transmitsLabel(buoy())).toEqual({ main: "3 a day", sub: "default" });
-    expect(transmitsLabel(buoy({ tx_count_requested: 1 }))).toEqual({ main: "3 a day", sub: "1 a day asked" });
+    expect(transmitsLabel(buoy())).toEqual({ main: "3 packets a day", sub: "default" });
+    expect(transmitsLabel(buoy({ tx_count_requested: 1 }))).toEqual({ main: "3 packets a day", sub: "1 a day asked" });
     expect(transmitsLabel(buoy({ tx_count_reported: null })).main).toBe("Not reported yet");
   });
 
@@ -28,7 +28,7 @@ describe("FleetList", () => {
     render(<FleetList buoys={[buoy({ reported_at: now - 60_000 }), buoy({ buoy_id: 2, label: "Reef south", reported_at: null, last_seen_at: null })]}
       remote={REMOTE} slotsSod={firmware.slotsSod} now={now} />);
     expect(screen.getByText("Live")).toBeDefined();
-    expect(screen.getByText("Not heard")).toBeDefined();
+    expect(screen.getByText("Never heard")).toBeDefined();
     const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
     expect(headers).toEqual(["Buoy", "Transmits", "Last heard", "Next transmission", "Battery (V)", "7 d readings", "Status", "Actions"]);
     expect(screen.getAllByText(/^in \d/).length).toBe(1);
