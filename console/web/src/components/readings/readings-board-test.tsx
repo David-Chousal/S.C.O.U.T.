@@ -19,7 +19,7 @@ const reading = (seq: number, temp: string, flags = ""): Reading => ({
 
 function renderBoard(readings: Reading[], buoys = [buoy(1, "Reef north"), buoy(2, "Reef south")]) {
   vi.spyOn(api, "fleet").mockResolvedValue({ buoys } as Fleet);
-  const load = vi.spyOn(api, "readings").mockResolvedValue({ readings });
+  const load = vi.spyOn(api, "readingsPage").mockResolvedValue({ readings });
   render(<PreferencesContext value={{ preferences: DEFAULT_PREFERENCES, update: vi.fn(), stored: true }}><ReadingsBoard /></PreferencesContext>);
   return load;
 }
@@ -68,11 +68,34 @@ describe("ReadingsBoard", () => {
     const load = renderBoard([reading(1, "26.1")]);
     await screen.findByRole("region", { name: "Latest reading" });
     await userEvent.click(screen.getByRole("radio", { name: "Reef south" }));
-    expect(load).toHaveBeenLastCalledWith(2, 50);
+    expect(load).toHaveBeenLastCalledWith(2, expect.any(String), expect.any(String), 100);
   });
 
-  test("says so when a buoy has no readings yet", async () => {
-    renderBoard([]);
-    expect(await screen.findByText(/No readings yet/)).toBeDefined();
+  test("an empty range says so and offers all history", async () => {
+    const load = renderBoard([]);
+    expect(await screen.findByText("No readings in the last 7 days")).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Show all history" }));
+    expect(load).toHaveBeenLastCalledWith(expect.any(Number), "2020-01-01T00:00:00Z", expect.any(String), 100);
+  });
+
+  test("a range picker sets the window the page asks for (RD1)", async () => {
+    const load = renderBoard([reading(1, "26.1")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    await userEvent.click(screen.getByRole("radio", { name: "30 d" }));
+    const [, from, to] = load.mock.lastCall ?? [];
+    expect(Date.parse(String(to)) - Date.parse(String(from))).toBe(30 * 86400_000);
+  });
+
+  test("a full page offers the next page back, ending before the oldest row shown (RD1)", async () => {
+    const page = Array.from({ length: 100 }, (_, i) => ({ ...reading(1, "26.1"), record_seq: String(200 - i), timestamp_utc: new Date(Date.UTC(2026, 10, 18) - i * 3600_000).toISOString().slice(0, 19) + "Z" }));
+    const load = renderBoard(page);
+    await userEvent.click(await screen.findByRole("button", { name: "Show 100 older" }));
+    expect(load.mock.lastCall?.[2]).toBe("2026-11-13T20:59:59Z");
+  });
+
+  test("a value outside the sensor's range is marked Fail (RD1)", async () => {
+    renderBoard([reading(2, "150"), reading(1, "26.1")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getByText("Fail")).toBeDefined();
   });
 });
