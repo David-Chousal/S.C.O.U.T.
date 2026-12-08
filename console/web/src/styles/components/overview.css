@@ -93,7 +93,8 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 
 /* Tile head: the metric name opens its analysis; a QC chip in words */
 .sc-metric__open { display: inline; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.sc-metric__name { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.sc-metric__name { text-underline-offset: var(--space-0-5); }
+.sc-metric__open:hover .sc-metric__name { color: var(--accent); text-decoration: underline; }
 .sc-metric__name--plain { text-decoration: none; white-space: nowrap; }
 .sc-metric__open:hover .sc-metric__name { color: var(--accent); text-decoration-color: currentColor; }
 .sc-metric__trend { font: var(--type-small-medium); color: var(--ink); font-variant-numeric: tabular-nums; }

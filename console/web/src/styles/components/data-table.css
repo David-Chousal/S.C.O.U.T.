@@ -38,10 +38,9 @@
 /* Fleet and Settings buoy tables: one row per buoy. */
 .sc-fleet-table, .sc-buoy-table { table-layout: fixed; }
 /* Shared column widths for the same kinds of column on Fleet and Stations (audit 1, L2): a time
-   120 px, status 120 px, a number 96 px, actions 56 px. Fleet's name gets 20 %, not Stations' 28 %,
-   so its eight columns fit the 1040 px list width. */
-.sc-fleet-table th:nth-child(1) { width: 20%; } .sc-fleet-table th:nth-child(3) { width: 120px; }
-.sc-fleet-table th:nth-child(4) { width: 140px; } .sc-fleet-table th:nth-child(5) { width: 96px; } .sc-fleet-table th:nth-child(6) { width: 124px; }
+   120 px, status 120 px, a number 96 px, actions 56 px. The name takes the rest of the full-width page. */
+.sc-fleet-table th:nth-child(2) { width: 150px; } .sc-fleet-table th:nth-child(3) { width: 120px; }
+.sc-fleet-table th:nth-child(4) { width: 140px; } .sc-fleet-table th:nth-child(5) { width: 96px; } .sc-fleet-table th:nth-child(6) { width: 132px; }
 .sc-fleet-table th:nth-child(7) { width: 120px; } .sc-fleet-table th:nth-child(8) { width: 56px; }
 /* The age beside a quiet buoy's status shows only where Last heard is hidden (audit 1, R6). */
 .sc-fleet-table__age { display: none; margin-left: var(--space-1); color: var(--ink-muted); font: var(--type-small); }

@@ -5,7 +5,7 @@
 .sc-report-builder.is-library-folded { grid-template-columns: var(--control) minmax(0, 1fr) 280px; }
 .sc-rb-strip { display: grid; gap: var(--space-2); }
 .sc-report-bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
-.sc-report-bar__title { flex: 1 1 200px; min-width: 0; }
+.sc-report-bar__title { flex: 1 1 160px; min-width: 0; }
 .sc-report-bar__vars, .sc-report-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-report-bar__actions { margin-left: auto; }
 .sc-report-bar__vars > * { flex: 0 0 auto; }
@@ -13,7 +13,7 @@
 /* Report settings: one filter key on the bar that names the settings; they open in a quiet panel
    below it, labels in sentence case beside their controls (RP1, pic 15). */
 .sc-report-bar { flex-wrap: nowrap; }
-.sc-report-settings { position: relative; min-width: 0; }
+.sc-report-settings { position: relative; flex: none; }
 .sc-report-settings > summary { max-width: 100%; list-style: none; }
 .sc-report-settings > summary::-webkit-details-marker { display: none; }
 .sc-report-settings[open] > summary { background: var(--surface-sunken); }

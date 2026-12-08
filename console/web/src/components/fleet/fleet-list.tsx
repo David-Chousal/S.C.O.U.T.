@@ -56,7 +56,7 @@ export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onD
         <thead>
           <tr>
             <th scope="col">Buoy</th><th scope="col">Transmits</th><th scope="col">Last heard</th>
-            <th scope="col">Next transmission</th><th scope="col" className="n">Battery (V)</th>
+            <th scope="col">Next packet</th><th scope="col" className="n">Battery (V)</th>
             <th scope="col" className="n">7 d readings</th><th scope="col">Status</th>
             <th scope="col"><span className="sc-visually-hidden">Actions</span></th>
           </tr>
