@@ -44,7 +44,7 @@
 /* Numbered steps hung from a vertical rail, so progress through the task is visible at a glance. */
 .sc-guide__steps { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .sc-guide__step { position: relative; display: grid; gap: var(--space-1); padding-left: var(--space-12); counter-increment: step; }
-.sc-guide__step::before { content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radius-full); background: var(--ink); color: var(--bg); font: var(--type-mono); }
+.sc-guide__step::before { content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font: var(--type-mono); }
 .sc-guide__step:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 34px; bottom: calc(-1 * var(--space-6) + 4px); width: 2px; background: var(--line); }
 .sc-guide__step-title { margin: 0; font: var(--type-title); }
 .sc-guide__done { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--space-1)); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--bevel); font: var(--type-body); }

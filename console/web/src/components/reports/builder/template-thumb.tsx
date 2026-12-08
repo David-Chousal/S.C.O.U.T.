@@ -39,7 +39,7 @@ export function TemplateThumb({ blocks }: { blocks: readonly Block[] }) {
   }
   return (
     <svg className="sc-thumb" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <rect className="sc-thumb__paper" x={0} y={0} width={W} height={H} rx={2} />
+      <rect className="sc-thumb__paper" x={0} y={0} width={W} height={H} />
       {placed.map((mark, i) => <Mark key={i} kind={mark.kind} y={mark.y} />)}
     </svg>
   );

@@ -135,7 +135,7 @@
 .sc-skip { position: absolute; top: var(--space-2); left: var(--space-4); z-index: var(--z-tooltip); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font: var(--type-body-medium); text-decoration: none; translate: 0 calc(-100% - var(--space-4)); }
 .sc-skip:focus { translate: 0 0; }
 /* The guest's one view-only cue (audit 1, exec #7): quiet, beside the account. */
-.sc-pill { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-full); color: var(--ink-muted); font: var(--type-small-medium); white-space: nowrap; }
+.sc-pill { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-small-medium); white-space: nowrap; }
 .sc-pill .sc-ico { color: var(--ink-muted); }
 
 /* Ask Fred, top right: a quiet key; folded menu, an icon the size of the account's avatar key. */
