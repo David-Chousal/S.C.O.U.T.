@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Select } from "@/components/ui/select";
 import { ALERT_LEVELS, type AlertLevel, type BuoyHeatStress, type HeatStressView } from "@/lib/api/types";
 import { DayChart, type Reference } from "./day-chart";
+import { dayMonth } from "@/lib/format";
 
 /** The heat-stress bay (SCO-314, ADR-0017): NOAA Coral Reef Watch's method on each buoy's own
  * temperature. Every buoy's current DHW and alert level, then for one buoy the daily-mean
@@ -61,7 +62,7 @@ function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
                   <td className="n">{fmt(b.current.dhw, 1)}</td>
                   <td className="n">{fmt(b.current.sst, 2)}</td>
                   <td className="n">{fmt(b.mmm.value_c, 2, "No MMM")}</td>
-                  <td className="sc-audit-table__when">{b.current.day}{b.current.days_old > 1 ? ` · ${b.current.days_old} days old` : ""}</td>
+                  <td className="sc-audit-table__when">{dayMonth(Date.parse(`${b.current.day}T00:00:00Z`))}{b.current.days_old > 1 ? ` · ${b.current.days_old} days old` : ""}</td>
                 </>
               ) : (
                 <td colSpan={5} className="sc-heat-table__note">

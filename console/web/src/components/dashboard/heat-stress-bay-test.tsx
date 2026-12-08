@@ -49,7 +49,7 @@ describe("HeatStressBay", () => {
     const temperature = container.querySelectorAll(".sc-trace__line")[0].getAttribute("d") ?? "";
     expect(temperature.match(/M/g)?.length).toBe(2);
     const table = container.querySelectorAll("details table")[0];
-    expect(within(table as HTMLElement).getByRole("row", { name: /2027-03-13 No data/ })).toBeDefined();
+    expect(within(table as HTMLElement).getByRole("row", { name: /^13 Mar( 2027)? No data$/ })).toBeDefined();
   });
 
   test("the legend names every CRW level", async () => {

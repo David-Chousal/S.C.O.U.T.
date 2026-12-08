@@ -103,7 +103,7 @@ export function DayChart({ points, label, unit, color, references, floor, digits
           <thead><tr><th scope="col">Day (UTC)</th><th scope="col" className="n">{label} ({unit})</th></tr></thead>
           <tbody>
             {[...points].reverse().map((p) => (
-              <tr key={p.day}><td className="sc-audit-table__when">{p.day}</td><td className="n">{p.value === null ? "No data" : p.value.toFixed(digits)}</td></tr>
+              <tr key={p.day}><td className="sc-audit-table__when">{dayMonth(Date.parse(`${p.day}T00:00:00Z`))}</td><td className="n">{p.value === null ? "No data" : p.value.toFixed(digits)}</td></tr>
             ))}
           </tbody>
         </table>
