@@ -31,6 +31,8 @@ interface SparklineProps {
   references?: Reference[];
   /** The time range in words, for the accessible name. */
   phrase: string;
+  /** False inside a metric tile: the tile is one tab stop and the analysis reads values (audit 1, A6). */
+  focusable?: boolean;
 }
 
 const tipTime = (t: number) => hoverTime(t);
@@ -38,7 +40,7 @@ const tipTime = (t: number) => hoverTime(t);
 /** A sparkline for a stat tile over the chosen range: shared time axis, the tile's value scale, the IQR as a band,
  * suspect points ringed and failed points filled (QARTOD flags), counts as bars, and the
  * nearest reading on hover or from the arrow keys. */
-export function Sparkline({ points, from, to, color, unit, digits, label, domain, form, band, flags, references = [], phrase }: SparklineProps) {
+export function Sparkline({ points, from, to, color, unit, digits, label, domain, form, band, flags, references = [], phrase, focusable = true }: SparklineProps) {
   const [hover, setHover] = useState<number | null>(null);
   if (points.length === 0) return null;
   const [lo, hi] = form === "bars" ? [Math.min(0, domain[0]), domain[1]] : domain;
@@ -69,10 +71,10 @@ export function Sparkline({ points, from, to, color, unit, digits, label, domain
 
   return (
     <span className={`sc-spark sc-spark--${form}`}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" tabIndex={0}
-        aria-label={`${label}, ${phrase}. Use the left and right arrow keys to read each value.`}
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" tabIndex={focusable ? 0 : undefined}
+        aria-label={focusable ? `${label}, ${phrase}. Use the left and right arrow keys to read each value.` : `${label}, ${phrase}`}
         onPointerMove={onMove} onPointerLeave={() => setHover(null)}
-        onFocus={() => setHover(points.length - 1)} onBlur={() => setHover(null)} onKeyDown={onKey}>
+        onFocus={focusable ? () => setHover(points.length - 1) : undefined} onBlur={() => setHover(null)} onKeyDown={focusable ? onKey : undefined}>
         {band && form !== "bars" && <rect className="sc-spark__band" x={PAD} width={W - 2 * PAD} y={y(band[1])} height={Math.max(1, y(band[0]) - y(band[1]))} />}
         {references.filter((r) => r.value >= lo && r.value <= hi).map((r) => (
           <line key={r.label} className="sc-spark__ref" x1={PAD} x2={W - PAD} y1={y(r.value)} y2={y(r.value)} vectorEffect="non-scaling-stroke" />

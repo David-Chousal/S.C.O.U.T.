@@ -89,7 +89,7 @@ function Tile({ column, rows, multi, window, onOpen }: { column: string; rows: B
           </span>
           <Sparkline points={a.points} from={window.from} to={window.now} color={seriesColor(index)} unit={unit} digits={a.digits}
             domain={domain} form={a.profile.form} band={a.spread ? [a.spread.q1, a.spread.q3] : undefined} flags={a.qc.flags} references={a.profile.references}
-            label={`${variableLabel(column)}${multi ? ` · ${buoy.label}` : ""}`} phrase={window.phrase} />
+            label={`${variableLabel(column)}${multi ? ` · ${buoy.label}` : ""}`} phrase={window.phrase} focusable={false} />
           <span className="sc-metric__range">
             {a.spread ? `median ${a.spread.median.toFixed(a.digits)} · IQR ${a.spread.q1.toFixed(a.digits)} to ${a.spread.q3.toFixed(a.digits)}` : "no usable readings"} · <Ago ms={a.stats.latest.t} />
           </span>

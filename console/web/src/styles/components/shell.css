@@ -58,7 +58,9 @@
 .sc-shell__page { grid-row: 2; min-width: 0; container: page / inline-size; }
 /* Above the page's own sticky table headers and dragged bays, so the account menu is never covered;
    below dialogs, so a dialog's backdrop still covers the bar. */
-.sc-top { grid-column: 1 / -1; position: sticky; top: 0; z-index: var(--z-drawer); display: grid; grid-template-columns: var(--side-w) 1fr; align-items: center; height: var(--bar-h); border-bottom: 1px solid var(--line); background: var(--surface); transition: grid-template-columns var(--dur-3) var(--ease-out); }
+.sc-top { grid-column: 1 / -1; position: sticky; top: 0; z-index: var(--z-drawer); display: grid; grid-template-columns: var(--side-w) 1fr; align-items: center; height: var(--bar-h); border-bottom: 1px solid var(--line); background: var(--surface); transition: grid-template-columns var(--dur-3) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+/* Short screens: the bar slides away on scroll down, and back on scroll up or focus (audit 2, P2-39). */
+.sc-top--away:not(:focus-within) { transform: translateY(-100%); }
 /* No overflow clipping here: the account menu hangs below this block, and a clipped block scrolls
    when focus moves into the menu, which pushed the menu off the top of the screen. */
 .sc-top__brand { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); height: 100%; min-width: 0; padding: 0 var(--space-3) 0 var(--space-4); border-right: 1px solid var(--line); }

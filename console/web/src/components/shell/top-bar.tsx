@@ -7,6 +7,7 @@ import { usePreferences } from "@/lib/preferences-context";
 import { Icon } from "@/components/ui/icon";
 import { GUEST_LOCK } from "@/lib/session";
 import { AccountMenu } from "./account-menu";
+import { useTopBarAway } from "@/lib/top-bar-away";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
@@ -27,6 +28,7 @@ interface TopBarProps {
 export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false }: TopBarProps) {
   const { preferences } = usePreferences();
 
+  const away = useTopBarAway();
   useEffect(() => {
     if (!user || !onToggleFred || !preferences.shortcuts) return;
     function onKeyDown(event: KeyboardEvent) {
@@ -41,7 +43,7 @@ export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false 
   }, [user, preferences.shortcuts, fredOpen, onToggleFred]);
 
   return (
-    <header className="sc-top">
+    <header className={`sc-top${away ? " sc-top--away" : ""}`}>
       <div className="sc-top__brand">
         <Link href="/dashboard/" className="sc-logo" aria-label="S.C.O.U.T. Console, go to the Dashboard" title="S.C.O.U.T. Console">
           <span className="sc-logo__mark" aria-hidden="true" />

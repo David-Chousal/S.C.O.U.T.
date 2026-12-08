@@ -29,4 +29,11 @@ describe("Sparkline", () => {
     rerender(<Sparkline points={POINTS} {...props} />);
     expect(screen.queryByRole("status")).toBeNull();
   });
+
+  test("inside a tile it is not its own tab stop; the tile's title opens the analysis (A6)", () => {
+    render(<Sparkline points={POINTS} from={T0} to={T0 + 24 * HOUR} color="red" unit="°C" digits={1} label="Water temperature"
+      domain={[26, 27]} form="line" phrase="last 7 days" focusable={false} />);
+    const chart = screen.getByRole("img", { name: "Water temperature, last 7 days" });
+    expect(chart.hasAttribute("tabindex")).toBe(false);
+  });
 });
