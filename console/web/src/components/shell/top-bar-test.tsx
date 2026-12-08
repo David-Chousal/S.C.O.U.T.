@@ -32,16 +32,14 @@ describe("TopBar", () => {
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
   });
 
-  test("the account menu changes appearance and time, links to account settings, and signs out", async () => {
+  test("the account menu links to account and browser settings and signs out; theme and time live in This browser", async () => {
     vi.spyOn(api, "signOut").mockResolvedValue({ ok: true });
-    const update = renderBar();
+    renderBar();
     await userEvent.click(screen.getByRole("button", { name: "Account: David Chousal" }));
     const panel = screen.getByRole("dialog", { name: "Account" });
     expect(panel.textContent).toContain("Guest · view only");
-    await userEvent.click(screen.getByRole("radio", { name: "Dark" }));
-    expect(update).toHaveBeenCalledWith({ theme: "dark" });
-    await userEvent.click(screen.getByRole("radio", { name: "My time zone" }));
-    expect(update).toHaveBeenCalledWith({ time: "local" });
+    expect(screen.queryByRole("radio", { name: "Dark" })).toBeNull();
+    expect(screen.getByRole("link", { name: /Theme and time zone/ }).getAttribute("href")).toMatch(/\?tab=browser$/);
     expect(screen.getByRole("link", { name: /Account settings/ }).getAttribute("href")).toMatch(/\?tab=account$/);
     await userEvent.click(screen.getByRole("button", { name: /Sign out/ }));
     expect(api.signOut).toHaveBeenCalled();

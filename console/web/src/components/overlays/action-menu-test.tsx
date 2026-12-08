@@ -49,11 +49,9 @@ describe("ActionMenu", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  test("with one item it is a plain key, not a one-item menu", async () => {
-    const onInfo = vi.fn();
-    render(<ActionMenu label="Actions for shore-1" items={[{ label: "Info", icon: "info", onSelect: onInfo }]} />);
-    expect(screen.queryByRole("button", { expanded: false })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Info" }));
-    expect(onInfo).toHaveBeenCalledOnce();
+  test("with one item it is still a ⋯ menu, like every other row", async () => {
+    render(<ActionMenu label="Actions for shore-1" items={[{ label: "Info", icon: "info", onSelect: vi.fn() }]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for shore-1" }));
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Info"]);
   });
 });

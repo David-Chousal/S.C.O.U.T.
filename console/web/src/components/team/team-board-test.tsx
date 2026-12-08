@@ -88,8 +88,9 @@ describe("TeamBoard actions menu", () => {
 
   test("you cannot remove yourself; a self-signed-up guest gets no reset link", async () => {
     renderBoard();
-    // Ada's only action is a plain key, not a one-item menu (K4).
-    expect(within(await rowOf("Ada")).getByRole("button", { name: "Reset link" })).toBeDefined();
+    await userEvent.click(await menuFor("Ada"));
+    expect(itemsIn()).toEqual(["Reset link"]);
+    await userEvent.keyboard("{Escape}");
     await userEvent.click(await menuFor("Vic"));
     expect(itemsIn()).toEqual(["Remove"]);
   });

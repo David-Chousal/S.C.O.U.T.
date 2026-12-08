@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Activity" };
  * 2026-12-03). It used to be a tab of Developer. */
 export default function ActivityPage() {
   return (
-    <AppShell title="Activity" width="list">
+    <AppShell title="Activity">
       <Suspense fallback={null}><ActivityFeed /></Suspense>
     </AppShell>
   );

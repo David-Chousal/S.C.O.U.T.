@@ -3,12 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { THEMES, TIMES } from "@/components/settings/browser-settings";
 import { Icon } from "@/components/ui/icon";
-import { Segmented } from "@/components/ui/segmented";
 import { api } from "@/lib/api/client";
 import type { User } from "@/lib/api/types";
-import { usePreferences } from "@/lib/preferences-context";
 import { ROLE_LABEL } from "@/lib/session";
 import { forgetSession } from "./session-cache";
 
@@ -20,12 +17,10 @@ export function initials(user: Pick<User, "name" | "email">): string {
   return pair.toUpperCase() || "?";
 }
 
-/** The account in the top bar: who is signed in, the two settings people change most (theme and
- * how times read, the same ones as Settings → This browser), the account settings, and sign out.
- * A popover, not a menu, because it holds controls; Escape or a click outside closes it. */
+/** The account in the top bar: who is signed in, their role, links to the account and this
+ * browser's settings, and sign out. Escape or a click outside closes it. */
 export function AccountMenu({ user }: { user: User }) {
   const router = useRouter();
-  const { preferences, update } = usePreferences();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -74,17 +69,13 @@ export function AccountMenu({ user }: { user: User }) {
             <span className="sc-list__main"><strong>{user.name || user.email}</strong><span>{user.email}</span></span>
           </div>
           <span className="sc-tag sc-account__role">{ROLE_LABEL[user.role]}</span>
-          <div className="sc-account__row">
-            <span className="sc-tag">Appearance</span>
-            <Segmented label="Appearance" options={THEMES} value={preferences.theme} onChange={(theme) => update({ theme })} />
-          </div>
-          <div className="sc-account__row">
-            <span className="sc-tag">Times</span>
-            <Segmented label="Times" options={TIMES} value={preferences.time} onChange={(time) => update({ time })} />
-          </div>
           <div className="sc-account__foot">
             <Link className="sc-account__link" href="/settings/?tab=account" onClick={() => setOpen(false)}>
               <Icon name="settings" /> Account settings
+            </Link>
+            {/* Theme and time zone are set in one place, Settings → This browser, not here too. */}
+            <Link className="sc-account__link" href="/settings/?tab=browser" onClick={() => setOpen(false)}>
+              <Icon name="layout" /> Theme and time zone
             </Link>
             <button type="button" className="sc-account__link" onClick={() => void signOut()}>
               <Icon name="logout" /> Sign out

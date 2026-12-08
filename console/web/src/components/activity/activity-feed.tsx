@@ -8,6 +8,7 @@ import { api } from "@/lib/api/client";
 import type { AuditEntry } from "@/lib/api/types";
 import { changeLines } from "@/lib/audit-format";
 import { useApi } from "@/lib/use-api";
+import { Select } from "@/components/ui/select";
 
 const KINDS = Object.keys(KIND_LABEL).filter((k) => k !== "signins") as ActivityKind[];
 const clock = (at: number) => new Date(at).toISOString().slice(11, 16);
@@ -57,20 +58,13 @@ export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } 
       </div>
       {error && <Freshness updatedAt={updatedAt} error={error} onRetry={reload} />}
       <div className="sc-activity__filters">
-        <label className="sc-activity__filter">
-          <span className="sc-label">Kind</span>
-          <select className="sc-input" value={kind} onChange={(e) => { setKind(e.target.value); setParam("kind", e.target.value || null); }}>
-            <option value="">Everything</option>
-            {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-          </select>
-        </label>
-        <label className="sc-activity__filter">
-          <span className="sc-label">Person</span>
-          <select className="sc-input" value={person} onChange={(e) => { setPerson(e.target.value); setParam("person", e.target.value || null); }}>
-            <option value="">Everyone</option>
-            {people.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
-        </label>
+        {/* The console's own filter keys, as on the Dashboard and Readings, not the browser's selects. */}
+        <Select aria-label="Kind" variant="filter" icon="filter" value={kind}
+          options={[{ value: "", label: "Everything" }, ...KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))]}
+          onChange={(next) => { setKind(next); setParam("kind", next || null); }} />
+        <Select aria-label="Person" variant="filter" icon="team" value={person}
+          options={[{ value: "", label: "Everyone" }, ...people.map((p) => ({ value: p, label: p }))]}
+          onChange={(next) => { setPerson(next); setParam("person", next || null); }} />
         <label className="sc-check">
           <input type="checkbox" checked={signIns} onChange={(e) => { setSignIns(e.target.checked); setParam("signins", e.target.checked ? "1" : null); }} />
           Show sign-ins

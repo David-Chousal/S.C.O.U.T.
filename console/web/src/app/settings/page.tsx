@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default function Page() {
   return (
-    <AppShell title="Settings" width="list">
+    <AppShell title="Settings">
       <Suspense fallback={null}><SettingsBoard /></Suspense>
     </AppShell>
   );

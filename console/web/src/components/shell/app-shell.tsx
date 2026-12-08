@@ -31,9 +31,6 @@ function PageHead({ title, actions }: { title: string; actions?: ReactNode }) {
 interface AppShellProps {
   title: string;
   actions?: ReactNode;
-  /** "list": capped at --content (1040 px) so a short table does not stretch across a wide
-   * screen (audit 1, L1). The Dashboard and Reports stay full width. */
-  width?: "full" | "list";
   children: ReactNode;
 }
 
@@ -44,7 +41,7 @@ type Load = { kind: "loading" } | { kind: "ready"; session: Session } | { kind: 
 
 
 /** Every signed-in page: loads the session (or goes to sign-in), then sidebar, top bar, content. */
-export function AppShell({ title, actions, width = "full", children }: AppShellProps) {
+export function AppShell({ title, actions, children }: AppShellProps) {
   const router = useRouter();
   const [checked, setLoad] = useState<Load>({ kind: "loading" });
   // The last session answer (this tab's sessionStorage), read so hydration still matches the
@@ -129,7 +126,7 @@ export function AppShell({ title, actions, width = "full", children }: AppShellP
           <Sidebar shortcuts={preferences.shortcuts} collapsed={collapsed} width={layout.sideWidth}
             onResize={resizeSide} onDragging={setDragging} onToggle={toggleSide} fredOpen={fredOpen} onToggleFred={toggleFred} />
           <div className="sc-shell__page">
-            <main className={width === "list" ? "sc-main sc-main--list" : "sc-main"} id="main" tabIndex={-1}>
+            <main className="sc-main" id="main" tabIndex={-1}>
               <PageHead title={title} actions={actions} />
               {children}
             </main>

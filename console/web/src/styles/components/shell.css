@@ -80,7 +80,6 @@
 .sc-main { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-6); min-width: 0; }
 /* Page header to first region is 24 px; region to region stays 32 px (audit 2, P2-19). */
 .sc-main > .sc-page-head + * { margin-top: calc(var(--space-6) - var(--space-8)); }
-.sc-main--list > * { width: 100%; max-width: var(--content); }
 .sc-grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); }
 .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; } .span-8 { grid-column: span 8; } .span-12 { grid-column: 1 / -1; }
 @media (max-width: 639px) {
@@ -115,9 +114,6 @@
 .sc-account__who { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .sc-account__who .sc-list__main { min-width: 0; }
 .sc-account__who .sc-list__main > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sc-account__row { display: grid; gap: var(--space-2); }
-.sc-account__row .sc-seg { justify-self: stretch; display: flex; }
-.sc-account__row .sc-seg button { flex: 1; }
 .sc-account__foot { display: grid; gap: var(--space-0-5); padding-top: var(--space-2); border-top: 1px solid var(--line); }
 .sc-account__link { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-small-medium); text-align: left; text-decoration: none; cursor: pointer; }
 .sc-account__link:hover { background: var(--surface-sunken); }

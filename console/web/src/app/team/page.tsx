@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Team" };
 
 export default function Page() {
   return (
-    <AppShell title="Team" width="list">
+    <AppShell title="Team">
       <TeamBoard />
     </AppShell>
   );

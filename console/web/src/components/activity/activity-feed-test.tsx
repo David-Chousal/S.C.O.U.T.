@@ -38,7 +38,8 @@ describe("ActivityFeed", () => {
     vi.spyOn(api, "audit").mockResolvedValue({ entries: ENTRIES });
     render(<ActivityFeed />);
     await screen.findByText("David renamed Buoy 1");
-    await userEvent.selectOptions(screen.getByLabelText("Kind"), "stations");
+    await userEvent.click(screen.getByRole("button", { name: "Kind" }));
+    await userEvent.click(screen.getByRole("option", { name: "Stations" }));
     expect(screen.queryByText("David renamed Buoy 1")).toBeNull();
     expect(screen.getByText("Isabella made a station token for shore-1")).toBeDefined();
     expect(window.location.search).toContain("kind=stations");

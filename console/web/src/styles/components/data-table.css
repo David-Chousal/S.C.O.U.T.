@@ -36,12 +36,12 @@
 .sc-minibar { display: inline-block; height: 6px; width: var(--w); vertical-align: middle; background: var(--ink-muted); }
 .sc-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-3); }
 /* Fleet and Settings buoy tables: one row per buoy. */
-.sc-fleet-table, .sc-buoy-table { table-layout: fixed; }
-/* Shared column widths for the same kinds of column on Fleet and Stations (audit 1, L2): a time
-   120 px, status 120 px, a number 96 px, actions 56 px. The name takes the rest of the full-width page. */
-.sc-fleet-table th:nth-child(2) { width: 150px; } .sc-fleet-table th:nth-child(3) { width: 120px; }
-.sc-fleet-table th:nth-child(4) { width: 140px; } .sc-fleet-table th:nth-child(5) { width: 96px; } .sc-fleet-table th:nth-child(6) { width: 132px; }
-.sc-fleet-table th:nth-child(7) { width: 120px; } .sc-fleet-table th:nth-child(8) { width: 56px; }
+.sc-buoy-table { table-layout: fixed; }
+/* Fleet and Stations size every column to its content, headers included, so nothing clips or
+   collides; one column takes the rest of the full-width page (the name, or a station's status). */
+.sc-fleet-table, .sc-stations-table { table-layout: auto; }
+.sc-fleet-table :is(th, td), .sc-stations-table :is(th, td) { white-space: nowrap; }
+.sc-fleet-table th:first-child, .sc-stations-table th:nth-child(3) { width: 100%; }
 /* The age beside a quiet buoy's status shows only where Last heard is hidden (audit 1, R6). */
 .sc-fleet-table__age { display: none; margin-left: var(--space-1); color: var(--ink-muted); font: var(--type-small); }
 .sc-table td.sc-fleet-table__go { text-align: right; }
@@ -69,11 +69,6 @@
   .sc-fleet-table th:nth-child(n), .sc-buoy-table th:nth-child(n), .sc-stations-table th:nth-child(n) { width: auto; }
 }
 /* Stations table: same rhythm as Fleet, status before the actions. */
-/* The shared widths (L2): the name gets 28 %, not the slack, so an 11-character name is not 700 px
-   wide (audit 1, ST3); Status takes the rest. */
-.sc-stations-table { table-layout: fixed; }
-.sc-stations-table th:nth-child(1) { width: 28%; } .sc-stations-table th:nth-child(2) { width: 120px; }
-.sc-stations-table th:nth-child(4) { width: 56px; }
 .sc-stations-table__when { color: var(--ink); font: var(--type-small); }
 /* The buoys a station commands, as chips. */
 .sc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -123,8 +118,7 @@
 }
 /* Activity (audit 1, section 6.3): filters in a row, then days with sticky headings and one
    sentence per change, the time in mono beside it. */
-.sc-activity__filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-4); }
-.sc-activity__filter { display: grid; gap: var(--space-1); min-width: 180px; }
+.sc-activity__filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .sc-activity__day { display: grid; }
 .sc-activity__heading { position: sticky; top: var(--topbar); z-index: var(--z-sticky); margin: 0; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
 .sc-activity__list { display: grid; margin: 0; padding: 0; list-style: none; }

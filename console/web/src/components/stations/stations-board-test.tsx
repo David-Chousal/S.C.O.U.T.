@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import estimates from "../../../../worker/battery-life.json";
 import firmware from "../../../../worker/buoy-config.json";
@@ -86,8 +86,9 @@ describe("StationsBoard", () => {
 
   test("Info shows what the station does and which buoys it commands", async () => {
     renderBoard("member");
-    // A member's only action is Info: a plain key, not a one-item menu (K4).
-    await userEvent.click(await screen.findByRole("button", { name: "Info" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Actions for Kaneohe shore" }));
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Info"]);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Info" }));
     const card = screen.getByRole("dialog", { name: "Kaneohe shore" });
     expect(card.textContent).toContain("Reef north");
     expect(card.textContent).toContain("every minute");
@@ -106,8 +107,8 @@ describe("StationsBoard", () => {
 
   test("Info says which buoys a station answers, why, and which it heard", async () => {
     renderBoard("member", { devices: [...DEVICES.devices, CAMPUS] }, TWO_SETTINGS);
-    const row = (await screen.findByRole("rowheader", { name: "Kaneohe shore" })).closest("tr") as HTMLElement;
-    await userEvent.click(within(row).getByRole("button", { name: "Info" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Actions for Kaneohe shore" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Info" }));
     const card = screen.getByRole("dialog", { name: "Kaneohe shore" });
     expect(card.textContent).toContain("Reef north (hears it most)");
     expect(card.textContent).toContain("Reef north: 3 packets");
@@ -116,7 +117,8 @@ describe("StationsBoard", () => {
 
   test("an open Info card shows the counts from the latest poll", async () => {
     renderBoard("member");
-    await userEvent.click(await screen.findByRole("button", { name: "Info" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Actions for Kaneohe shore" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Info" }));
     expect(screen.getByRole("dialog", { name: "Kaneohe shore" }).textContent).toContain("Reef north: 3 packets");
     const later = { devices: DEVICES.devices.map((d) => d.id === "a" ? { ...d, heard: [{ buoy_id: 1, packets: 5, last_heard_at: Date.now() }] } : d) };
     vi.spyOn(api, "devices").mockResolvedValue(later);
