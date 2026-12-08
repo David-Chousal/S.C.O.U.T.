@@ -76,6 +76,16 @@ describe("Templates", () => {
     expect(pageOrder()).toEqual(["Title block", "Summary table block", "Readings table block"]);
   });
 
+  test("a template whose name says weekly, used over 30 days, shows a warning (P2-55)", async () => {
+    renderBuilder();
+    await tab();
+    await userEvent.click(within(row("Weekly field summary")).getByRole("button", { name: "Use" }));
+    expect(screen.queryByText(/The title says weekly/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Date range" }));
+    await userEvent.click(screen.getByRole("option", { name: "Last 30 days" }));
+    expect(screen.getByText("The title says weekly, but this report covers the last 30 days.")).toBeDefined();
+  });
+
   test("an admin makes a team template the default", async () => {
     const set = vi.spyOn(api, "setDefaultTemplate").mockResolvedValue({ ok: true });
     renderBuilder({ isAdmin: true });

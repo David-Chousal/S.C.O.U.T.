@@ -7,7 +7,7 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings, Fleet, HeatStressView } from "@/lib/api/types";
 import { DEFAULT_VIEW_ID, normalizeBays, systemDefault, type SavedView } from "@/lib/dashboard/layout";
-import { fetchHistory, loadRange, rangeEnd, rangeOption, requestBounds, saveRange, windowStart, type RangeId } from "@/lib/dashboard/range";
+import { fetchHistory, loadRange, rangeEnd, rangeFromSearch, rangeOption, requestBounds, saveRange, windowStart, type RangeId } from "@/lib/dashboard/range";
 import { can, useSession } from "@/lib/session";
 import type { BoardData } from "./bay-content";
 import { LayoutBoard } from "./layout-board";
@@ -39,7 +39,8 @@ async function loadReadings(range: RangeId): Promise<BoardData> {
 export function DashboardBoard() {
   const { user } = useSession();
   const [views, setViews] = useState<SavedView[] | null>(null);
-  const [range, setRange] = useState<RangeId>(() => loadRange());
+  // A range in the address wins ("Show all history" links to ?range=all), then the one saved here.
+  const [range, setRange] = useState<RangeId>(() => (typeof window === "undefined" ? null : rangeFromSearch(window.location.search)) ?? loadRange());
   const [data, setData] = useState<BoardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [heat, setHeat] = useState<HeatStressView | null | undefined>(undefined);
@@ -79,6 +80,9 @@ export function DashboardBoard() {
   function choose(next: RangeId) {
     if (next === range) return;
     saveRange(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("range", next);
+    window.history.replaceState(null, "", url);
     setLoading(true);
     setRange(next);
   }

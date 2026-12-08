@@ -18,6 +18,7 @@ import { useReportEditor } from "./use-report-editor";
 import { SaveControls } from "./save-controls";
 import { TemplatesTab } from "./templates-tab";
 import { useSavedReport } from "./use-saved-report";
+import { periodMismatch } from "@/lib/report/period";
 
 interface ReportBuilderProps {
   buoys: ReportBuoy[];
@@ -57,6 +58,7 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
   const [libraryOpen, setLibraryOpen] = useState(true);
   const pickOnPage = (id: string | null) => { setSelectedId(id); setLibraryOpen(id === null); };
   const selected = doc.blocks.find((b) => b.id === selectedId) ?? null;
+  const mismatch = periodMismatch(doc.title, doc.variables.range);
   const { area: dropArea, pointer: drag } = useBlockDrag(dispatch, setSelectedId);
   // Templates and saved reports open in their own dialog, so the left panel is only Blocks and Outline (RP5).
   const [templatesOpen, setTemplatesOpen] = useState(false);
@@ -88,6 +90,8 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
         ]} />
       </aside>
       <div className="sc-report-stage">
+        {/* A title that names a period the range does not cover is flagged, not renamed (P2-55). */}
+        {mismatch && <Banner tone="caution">{mismatch}</Banner>}
         {failed && (
           <Banner tone="failed" action={<button type="button" className="sc-link" onClick={retry}>Try again</button>}>Some of this report&apos;s data did not load.</Banner>
         )}
