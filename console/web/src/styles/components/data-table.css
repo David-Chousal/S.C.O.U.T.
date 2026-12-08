@@ -31,8 +31,11 @@
 .sc-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-3); }
 /* Fleet and Settings buoy tables: one row per buoy. */
 .sc-fleet-table, .sc-buoy-table { table-layout: fixed; }
-.sc-fleet-table th:nth-child(1) { width: 26%; } .sc-fleet-table th:nth-child(3) { width: 150px; }
-.sc-fleet-table th:nth-child(4) { width: 170px; } .sc-fleet-table th:nth-child(5) { width: 130px; } .sc-fleet-table th:nth-child(6) { width: 96px; }
+.sc-fleet-table th:nth-child(1) { width: 22%; } .sc-fleet-table th:nth-child(3) { width: 130px; }
+.sc-fleet-table th:nth-child(4) { width: 170px; } .sc-fleet-table th:nth-child(5) { width: 96px; } .sc-fleet-table th:nth-child(6) { width: 112px; }
+.sc-fleet-table th:nth-child(7) { width: 130px; } .sc-fleet-table th:nth-child(8) { width: 96px; }
+/* The age beside a quiet buoy's status shows only where Last heard is hidden (audit 1, R6). */
+.sc-fleet-table__age { display: none; margin-left: var(--space-1); color: var(--ink-muted); font: var(--type-small); }
 .sc-table td.sc-fleet-table__go { padding-right: var(--space-4); text-align: right; }
 .sc-buoy-table th:nth-child(1) { width: 26%; } .sc-buoy-table th:nth-child(2) { width: 150px; } .sc-buoy-table th:nth-child(4) { width: 130px; }
 .sc-buoy-table tbody tr { cursor: pointer; }
@@ -45,8 +48,9 @@
   .sc-fleet-table, .sc-buoy-table { table-layout: auto; }
   .sc-fleet-table th:nth-child(n), .sc-buoy-table th:nth-child(n) { width: auto; }
   .sc-buoy-table th:nth-child(3), .sc-buoy-table td:nth-child(3), .sc-fleet-table th:nth-child(2), .sc-fleet-table td:nth-child(2), .sc-fleet-table th:nth-child(3), .sc-fleet-table td:nth-child(3) { display: none; }
-  /* Phones: buoy, status and the ⋯ menu; the next transmission is in Buoy info. */
-  .sc-fleet-table th:nth-child(4), .sc-fleet-table td:nth-child(4) { display: none; }
+  /* Phones: buoy, status (with its age) and the ⋯ menu; the rest is on the buoy page. */
+  .sc-fleet-table :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)) { display: none; }
+  .sc-fleet-table__age { display: inline; }
 }
 /* Between phone width and roomy, the fixed columns stop fitting (a page squeezed by the menu or
    Fred's panel): let the browser size them from their content, every column still shown. */

@@ -30,19 +30,31 @@ describe("FleetList", () => {
     expect(screen.getByText("Live")).toBeDefined();
     expect(screen.getByText("Not heard")).toBeDefined();
     const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
-    expect(headers).toEqual(["Buoy", "Transmits", "Last heard", "Next transmission", "Status", "Actions"]);
+    expect(headers).toEqual(["Buoy", "Transmits", "Last heard", "Next transmission", "Battery (V)", "Readings · 7 d", "Status", "Actions"]);
     expect(screen.getAllByText(/^in \d/).length).toBe(1);
     expect(screen.getByText(/^Expected \d\d:\d\d UTC \(unconfirmed\)$/)).toBeDefined();
     expect(screen.getByRole("link", { name: "Reef south" }).getAttribute("href")).toMatch(/^\/fleet\/?\?buoy=2$/);
   });
 
-  test("each buoy's ⋯ menu opens its readings and its settings; admins also get Disconnect", async () => {
+  test("battery and readings over 7 days sit beside the status (F4); a quiet buoy's status carries its age for phones (R6)", () => {
+    const now = Date.now();
+    render(<FleetList buoys={[buoy({ reported_at: now - 15 * 86400_000, battery_v: "4.05", readings_7d: 0 }), buoy({ buoy_id: 2, label: "Reef south", reported_at: now - 60_000, readings_7d: 20 })]}
+      remote={REMOTE} slotsSod={firmware.slotsSod} now={now} />);
+    expect(screen.getByText("4.05")).toBeDefined();
+    expect(screen.getByText("Not measured")).toBeDefined();
+    expect(screen.getByText("0 of 21")).toBeDefined();
+    expect(screen.getByText("20 of 21")).toBeDefined();
+    expect(screen.getByText("· 15 d")).toBeDefined();
+  });
+
+  test("each buoy's ⋯ menu opens its page, its readings and its settings; admins also get Disconnect", async () => {
     const onDisconnect = vi.fn();
     render(<FleetList buoys={[buoy({ buoy_id: 2, label: "Reef south" })]} remote={REMOTE} slotsSod={firmware.slotsSod} now={Date.now()}
       canManage onDisconnect={onDisconnect} />);
     await userEvent.click(screen.getByRole("button", { name: "Actions for Reef south" }));
-    expect(screen.getByRole("menuitem", { name: "Buoy info" }).getAttribute("href")).toMatch(/^\/readings\/?\?buoy=2$/);
-    expect(screen.getByRole("menuitem", { name: "Settings" }).getAttribute("href")).toMatch(/^\/settings\/?\?buoy=2$/);
+    expect(screen.getByRole("menuitem", { name: "Buoy page" }).getAttribute("href")).toMatch(/^\/fleet\/?\?buoy=2$/);
+    expect(screen.getByRole("menuitem", { name: "Readings" }).getAttribute("href")).toMatch(/^\/readings\/?\?buoy=2$/);
+    expect(screen.getByRole("menuitem", { name: "Settings" }).getAttribute("href")).toMatch(/^\/fleet\/?\?buoy=2&tab=settings$/);
     await userEvent.click(screen.getByRole("menuitem", { name: "Disconnect" }));
     expect(onDisconnect).toHaveBeenCalledWith(expect.objectContaining({ buoy_id: 2 }));
   });
@@ -60,6 +72,6 @@ describe("FleetList", () => {
   test("without the admin role the menu has no Disconnect", async () => {
     render(<FleetList buoys={[buoy({ buoy_id: 1, label: "Reef north" })]} remote={REMOTE} slotsSod={firmware.slotsSod} now={Date.now()} />);
     await userEvent.click(screen.getByRole("button", { name: "Actions for Reef north" }));
-    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Buoy info", "Settings"]);
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Buoy page", "Readings", "Settings"]);
   });
 });

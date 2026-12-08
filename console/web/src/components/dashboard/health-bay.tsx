@@ -120,7 +120,7 @@ function Kpis({ rows, phrase }: { rows: BuoyHealthRow[]; phrase: string }) {
       <Kpi label="Lowest battery" value={powered.length ? `${powered[0].battery?.toFixed(2)} V` : "Not measured"} detail={powered[0]?.buoy.label ?? "No battery readings in range"} />
       {worst
         ? <Kpi label="Heat stress" value={`${worst.dhw.toFixed(1)} DHW`} detail={<><AlertChip alert={worst.alert} /> {heated[0].buoy.label}</>} />
-        : <Kpi label="Heat stress" value="Not set up" detail={<Link className="sc-link" href="/settings/">Set an MMM in Settings</Link>} />}
+        : <Kpi label="Heat stress" value="Not set up" detail={<Link className="sc-link" href={rows[0] ? `/fleet/?buoy=${rows[0].buoy.buoy_id}&tab=heat` : "/fleet/"}>Set an MMM on the buoy page</Link>} />}
     </div>
   );
 }

@@ -85,7 +85,7 @@ function ReadingsTable({ readings }: { readings: Reading[] }) {
   );
 }
 
-/** The buoy named in the address (?buoy=2, as Fleet's "Buoy info" links), if it is listed. */
+/** The buoy named in the address (?buoy=2, as Fleet's "Readings" item links), if it is listed. */
 function buoyFromUrl(ids: number[]): number | null {
   if (typeof window === "undefined") return null;
   const wanted = Number(new URLSearchParams(window.location.search).get("buoy"));

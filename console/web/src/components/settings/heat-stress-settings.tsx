@@ -105,12 +105,12 @@ export function HeatStressSettings({ buoy, canEdit, onSaved }: { buoy: Buoy; can
       <form className="sc-settings-form" onSubmit={save} aria-label={`${buoy.label} position and MMM`}>
         <label className="sc-fieldset">
           <span className="sc-fieldset__label"><span className="sc-tag">Latitude (°N, south negative)</span></span>
-          <input className="sc-input sc-num" inputMode="decimal" value={latitude} disabled={busy} placeholder="21.46"
+          <input className="sc-input sc-num" inputMode="decimal" value={latitude} disabled={busy} placeholder="e.g. 21.46"
             onChange={(event) => setLatitude(event.target.value)} />
         </label>
         <label className="sc-fieldset">
           <span className="sc-fieldset__label"><span className="sc-tag">Longitude (°E, west negative)</span></span>
-          <input className="sc-input sc-num" inputMode="decimal" value={longitude} disabled={busy} placeholder="-157.79"
+          <input className="sc-input sc-num" inputMode="decimal" value={longitude} disabled={busy} placeholder="e.g. −157.79"
             onChange={(event) => setLongitude(event.target.value)} />
         </label>
         <label className="sc-fieldset">

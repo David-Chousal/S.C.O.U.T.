@@ -30,6 +30,12 @@ function renderBoard(role: Role) {
 afterEach(() => vi.restoreAllMocks());
 
 describe("DeveloperBoard", () => {
+  test("the curl example has a Copy key (K6)", async () => {
+    renderBoard("member");
+    expect(await screen.findByRole("button", { name: "Copy" })).toBeDefined();
+    expect(screen.getByText(/curl -H "Authorization: Bearer sct_…"/)).toBeDefined();
+  });
+
   test("lists your tokens with their scopes", async () => {
     renderBoard("member");
     expect(await screen.findByText("notebook")).toBeDefined();

@@ -15,6 +15,7 @@ import type { ApiToken, TokenList } from "@/lib/api/types";
 import { useWhen } from "@/lib/preferences-context";
 import { can, needs, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
+import { CopyCommand } from "@/components/help/copy-command";
 
 const SCOPE_HELP: Record<string, string> = {
   "read:telemetry": "read buoys, readings and settings",
@@ -147,7 +148,8 @@ export function DeveloperBoard() {
           Send the token as a bearer header. It acts with your current role, limited to its scopes. Every path, parameter and
           reply is described in <a className="sc-link" href="/api/v1/openapi.json">openapi.json</a>.
         </p>
-        <code className="sc-secret">curl -H &quot;Authorization: Bearer sct_…&quot; {typeof window === "undefined" ? "" : window.location.origin}/api/v1/buoys/1/readings?limit=10</code>
+        {/* A copy key, so nobody retypes the example (audit 1, K6). */}
+        <CopyCommand command={`curl -H "Authorization: Bearer sct_…" ${typeof window === "undefined" ? "" : window.location.origin}/api/v1/buoys/1/readings?limit=10`} />
       </section>
     </>
   );

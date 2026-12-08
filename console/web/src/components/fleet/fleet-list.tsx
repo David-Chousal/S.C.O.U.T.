@@ -7,7 +7,7 @@ import { Ago } from "@/components/ui/ago";
 import { Key } from "@/components/ui/key";
 import type { Buoy, RemoteSetting } from "@/lib/api/types";
 import { buoyHealth, nextTransmit, runningSettings, slotsInUse, untilLabel, utcClock } from "@/lib/buoy-status";
-import { lastHeard } from "@/lib/format";
+import { ago, lastHeard } from "@/lib/format";
 
 /** "3 a day", with what was asked when it differs: "1 a day asked". */
 export function transmitsLabel(buoy: Buoy): { main: string; sub: string } {
@@ -16,6 +16,12 @@ export function transmitsLabel(buoy: Buoy): { main: string; sub: string } {
   const main = reported ? `${reported} a day` : "Not reported yet";
   if (requested && requested !== reported) return { main, sub: `${requested} a day asked` };
   return { main, sub: requested ? "as asked" : "default" };
+}
+
+/** Readings in the last 7 days against what the buoy's schedule should send: "20 of 21" (audit 1, F4). */
+function readingsLabel(buoy: Buoy): string {
+  const got = buoy.readings_7d ?? 0;
+  return buoy.tx_count_reported ? `${got} of ${buoy.tx_count_reported * 7}` : String(got);
 }
 
 interface FleetListProps {
@@ -32,8 +38,9 @@ interface FleetListProps {
 
 function menuFor(buoy: Buoy, canManage: boolean, onDisconnect?: (buoy: Buoy) => void): ActionMenuItem[] {
   const items: ActionMenuItem[] = [
-    { label: "Buoy info", icon: "data", href: `/readings/?buoy=${buoy.buoy_id}` },
-    { label: "Settings", icon: "settings", href: `/settings/?buoy=${buoy.buoy_id}` },
+    { label: "Buoy page", icon: "info", href: `/fleet/?buoy=${buoy.buoy_id}` },
+    { label: "Readings", icon: "data", href: `/readings/?buoy=${buoy.buoy_id}` },
+    { label: "Settings", icon: "settings", href: `/fleet/?buoy=${buoy.buoy_id}&tab=settings` },
   ];
   if (canManage && onDisconnect) items.push({ label: "Disconnect", icon: "close", danger: true, onSelect: () => onDisconnect(buoy) });
   return items;
@@ -49,7 +56,8 @@ export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onD
         <thead>
           <tr>
             <th scope="col">Buoy</th><th scope="col">Transmits</th><th scope="col">Last heard</th>
-            <th scope="col">Next transmission</th><th scope="col">Status</th>
+            <th scope="col">Next transmission</th><th scope="col" className="n">Battery (V)</th>
+            <th scope="col" className="n">Readings · 7 d</th><th scope="col">Status</th>
             <th scope="col"><span className="sc-visually-hidden">Actions</span></th>
           </tr>
         </thead>
@@ -68,7 +76,13 @@ export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onD
                 <td><Ago ms={lastHeard(buoy)} />{buoy.clock_lost ? <span className="sub">buoy clock lost</span> : null}</td>
                 <td>{!next ? "—" : health.state === "ok" ? <>{untilLabel(next, now)}<span className="sub">{utcClock(next)}</span></>
                   : <span className="sc-help">Expected {utcClock(next)} (unconfirmed)</span>}</td>
-                <td><SignalMeter state={health.state} lit={health.lit} word={health.word} /></td>
+                <td className="n">{buoy.battery_v ?? <span className="sc-help">Not measured</span>}</td>
+                <td className="n">{readingsLabel(buoy)}</td>
+                <td>
+                  <SignalMeter state={health.state} lit={health.lit} word={health.word} />
+                  {/* On phones the Last heard column is hidden, so a quiet buoy's status carries its age (audit 1, R6). */}
+                  {health.state !== "ok" && lastHeard(buoy) ? <span className="sc-fleet-table__age">· {ago(lastHeard(buoy), now).replace(" ago", "")}</span> : null}
+                </td>
                 <td className="sc-fleet-table__go">
                   {off ? (
                     <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${buoy.label}`} title="Delete from the console"

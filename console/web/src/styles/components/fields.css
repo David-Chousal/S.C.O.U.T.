@@ -21,7 +21,8 @@
 .sc-input--select .sc-ico { flex: none; color: var(--ink-muted); }
 .sc-input--select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-input[aria-invalid="true"] { border-color: var(--negative); border-width: 1.5px; }
-.sc-input[readonly], .sc-input:disabled { background-color: transparent; border-style: dashed; color: var(--ink-muted); cursor: default; }
+/* A stored value stays in normal ink while it cannot be edited; only the border says so (audit 1, SE3). */
+.sc-input[readonly], .sc-input:disabled { background-color: var(--surface-sunken); color: var(--ink); cursor: default; }
 .sc-input-wrap { position: relative; display: flex; align-items: center; }
 .sc-input-wrap > .sc-ico { position: absolute; left: 10px; color: var(--ink-muted); pointer-events: none; }
 .sc-input-wrap > .sc-input { padding-left: calc(var(--icon) + var(--space-4)); }
