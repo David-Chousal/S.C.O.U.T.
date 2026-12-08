@@ -2,8 +2,7 @@
 
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
-import { BAY_KINDS, HEIGHT_STEP_PX, MAX_HEIGHT_PX, MIN_HEIGHT_PX, type BayConfig, type Span } from "@/lib/dashboard/layout";
-import { heightFor, naturalHeight } from "./use-bay-resize";
+import { BAY_KINDS, type BayConfig, type Span } from "@/lib/dashboard/layout";
 
 interface BayFrameProps {
   bay: BayConfig;
@@ -13,20 +12,17 @@ interface BayFrameProps {
   sketch?: boolean;
   picked: boolean;
   /** Which edge is being dragged, if any. */
-  resizing: "width" | "height" | null;
+  resizing: "width" | null;
   children: ReactNode;
   onGripKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
   onDragStart: (event: PointerEvent<HTMLElement>) => void;
   onRemove: () => void;
   onWidth: (span: Span) => void;
   onWidthStart: (event: PointerEvent<HTMLElement>) => void;
-  onHeight: (height: number | null) => void;
-  onHeightStart: (event: PointerEvent<HTMLElement>) => void;
 }
 
 /** Widths in words, for the resize readout and screen readers. */
 export const WIDTH_WORDS: Record<Span, string> = { 3: "Quarter width", 4: "Third width", 6: "Half width", 8: "Two-thirds width", 12: "Full width" };
-const heightWords = (height: number | undefined) => (height === undefined ? "Fits its content" : `At least ${height} px tall`);
 
 const STEP: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
 
@@ -58,28 +54,6 @@ function WidthHandle({ bay, name, resizing, onWidth, onWidthStart }: Pick<BayFra
 
 /** The bottom-edge handle: drag it down to give the bay more room (never less than its content
  * needs), double-click (or Delete) to fit the content again; the arrow keys step it by 20 px. */
-function HeightHandle({ bay, name, resizing, onHeight, onHeightStart }: Pick<BayFrameProps, "bay" | "name" | "resizing" | "onHeight" | "onHeightStart">) {
-  function onKeyDown(event: KeyboardEvent<HTMLSpanElement>) {
-    if (event.key === "Delete" || event.key === "Backspace" || event.key === "Home") {
-      event.preventDefault();
-      onHeight(null);
-      return;
-    }
-    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
-    if (!step) return;
-    event.preventDefault();
-    const body = event.currentTarget.closest(".sc-edit-card")?.querySelector<HTMLElement>(".sc-edit-card__body");
-    const natural = body ? naturalHeight(body) : 0;
-    onHeight(heightFor((bay.height ?? natural) + step * HEIGHT_STEP_PX, natural));
-  }
-  return (
-    <span role="slider" tabIndex={0} className="sc-edit-card__resize-y" aria-label={`Height of ${name}`} aria-orientation="vertical"
-      aria-valuemin={MIN_HEIGHT_PX} aria-valuemax={MAX_HEIGHT_PX} aria-valuenow={bay.height ?? 0} aria-valuetext={heightWords(bay.height)}
-      title="Drag to set a height; double-click to fit the content" onKeyDown={onKeyDown} onPointerDown={onHeightStart} onDoubleClick={() => onHeight(null)}>
-      {resizing === "height" && <span className="sc-edit-card__width">{heightWords(bay.height)}</span>}
-    </span>
-  );
-}
 
 /** A bay's slot on the 12-column grid. In Customize it is one card: a grip (also the keyboard
  * handle), the name and remove, over a sketch (layout view) or the real bay (content view). Hold
@@ -110,7 +84,6 @@ export function BayFrame({ bay, name, editing, sketch = false, picked, resizing,
         </div>
         <div className="sc-edit-card__body" inert={!sketch || undefined} style={sketch ? undefined : heightStyle(bay.height)}>{children}</div>
         <WidthHandle bay={bay} name={name} resizing={resizing} onWidth={resize.onWidth} onWidthStart={resize.onWidthStart} />
-        {!sketch && <HeightHandle bay={bay} name={name} resizing={resizing} onHeight={resize.onHeight} onHeightStart={resize.onHeightStart} />}
       </div>
     </div>
   );
