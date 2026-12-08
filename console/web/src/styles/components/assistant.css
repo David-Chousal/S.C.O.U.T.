@@ -50,7 +50,7 @@
 .sc-fred__card--gone { opacity: .75; }
 
 /* The morning brief on the Dashboard (Phase 3). */
-.sc-brief { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--space-1)); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--bevel); }
+.sc-brief { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--space-1)); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--bevel); }
 .sc-brief__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .sc-brief__title { margin: 0; font: var(--type-title); }
 .sc-brief__meta { color: var(--ink-muted); font: var(--type-label); }
@@ -71,4 +71,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sc-fred-dock { transition: none; }
+}
+
+/* Phones: the brief folds to its first line with a Read more link (audit 1, R5). */
+.sc-brief__more { display: none; justify-self: start; }
+@container page (max-width: 639px) {
+  .sc-brief__more { display: inline; }
+  .sc-brief:not(.is-open) .sc-brief__text > :not(:first-child) { display: none; }
+  .sc-brief:not(.is-open) .sc-brief__text > :first-child { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
