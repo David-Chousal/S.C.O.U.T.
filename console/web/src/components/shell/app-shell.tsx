@@ -2,7 +2,7 @@
 
 import { installTooltipWarmth } from "@/lib/tooltip-warmth";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FredPanel } from "@/components/assistant/fred-panel";
 import { Banner } from "@/components/feedback/banner";
 import { Toaster } from "@/components/feedback/toaster";
@@ -37,16 +37,20 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+/** The cache has no events to subscribe to: it only changes when this page writes it. */
+const noSubscription = () => () => undefined;
+
 type Load = { kind: "loading" } | { kind: "ready"; session: Session } | { kind: "failed"; message: string };
 
 
 /** Every signed-in page: loads the session (or goes to sign-in), then sidebar, top bar, content. */
 export function AppShell({ title, actions, width = "full", children }: AppShellProps) {
   const router = useRouter();
-  const [load, setLoad] = useState<Load>(() => {
-    const cached = cachedSession();
-    return cached ? { kind: "ready", session: cached } : { kind: "loading" };
-  });
+  const [checked, setLoad] = useState<Load>({ kind: "loading" });
+  // The last session answer (this tab's sessionStorage), read so hydration still matches the
+  // prerendered "loading" frame and then shows the page before the re-check lands (audit 1, D14).
+  const cached = useSyncExternalStore(noSubscription, cachedSession, () => null);
+  const load: Load = checked.kind === "loading" && cached ? { kind: "ready", session: cached } : checked;
   // The static HTML is prerendered with the defaults; nothing that reads preferences renders
   // until the session loads, so reading storage here cannot cause a hydration mismatch. The
   // theme itself was already applied before paint by the boot script in app/layout.tsx.
