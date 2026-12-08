@@ -130,3 +130,11 @@ export async function fetchHistory(
 
 /** A range in a sentence: "in the last 7 days", "in all history", "from 1 Nov to 5 Nov". */
 export const phraseIn = (phrase: string): string => (/^\d/.test(phrase) ? `from ${phrase}` : `in ${phrase.startsWith("all") ? "" : "the "}${phrase}`);
+
+/** The range named in the address (?range=all, ?range=c:2026-11-01:2026-11-05), or null. Links
+ * such as "Show all history" set it, so they work on every page that has a range. */
+export function rangeFromSearch(search: string): RangeId | null {
+  const wanted = new URLSearchParams(search).get("range");
+  if (!wanted) return null;
+  return RANGES.some((r) => r.id === wanted) || parseCustom(wanted) ? (wanted as RangeId) : null;
+}

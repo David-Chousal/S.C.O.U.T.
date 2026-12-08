@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Key } from "@/components/ui/key";
 import { RangeSelect } from "@/components/ui/range-select";
-import { parseCustom, phraseIn, RANGES, requestBounds, rangeOption, type RangeId } from "@/lib/dashboard/range";
+import { phraseIn, rangeFromSearch, requestBounds, rangeOption, type RangeId } from "@/lib/dashboard/range";
 import { mergePage, olderBound, qcMarks, readingsCsv, rowKey, type QcMarks } from "@/lib/readings/explorer";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Ago } from "@/components/ui/ago";
@@ -138,9 +138,7 @@ function buoyFromUrl(ids: number[]): number | null {
 
 /** The range named in the address (?range=30d), else 7 days. */
 function rangeFromUrl(): RangeId {
-  if (typeof window === "undefined") return "7d";
-  const wanted = new URLSearchParams(window.location.search).get("range");
-  return RANGES.find((r) => r.id === wanted)?.id ?? (wanted && parseCustom(wanted) ? (wanted as RangeId) : "7d");
+  return (typeof window === "undefined" ? null : rangeFromSearch(window.location.search)) ?? "7d";
 }
 
 function setParam(key: string, value: string) {

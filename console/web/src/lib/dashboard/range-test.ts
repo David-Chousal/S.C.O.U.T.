@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import type { Reading } from "@/lib/api/types";
-import { customRange, fetchHistory, HISTORY_START, parseCustom, rangeEnd, rangeOption, requestBounds, startFor, windowStart, type RangeId } from "./range";
+import { customRange, fetchHistory, rangeFromSearch, HISTORY_START, parseCustom, rangeEnd, rangeOption, requestBounds, startFor, windowStart, type RangeId } from "./range";
 
 const DAY = 24 * 3600 * 1000;
 const NOW = Date.UTC(2026, 10, 15, 12);
@@ -61,5 +61,14 @@ describe("custom range", () => {
   test("the window ends at the last day's end, not now, for a past range", () => {
     expect(rangeEnd(customRange("2026-11-01", "2026-11-05"), NOW)).toBe(Date.UTC(2026, 10, 5, 23, 59, 59));
     expect(rangeEnd("7d", NOW)).toBe(NOW);
+  });
+});
+
+describe("range in the address", () => {
+  test("a preset or custom range in ?range= is read; anything else is not", () => {
+    expect(rangeFromSearch("?range=all")).toBe("all");
+    expect(rangeFromSearch("?metric=temp_c&range=c:2026-11-01:2026-11-05")).toBe("c:2026-11-01:2026-11-05");
+    expect(rangeFromSearch("?range=nope")).toBeNull();
+    expect(rangeFromSearch("")).toBeNull();
   });
 });
