@@ -104,9 +104,11 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
                 {columns.map((column) => {
                   const flag = marks.get(rowKey(reading))?.[column.key];
                   return (
-                    <td key={column.key} className={flag ? `n sc-qcell sc-qcell--${flag.code}` : "n"}>
+                    <td key={column.key} className="n">
+                      {/* The QC chip sits before the value, so every number keeps the column's right edge. */}
+                      {flag && <span className={`sc-badge sc-issue sc-issue--${flag.code === 4 ? "failed" : "caution"} sc-qcell__mark`}
+                        title={flag.tests.join(", ")}>{QC_WORD[flag.code]}</span>}
                       {value(reading, column.key)}
-                      {flag && <span className="sc-qcell__mark" title={flag.tests.join(", ")}> {QC_WORD[flag.code]}</span>}
                     </td>
                   );
                 })}
