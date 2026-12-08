@@ -5,3 +5,8 @@
 .sc-bay--drill { position: relative; }
 .sc-stretch { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .sc-bay--drill:hover > .sc-bay__head .sc-tag:first-child, .sc-bay--drill:focus-within > .sc-bay__head .sc-tag:first-child { color: var(--accent); }
+
+/* The first section of a one-purpose page: no divider under the page title, no repeated title. */
+.sc-bay--lead { border-top: 0; padding-top: 0; }
+/* Under a tab row the tabs' own line is the divider: the panel's first section does not add a second. */
+[role="tabpanel"] > .sc-bay:first-child, [role="tabpanel"] > :first-child > .sc-bay:first-child { border-top: 0; padding-top: 0; }

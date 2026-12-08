@@ -1,6 +1,7 @@
 /* Signal meter: sync freshness as signal bars + a word */
 /* Status words are sentence case, not shouted in mono capitals (audit 2, P2-06). */
-.sc-signal { display: inline-flex; align-items: flex-end; gap: var(--space-2); font: var(--type-small-medium); }
+/* Bars stand on the text baseline, so the word sits level with them, not above (pic 8). */
+.sc-signal { display: inline-flex; align-items: baseline; gap: var(--space-2); font: var(--type-small-medium); vertical-align: baseline; }
 .sc-signal__bars { display: inline-flex; align-items: flex-end; gap: var(--space-0-5); height: 13px; }
 .sc-signal__bars i { width: 3px; background: currentColor; }
 .sc-signal__bars i:nth-child(1) { height: 4px; } .sc-signal__bars i:nth-child(2) { height: 7px; }

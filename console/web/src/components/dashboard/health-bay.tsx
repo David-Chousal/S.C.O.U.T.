@@ -155,7 +155,7 @@ function BuoyCell({ row }: { row: BuoyHealthRow }) {
 function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
   return (
     <div className="sc-table-wrap">
-      <table className="sc-table sc-health-table">
+      <table className="sc-table sc-health-table sc-table--rows-link">
         <thead>
           <tr>
             <th scope="col">Buoy</th><th scope="col">Last heard</th><th scope="col" className="n">Packets</th>

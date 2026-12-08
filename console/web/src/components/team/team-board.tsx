@@ -83,18 +83,18 @@ export function TeamBoard() {
           <code className="sc-secret">{resetLink.link}</code>
         </Banner>
       )}
-      <section className="sc-bay" aria-labelledby="members-title">
+      <section className="sc-bay sc-bay--lead" aria-labelledby="members-title">
         <div className="sc-bay__head">
-          <h2 className="sc-bay__title" id="members-title">People</h2>
+          <h2 className="sc-visually-hidden" id="members-title">People</h2>
+          <span className="sc-help">{plural(data.members.length, "person", "people")} · {plural(admins, "admin")}</span>
           <span className="sc-row">
-            <span className="sc-tag">{plural(data.members.length, "person", "people")} · {plural(admins, "admin")}</span>
             <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "invites.write")} onClick={() => setInviting(true)}>Invite</Key>
           </span>
         </div>
         <div className="sc-table-wrap">
           <table className="sc-table sc-team-table">
-            <colgroup><col /><col className="sc-team-table__active" /><col className="sc-team-table__role" /><col className="sc-team-table__actions" /></colgroup>
-            <thead><tr><th scope="col">Person</th><th scope="col">Last active</th><th scope="col">Role</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
+            <colgroup><col /><col /><col className="sc-team-table__active" /><col className="sc-team-table__role" /><col className="sc-team-table__actions" /></colgroup>
+            <thead><tr><th scope="col">Person</th><th scope="col">Email</th><th scope="col">Last active</th><th scope="col">Role</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
             <tbody>
               {data.members.map((member) => {
                 const you = member.id === user.id;
@@ -103,12 +103,10 @@ export function TeamBoard() {
                     <td>
                       <span className="sc-person">
                         <span className="sc-avatar" aria-hidden="true">{initials(member)}</span>
-                        <span className="sc-list__main">
-                          <strong>{member.name || member.email} {you && <span className="sc-tag">You</span>} {member.self_signup ? <span className="sc-badge sc-badge--muted">Self-signed-up</span> : null}</strong>
-                          <span>{member.email}</span>
-                        </span>
+                        <span>{member.name || member.email} {you && <span className="sc-help">(you)</span>} {member.self_signup ? <span className="sc-badge sc-badge--muted">Self-signed-up</span> : null}</span>
                       </span>
                     </td>
+                    <td className="sc-team-table__email">{member.email}</td>
                     <td>{member.last_active_at ? <Ago ms={member.last_active_at} /> : <span className="sc-help">Not yet</span>}</td>
                     <td>
                       {!canManage ? <span>{ROLE_LABEL[member.role]}</span> : <Select className="sc-team-table__select" aria-label={`Role for ${member.email}`} value={member.role} options={ROLE_OPTIONS}

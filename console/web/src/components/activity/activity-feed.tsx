@@ -51,9 +51,9 @@ export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } 
   const groups = groupByDay(shown, now);
 
   return (
-    <section className="sc-bay" aria-labelledby="activity-title">
+    <section className="sc-bay sc-bay--lead" aria-labelledby="activity-title">
       <div className="sc-bay__head">
-        <h2 className="sc-bay__title" id="activity-title">Changes</h2>
+        <h2 className="sc-visually-hidden" id="activity-title">Changes</h2>
         <span className="sc-help">Newest first · the last 200</span>
       </div>
       {error && <Freshness updatedAt={updatedAt} error={error} onRetry={reload} />}

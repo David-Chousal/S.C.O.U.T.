@@ -18,6 +18,7 @@ import { Sparkline } from "./sparkline";
 import { MetricGroup, type GroupTile } from "./metric-group";
 import { useTileColumns } from "./tile-frame";
 import { seriesColor } from "./trace-bay";
+import { TableDisclosure } from "@/components/ui/table-disclosure";
 
 type BayBuoy = Pick<Buoy, "buoy_id" | "label" | "tx_count_reported" | "clock_lost" | "reported_at" | "last_seen_at">;
 
@@ -102,8 +103,7 @@ function Tile({ column, rows, multi, window, onOpen }: { column: string; rows: B
 
 function StatsTable({ shown }: { shown: { column: string; rows: BuoyAnalysis[] }[] }) {
   return (
-    <details>
-      <summary className="sc-help">Show every metric as a table</summary>
+    <TableDisclosure label="Show every metric as a table">
       <div className="sc-table-wrap">
         <table className="sc-table">
           <thead>
@@ -129,7 +129,7 @@ function StatsTable({ shown }: { shown: { column: string; rows: BuoyAnalysis[] }
           </tbody>
         </table>
       </div>
-    </details>
+    </TableDisclosure>
   );
 }
 

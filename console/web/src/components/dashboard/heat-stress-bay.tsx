@@ -65,7 +65,8 @@ function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
                 </>
               ) : (
                 <td colSpan={5} className="sc-heat-table__note">
-                  {b.mmm ? b.note : <>No MMM set. <Link className="sc-link sc-link--go" href={`/fleet/?buoy=${b.buoy_id}&tab=heat`}>Set its MMM <span className="sc-link__arrow" aria-hidden="true">→</span></Link></>}
+                  {/* Why there is no heat stress is the link's tooltip, not a paragraph under the table. */}
+                  {b.mmm ? b.note : <>No MMM set. <Link className="sc-link sc-link--go" href={`/fleet/?buoy=${b.buoy_id}&tab=heat`} title={b.note ?? undefined}>Set its MMM <span className="sc-link__arrow" aria-hidden="true">→</span></Link></>}
                 </td>
               )}
             </tr>
@@ -118,9 +119,6 @@ export function HeatStressBay({ view }: { view: HeatStressView | null | undefine
   return (
     <div className="sc-heat">
       <NowTable buoys={view.buoys} />
-      {view.buoys.some((b) => !b.mmm) && (
-        <p className="sc-help">{view.buoys.find((b) => !b.mmm)?.note}</p>
-      )}
       <Legend />
       {withMmm.length > 1 && (
         <span className="sc-heat__pick">

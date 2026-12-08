@@ -7,6 +7,7 @@ import { GAP_MS, lastGap } from "@/lib/chart/axes";
 import { EmptyRange } from "./empty-range";
 import { Plot, timeTicks } from "./plot";
 import { hoverTime, tableTime } from "@/lib/format";
+import { TableDisclosure } from "@/components/ui/table-disclosure";
 
 /** Series colours in a fixed order, keyed to each buoy's place in the fleet list (so a buoy keeps
  * its colour when others are filtered out). The order was chosen with the dataviz validator:
@@ -16,8 +17,6 @@ export const SERIES_ORDER = [1, 3, 5, 2, 4];
 export const seriesColor = (index: number) => `var(--series-${SERIES_ORDER[index % SERIES_ORDER.length]})`;
 
 const HEIGHT = 220;
-// Room for each buoy's name at the end of its line.
-const END_LABEL_ROOM = 72;
 export { GAP_MS };
 
 type TraceBuoy = Pick<Buoy, "buoy_id" | "label"> & Partial<Pick<Buoy, "clock_lost" | "reported_at" | "last_seen_at">>;
@@ -65,7 +64,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
         </ul>
       )}
       <Plot height={HEIGHT} xDomain={[from, now]} yDomain={[Math.min(...values), Math.max(...values)]} xTicks={timeTicks(from, now)}
-        unit={unit} gap={lastGap(series.map((s) => s.points), now)} padRight={END_LABEL_ROOM} onHover={setHover}
+        unit={unit} gap={lastGap(series.map((s) => s.points), now)} onHover={setHover}
         ariaLabel={`${variableLabel(variable)}, ${phrase}`}
         overlay={({ x, width }) => hover !== null && (
           <div className="sc-trace__tip" style={{ left: Math.min(x(hover) + 12, width - 180) }}>
@@ -76,10 +75,6 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
         {({ x, y, top, bottom }) => (
           <>
             {series.map((s) => <path key={s.buoy.buoy_id} className="sc-trace__line" d={path(s.points, x, y)} style={{ stroke: seriesColor(s.index) }} />)}
-            {series.length <= 4 && series.map((s) => {
-              const last = s.points[s.points.length - 1];
-              return <text key={s.buoy.buoy_id} className="sc-trace__end" x={x(last.t) + 6} y={y(last.v) + 4}>{s.buoy.label}</text>;
-            })}
             {hover !== null && (
               <g>
                 <line className="sc-trace__cross" x1={x(hover)} x2={x(hover)} y1={top} y2={bottom} />
@@ -89,8 +84,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
           </>
         )}
       </Plot>
-      <details>
-        <summary className="sc-help">Show as a table</summary>
+      <TableDisclosure>
         <table className="sc-table">
           <thead><tr><th scope="col">Buoy</th><th scope="col">Taken (UTC)</th><th scope="col" className="n">{variableLabel(variable)} ({unit})</th></tr></thead>
           <tbody>
@@ -99,7 +93,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
             )))}
           </tbody>
         </table>
-      </details>
+      </TableDisclosure>
     </div>
   );
 }

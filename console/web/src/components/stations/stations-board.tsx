@@ -91,12 +91,12 @@ export function StationsBoard() {
   return (
     <>
       {error && refreshNote}
-      <section className={error ? "sc-bay sc-stale" : "sc-bay"} aria-labelledby="shore-title">
+      <section className={error ? "sc-bay sc-bay--lead sc-stale" : "sc-bay sc-bay--lead"} aria-labelledby="shore-title">
         <div className="sc-bay__head">
-          <h2 className="sc-bay__title" id="shore-title">Shore stations</h2>
+          <h2 className="sc-visually-hidden" id="shore-title">Shore stations</h2>
+          <span className="sc-help">{plural(active.length, "station")} · {active.filter((d) => freshness(d.last_seen_at, now, 2 * HOUR).state === "failed").length} silent</span>
           <span className="sc-row">
             {!error && refreshNote}
-            <span className="sc-help">{plural(active.length, "station")} · {active.filter((d) => freshness(d.last_seen_at, now, 2 * HOUR).state === "failed").length} silent</span>
             <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
               title={allowed ? undefined : "Making a token needs the admin role"}>New token</Key>
           </span>

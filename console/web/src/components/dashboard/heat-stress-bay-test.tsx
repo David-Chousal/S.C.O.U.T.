@@ -31,7 +31,7 @@ describe("HeatStressBay", () => {
     expect(within(row).getByText("9.2")).toBeDefined();
     const missing = screen.getByRole("row", { name: /Reef south/ });
     expect(within(missing).getByText(/No MMM set/)).toBeDefined();
-    expect(screen.getByText(/No MMM is set for this buoy/)).toBeDefined();
+    expect(screen.getByRole("link", { name: /Set its MMM/ }).getAttribute("title")).toMatch(/No MMM is set for this buoy/);
     expect(within(missing).getByRole("link", { name: "Set its MMM" }).getAttribute("href")).toMatch(/^\/fleet\/?\?buoy=2&tab=heat$/);
   });
 

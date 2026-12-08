@@ -61,12 +61,12 @@ describe("LayoutBoard", () => {
     expect(screen.queryByRole("tab", { name: "+ New view" })).toBeNull();
   });
 
-  test("Customize opens on the real bays; Zoom out shows the grid as a sketch (CZ1)", async () => {
+  test("Customize opens on the real bays; Collapse shows the grid as a sketch, Expand the real bays (CZ1)", async () => {
     renderBoard();
     await userEvent.click(screen.getByRole("button", { name: /Customize/ }));
     expect(document.querySelectorAll(".sc-sketch")).toHaveLength(0);
     expect(screen.getByRole("region", { name: /Every metric/ })).toBeDefined();
-    await userEvent.click(screen.getByRole("button", { name: "Zoom out" }));
+    await userEvent.click(screen.getByRole("button", { name: "Collapse" }));
     expect(document.querySelectorAll(".sc-sketch")).toHaveLength(OVERVIEW.bays.length);
   });
 

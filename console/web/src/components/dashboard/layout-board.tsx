@@ -87,11 +87,12 @@ export function LayoutBoard({ views, data, canEdit, onChanged, filters }: Layout
   }, `Couldn't save ${view.name}`);
 
   const create = (name: string, shared: boolean) => run(async () => {
-    const { id } = await api.createDashboard(name, shared, bays);
+    // A new view starts empty, not as a copy of the one on screen (2026-12-08).
+    const { id } = await api.createDashboard(name, shared, []);
     setDialog(null);
     setActiveViewId(id);
     onChanged();
-    show({ tone: "ok", title: `Created ${name}`, detail: "Choose Customize to arrange its bays." });
+    show({ tone: "ok", title: `Created ${name}` });
   }, "Couldn't create the view");
 
   const remove = () => run(async () => {

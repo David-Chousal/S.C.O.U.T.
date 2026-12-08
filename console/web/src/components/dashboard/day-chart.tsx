@@ -3,6 +3,7 @@
 import { useEffect, useState, type PointerEvent } from "react";
 import { niceTicks } from "@/lib/chart/axes";
 import { dayMonth } from "@/lib/format";
+import { TableDisclosure } from "@/components/ui/table-disclosure";
 
 /** A daily line chart for the heat-stress bay, drawn by the same rules as the trend bay
  * (trace-bay.tsx), without an end label that would clash with the reference labels: hover shows a crosshair and readout, the pen
@@ -97,8 +98,7 @@ export function DayChart({ points, label, unit, color, references, floor, digits
           <div>{label}: {hovered.v.toFixed(digits)} {unit}</div>
         </div>
       )}
-      <details>
-        <summary className="sc-help">Show as a table</summary>
+      <TableDisclosure>
         <table className="sc-table">
           <thead><tr><th scope="col">Day (UTC)</th><th scope="col" className="n">{label} ({unit})</th></tr></thead>
           <tbody>
@@ -107,7 +107,7 @@ export function DayChart({ points, label, unit, color, references, floor, digits
             ))}
           </tbody>
         </table>
-      </details>
+      </TableDisclosure>
     </div>
   );
 }
