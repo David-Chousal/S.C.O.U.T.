@@ -15,7 +15,7 @@ export const BUILT_IN_TEMPLATES: BuiltInTemplate[] = [
     blocks: () => [
       { ...createBlock("title"), options: { subtitle: "Weekly field summary" } },
       { ...createBlock("keyFigures"), options: { variables: ["temp_c", "turbidity_fau", "battery_v"], stat: "latest" } },
-      { ...createBlock("timeSeries"), options: { variables: ["temp_c", "turbidity_fau"], perBuoy: false, thresholds: true } },
+      { ...createBlock("timeSeries"), options: { variables: ["temp_c", "turbidity_v"], perBuoy: false, thresholds: true } },
       createBlock("buoyHealth"),
       text("Notes"),
     ],
@@ -34,7 +34,7 @@ export const BUILT_IN_TEMPLATES: BuiltInTemplate[] = [
     blocks: () => [
       { ...createBlock("title"), options: { subtitle: "Data appendix" } },
       createBlock("summaryTable"),
-      { ...createBlock("readingsTable"), options: { variables: ["temp_c", "turbidity_fau", "battery_v"], sampling: "all", rowCap: 2000 } },
+      { ...createBlock("readingsTable"), options: { variables: ["temp_c", "turbidity_v", "battery_v"], sampling: "all", rowCap: 2000 } },
     ],
   },
   {

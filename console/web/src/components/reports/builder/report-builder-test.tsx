@@ -7,7 +7,7 @@ import type { Buoy } from "@/lib/api/types";
 import { ReportBuilder } from "./report-builder";
 
 const buoy = (buoy_id: number, label: string) => ({ buoy_id, label }) as Buoy;
-const COLUMNS = ["temp_c", "turbidity_fau", "battery_v", "flags"];
+const COLUMNS = ["temp_c", "turbidity_adc", "turbidity_v", "turbidity_fau", "battery_v", "flags"];
 const NOW = Date.parse("2026-10-31T12:00:00Z");
 
 function renderBuilder(canDownload = true, onCreated = vi.fn()) {
@@ -43,7 +43,7 @@ describe("ReportBuilder", () => {
     await userEvent.click(screen.getByRole("button", { name: "Reef south" }));
     await userEvent.click(screen.getByRole("button", { name: /CSV/ }));
     expect(create).toHaveBeenCalledWith({ buoys: [1], from: "2026-10-24T12:00:00Z", to: "2026-10-31T12:00:00Z",
-      columns: ["temp_c", "turbidity_fau", "battery_v"] });
+      columns: ["temp_c", "turbidity_v", "battery_v"] });
     expect(onCreated).toHaveBeenCalledWith("/api/reports/r1/file?t=abc");
   });
 

@@ -25,7 +25,9 @@ const QC_WORD: Record<number, string> = { 3: "Suspect", 4: "Fail" };
 /** The values a reading carries, in the order people look for them. Blank means not measured. */
 const COLUMNS = [
   { key: "temp_c", label: "Water", unit: "°C" },
-  { key: "turbidity_fau", label: "Turbidity", unit: "FAU" },
+  // The sensor voltage, as the Dashboard shows it, until turbidity is calibrated to FAU (audit 1, D10);
+  // turbidity_fau is empty in every reading until then.
+  { key: "turbidity_v", label: "Turbidity sensor", unit: "V" },
   { key: "battery_v", label: "Battery", unit: "V" },
   { key: "internal_humidity_pct", label: "Housing humidity", unit: "%" },
 ] as const;
@@ -105,10 +107,10 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
                   const flag = marks.get(rowKey(reading))?.[column.key];
                   return (
                     <td key={column.key} className="n">
-                      {/* The QC chip sits before the value, so every number keeps the column's right edge. */}
+                      {/* Left-aligned values, the QC chip right after the number. */}
+                      {value(reading, column.key)}
                       {flag && <span className={`sc-badge sc-issue sc-issue--${flag.code === 4 ? "failed" : "caution"} sc-qcell__mark`}
                         title={flag.tests.join(", ")}>{QC_WORD[flag.code]}</span>}
-                      {value(reading, column.key)}
                     </td>
                   );
                 })}

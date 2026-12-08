@@ -14,7 +14,7 @@ const buoy = (buoy_id: number, label: string): Buoy => ({
 });
 const reading = (seq: number, temp: string, flags = ""): Reading => ({
   buoy_id: "SCOUT-01", record_seq: String(seq), timestamp_utc: `2026-10-30T0${seq}:10:00Z`, temp_c: temp,
-  turbidity_fau: "1.20", battery_v: "3.31", internal_humidity_pct: "", flags,
+  turbidity_v: "1.341", turbidity_fau: "", battery_v: "3.31", internal_humidity_pct: "", flags,
 });
 
 function renderBoard(readings: Reading[], buoys = [buoy(1, "Reef north"), buoy(2, "Reef south")]) {
@@ -50,6 +50,13 @@ describe("ReadingsBoard", () => {
     await screen.findByRole("region", { name: "Latest reading" });
     expect(screen.getByText("Not measured in these readings: housing humidity.")).toBeDefined();
     expect(screen.queryByRole("columnheader", { name: /Housing humidity/ })).toBeNull();
+  });
+
+  test("turbidity shows the sensor's voltage, as the Dashboard does, until it is calibrated to FAU", async () => {
+    renderBoard([reading(1, "26.1")]);
+    const latest = await screen.findByRole("region", { name: "Latest reading" });
+    expect(within(latest).getByText("1.341")).toBeDefined();
+    expect(screen.getByRole("columnheader", { name: /Turbidity sensor \(V\)/ })).toBeDefined();
   });
 
   test("a value that was not measured says so, not a bare dash", async () => {

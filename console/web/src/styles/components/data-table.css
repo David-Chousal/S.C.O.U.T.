@@ -23,7 +23,8 @@
 .sc-table tbody th { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); font: var(--type-small-medium); text-align: left; vertical-align: middle; }
 /* The first and last cells keep the same 12 px inset as the rest, so text never touches the edge
    of a tinted row (hover, selected). */
-.sc-table .n { text-align: right; }
+/* Every table reads left-aligned, numbers included (decided 2026-12-08); .n keeps tabular figures. */
+.sc-table .n { text-align: left; }
 .sc-table td.n { font: var(--type-small); font-variant-numeric: tabular-nums; }
 /* Hover only where the row does something (audit 2, P2-49): a linked or selectable row, or a
    dense reading table where the tint helps the eye across (P2-51). */

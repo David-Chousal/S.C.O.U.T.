@@ -75,7 +75,7 @@
 .sc-rb-table { width: 100%; table-layout: fixed; border-collapse: collapse; font: var(--type-print-11); font-variant-numeric: tabular-nums; }
 .sc-rb-table th { padding: 0 var(--space-2) var(--space-1); border-bottom: 1px solid var(--line-strong); color: var(--ink-muted); font: var(--type-print-9-500-mono); letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left; overflow-wrap: anywhere; }
 .sc-rb-table td { padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.sc-rb-table .n { text-align: right; }
+.sc-rb-table .n { text-align: left; }
 /* The inspector, and the selected block's tools and tags (screen only, never printed). */
 .sc-inspector { display: grid; gap: var(--space-5); }
 .sc-inspector header { display: grid; gap: var(--space-1); }
