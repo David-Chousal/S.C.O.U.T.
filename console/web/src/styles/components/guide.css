@@ -12,9 +12,10 @@
 }
 .sc-guide__index ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .sc-guide__index a { display: block; padding: var(--space-1) 0 var(--space-1) var(--space-3); border-left: 2px solid var(--line); color: var(--ink-muted); font: var(--type-small); text-decoration: none; }
-.sc-guide__index a:hover { color: var(--ink); border-left-color: var(--ink); }
+.sc-guide__index a:hover { color: var(--ink); }
+.sc-guide__index a[aria-current="location"] { color: var(--ink); border-left-color: var(--ink); }
+.sc-guide__index a { transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
 /* Prose keeps a readable measure even when the column is wide. */
-.sc-guide__text, .sc-guide__lead, .sc-guide__steps, .sc-guide__done, .sc-guide__more, .sc-guide__problems, .sc-guide__states, .sc-guide__command { max-width: 76ch; }
 .sc-guide code { font: 400 .9em/1 var(--font-mono); padding: var(--space-0-5) var(--space-1); border-radius: var(--radius-sm); background: var(--surface-sunken); overflow-wrap: anywhere; }
 .sc-guide b { font-weight: 600; color: var(--ink); }
 
@@ -49,7 +50,7 @@
 .sc-guide__done { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--space-1)); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--bevel); font: var(--type-body); }
 .sc-guide__done .sc-ico { flex: none; margin-top: var(--space-0-5); color: var(--positive); }
 
-.sc-guide__flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 960px; margin: 0; padding: 0; list-style: none; }
+.sc-guide__flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .sc-guide__flow-item { position: relative; display: grid; }
 .sc-guide__node { display: grid; gap: var(--space-0-5); margin-right: calc(var(--space-12) * 2); padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--space-1)); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--bevel); }
 .sc-guide__flow-item:last-child .sc-guide__node { margin-right: 0; }
@@ -101,3 +102,5 @@
   .sc-guide__wire { top: auto; right: auto; left: 24px; bottom: 0; width: auto; height: 32px; padding: 0 0 0 var(--space-3); transform: none; display: flex; align-items: center; border-bottom: 0; border-left: 2px dashed var(--line-strong); text-align: left; }
   .sc-guide__wire::after { right: auto; left: -6px; bottom: 0; border: 5px solid transparent; border-top: 7px solid var(--line-strong); border-bottom: 0; }
 }
+.sc-guide__substeps { display: grid; gap: var(--space-3); margin: 0; padding-left: var(--space-5); }
+.sc-guide__substeps .sc-guide__command { margin-top: var(--space-2); }

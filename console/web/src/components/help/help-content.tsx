@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { IconName } from "@/components/ui/icon-paths";
+import { CopyCommand } from "./copy-command";
 
 export interface HelpTask {
   id: string;
@@ -61,14 +62,28 @@ export const BUOY_STEPS: readonly HelpStep[] = [
   {
     title: "Flash the firmware",
     body: (
-      <>Before flashing, generate gitignored <code>src/ota_pubkey.h</code> (<code>python3 firmware/tools/ota_release.py keygen --key ~/scout-ota.key --header firmware/src/ota_pubkey.h</code>) —
-        the shipped <code>feather_m0</code> env builds with <code>SCOUT_OTA</code> and will not compile without it. Set <code>BUOY_ID</code> in
-        <code>firmware/src/config.h</code> and flash <code>feather_m0</code> (never <code>*_downlink</code>). The buoy reports as <code>SCOUT-01</code>,
-        <code>SCOUT-02</code>, … (two digits). For radio settings, generate <b>one</b> key per buoy and put those <b>same</b> bytes in gitignored
-        <code>downlink_key.h</code> on the buoy (that buoy&rsquo;s row only) and on <b>every</b> S3 that can hear that buoy (the console may hand a buoy to whichever station hears it most, and a station
-        without the key cannot answer it — never leave a public example key for an active id). Copy from <code>downlink_key_example.h</code>, add a row if <code>BUOY_ID</code> is not 1 or 2,
-        <b>delete</b> <code>SCOUT_DOWNLINK_KEY_IS_EXAMPLE</code>, and flash both. Only the optional Python USB host also needs that key as
-        <code>SCOUT_CMD_KEY_&lt;id&gt;</code>. The console never holds it. Full order: <code>docs/engineering/first-boot-checklist.md</code>.</>
+      // Four short steps instead of one block of text (2026-12-08); the full order stays in the checklist.
+      <ol className="sc-guide__substeps">
+        <li>
+          <b>Make the update key header.</b> The <code>feather_m0</code> build checks over-the-air updates and will not compile without
+          the gitignored <code>src/ota_pubkey.h</code>:
+          <CopyCommand command="python3 firmware/tools/ota_release.py keygen --key ~/scout-ota.key --header firmware/src/ota_pubkey.h" />
+        </li>
+        <li>
+          <b>Set the buoy&rsquo;s number</b> as <code>BUOY_ID</code> in <code>firmware/src/config.h</code>, then flash <code>feather_m0</code>
+          (never a <code>*_downlink</code> build). It reports as <code>SCOUT-01</code>, <code>SCOUT-02</code> and so on.
+        </li>
+        <li>
+          <b>Give it a radio key</b> so settings can reach it. Copy <code>downlink_key_example.h</code> to the gitignored
+          <code>downlink_key.h</code>, put one new key in this buoy&rsquo;s row, and delete <code>SCOUT_DOWNLINK_KEY_IS_EXAMPLE</code>.
+          Use the same key on the buoy and on every shore station that can hear it, and never the example key on a live buoy.
+          The console never holds it.
+        </li>
+        <li>
+          <b>Follow the full order</b> in <code>docs/engineering/first-boot-checklist.md</code>, which also covers the optional USB host
+          (<code>SCOUT_CMD_KEY_&lt;id&gt;</code>).
+        </li>
+      </ol>
     ),
   },
   {
