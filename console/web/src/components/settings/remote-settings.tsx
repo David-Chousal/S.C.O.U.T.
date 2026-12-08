@@ -1,17 +1,19 @@
 "use client";
 
+import { GUEST_LOCK } from "@/lib/session";
 import { useState, type FormEvent } from "react";
 import { useToast } from "@/components/feedback/toaster";
 import { SignalMeter } from "@/components/status/signal-meter";
-import { HoldKey } from "@/components/ui/hold-key";
+import { ConfirmKey } from "@/components/ui/confirm-key";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { Buoy, CountState, Estimates, RemoteSetting } from "@/lib/api/types";
+import { lifeFor, months } from "@/lib/format";
 import { TransmitConfirm } from "./transmit-confirm";
 import { Select } from "@/components/ui/select";
 
 export const SETTINGS_SIGNAL: Record<CountState, { state: "ok" | "stale" | "failed"; lit: number; word: string; detail: string }> = {
-  confirmed: { state: "ok", lit: 4, word: "Confirmed", detail: "The buoy reports running exactly these settings." },
+  confirmed: { state: "ok", lit: 4, word: "In sync", detail: "The buoy confirmed it runs exactly these settings." },
   default: { state: "ok", lit: 4, word: "Default", detail: "Nothing requested; the buoy runs its firmware defaults." },
   pending: { state: "stale", lit: 2, word: "Pending", detail: "Sent after the buoy's next packet; confirmed when its digest matches." },
   unreported: { state: "stale", lit: 1, word: "Pending", detail: "No v5 packet yet, so the buoy cannot confirm settings. It needs firmware with packet v5." },
@@ -55,24 +57,34 @@ interface FieldProps {
   buoyId: number;
   value: number;
   requested: boolean;
-  disabled: boolean;
+  disabled?: boolean;
+  /** A line that follows the value: battery life for the transmit count. */
+  extra?: string;
   onChange: (value: number) => void;
 }
 
-function Field({ spec, help, buoyId, value, requested, disabled, onChange }: FieldProps) {
+/** Millivolt thresholds are entered as the firmware stores them, and read back in volts, the unit
+ * the rest of the console uses (audit 1, SE1). */
+const inVolts = (spec: RemoteSetting, value: number) => (spec.unit === "mV" ? `= ${(value / 1000).toFixed(2)} V.` : "");
+
+function Field({ spec, help, buoyId, value, requested, disabled, extra, onChange }: FieldProps) {
   const id = `buoy-${buoyId}-${spec.key}`;
   const options = optionsOf(spec);
   return (
-    <div className="sc-fieldset sc-tip-host">
+    <div className="sc-fieldset">
       <span className="sc-fieldset__label"><label className="sc-tag" htmlFor={id}>{spec.label}</label></span>
       {options ? (
         <Select id={id} value={value} disabled={disabled} aria-describedby={`${id}-help`} onChange={onChange}
           options={options.map((option) => ({ value: option, label: display(spec, option) }))} />
       ) : (
-        <input id={id} className="sc-input" type="number" inputMode="numeric" min={spec.min} max={spec.max} step={spec.step}
-          value={value} disabled={disabled} aria-describedby={`${id}-help`} onChange={(event) => onChange(Number(event.target.value))} />
+        <span className="sc-input-wrap sc-input-wrap--unit">
+          <input id={id} className="sc-input" type="number" inputMode="numeric" min={spec.min} max={spec.max} step={spec.step}
+            value={value} disabled={disabled} aria-describedby={`${id}-help`} onChange={(event) => onChange(Number(event.target.value))} />
+          {spec.unit && <span className="sc-input-wrap__end" aria-hidden="true">{spec.unit}</span>}
+        </span>
       )}
-      <span id={`${id}-help`} className="sc-tip sc-tip--hover">{help ?? spec.help} Default {display(spec, spec.default)}{requested ? " · requested" : ""}.</span>
+      {/* Shown, not hover-only: touch has no hover, and this is where non-software readers learn what a setting does (SE6). */}
+      <span id={`${id}-help`} className="sc-help">{help ?? spec.help} Default {display(spec, spec.default)}{requested ? " · requested" : ""}. {inVolts(spec, value)}{extra ? ` ${extra}` : ""}</span>
     </div>
   );
 }
@@ -111,9 +123,9 @@ function RenameField({ buoy, canEdit, onSaved }: { buoy: Buoy; canEdit: boolean;
     <form className="sc-rename" onSubmit={onSubmit}>
       <label className="sc-tag" htmlFor={id}>Name in the console</label>
       <span className="sc-rename__row">
-        <input id={id} className="sc-input" maxLength={40} required value={label} disabled={!canEdit}
+        <input id={id} className="sc-input" maxLength={40} required value={label}
           onChange={(event) => setLabel(event.target.value)} />
-        <Key type="submit" disabled={!canEdit || saving || label.trim() === buoy.label}>{saving ? "Saving…" : "Save name"}</Key>
+        <Key type="submit" disabled={saving || label.trim() === buoy.label} locked={canEdit ? undefined : GUEST_LOCK}>{saving ? "Saving…" : "Save name"}</Key>
       </span>
     </form>
   );
@@ -137,6 +149,10 @@ export function RemoteSettings({ buoy, remote, slotsSod, estimates, canEdit, onS
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (changed.length === 0) {
+      show({ tone: "neutral", title: "Nothing to send", detail: "Change a setting first." });
+      return;
+    }
     if (changed.includes("tx_count")) setConfirming(true);
     else void send();
   }
@@ -175,23 +191,29 @@ export function RemoteSettings({ buoy, remote, slotsSod, estimates, canEdit, onS
           <SignalMeter state={signal.state} lit={signal.lit} word={signal.word} /></span>
       </div>
       <RenameField key={buoy.label} buoy={buoy} canEdit={canEdit} onSaved={onSaved} />
-      <p className="sc-help">{signal.detail} Wanted digest <span className="sc-num">{buoy.settings_digest_wanted}</span> ·
-        buoy reports <span className="sc-num">{buoy.settings_digest_reported ?? "—"}</span>.</p>
+      <p className="sc-help">{signal.detail}</p>
+      <details className="sc-help">
+        <summary>Technical details</summary>
+        Wanted digest <span className="sc-num">{buoy.settings_digest_wanted}</span> · buoy reports <span className="sc-num">{buoy.settings_digest_reported ?? "not yet"}</span>.
+      </details>
       <form className="sc-settings-form sc-remote-form" onSubmit={onSubmit}>
         {remote.map((spec) => (
           <Field key={spec.key} spec={spec} buoyId={buoy.buoy_id}
             help={spec.key === "tx_count" || spec.key === "slot_phase_h"
-              ? `Sends at ${sendTimes(slotsSod, form.tx_count, form.slot_phase_h)}.` : undefined} value={form[spec.key]} disabled={!canEdit}
+              ? `Sends at ${sendTimes(slotsSod, form.tx_count, form.slot_phase_h)}.` : undefined} value={form[spec.key]}
             requested={buoy.settings_requested[spec.key] !== null}
+            extra={spec.key === "tx_count" ? `Battery about ${months(lifeFor(estimates, form.tx_count, 2).best)} on 2 D cells (estimate).` : undefined}
             onChange={(value) => setForm((now) => ({ ...now, [spec.key]: value }))} />
         ))}
         <div className="sc-settings-form__foot sc-remote-form__actions">
-          <Key type="submit" variant="primary" disabled={!canEdit || saving || changed.length === 0}>
-            {saving ? "Sending…" : changed.length ? `Send ${changed.length} change${changed.length === 1 ? "" : "s"}` : "No changes"}
-          </Key>
-          <Key type="button" disabled={!canEdit || changed.length === 0} onClick={() => setForm(initial)}>Undo</Key>
-          <HoldKey label="Hold to restore defaults" holdLabel={`Hold to restore ${buoy.label}'s defaults`}
-            disabled={!canEdit} onConfirm={restore} />
+          {/* One primary that always says what it does; the count of unsaved changes sits beside it (K5). */}
+          <Key type="submit" variant="primary" disabled={saving} locked={canEdit ? undefined : GUEST_LOCK}>{saving ? "Sending…" : "Send to the buoy"}</Key>
+          {changed.length > 0 && <span className="sc-help">{changed.length} unsaved</span>}
+          {changed.length > 0 && <button type="button" className="sc-link" onClick={() => setForm(initial)}>Undo</button>}
+          <ConfirmKey label="Restore defaults" title={`Restore ${buoy.label}'s defaults?`} confirmLabel="Restore defaults"
+            locked={canEdit ? undefined : GUEST_LOCK} onConfirm={restore}>
+            Every setting goes back to the firmware&apos;s default. The buoy picks them up after its next packet.
+          </ConfirmKey>
         </div>
       </form>
       <TransmitConfirm open={confirming} buoyLabel={buoy.label} from={fromCount} to={form.tx_count}

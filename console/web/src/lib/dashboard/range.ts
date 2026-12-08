@@ -2,10 +2,15 @@
 // (localStorage, tolerant of blocked storage), like the page preferences.
 
 import type { Reading } from "@/lib/api/types";
+import { dayMonth } from "@/lib/format";
 
-export type RangeId = "1d" | "7d" | "30d" | "90d" | "1y" | "all";
+export type PresetId = "1d" | "7d" | "30d" | "90d" | "1y" | "all";
+/** A preset, or custom whole UTC days written "c:2026-11-01:2026-11-05" so it travels in the
+ * address and the saved choice like any other range. */
+export type RangeId = PresetId | `c:${string}`;
 
 export interface RangeOption { id: RangeId; label: string; days: number | null; phrase: string }
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export const RANGES: readonly RangeOption[] = [
   { id: "1d", label: "24 h", days: 1, phrase: "last 24 hours" },
@@ -22,12 +27,36 @@ const DAY_MS = 24 * 3600 * 1000;
 /** Where "all history" asks from: before any S.C.O.U.T. buoy could have sent a reading. */
 export const HISTORY_START = "2020-01-01T00:00:00Z";
 
-export const rangeOption = (id: RangeId): RangeOption => RANGES.find((r) => r.id === id) ?? RANGES[1];
+const isDay = (day: string) => DAY_RE.test(day) && new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) === day;
+
+/** The two days of a custom range, or null when it is not a valid one. */
+export function parseCustom(id: string): { from: string; to: string } | null {
+  const [tag, from, to] = id.split(":");
+  return tag === "c" && from && to && isDay(from) && isDay(to) && from <= to ? { from, to } : null;
+}
+
+export const customRange = (from: string, to: string): RangeId => `c:${from}:${to}`;
+
+export function rangeOption(id: RangeId): RangeOption {
+  const custom = parseCustom(id);
+  if (custom) {
+    const [a, b] = [Date.parse(`${custom.from}T00:00:00Z`), Date.parse(`${custom.to}T00:00:00Z`)];
+    const phrase = `${dayMonth(a)} to ${dayMonth(b)}`;
+    return { id, label: phrase, days: null, phrase };
+  }
+  return RANGES.find((r) => r.id === id) ?? RANGES[1];
+}
+
+/** Where the window ends: now, or the last day's end for a custom range. */
+export function rangeEnd(id: RangeId, now: number): number {
+  const custom = parseCustom(id);
+  return custom ? Math.min(now, Date.parse(`${custom.to}T23:59:59Z`)) : now;
+}
 
 export function loadRange(): RangeId {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    return RANGES.some((r) => r.id === saved) ? (saved as RangeId) : DEFAULT_RANGE;
+    return saved && (RANGES.some((r) => r.id === saved) || parseCustom(saved)) ? (saved as RangeId) : DEFAULT_RANGE;
   } catch {
     return DEFAULT_RANGE;
   }
@@ -45,12 +74,16 @@ const iso = (ms: number) => new Date(ms).toISOString().slice(0, 19) + "Z";
 
 /** The UTC bounds to ask the API for. */
 export function requestBounds(id: RangeId, now: number): [string, string] {
+  const custom = parseCustom(id);
+  if (custom) return [`${custom.from}T00:00:00Z`, iso(rangeEnd(id, now))];
   const days = rangeOption(id).days;
   return [days === null ? HISTORY_START : iso(now - days * DAY_MS), iso(now)];
 }
 
 /** Where the charts' time axis starts: the range's start, or for all history the oldest reading. */
 export function windowStart(id: RangeId, now: number, readings: Record<number, Reading[]>): number {
+  const custom = parseCustom(id);
+  if (custom) return Date.parse(`${custom.from}T00:00:00Z`);
   const days = rangeOption(id).days;
   if (days !== null) return now - days * DAY_MS;
   const oldest = Object.values(readings).flatMap((rows) => (rows.length ? [Date.parse(rows[0].timestamp_utc)] : []));
@@ -94,3 +127,6 @@ export async function fetchHistory(
   }
   return { readings: [...seen.values()].reverse(), truncated: true };
 }
+
+/** A range in a sentence: "in the last 7 days", "in all history", "from 1 Nov to 5 Nov". */
+export const phraseIn = (phrase: string): string => (/^\d/.test(phrase) ? `from ${phrase}` : `in ${phrase.startsWith("all") ? "" : "the "}${phrase}`);

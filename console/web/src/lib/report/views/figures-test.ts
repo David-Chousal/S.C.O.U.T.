@@ -29,7 +29,7 @@ describe("figure views", () => {
   test("the heat-stress peak is the peak of the days shown", () => {
     const view = heatStressView(createBlock("heatStress"), ctx({}));
     // The fixture's DHW climbs 0.3 a day from 2026-11-10; the 14th to the 16th peaks on the 16th.
-    expect(view.sections[0].note).toBe("peak 1.8 °C-wk, worst Bleaching Watch");
+    expect(view.sections[0].note).toBe("peak 1.8 °C-weeks, worst Bleaching Watch");
   });
 
   test("buoy health is loading until every buoy's readings are in", () => {

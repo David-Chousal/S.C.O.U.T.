@@ -5,5 +5,4 @@
 .sc-check input:checked { border-color: var(--accent); background: var(--accent); }
 .sc-check input[type="checkbox"]:checked::after { content: ""; width: 8px; height: 4px; border: solid var(--on-accent); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
 .sc-check input[type="radio"]:checked { background: var(--surface); box-shadow: inset 0 0 0 var(--stroke-3) var(--surface), inset 0 0 0 var(--space-2) var(--accent); }
-.sc-check input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sc-check input:disabled + span { color: var(--ink-muted); }

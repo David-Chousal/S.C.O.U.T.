@@ -47,8 +47,8 @@ function useFitZoom(pageWidth: number) {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  // A margin of sunken background either side, so the page edge stays visible.
-  return { stage, fit: Math.min(1, Math.max(0.2, (width - 48) / pageWidth)) };
+  // Fit fills the column, keeping 8 px of sunken background either side so the page edge shows (RP2).
+  return { stage, fit: Math.min(1, Math.max(0.2, (width - 16) / pageWidth)) };
 }
 
 /** The live paper preview: page frames at the chosen size, redrawn whenever the document changes.

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { effectiveVariables, formatWhen, isOverridden, resolveRange, type ReportVariables } from "./variables";
+import { effectiveVariables, formatWhen, isOverridden, resolveRange, type ReportVariables, RANGE_OPTIONS } from "./variables";
 
 const NOW = Date.parse("2026-11-18T12:30:45.678Z");
 const REPORT: ReportVariables = { buoys: [1, 2], range: { preset: "7d", from: "2026-11-01", to: "2026-11-05" }, zone: "utc" };
@@ -7,6 +7,12 @@ const REPORT: ReportVariables = { buoys: [1, 2], range: { preset: "7d", from: "2
 describe("resolveRange", () => {
   test("a preset counts back from now, to the second", () => {
     expect(resolveRange({ preset: "24h", from: "", to: "" }, NOW, "utc")).toEqual({ from: "2026-11-17T12:30:45Z", to: "2026-11-18T12:30:45Z" });
+  });
+
+  test("the presets match the Dashboard's: 90 days, a year and all history too (RP4)", () => {
+    expect(RANGE_OPTIONS.map((o) => o.label)).toEqual(["24 h", "7 d", "30 d", "90 d", "1 y", "All", "Custom"]);
+    expect(resolveRange({ preset: "90d", from: "", to: "" }, NOW, "utc").from).toBe("2026-08-20T12:30:45Z");
+    expect(resolveRange({ preset: "all", from: "", to: "" }, NOW, "utc").from).toBe("2020-01-01T00:00:00Z");
   });
 
   test("a custom range covers whole UTC days", () => {

@@ -8,12 +8,13 @@
 .sc-lib { display: grid; gap: var(--space-0-5); }
 .sc-lib__item { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2); border-bottom: 1px solid var(--line); }
 .sc-lib__item svg.glyph { width: 40px; height: 28px; }
-.sc-layout-board { display: grid; gap: var(--space-6); }
-.sc-viewbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-3); border-bottom: 1px solid var(--line); }
+.sc-layout-board { display: grid; gap: var(--space-4); }
+.sc-viewbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-3); }
 .sc-viewbar .sc-tabs { border-bottom: 0; }
 .sc-viewbar .sc-tab:disabled { opacity: .45; cursor: not-allowed; }
-.sc-viewbar > .sc-key { margin-bottom: var(--space-2); }
-.sc-editbar__dirty { color: var(--caution) !important; }
+.sc-viewbar > .sc-key, .sc-viewbar__end { margin-bottom: var(--space-2); }
+.sc-viewbar__end { display: flex; align-items: center; gap: var(--space-2); }
+.sc-editbar__dirty.sc-editbar__dirty { color: var(--caution); }
 .sc-layout { display: grid; gap: var(--space-8); }
 .sc-layout--editing { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
 /* The library stays in view while the board scrolls, capped to the window with its own scroller,
@@ -22,14 +23,13 @@
   max-height: calc(100dvh - var(--bar-h, 0px) - 2 * var(--space-4)); }
 .sc-lib-rail > .sc-lib { align-content: start; overflow-y: auto; overscroll-behavior: contain; padding-right: var(--space-1); scrollbar-gutter: stable; }
 .sc-bay-slot { position: relative; min-width: 0; }
-@container page (max-width: 775px) { .sc-layout--editing { grid-template-columns: 1fr; } .sc-lib-rail { position: static; max-height: none; } .sc-lib-rail > .sc-lib { overflow: visible; } }
+@container page (max-width: 639px) { .sc-layout--editing { grid-template-columns: 1fr; } .sc-lib-rail { position: static; max-height: none; } .sc-lib-rail > .sc-lib { overflow: visible; } }
 /* Dashboard bays: the trend chart and its hover readout. */
 .sc-trace { position: relative; }
 .sc-trace svg { display: block; width: 100%; height: 220px; overflow: visible; }
 .sc-trace__grid line { stroke: var(--line); stroke-width: 1; }
 .sc-trace__axis text { fill: var(--ink-muted); font: var(--type-label); }
 .sc-trace__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.sc-trace__end { font: var(--type-small-medium); fill: var(--ink); }
 .sc-trace__cross { stroke: var(--line-strong); stroke-width: 1; }
 .sc-trace__dot { stroke: var(--surface); stroke-width: 2; }
 .sc-trace__tip { position: absolute; top: 0; pointer-events: none; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); font: var(--type-small); white-space: nowrap; }
@@ -62,14 +62,18 @@
 .sc-heat-legend li { display: grid; grid-template-columns: 132px 1fr; gap: var(--space-3); align-items: center; }
 .sc-heat-legend li .sc-alert-chip { justify-self: start; }
 .sc-heat-table__note { color: var(--ink-muted); white-space: normal; }
-.sc-heat-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
+/* The two charts share the bay's width equally, side by side; one above the other on phones. */
+.sc-heat-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-8); }
+@container page (max-width: 639px) { .sc-heat-charts { grid-template-columns: minmax(0, 1fr); } }
 .sc-heat-charts > p { grid-column: 1 / -1; margin: 0; }
 .sc-heat-charts svg { height: 200px; }
+/* One line each, so the two charts start and end at the same height side by side; the buoy picker above names the buoy. */
+.sc-heat-charts__title { margin: 0 0 var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-heat-ref line { stroke-width: 1.5; stroke-dasharray: 4 3; }
 .sc-heat-ref text { font: var(--type-label); fill: var(--ink-muted); }
 .sc-heat-ref--annotation line { stroke: var(--annotation); }
 .sc-heat-ref--muted line { stroke: var(--line-strong); }
-@container page (max-width: 520px) { .sc-heat-legend li { grid-template-columns: 1fr; gap: var(--space-1); } }
+@container page (max-width: 639px) { .sc-heat-legend li { grid-template-columns: 1fr; gap: var(--space-1); } }
 
 /* Customize: each bay is one card (grip, name, width as fractions, remove) over its sketch or its
  * real content. Dragging lifts the bay out, a ghost follows the pointer, and a placeholder opens
@@ -79,7 +83,6 @@
 .sc-edit-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2); border-bottom: 1px solid var(--line); cursor: grab; touch-action: none; user-select: none; }
 .sc-edit-card__grip { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: grab; touch-action: none; }
 .sc-edit-card__grip:hover { background: var(--surface-sunken); color: var(--ink); }
-.sc-edit-card__grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sc-edit-card__name { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-body-strong); }
 .sc-edit-card__body { min-width: 0; padding: var(--space-4); }
 .sc-edit-card:not(.sc-edit-card--sketch) .sc-edit-card__body { pointer-events: none; user-select: none; }
@@ -97,16 +100,10 @@
 .sc-edit-card__resize::after { content: ""; width: 4px; height: min(40px, 50%); border-radius: var(--radius-sm); background: var(--line-strong); transition: background-color var(--dur-1) var(--ease-out), height var(--dur-1) var(--ease-out); }
 .sc-edit-card__resize:hover::after, .sc-edit-card__resize:focus-visible::after, .is-resizing .sc-edit-card__resize::after { height: min(64px, 70%); background: var(--accent); }
 .sc-edit-card__resize:focus-visible::after { box-shadow: var(--ring); }
-.sc-edit-card__resize-y { position: absolute; left: 0; right: 0; bottom: -9px; z-index: 1; display: grid; place-items: center; height: 16px; cursor: ns-resize; touch-action: none; outline: none; }
-.sc-edit-card__resize-y::after { content: ""; width: min(40px, 50%); height: 4px; border-radius: var(--radius-sm); background: var(--line-strong); transition: background-color var(--dur-1) var(--ease-out), width var(--dur-1) var(--ease-out); }
-.sc-edit-card__resize-y:hover::after, .sc-edit-card__resize-y:focus-visible::after, .is-resizing .sc-edit-card__resize-y::after { width: min(64px, 70%); background: var(--accent); }
-.sc-edit-card__resize-y:focus-visible::after { box-shadow: var(--ring); }
-.sc-edit-card__resize-y .sc-edit-card__width { top: auto; right: auto; bottom: 14px; transform: none; }
 .sc-bay-slot.is-resizing .sc-edit-card { border-color: var(--accent); }
 .sc-edit-card__width { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent); font: var(--type-small-medium); white-space: nowrap; pointer-events: none; }
 body:has(.is-resizing), body:has(.is-resizing) * { user-select: none; }
 body:has(.is-resizing-width) * { cursor: ew-resize !important; }
-body:has(.is-resizing-height) * { cursor: ns-resize !important; }
 
 /* Layout view: compact sketches sized in proportion to the real bays, so the board fits on screen */
 .sc-grid12--sketch { --sketch-row: 26px; gap: var(--space-4) var(--space-4); }

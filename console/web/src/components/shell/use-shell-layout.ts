@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import {
-  clampFred, DEFAULT_LAYOUT, dragSide, FRED, loadLayout, saveLayout, sideOf, type ShellLayout,
+  clampFred, DEFAULT_LAYOUT, dragSide, FRED, isCollapsed, loadLayout, RAIL_BELOW, saveLayout, sideOf, type ShellLayout,
 } from "@/lib/shell-layout";
 
 export interface ShellLayoutControls {
   shellRef: RefObject<HTMLDivElement | null>;
   layout: ShellLayout;
+  /** The menu is an icon rail now (collapsed, or a narrow window it was not opened in). */
+  collapsed: boolean;
   side: number;
   fred: number;
   fredMax: number;
@@ -38,7 +40,8 @@ export function useShellLayout(fredOpen: boolean): ShellLayoutControls {
     if (!dragging) saveLayout(layout);
   }, [layout, dragging]);
 
-  const side = sideOf(layout);
+  const collapsed = isCollapsed(layout, viewport);
+  const side = sideOf(layout, viewport);
   const fred = clampFred(layout.fredWidth, viewport, side);
   const fredMax = clampFred(FRED.max, viewport, side);
 
@@ -53,10 +56,12 @@ export function useShellLayout(fredOpen: boolean): ShellLayoutControls {
   });
 
   const resizeSide = useCallback((px: number) => setLayout((now) => ({ ...now, ...dragSide(px) })), []);
-  const toggleSide = useCallback(() => setLayout((now) => ({ ...now, sideCollapsed: !now.sideCollapsed })), []);
+  const toggleSide = useCallback(() => setLayout((now) => (window.innerWidth < RAIL_BELOW
+    ? { ...now, sideOpenNarrow: !now.sideOpenNarrow }
+    : { ...now, sideCollapsed: !now.sideCollapsed })), []);
   const resizeFred = useCallback((px: number) => {
-    setLayout((now) => ({ ...now, fredWidth: clampFred(px, window.innerWidth, sideOf(now)) }));
+    setLayout((now) => ({ ...now, fredWidth: clampFred(px, window.innerWidth, sideOf(now, window.innerWidth)) }));
   }, []);
 
-  return { shellRef, layout, side, fred, fredMax, dragging, setDragging, resizeSide, toggleSide, resizeFred };
+  return { shellRef, layout, collapsed, side, fred, fredMax, dragging, setDragging, resizeSide, toggleSide, resizeFred };
 }

@@ -1,23 +1,24 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useState } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
 import { ActionMenu, type ActionMenuItem } from "@/components/overlays/action-menu";
 import { Dialog } from "@/components/overlays/dialog";
 import { initials } from "@/components/shell/account-menu";
-import { HoldKey } from "@/components/ui/hold-key";
+import { ConfirmKey } from "@/components/ui/confirm-key";
 import { Key } from "@/components/ui/key";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { api } from "@/lib/api/client";
 import type { LinkIssued, Member, Role, Team } from "@/lib/api/types";
 import { plural } from "@/lib/format";
-import { can, ROLE_LABEL, useSession } from "@/lib/session";
+import { ROLE_LABEL, can, lockReason, useSession } from "@/lib/session";
 import { useWhen } from "@/lib/preferences-context";
 import { useApi } from "@/lib/use-api";
-import { useViewOnlyNote } from "@/lib/view-only-note";
 import { DeliveryNote } from "./delivery-note";
 import { InviteDialog } from "./invite-dialog";
+import { Ago } from "@/components/ui/ago";
 
 const ROLE_OPTIONS: SelectOption<Role>[] = [
   { value: "guest", label: "Guest" }, { value: "member", label: "Member" }, { value: "admin", label: "Admin" },
@@ -34,7 +35,6 @@ export function TeamBoard() {
   const [resetLink, setResetLink] = useState<LinkIssued | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
   const canManage = can(user.role, "invites.write");
-  useViewOnlyNote(canManage ? null : "View only: inviting people, changing roles and disabling accounts needs the admin role.");
 
   async function run(action: () => Promise<unknown>, ok: string) {
     try {
@@ -71,8 +71,7 @@ export function TeamBoard() {
     void run(() => api.setDisabled(member.id, true), `Removed ${member.email}; their sessions ended`);
   }
 
-  if (error) return <Banner tone="failed">{error}</Banner>;
-  if (!data) return <span className="sc-tag" aria-busy="true">Loading the team…</span>;
+  if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={4} label="Loading the team" />;
   const admins = data.members.filter((m) => m.role === "admin" && !m.disabled).length;
 
   return (
@@ -84,18 +83,18 @@ export function TeamBoard() {
           <code className="sc-secret">{resetLink.link}</code>
         </Banner>
       )}
-      <section className="sc-bay" aria-labelledby="members-title">
+      <section className="sc-bay sc-bay--lead" aria-labelledby="members-title">
         <div className="sc-bay__head">
-          <h2 className="sc-bay__title" id="members-title">People</h2>
+          <h2 className="sc-visually-hidden" id="members-title">People</h2>
+          <span className="sc-help">{plural(data.members.length, "person", "people")} · {plural(admins, "admin")}</span>
           <span className="sc-row">
-            <span className="sc-tag">{plural(data.members.length, "person", "people")} · {plural(admins, "admin")}</span>
-            <Key size="sm" variant="primary" icon="plus" disabled={!canManage} onClick={() => setInviting(true)}>Invite</Key>
+            <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "invites.write")} onClick={() => setInviting(true)}>Invite</Key>
           </span>
         </div>
         <div className="sc-table-wrap">
           <table className="sc-table sc-team-table">
-            <colgroup><col /><col className="sc-team-table__role" /><col className="sc-team-table__actions" /></colgroup>
-            <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
+            <colgroup><col /><col /><col className="sc-team-table__active" /><col className="sc-team-table__role" /><col className="sc-team-table__actions" /></colgroup>
+            <thead><tr><th scope="col">Person</th><th scope="col">Email</th><th scope="col">Last active</th><th scope="col">Role</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
             <tbody>
               {data.members.map((member) => {
                 const you = member.id === user.id;
@@ -104,20 +103,19 @@ export function TeamBoard() {
                     <td>
                       <span className="sc-person">
                         <span className="sc-avatar" aria-hidden="true">{initials(member)}</span>
-                        <span className="sc-list__main">
-                          <strong>{member.name || member.email} {you && <span className="sc-tag">You</span>} {member.self_signup ? <span className="sc-badge sc-badge--muted">Self-signed-up</span> : null}</strong>
-                          <span>{member.email}</span>
-                        </span>
+                        <span>{member.name || member.email} {you && <span className="sc-help">(you)</span>} {member.self_signup ? <span className="sc-badge sc-badge--muted">Self-signed-up</span> : null}</span>
                       </span>
                     </td>
+                    <td className="sc-team-table__email">{member.email}</td>
+                    <td>{member.last_active_at ? <Ago ms={member.last_active_at} /> : <span className="sc-help">Not yet</span>}</td>
                     <td>
-                      <Select className="sc-team-table__select" aria-label={`Role for ${member.email}`} value={member.role} options={ROLE_OPTIONS}
-                        disabled={!canManage || Boolean(member.self_signup)}
+                      {!canManage ? <span>{ROLE_LABEL[member.role]}</span> : <Select className="sc-team-table__select" aria-label={`Role for ${member.email}`} value={member.role} options={ROLE_OPTIONS}
+                        disabled={Boolean(member.self_signup)}
                         title={member.self_signup ? "Signed in with just an email, so anyone could use it. Invite them to give them a role." : undefined}
-                        onChange={(role) => run(() => api.setRole(member.id, role), `${member.email} is now ${ROLE_LABEL[role]}`)} />
+                        onChange={(role) => run(() => api.setRole(member.id, role), `${member.email} is now ${ROLE_LABEL[role]}`)} />}
                     </td>
                     <td className="n sc-team-table__menu">
-                      <ActionMenu label={`Actions for ${member.name || member.email}`} items={actionsFor(member)} disabled={!canManage} />
+                      {canManage && <ActionMenu label={`Actions for ${member.name || member.email}`} items={actionsFor(member)} />}
                     </td>
                   </tr>
                 );
@@ -137,8 +135,9 @@ export function TeamBoard() {
               <div key={invite.id} className="sc-list__row">
                 <span className="sc-list__main"><strong>{invite.email}</strong><span>{ROLE_LABEL[invite.role]} · expires {when(invite.expires_at)}</span></span>
                 <span className="sc-list__end">
-                  <HoldKey size="sm" label="Hold to revoke" holdLabel={`Hold to revoke the invite for ${invite.email}`} disabled={!canManage}
-                    onConfirm={() => run(() => api.revokeInvite(invite.id), `Revoked the invite for ${invite.email}`)} />
+                  <ConfirmKey size="sm" variant="danger" label="Revoke" title={`Revoke the invite for ${invite.email}?`} confirmLabel="Revoke invite"
+                    locked={lockReason(user.role, "invites.write")}
+                    onConfirm={() => run(() => api.revokeInvite(invite.id), `Revoked the invite for ${invite.email}`)}>Its link stops working.</ConfirmKey>
                 </span>
               </div>
             ))}

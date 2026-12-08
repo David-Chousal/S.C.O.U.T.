@@ -1,5 +1,6 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { Banner } from "@/components/feedback/banner";
 import { api } from "@/lib/api/client";
 import type { StorageReport } from "@/lib/api/types";
@@ -13,9 +14,8 @@ const mb = (bytes: number) => `${(bytes / 1e6).toFixed(bytes < 1e7 ? 2 : 0)} MB`
  * sit well under Cloudflare's free tier (worker/storage.js), the newest nightly backup, and Fred's
  * use today. */
 export function StoragePanel() {
-  const { data, error } = useApi<StorageReport>(api.storage);
-  if (error) return <Banner tone="failed">{error}</Banner>;
-  if (!data) return <span className="sc-tag" aria-busy="true">Loading file storage…</span>;
+  const { data, error, reload } = useApi<StorageReport>(api.storage);
+  if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={3} label="Loading file storage" />;
   const rows = [
     { label: "Writes this month", used: n(data.usage.writes), cap: n(data.budget.writesPerMonth), free: n(FREE.writes) },
     { label: "Reads this month", used: n(data.usage.reads), cap: n(data.budget.readsPerMonth), free: n(FREE.reads) },

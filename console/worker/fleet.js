@@ -43,15 +43,31 @@ async function settingRows(db, buoyId = null) {
 
 /** Each buoy with its count state, and its remote settings: what was requested per setting
  * (null = default), the snapshot it should run, that snapshot's digest and the overall state. */
-export async function listBuoys(db) {
+const WEEK_MS = 7 * 86400_000;
+
+/** Each buoy's newest battery voltage (as the row carries it) and how many readings arrived in the
+ * last 7 days, for Fleet's Battery and Readings columns (audit 1, F4). */
+async function recentByBuoy(db, now) {
+  // One pass: with MAX(), SQLite takes the bare battery column from the newest row of each buoy.
+  const { results } = await db.prepare(
+    `SELECT buoy_id, MAX(received_at) AS newest, json_extract(row_json, '$.battery_v') AS battery_v,
+       SUM(received_at >= ?) AS readings_7d
+     FROM readings GROUP BY buoy_id`,
+  ).bind(now - WEEK_MS).all();
+  return new Map(results.map((r) => [r.buoy_id, { battery_v: r.battery_v || null, readings_7d: r.readings_7d }]));
+}
+
+export async function listBuoys(db, now = Date.now()) {
   const { results } = await db.prepare("SELECT * FROM buoys ORDER BY buoy_id").all();
   const rows = await settingRows(db);
   const routes = await answeringStations(db);
+  const recent = await recentByBuoy(db, now);
   return results.map((b) => {
     const requested = requestedOf(b, rows.filter((r) => r.buoy_id === b.buoy_id));
     const wanted = wantedOf(requested);
     return { ...b, answering_station: routes.get(b.buoy_id) ?? null, state: countState(b), settings_requested: requested, settings_wanted: wanted,
-      settings_digest_wanted: digestHex(wanted), settings_state: settingsState(b, requested) };
+      settings_digest_wanted: digestHex(wanted), settings_state: settingsState(b, requested),
+      battery_v: recent.get(b.buoy_id)?.battery_v ?? null, readings_7d: recent.get(b.buoy_id)?.readings_7d ?? 0 };
   });
 }
 

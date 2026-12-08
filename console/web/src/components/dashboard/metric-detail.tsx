@@ -10,8 +10,10 @@ import { startFor, type TimeWindow } from "@/lib/dashboard/range";
 import type { QcTest } from "@/lib/dashboard/qc";
 import { completeness, daysTo, dielMeans } from "@/lib/dashboard/stats";
 import { VARIABLES, variableLabel } from "@/lib/variables";
+import { lastGap } from "@/lib/chart/axes";
 import { padded, Plot, timeTicks, type Scale } from "./plot";
 import { seriesColor } from "./trace-bay";
+import { hoverTime } from "@/lib/format";
 
 const DAY_MS = 24 * 3600 * 1000;
 const HOUR_MS = 3600 * 1000;
@@ -48,7 +50,7 @@ function valueDomain(rows: BuoyAnalysis[], form: string): [number, number] {
 }
 
 const nearest = (points: Point[], t: number) => points.reduce((best, p, i) => (Math.abs(p.t - t) < Math.abs(points[best].t - t) ? i : best), 0);
-const when = (t: number) => `${new Date(t).toISOString().slice(5, 16).replace("T", " ")} UTC`;
+const when = (t: number) => hoverTime(t);
 
 function Marks({ rows, scale, form, domain }: { rows: BuoyAnalysis[]; scale: Scale; form: string; domain: [number, number] }) {
   const { x, y } = scale;
@@ -83,12 +85,12 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
   const profile = rows[0].analysis.profile;
   const domain = valueDomain(rows, profile.form);
   const unit = VARIABLES[column]?.unit ?? "";
-  const digits = Math.max(...rows.map((r) => r.analysis.digits));
   const [t0, now] = [window.from, window.now];
   const ticks = timeTicks(t0, now);
   return (
     <div className="sc-detail__chart">
-      <Plot height={240} xDomain={[t0, now]} yDomain={domain} xTicks={ticks} yDigits={digits} onHover={setHover}
+      <Plot height={240} xDomain={[t0, now]} yDomain={domain} xTicks={ticks} unit={unit} onHover={setHover}
+        gap={lastGap(rows.map(({ analysis }) => analysis.points), now)}
         ariaLabel={`${variableLabel(column)}, ${window.phrase}, every buoy on one scale`}>
         {(scale) => (
           <>
@@ -99,7 +101,7 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
               </g>
             ))}
             <Marks rows={rows} scale={scale} form={profile.form} domain={domain} />
-            {hover !== null && <line className="sc-trace__cross" x1={scale.x(hover)} x2={scale.x(hover)} y1={10} y2={scale.height - 24} />}
+            {hover !== null && <line className="sc-trace__cross" x1={scale.x(hover)} x2={scale.x(hover)} y1={scale.top} y2={scale.bottom} />}
           </>
         )}
       </Plot>
@@ -119,12 +121,11 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
 
 function DielChart({ rows, column, phrase }: { rows: BuoyAnalysis[]; column: string; phrase: string }) {
   const domain = valueDomain(rows, rows[0].analysis.profile.form);
-  const digits = Math.max(...rows.map((r) => r.analysis.digits));
   const hourOf = (t: number) => (t % DAY_MS) / HOUR_MS;
   const ticks = [0, 6, 12, 18, 24].map((h) => ({ value: h, label: `${String(h).padStart(2, "0")}:00` }));
   const clamp = (v: number) => Math.min(domain[1], Math.max(domain[0], v));
   return (
-    <Plot height={200} xDomain={[0, 24]} yDomain={domain} xTicks={ticks} yDigits={digits}
+    <Plot height={200} xDomain={[0, 24]} yDomain={domain} xTicks={ticks} unit={VARIABLES[column]?.unit}
       ariaLabel={`${variableLabel(column)} by hour of day (UTC), every reading of the ${phrase}`}>
       {({ x, y }) => rows.map(({ buoy, index, analysis }) => {
         const usable = analysis.points.filter((_, i) => analysis.qc.flags[i].code !== 4);
@@ -169,8 +170,8 @@ function StatsTable({ rows, column, window, readings }: { rows: BuoyAnalysis[]; 
                 <th scope="row">{buoy.label}</th>
                 <td className="n">{a.stats.count} of {expected} ({Math.round(completeness(a.stats.count, expected) * 100)} %)</td>
                 <td className="n">{a.spread ? a.spread.median.toFixed(a.digits) : "—"}</td>
-                <td className="n">{a.spread ? `${a.spread.q1.toFixed(a.digits)} to ${a.spread.q3.toFixed(a.digits)}` : "no usable readings"}</td>
-                <td className="n">{a.stats.min === null ? "—" : `${fixed(a.stats.min, a.digits)} to ${fixed(a.stats.max, a.digits)}`}</td>
+                <td className="n">{a.spread ? `${a.spread.q1.toFixed(a.digits)}–${a.spread.q3.toFixed(a.digits)}` : "no usable readings"}</td>
+                <td className="n">{a.stats.min === null ? "—" : `${fixed(a.stats.min, a.digits)}–${fixed(a.stats.max, a.digits)}`}</td>
                 <td>{trendText(row, unit)}{left !== null && <span className="sc-help"> · about {Math.round(left)} days to the 3.1 V critical level at this rate (estimate)</span>}</td>
                 <td className="n">{a.qc.pass} / {a.qc.suspect} / {a.qc.fail}</td>
               </tr>

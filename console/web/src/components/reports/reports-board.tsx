@@ -1,17 +1,17 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useState } from "react";
-import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { Fleet, ReportItem, ReportList } from "@/lib/api/types";
 import { useWhen } from "@/lib/preferences-context";
-import { can, needs, useSession } from "@/lib/session";
+import { can, GUEST_LOCK, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
-import { useViewOnlyNote } from "@/lib/view-only-note";
 import { chooseStart, readDraft, type SavedLayout } from "@/lib/report/saved";
 import { ReportBuilder } from "./builder/report-builder";
+import { dayMonth } from "@/lib/format";
 
 function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; canDownload: boolean; now: number }) {
   const when = useWhen();
@@ -33,12 +33,12 @@ function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; c
           return (
             <div key={report.id} className="sc-list__row">
               <span className="sc-list__main">
-                <strong>{report.params.from.slice(0, 10)} to {report.params.to.slice(0, 10)}</strong>
+                <strong>{dayMonth(Date.parse(report.params.from))} to {dayMonth(Date.parse(report.params.to))}</strong>
                 <span>{report.rows.toLocaleString("en-US")} readings · buoys {report.params.buoys.join(", ")} · made {when(report.created_at)}</span>
               </span>
               <span className="sc-list__end">
                 {kept
-                  ? <Key size="sm" icon="export" disabled={!canDownload} onClick={() => freshLink(report)}>Download</Key>
+                  ? <Key size="sm" icon="export" locked={canDownload ? undefined : GUEST_LOCK} onClick={() => freshLink(report)}>Download</Key>
                   : <span className="sc-badge sc-badge--muted">Deleted</span>}
               </span>
             </div>
@@ -57,13 +57,12 @@ export function ReportsBoard() {
   const layouts = useApi<{ layouts: SavedLayout[] }>(api.reportLayouts);
   const [now] = useState(() => Date.now());
   const canDownload = can(user.role, "reports.write");
-  useViewOnlyNote(canDownload ? null : `View only: CSV downloads need the ${needs("reports.write")} role. Previewing, printing and Download PDF work for everyone.`);
 
   const [start, setStart] = useState<ReturnType<typeof chooseStart> | null>(null);
   // Only a first load that failed replaces the page; a later refresh that fails keeps the editor.
   if (!fleet.data || !list.data || !layouts.data) {
     const error = fleet.error || list.error || layouts.error;
-    return error ? <Banner tone="failed">{error}</Banner> : <span className="sc-tag" aria-busy="true">Loading…</span>;
+    return error ? <LoadFailure error={error} onRetry={() => window.location.reload()} /> : <DelayedSkeleton rows={6} label="Loading reports" />;
   }
   // Decided once, when everything has loaded: later reloads of the lists must not reopen the page.
   const opened = start ?? chooseStart({ search: window.location.search, draft: readDraft(user.id), layouts: layouts.data.layouts,

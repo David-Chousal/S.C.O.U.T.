@@ -2,15 +2,28 @@
  * Toolbar over three panes: library on the left, the paper preview in the centre, the selected
  * block's options on the right. The paper keeps light ink on white in either theme, as printed. */
 .sc-report-builder { display: grid; grid-template-columns: 240px minmax(0, 1fr) 280px; grid-template-areas: "bar bar bar" "left stage right"; gap: var(--space-4) var(--space-6); align-items: start; }
+.sc-report-builder.is-library-folded { grid-template-columns: var(--control) minmax(0, 1fr) 280px; }
+.sc-rb-strip { display: grid; gap: var(--space-2); }
 .sc-report-bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
-.sc-report-bar__title { flex: 1 1 200px; min-width: 0; }
+.sc-report-bar__title { flex: 1 1 160px; min-width: 0; }
 .sc-report-bar__vars, .sc-report-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-report-bar__actions { margin-left: auto; }
 .sc-report-bar__vars > * { flex: 0 0 auto; }
 .sc-report-bar__page { width: 170px; }
+/* Report settings: one filter key on the bar that names the settings; they open in a quiet panel
+   below it, labels in sentence case beside their controls (RP1, pic 15). */
+.sc-report-bar { flex-wrap: nowrap; }
+.sc-report-settings { position: relative; flex: none; }
+.sc-report-settings > summary { max-width: 100%; list-style: none; }
+.sc-report-settings > summary::-webkit-details-marker { display: none; }
+.sc-report-settings[open] > summary { background: var(--surface-sunken); }
+.sc-report-settings__panel { position: absolute; top: calc(100% + var(--space-1)); left: 0; z-index: var(--z-menu); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-5); min-width: 360px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
+.sc-report-settings__label { color: var(--ink-muted); font: var(--type-small); }
+.sc-report-settings__panel > .sc-input--select { width: 100%; }
+@container page (max-width: 1023px) { .sc-report-bar { flex-wrap: wrap; } }
 .sc-report-range { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-report-range__days { display: inline-flex; align-items: center; gap: var(--space-1); }
-.sc-report-range__days .sc-input { height: 28px; width: 140px; }
+.sc-report-range__days .sc-input { height: var(--control); width: 140px; }
 .sc-report-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
 .sc-report-side--left { grid-area: left; }
 .sc-report-side--right { grid-area: right; }
@@ -40,17 +53,16 @@
   .sc-report-print-root .sc-report-page { box-shadow: none; break-after: page; }
   .sc-report-print-root .sc-report-page:last-child { break-after: auto; }
 }
-@container page (max-width: 1100px) {
+@container page (max-width: 1023px) {
   .sc-report-builder { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "stage" "right" "left"; }
 }
 /* Report blocks on paper. One type scale, mirrored in points by the PDF renderer (1 px = 0.75 pt). */
 .sc-report-bar__name { width: 100%; max-width: 360px; padding: var(--space-0-5) var(--space-1); border: 1px solid transparent; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-title); }
 .sc-report-bar__name:hover { border-color: var(--line); }
-.sc-report-bar__name:focus-visible { border-color: var(--line-strong); outline: 2px solid var(--focus); outline-offset: 1px; }
+.sc-report-bar__name:focus-visible { border-color: var(--line-strong); }
 .sc-rb-block { position: relative; border-radius: var(--radius-sm); outline: 1px solid transparent; outline-offset: 6px; cursor: pointer; }
 .sc-rb-block:hover { outline-color: var(--line); }
 .sc-rb-block.is-selected { outline: 2px solid var(--accent); }
-.sc-rb-block:focus-visible { outline: 2px solid var(--focus); }
 .sc-rb-block.is-hidden { opacity: .45; }
 .sc-rb-stack { display: grid; gap: var(--space-4); }
 .sc-rb-section { display: grid; gap: var(--space-2); break-inside: avoid; }
@@ -63,7 +75,7 @@
 .sc-rb-table { width: 100%; table-layout: fixed; border-collapse: collapse; font: var(--type-print-11); font-variant-numeric: tabular-nums; }
 .sc-rb-table th { padding: 0 var(--space-2) var(--space-1); border-bottom: 1px solid var(--line-strong); color: var(--ink-muted); font: var(--type-print-9-500-mono); letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left; overflow-wrap: anywhere; }
 .sc-rb-table td { padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.sc-rb-table .n { text-align: right; }
+.sc-rb-table .n { text-align: left; }
 /* The inspector, and the selected block's tools and tags (screen only, never printed). */
 .sc-inspector { display: grid; gap: var(--space-5); }
 .sc-inspector header { display: grid; gap: var(--space-1); }
@@ -74,7 +86,8 @@
 .sc-inspector__var-head .sc-link { font: var(--type-small-medium); }
 .sc-inspector__inherited { margin: 0; color: var(--ink-muted); font: var(--type-small); }
 .sc-inspector__field { display: grid; gap: var(--space-1); }
-.sc-inspector__field .sc-input { height: 30px; max-width: 120px; }
+.sc-inspector__field .sc-input { width: 100%; height: var(--control); }
+.sc-inspector__field .sc-input[inputmode="numeric"], .sc-inspector__field .sc-input[type="number"] { max-width: 120px; }
 .sc-inspector .sc-seg { flex-wrap: wrap; height: auto; min-height: 28px; }
 .sc-rb-tools { position: absolute; top: -40px; right: -6px; z-index: 2; display: flex; gap: var(--space-0-5); padding: var(--space-0-5); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); }
 .sc-rb-tags { position: absolute; top: -18px; left: 0; display: flex; gap: var(--space-1); }
@@ -116,8 +129,8 @@
 .sc-rb-inline__h1, .sc-rb-inline__sub { width: 100%; box-sizing: border-box; padding: 0 var(--space-1); border: 1px dashed var(--accent); border-radius: var(--radius-sm); background: var(--paper-bg); color: var(--ink); }
 .sc-rb-inline__h1 { font: var(--type-print-24-700); }
 .sc-rb-inline__sub { font: var(--type-print-14); }
-.sc-rb-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.sc-rb-chip { padding: var(--stroke-1) var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: var(--surface-sunken); color: var(--ink); font: var(--type-label); cursor: pointer; }
+.sc-rb-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.sc-rb-chip { padding: 0 var(--space-1); border: 0; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink); font: var(--type-small); cursor: pointer; }
 .sc-rb-chip:hover { background: var(--accent-soft); }
 .sc-rb-lib-item { width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0; color: var(--ink); cursor: pointer; }
 .sc-rb-lib-item:hover:not(:disabled) { background: var(--surface-sunken); }
@@ -155,3 +168,37 @@
 .sc-rb-image figcaption { color: var(--ink-muted); font: var(--type-print-11); }
 .sc-rb-outline li.is-drop-after::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm); background: var(--accent); }
 .sc-report-range__problem { flex-basis: 100%; color: var(--negative); }
+.sc-lib__item--pick.is-active { background: var(--accent-soft); }
+
+/* Template cards: the first page drawn small above the name, two to a row (audit 1, RP5). */
+.sc-rb-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-4); }
+.sc-rb-tcard { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.sc-rb-tcard__keys { margin-top: auto; padding-top: var(--space-2); }
+.sc-rb-tcard.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.sc-rb-tcard__name { font: var(--type-small-medium); }
+.sc-thumb { width: 100%; height: auto; }
+.sc-thumb__paper { fill: var(--surface); stroke: var(--line); }
+.sc-thumb rect:not(.sc-thumb__paper, .sc-thumb__soft) { fill: var(--ink-muted); }
+.sc-thumb__soft { fill: var(--surface-sunken); }
+.sc-thumb__line { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+
+/* Templates dialog: saved reports as a list, templates as a grid, a replace prompt in place. */
+.sc-rb-templates { display: grid; gap: var(--space-3); }
+.sc-rb-confirm { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--caution-soft); }
+.sc-rb-confirm .sc-help { margin: 0; }
+
+/* A template previewed: the page larger beside its name and the blocks it holds. */
+.sc-rb-tpreview { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.sc-rb-tpreview__about { display: grid; gap: var(--space-2); }
+.sc-rb-tpreview__name { margin: 0; font: var(--type-title); }
+.sc-rb-tpreview__about .sc-help { margin: 0; }
+.sc-rb-tpreview__blocks { margin: 0 0 var(--space-2); padding-left: var(--space-5); font: var(--type-small); }
+/* The block library reads as a dense list, like the console's tables (pic 4). */
+.sc-rb-lib-item.sc-lib__item--pick { padding-block: var(--space-1); align-items: center; }
+
+/* Inspector: a quiet header, groups titled in plain words, the print switch last. */
+.sc-inspector__head { display: grid; gap: var(--space-0-5); }
+.sc-inspector__head .sc-help { margin: 0; }
+.sc-inspector__title { margin: 0; font: var(--type-title); }
+.sc-inspector__group-title { margin: 0; color: var(--ink); font: var(--type-small-medium); }
+.sc-inspector__print { padding-top: var(--space-3); border-top: 1px solid var(--line); }

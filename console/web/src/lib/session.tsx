@@ -33,6 +33,19 @@ export function can(role: Role, action: Action): boolean {
   return RANK[role] >= RANK[NEEDS[action]];
 }
 
+/** Why this role cannot do `action`, in words for the person, or undefined when it can. Controls
+ * stay enabled and say this when used, rather than sitting disabled with no reason (decided
+ * 2026-12-03; audit 1, exec #7 and A5). The Worker still refuses every write it should. */
+/** What a guest is told by controls whose permission arrives as a member-level boolean. */
+export const GUEST_LOCK = "Guests can look but not change anything. Ask a team member for access.";
+
+export function lockReason(role: Role, action: Action): string | undefined {
+  if (can(role, action)) return undefined;
+  return role === "guest"
+    ? GUEST_LOCK
+    : `This needs the ${NEEDS[action]} role. Ask an ${NEEDS[action] === "admin" ? "admin" : "team member"}.`;
+}
+
 /** The role an action needs, for the "view only" note. */
 export function needs(action: Action): Role {
   return NEEDS[action];

@@ -121,9 +121,12 @@ export function AlertEditor({ catalog, buoys, draft, onDraft, editing, disabled,
             <span className="sc-fieldset__label"><span className="sc-tag">Condition</span></span>
             <span className="sc-row sc-alert-form__value">
               <Select aria-label="Condition" value={draft.op} options={OPS} disabled={disabled} onChange={(op) => set({ op })} />
-              <input className="sc-input sc-num" aria-label={`Value in ${unit}`} inputMode="decimal" value={draft.value} disabled={disabled}
-                placeholder="Set a value" onChange={(event) => set({ value: event.target.value })} />
-              <span className="sc-help sc-num">{unit}</span>
+              {/* The unit sits inside the field, not after it (audit 2, P2-58). */}
+              <span className="sc-input-wrap sc-input-wrap--unit">
+                <input className="sc-input sc-num" aria-label={`Value in ${unit}`} inputMode="decimal" value={draft.value} disabled={disabled}
+                  placeholder="Value" onChange={(event) => set({ value: event.target.value })} />
+                {unit && <span className="sc-input-wrap__end" aria-hidden="true">{unit}</span>}
+              </span>
             </span>
           </div>
         </>}
@@ -140,7 +143,7 @@ export function AlertEditor({ catalog, buoys, draft, onDraft, editing, disabled,
             <Select aria-label="Bleaching alert level" value={draft.value || DEFAULT_BLEACHING_LEVEL} disabled={disabled}
               options={catalog.bleachingLevels.map((level) => ({ value: String(level.value), label: level.label }))}
               onChange={(value) => set({ value })} />
-            <span className="sc-help">NOAA Coral Reef Watch&apos;s level for the buoy&apos;s newest daily mean. Needs the buoy&apos;s MMM (Settings → Buoys).</span>
+            <span className="sc-help">NOAA Coral Reef Watch&apos;s level for the buoy&apos;s newest daily mean. Needs the buoy&apos;s MMM, set on its page under Heat stress.</span>
           </div>
         )}
         {draft.kind === "silence" && (
@@ -156,11 +159,13 @@ export function AlertEditor({ catalog, buoys, draft, onDraft, editing, disabled,
         <label className="sc-fieldset">
           <span className="sc-fieldset__label"><span className="sc-tag">Remind every</span></span>
           <span className="sc-row sc-alert-form__value">
-            <input className="sc-input sc-num" aria-label="Remind every (hours)" inputMode="numeric" value={draft.remind} disabled={disabled}
-              placeholder="Never" onChange={(event) => set({ remind: event.target.value })} />
-            <span className="sc-help sc-num">h</span>
+            <span className="sc-input-wrap sc-input-wrap--unit">
+              <input className="sc-input sc-num" aria-label="Remind every (hours)" inputMode="numeric" value={draft.remind} disabled={disabled}
+                onChange={(event) => set({ remind: event.target.value })} />
+              <span className="sc-input-wrap__end" aria-hidden="true">h</span>
+            </span>
           </span>
-          <span className="sc-help">While it stays in breach. Empty: one email per breach.</span>
+          <span className="sc-help">While it stays in breach. Leave it empty to email once per breach.</span>
         </label>
       </div>
       {draft.source && <p className="sc-help">{draft.source}</p>}

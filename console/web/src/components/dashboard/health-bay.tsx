@@ -1,15 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { Icon } from "@/components/ui/icon";
 import { freshness } from "@/components/stations/stations-board";
 import type { SignalState } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
 import type { Buoy, BuoyHeatStress, BuoySettings, HeatStressView, Reading } from "@/lib/api/types";
 import { buoyHealth, runningSettings, slotsInUse } from "@/lib/buoy-status";
 import { startFor, type TimeWindow } from "@/lib/dashboard/range";
-import { delivery, durationLabel, issues, latestText, pointsFor, restarts, type Delivery, type Issue } from "@/lib/dashboard/metrics";
-import { COUNT_SIGNAL, lastHeard } from "@/lib/format";
+import { delivery, issues, pointsFor, type Delivery, type Issue } from "@/lib/dashboard/metrics";
+import { COUNT_SIGNAL, lastHeard, packetsADay } from "@/lib/format";
 import { AlertChip, alertSlug } from "./heat-stress-bay";
+import { fleetStatus, type FleetStatus } from "./fleet-status";
 import { StatusDot } from "./status-dot";
 
 const HOUR = 3600 * 1000;
@@ -30,9 +33,6 @@ interface BuoyHealthRow {
   link: ReturnType<typeof freshness>;
   delivered: Delivery;
   battery: number | null;
-  uptime: number | null;
-  restarts: number;
-  firmware: string | null;
   heat: BuoyHeatStress | undefined;
   issues: Issue[];
 }
@@ -59,21 +59,20 @@ function useLinkClock(start: number): number {
 function rowFor(buoy: Buoy, props: HealthBayProps, now: number): BuoyHealthRow {
   const rows = props.readings[buoy.buoy_id] ?? [];
   const battery = pointsFor(rows, "battery_v").at(-1)?.v ?? null;
-  const uptime = pointsFor(rows, "uptime_s").at(-1)?.v ?? null;
   const link = buoy.disconnected_at ? { state: "off" as const, lit: 0, word: "Disconnected" } : linkHealth(buoy, props, now);
   return {
-    buoy, link, battery, uptime,
+    buoy, link, battery,
     delivered: delivery(rows, buoy, startFor(props.window, rows), props.window.now),
-    restarts: restarts(rows),
-    firmware: latestText(rows, "fw_version"),
     heat: props.heat?.buoys.find((b) => b.buoy_id === buoy.buoy_id),
     issues: issues(rows),
   };
 }
 
-function Kpi({ label, value, detail }: { label: string; value: string; detail?: ReactNode }) {
+type Tone = "ok" | "caution" | "failed" | "none";
+
+function Kpi({ label, value, detail, tone = "none" }: { label: string; value: string; detail?: ReactNode; tone?: Tone }) {
   return (
-    <div className="sc-kpi">
+    <div className={`sc-kpi sc-kpi--${tone}`}>
       <span className="sc-tag">{label}</span>
       <span className="sc-kpi__value">{value}</span>
       {detail && <span className="sc-help">{detail}</span>}
@@ -81,28 +80,41 @@ function Kpi({ label, value, detail }: { label: string; value: string; detail?: 
   );
 }
 
+const STRIP_ICON = { ok: "check", caution: "warning", failed: "failed" } as const;
+
+/** The one sentence the Dashboard leads with: is anything wrong, which buoy, and where to go. */
+function StatusStrip({ status }: { status: FleetStatus }) {
+  return (
+    <div className={`sc-strip sc-strip--${status.tone}`} role="status">
+      <Icon name={STRIP_ICON[status.tone]} />
+      <p className="sc-strip__text"><strong>{status.headline}</strong> <span>{status.detail}</span></p>
+      {status.action && <Link className="sc-link sc-link--go" href={status.action.href}>{status.action.label} <span className="sc-link__arrow" aria-hidden="true">→</span></Link>}
+    </div>
+  );
+}
+
+/** Four numbers, each coloured by its state (audit 1, C1 and section 6.1). */
 function Kpis({ rows, phrase }: { rows: BuoyHealthRow[]; phrase: string }) {
-  const live = rows.filter((r) => r.link.state === "ok").length;
+  const watched = rows.filter((r) => r.link.state !== "off");
+  const live = watched.filter((r) => r.link.state === "ok").length;
+  const silent = watched.some((r) => r.link.state === "failed");
   const received = rows.reduce((sum, r) => sum + r.delivered.received, 0);
   const expected = rows.reduce((sum, r) => sum + r.delivered.expected, 0);
+  const share = expected ? Math.min(received, expected) / expected : null;
   const powered = rows.filter((r) => r.battery !== null).sort((a, b) => (a.battery ?? 0) - (b.battery ?? 0));
   const heated = rows.filter((r) => r.heat?.current)
     .sort((a, b) => (b.heat?.current?.level ?? 0) - (a.heat?.current?.level ?? 0) || (b.heat?.current?.dhw ?? 0) - (a.heat?.current?.dhw ?? 0));
-  const current = rows.flatMap((r) => r.issues.filter((i) => i.current));
-  const commands = rows.filter((r) => r.buoy.state === "rejected" || r.buoy.settings_state === "rejected").length;
-  const resets = rows.reduce((sum, r) => sum + r.restarts, 0);
   const worst = heated[0]?.heat?.current;
   return (
     <div className="sc-kpis">
-      <Kpi label="Buoys live" value={`${live} of ${rows.length}`} detail={live === rows.length ? "All on schedule" : `${rows.length - live} late, silent or never heard`} />
-      <Kpi label={`Packets · ${phrase}`} value={expected ? `${Math.round((Math.min(received, expected) / expected) * 100)} %` : "—"}
-        detail={`${received} of ${expected} expected`} />
-      <Kpi label="Lowest battery" value={powered.length ? `${powered[0].battery?.toFixed(2)} V` : "—"} detail={powered[0]?.buoy.label ?? "No battery readings"} />
-      <Kpi label="Heat stress" value={worst ? `${worst.dhw.toFixed(1)} DHW` : "—"}
-        detail={worst ? <><AlertChip alert={worst.alert} /> {heated[0].buoy.label}</> : "No MMM set or no data"} />
-      <Kpi label="Active issues" value={String(current.length + commands)}
-        detail={current.length + commands === 0 ? "None in the newest packets" : `${commands} command${commands === 1 ? "" : "s"} rejected · ${current.length} flag${current.length === 1 ? "" : "s"}`} />
-      <Kpi label={`Restarts · ${phrase}`} value={String(resets)} detail="Uptime that went back to zero" />
+      <Kpi label="Buoys live" value={`${live} of ${watched.length}`} tone={silent ? "failed" : live < watched.length ? "caution" : "ok"}
+        detail={live === watched.length ? "All on schedule" : `${watched.length - live} late, silent or never heard`} />
+      <Kpi label={`Packets · ${phrase}`} value={share === null ? "No packets expected" : `${Math.round(share * 100)} %`}
+        tone={share === null ? "none" : share < 0.5 ? "failed" : share < 0.8 ? "caution" : "ok"} detail={`${received} of ${expected} expected`} />
+      <Kpi label="Lowest battery" value={powered.length ? `${powered[0].battery?.toFixed(2)} V` : "Not measured"} detail={powered[0]?.buoy.label ?? "No battery readings in range"} />
+      {worst
+        ? <Kpi label="Heat stress" value={`${worst.dhw.toFixed(1)} DHW`} detail={<><AlertChip alert={worst.alert} /> {heated[0].buoy.label}</>} />
+        : <Kpi label="Heat stress" value="Not set up" detail={<Link className="sc-link" href={rows[0] ? `/fleet/?buoy=${rows[0].buoy.buoy_id}&tab=heat` : "/fleet/"}>Set an MMM on the buoy page</Link>} />}
     </div>
   );
 }
@@ -131,16 +143,11 @@ function scheduleNote(buoy: Buoy): { state: SignalState; word: string } | null {
   return null;
 }
 
+/** The buoy's name, linking to its page: firmware, uptime and the rest live there, not in this table. */
 function BuoyCell({ row }: { row: BuoyHealthRow }) {
-  const details = [
-    row.firmware && `v${row.firmware}`,
-    row.uptime !== null && `up ${durationLabel(row.uptime)}`,
-    row.restarts > 0 && `${row.restarts} restart${row.restarts === 1 ? "" : "s"}`,
-  ].filter(Boolean).join(" · ");
   return (
     <th scope="row">
-      <span className="sc-health-table__name">{row.buoy.label}</span>
-      {details && <span className="sc-health-table__sub">{details}</span>}
+      <Link className="sc-row-link" href={`/fleet/?buoy=${row.buoy.buoy_id}`}>{row.buoy.label}</Link>
     </th>
   );
 }
@@ -148,7 +155,7 @@ function BuoyCell({ row }: { row: BuoyHealthRow }) {
 function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
   return (
     <div className="sc-table-wrap">
-      <table className="sc-table sc-health-table">
+      <table className="sc-table sc-health-table sc-table--rows-link">
         <thead>
           <tr>
             <th scope="col">Buoy</th><th scope="col">Last heard</th><th scope="col" className="n">Packets</th>
@@ -162,13 +169,13 @@ function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
             return (
               <tr key={r.buoy.buoy_id}>
                 <BuoyCell row={r} />
-                <td><span className="sc-cell-row"><StatusDot state={r.link.state} word={r.link.word} /><span className="sc-help"><Ago ms={lastHeard(r.buoy)} /></span></span></td>
-                <td className="n">{r.delivered.received}<span className="sc-help"> / {r.delivered.expected}</span></td>
-                <td>{heat
+                <td data-label="Last heard"><span className="sc-cell-row"><StatusDot state={r.link.state} word={r.link.word} /><span className="sc-help"><Ago ms={lastHeard(r.buoy)} /></span></span></td>
+                <td className="n" data-label="Packets">{r.delivered.received}<span className="sc-help"> / {r.delivered.expected}</span></td>
+                <td data-label="Heat stress">{heat
                   ? <span className="sc-heat-cell"><i className={`sc-heat-cell__swatch sc-alert-chip--${alertSlug(heat.alert)}`} aria-hidden="true" />{heat.alert} <span className="sc-help">{heat.dhw.toFixed(1)} DHW</span></span>
                   : <span className="sc-help">—</span>}</td>
-                <td><span className="sc-cell-row">{r.buoy.tx_count_reported ?? "—"} a day{note && <StatusDot {...note} />}</span></td>
-                <td><IssueList list={r.issues} /></td>
+                <td data-label="Schedule"><span className="sc-cell-row">{packetsADay(r.buoy.tx_count_reported ?? 3)}{note && <StatusDot {...note} />}</span></td>
+                <td data-label="Flags"><IssueList list={r.issues} /></td>
               </tr>
             );
           })}
@@ -181,7 +188,7 @@ function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
 /** Fleet status, the top of the Overview: the fleet's headline numbers (live, packets delivered,
  * lowest battery, worst heat stress, active issues, restarts), then one row per buoy: when it was last
  * heard, delivery, heat stress, its schedule (with a note only when a command or settings
- * change is pending or rejected) and every flag in range, with firmware and uptime under the name.
+ * change is pending or rejected) and every flag in range; firmware and uptime are on the buoy page.
  * Faded flags are past; solid ones are in the newest packet. */
 export function HealthBay(props: HealthBayProps) {
   const now = useLinkClock(props.window.now);
@@ -189,6 +196,7 @@ export function HealthBay(props: HealthBayProps) {
   const rows = props.buoys.map((buoy) => rowFor(buoy, props, now));
   return (
     <div className="sc-health">
+      <StatusStrip status={fleetStatus(rows.map((r) => ({ id: r.buoy.buoy_id, label: r.buoy.label, state: r.link.state, heard: lastHeard(r.buoy) })), now)} />
       <Kpis rows={rows} phrase={props.window.phrase} />
       <StatusTable rows={rows} />
     </div>

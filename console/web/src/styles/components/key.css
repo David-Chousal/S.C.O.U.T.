@@ -1,26 +1,33 @@
 /* Key: a physical console key with a keybed edge and a shortcut */
-.sc-key { position: relative; display: inline-flex; white-space: nowrap; text-decoration: none; align-items: center; gap: var(--space-3); height: 34px; padding: 0 var(--space-2) var(--space-0-5) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-body-medium); cursor: pointer; box-shadow: var(--bevel); transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out); }
-/* Rises a pixel on hover and drops on press, so the travel reads as a real keystroke. */
-/* :where() keeps hover at the same weight as press, so the later press rule wins mid-click. */
-.sc-key:hover:where(:not(:disabled, .is-busy)) { transform: translateY(-1px); box-shadow: var(--bevel), var(--shadow-1); }
+.sc-key { position: relative; display: inline-flex; white-space: nowrap; text-decoration: none; align-items: center; gap: var(--space-3); height: var(--control); padding: 0 var(--space-2) var(--space-0-5) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-body-medium); cursor: pointer; box-shadow: var(--bevel); transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out); }
+/* Hover changes colour only, so a row of keys does not ripple under the pointer (audit 2, P2-29);
+   press drops a pixel, which is the part that reads as a keystroke. :where() keeps hover at the
+   same weight as press, so the later press rule wins mid-click. */
+.sc-key:hover:where(:not(:disabled, [aria-disabled="true"], .is-busy)) { background: var(--surface-sunken); }
 .sc-key:active:where(:not(:disabled)), .sc-key.is-pressed { transform: translateY(1px); box-shadow: var(--rule-under); transition-duration: var(--dur-1); }
-.sc-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sc-key kbd { font: var(--type-label); padding: var(--space-1) var(--space-1); border-radius: var(--radius-sm); border: 1px solid var(--line); color: var(--ink-muted); }
 .sc-key--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: var(--bevel-primary); }
-.sc-key--primary:hover:where(:not(:disabled, .is-busy)) { box-shadow: var(--bevel-primary), var(--shadow-1); }
+.sc-key--primary:hover:where(:not(:disabled, [aria-disabled="true"], .is-busy)) { background: var(--accent); filter: brightness(.92); }
 .sc-key--primary:active:where(:not(:disabled)), .sc-key--primary.is-pressed { box-shadow: var(--bevel-pressed); }
+.sc-key--danger { background: var(--negative); border-color: var(--negative); color: var(--on-accent); box-shadow: var(--bevel-primary); }
+.sc-key--danger:hover:where(:not(:disabled, [aria-disabled="true"])) { background: var(--negative); filter: brightness(.92); }
+.sc-key--danger:active:where(:not(:disabled)) { box-shadow: var(--bevel-pressed); }
+.sc-key--danger:disabled { background: var(--negative); }
 .sc-key--primary kbd { border-color: currentColor; color: inherit; opacity: .75; }
 /* Neutral at rest so a row of them does not shout; red only once you reach for one. */
-.sc-key--hold { overflow: hidden; }
-.sc-key--hold:hover:not(:disabled), .sc-key--hold:focus-visible, .sc-key--hold.is-pressed { color: var(--negative); border-color: var(--negative); }
-.sc-key--hold::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--held, 0%); background: var(--negative-soft); z-index: 0; }
-.sc-key--hold > * { position: relative; z-index: 1; }
-.sc-link { display: inline-flex; align-items: center; gap: var(--space-2); background: none; border: 0; padding: 0; color: var(--accent); font: var(--type-body-medium); cursor: pointer; border-bottom: 1px solid currentColor; padding-bottom: var(--space-0-5); }
-.sc-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sc-link { display: inline-flex; align-items: center; gap: var(--space-1); background: none; border: 0; padding: 0; color: var(--accent); font: var(--type-body-medium); text-decoration: none; cursor: pointer; }
+/* Links are the accent colour alone. A plain link underlines on hover; a go-link's arrow steps right. */
+.sc-link:not(.sc-link--go):hover { text-decoration: underline; text-underline-offset: var(--space-0-5); }
+.sc-link__arrow { display: inline-block; transition: transform var(--dur-2) var(--ease-out); }
+.sc-link--go:hover .sc-link__arrow, .sc-link--go:focus-visible .sc-link__arrow { transform: translateX(var(--space-1)); }
 /* ───── Key variants ───── */
-.sc-key--icon { width: 34px; padding: 0 0 var(--space-0-5); justify-content: center; }
-.sc-key--sm { height: 28px; padding: 0 var(--space-2) var(--space-0-5); font: var(--type-small-medium); }
-.sc-key--sm.sc-key--icon { width: 28px; padding: 0 0 var(--space-0-5); }
-/* Dashed like a disabled field, so it reads as off on the dark ground too. */
-.sc-key:disabled { color: var(--ink-muted); background: transparent; border-color: var(--line-strong); border-style: dashed; box-shadow: none; cursor: not-allowed; }
+.sc-key--icon { width: var(--control); padding: 0 0 var(--space-0-5); justify-content: center; }
+.sc-key--sm { height: var(--control-sm); padding: 0 var(--space-2) var(--space-0-5); font: var(--type-small-medium); }
+.sc-key--sm.sc-key--icon { width: var(--control-sm); padding: 0 0 var(--space-0-5); }
+/* Disabled: faded on the sunken ground with a solid edge. Dashes are kept for empty wells only
+   (audit 1, C3). aria-disabled keys stay focusable so their reason can be read. */
+.sc-key:disabled, .sc-key[aria-disabled="true"] { opacity: .55; background: var(--surface-sunken); border-style: solid; box-shadow: none; cursor: not-allowed; }
+.sc-key--primary:disabled, .sc-key--primary[aria-disabled="true"] { background: var(--accent); }
 .sc-key.is-busy { color: var(--ink-muted); cursor: progress; }
+/* Touch: every key is a full 44 px target (WCAG 2.5.8 and the contract's touch rule). */
+@media (pointer: coarse) { .sc-key, .sc-key--sm { min-height: var(--control-touch); } .sc-key--icon, .sc-key--sm.sc-key--icon { min-width: var(--control-touch); } }

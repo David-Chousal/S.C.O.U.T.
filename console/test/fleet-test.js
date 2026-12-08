@@ -60,6 +60,23 @@ test("the fleet read carries buoys, the battery estimates and the slot labels", 
   assert.equal(body.slotLabels["2"], "00:10 and 16:10 UTC");
 });
 
+test("the fleet read carries each buoy's newest battery voltage and its readings in the last 7 days (audit 1, F4)", async () => {
+  const env = makeEnv();
+  env.DB.raw.prepare("INSERT INTO buoys (buoy_id, label) VALUES (1, 'SCOUT-01'), (2, 'SCOUT-02')").run();
+  const now = Date.now();
+  const insert = env.DB.raw.prepare("INSERT INTO readings (buoy_id, record_seq, timestamp_utc, row_json, received_at) VALUES (1, ?, ?, ?, ?)");
+  insert.run(1, "2026-03-01T00:00:00Z", JSON.stringify({ battery_v: "3.90" }), now - 9 * 86400_000);
+  insert.run(2, "2026-03-09T00:00:00Z", JSON.stringify({ battery_v: "4.05" }), now - 2 * 86400_000);
+  insert.run(3, "2026-03-10T00:00:00Z", JSON.stringify({ battery_v: "4.01" }), now - 3600_000);
+  const { client } = await signedIn(env, "guest");
+  const { body } = await client.get("/api/fleet");
+  const [one, two] = body.buoys;
+  assert.equal(one.battery_v, "4.01");
+  assert.equal(one.readings_7d, 2);
+  assert.equal(two.battery_v, null);
+  assert.equal(two.readings_7d, 0);
+});
+
 test("a guest reads every page's data and writes nothing", async () => {
   const env = makeEnv();
   env.DB.raw.prepare("INSERT INTO buoys (buoy_id, label) VALUES (1, 'SCOUT-01')").run();

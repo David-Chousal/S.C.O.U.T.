@@ -1,11 +1,13 @@
-import { EmptyState } from "@/components/feedback/empty-state";
+import type { Metadata } from "next";
+import { NotFoundBody } from "@/components/feedback/not-found-body";
+import { AppShell } from "@/components/shell/app-shell";
+
+export const metadata: Metadata = { title: "Not found" };
 
 export default function NotFound() {
   return (
-    <main className="sc-main">
-      <EmptyState status="404" title="No such page" action={<a className="sc-key" href="/fleet/">Go to the fleet</a>}>
-        The console has Fleet, Stations, Team, Audit log, Settings and Account.
-      </EmptyState>
-    </main>
+    <AppShell title="Not found">
+      <NotFoundBody />
+    </AppShell>
   );
 }

@@ -3,7 +3,6 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
-import { ViewOnlyNoteContext } from "@/lib/view-only-note";
 import type { Role, Session, TokenList } from "@/lib/api/types";
 import { DEFAULT_PREFERENCES } from "@/lib/preferences";
 import { PreferencesContext } from "@/lib/preferences-context";
@@ -16,13 +15,13 @@ const LIST: TokenList = {
   expiryDays: [7, 30, 90, 365, 0],
 };
 
-function renderBoard(role: Role, setNote = vi.fn()) {
+function renderBoard(role: Role) {
   vi.spyOn(api, "tokens").mockResolvedValue(LIST);
   const session: Session = { csrf: "t", user: { id: "u", email: "u@scout.test", name: "U", role, hasPassword: true, github: false, google: false, selfSignup: false } };
   render(
     <SessionContext value={session}>
       <PreferencesContext value={{ preferences: DEFAULT_PREFERENCES, update: vi.fn(), stored: true }}>
-        <ViewOnlyNoteContext value={setNote}><Toaster><DeveloperBoard /></Toaster></ViewOnlyNoteContext>
+        <Toaster><DeveloperBoard /></Toaster>
       </PreferencesContext>
     </SessionContext>,
   );
@@ -31,6 +30,12 @@ function renderBoard(role: Role, setNote = vi.fn()) {
 afterEach(() => vi.restoreAllMocks());
 
 describe("DeveloperBoard", () => {
+  test("the curl example has a Copy key (K6)", async () => {
+    renderBoard("member");
+    expect(await screen.findByRole("button", { name: "Copy" })).toBeDefined();
+    expect(screen.getByText(/curl -H "Authorization: Bearer sct_…"/)).toBeDefined();
+  });
+
   test("lists your tokens with their scopes", async () => {
     renderBoard("member");
     expect(await screen.findByText("notebook")).toBeDefined();
@@ -76,10 +81,8 @@ describe("DeveloperBoard", () => {
   });
 
   test("a guest sees the page but every control is off", async () => {
-    const setNote = vi.fn();
-    renderBoard("guest", setNote);
-    expect(((await screen.findByRole("button", { name: "New token" })) as HTMLButtonElement).disabled).toBe(true);
-    expect(setNote).toHaveBeenCalledWith("View only: making API tokens needs the member role.");
+    renderBoard("guest");
+    expect((await screen.findByRole("button", { name: "New token" })).hasAttribute("data-locked")).toBe(true);
     expect(screen.queryByText(/View only/)).toBeNull();
   });
 
