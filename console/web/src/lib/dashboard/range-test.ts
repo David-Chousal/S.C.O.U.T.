@@ -51,7 +51,7 @@ describe("custom range", () => {
   });
   test("it reads as its dates, and its window starts on the first day", () => {
     const id = customRange("2026-11-01", "2026-11-05");
-    expect(rangeOption(id).phrase).toBe("1 Nov to 5 Nov");
+    expect(rangeOption(id).phrase).toBe("1 Nov 2026 to 5 Nov 2026");
     expect(windowStart(id, NOW, {})).toBe(Date.UTC(2026, 10, 1));
   });
   test("a malformed custom range falls back to 7 days", () => {

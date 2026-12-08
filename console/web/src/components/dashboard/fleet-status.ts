@@ -12,7 +12,7 @@ export interface FleetStatus {
 const buoys = (n: number) => `${n} buoy${n === 1 ? "" : "s"}`;
 
 function lastHeardLine(row: StatusInput, now: number): string {
-  return row.heard === null ? `${row.label} has never been heard.` : `${row.label} last heard ${agoWords(row.heard, now)} (${proseTime(row.heard, now)}).`;
+  return row.heard === null ? `${row.label} has never been heard.` : `${row.label} last heard ${agoWords(row.heard, now)} (${proseTime(row.heard)}).`;
 }
 
 /** The one sentence the Dashboard leads with (audit 1, D1 and section 6.1): the worst state first,

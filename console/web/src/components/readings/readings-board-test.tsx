@@ -62,7 +62,7 @@ describe("ReadingsBoard", () => {
     renderBoard([reading(1, "26.1")]);
     await screen.findByRole("region", { name: "Latest reading" });
     expect(screen.getByRole("columnheader", { name: "Taken (UTC)" })).toBeDefined();
-    expect(screen.getByText("30 Oct 01:10")).toBeDefined();
+    expect(screen.getByText("30 Oct 2026 01:10")).toBeDefined();
   });
 
   test("with one buoy there is no buoy picker", async () => {

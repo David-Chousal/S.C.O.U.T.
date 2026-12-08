@@ -49,7 +49,7 @@ export function bayName(bay: BayConfig, data: BoardData): string {
 function Readout({ bay, data }: { bay: BayConfig; data: BoardData }) {
   const rows = data.readings[bay.buoy ?? 0] ?? [];
   const latest = [...rows].reverse().find((r) => r[bay.variable ?? ""]);
-  if (!latest) return <EmptyRange what="readings" phrase={data.phrase} allHistory={data.allHistory} buoys={data.buoys.filter((b) => b.buoy_id === bay.buoy)} now={data.now} />;
+  if (!latest) return <EmptyRange what="readings" phrase={data.phrase} allHistory={data.allHistory} buoys={data.buoys.filter((b) => b.buoy_id === bay.buoy)} />;
   return (
     <div>
       <div className="sc-dash-readout">{latest[bay.variable ?? ""]}<small>{VARIABLES[bay.variable ?? ""]?.unit}</small></div>
@@ -74,7 +74,7 @@ function Fleet({ data }: { data: BoardData }) {
 
 function Latest({ bay, data }: { bay: BayConfig; data: BoardData }) {
   const rows = [...(data.readings[bay.buoy ?? 0] ?? [])].reverse().slice(0, 6);
-  if (rows.length === 0) return <EmptyRange what="readings" phrase={data.phrase} allHistory={data.allHistory} buoys={data.buoys.filter((b) => b.buoy_id === bay.buoy)} now={data.now} />;
+  if (rows.length === 0) return <EmptyRange what="readings" phrase={data.phrase} allHistory={data.allHistory} buoys={data.buoys.filter((b) => b.buoy_id === bay.buoy)} />;
   // Turbidity as the tiles show it, the sensor voltage, until it is calibrated to FAU (audit 1, D10).
   const columns = ["temp_c", "turbidity_v", "battery_v"];
   return (
@@ -83,7 +83,7 @@ function Latest({ bay, data }: { bay: BayConfig; data: BoardData }) {
       <tbody>
         {rows.map((r) => (
           <tr key={`${r.record_seq}-${r.timestamp_utc}`}>
-            <td className="sc-audit-table__when">{tableTime(Date.parse(r.timestamp_utc), data.now)}</td>
+            <td className="sc-audit-table__when">{tableTime(Date.parse(r.timestamp_utc))}</td>
             {columns.map((c) => <td key={c} className="n">{r[c] || <span className="sc-help">Not measured</span>}</td>)}
           </tr>
         ))}

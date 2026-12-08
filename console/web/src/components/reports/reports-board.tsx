@@ -33,7 +33,7 @@ function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; c
           return (
             <div key={report.id} className="sc-list__row">
               <span className="sc-list__main">
-                <strong>{dayMonth(Date.parse(report.params.from), now)} to {dayMonth(Date.parse(report.params.to), now)}</strong>
+                <strong>{dayMonth(Date.parse(report.params.from))} to {dayMonth(Date.parse(report.params.to))}</strong>
                 <span>{report.rows.toLocaleString("en-US")} readings · buoys {report.params.buoys.join(", ")} · made {when(report.created_at)}</span>
               </span>
               <span className="sc-list__end">

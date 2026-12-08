@@ -10,7 +10,7 @@ describe("fleetStatus", () => {
     const s = fleetStatus([row(1, "SCOUT-01", "failed", NOW - 15 * DAY), row(2, "SCOUT-02", "ok", NOW)], NOW);
     expect(s.tone).toBe("failed");
     expect(s.headline).toBe("1 buoy silent");
-    expect(s.detail).toBe("SCOUT-01 last heard 15 days ago (Wed 18 Nov, 12:00 UTC).");
+    expect(s.detail).toBe("SCOUT-01 last heard 15 days ago (Wed 18 Nov 2026, 12:00 UTC).");
     expect(s.action).toEqual({ label: "Open SCOUT-01", href: "/fleet/?buoy=1" });
   });
 

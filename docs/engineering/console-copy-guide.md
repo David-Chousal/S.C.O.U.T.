@@ -16,14 +16,16 @@ The audit found seven formats for one instant. One format per place:
 
 | Where | Format | Example |
 |---|---|---|
-| Table cell | Day, short month, 24 h time; the zone in the column header | `18 Nov 21:03` under **Taken (UTC)** |
-| Sentence or caption | Weekday, day, short month, time, zone | `Wed 18 Nov, 21:03 UTC` |
+| Table cell | Day, short month, year, 24 h time; the zone in the column header | `18 Nov 2026 21:03` under **Taken (UTC)** |
+| Sentence or caption | Weekday, day, short month, year, time, zone | `Wed 18 Nov 2026, 21:03 UTC` |
 | Chart axis | Day and short month at midnight; month alone past 60 days | `18 Nov`, `Nov` |
-| Hover readout | As a table cell, with the zone | `18 Nov 21:03 UTC` |
+| Date with no time | Day, short month, year | `18 Nov 2026` |
+| Hover readout | As a table cell, with the zone | `18 Nov 2026 21:03 UTC` |
 | File, CSV, API, report data | ISO 8601 | `2026-11-18T21:03:00Z` |
 
-- **The year** appears only when it is not the current year: `18 Nov 2025`. On a chart axis
-  that crosses a year, the first tick of each year carries it (`Nov 2025`, `Feb 2026`).
+- **The year** is always written, this year's included: `18 Nov 2026` (decided 2026-12-08; it
+  was dropped for the current year until then). Chart axes are the exception: their ticks carry
+  the year only on the first tick of each year (`Nov 2025`, `Feb 2026`), so labels stay short.
 - **The zone** is UTC unless the person chose local time in *This browser*; then write the
   zone's short name (`HST`). Never leave a time without a zone in sight.
 - **24-hour clock**, always two digits for the hour: `08:10`, not `8:10 am`.

@@ -170,7 +170,7 @@ export function MetricsBay(props: MetricsBayProps) {
   const missing = groups.flatMap((g) => g.metrics.filter((m) => m.rows.length === 0).map((m) => variableLabel(m.column)));
   const opened = shown.find((m) => m.column === open);
   if (props.buoys.length === 0) return <p className="sc-help">No buoys yet.</p>;
-  if (shown.length === 0) return <EmptyRange what="readings" phrase={props.window.phrase} allHistory={props.window.allHistory} buoys={props.buoys} now={props.window.now} />;
+  if (shown.length === 0) return <EmptyRange what="readings" phrase={props.window.phrase} allHistory={props.window.allHistory} buoys={props.buoys} />;
   return (
     <div className="sc-metrics" ref={rootRef}>
       <div className="sc-metrics__key">

@@ -30,6 +30,6 @@ describe("RangeSelect custom dates", () => {
 
   test("a custom range shows its dates on the key", () => {
     render(<RangeSelect value="c:2026-11-01:2026-11-05" onChange={vi.fn()} />);
-    expect(screen.getByRole("button", { name: "Time range" }).textContent).toContain("1 Nov to 5 Nov");
+    expect(screen.getByRole("button", { name: "Time range" }).textContent).toContain("1 Nov 2026 to 5 Nov 2026");
   });
 });

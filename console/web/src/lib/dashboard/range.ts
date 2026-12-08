@@ -41,7 +41,7 @@ export function rangeOption(id: RangeId): RangeOption {
   const custom = parseCustom(id);
   if (custom) {
     const [a, b] = [Date.parse(`${custom.from}T00:00:00Z`), Date.parse(`${custom.to}T00:00:00Z`)];
-    const phrase = `${dayMonth(a, b)} to ${dayMonth(b, b)}`;
+    const phrase = `${dayMonth(a)} to ${dayMonth(b)}`;
     return { id, label: phrase, days: null, phrase };
   }
   return RANGES.find((r) => r.id === id) ?? RANGES[1];

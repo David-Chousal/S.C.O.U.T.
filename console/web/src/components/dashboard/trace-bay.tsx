@@ -51,7 +51,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
   const unit = VARIABLES[variable]?.unit ?? "";
   if (series.length === 0) {
     return <EmptyRange what={`${variableLabel(variable).toLowerCase()} readings`} phrase={phrase} allHistory={phrase === "all history"}
-      buoys={buoys.map((b) => ({ clock_lost: b.clock_lost ?? 0, reported_at: b.reported_at ?? null, last_seen_at: b.last_seen_at ?? null }))} now={now} />;
+      buoys={buoys.map((b) => ({ clock_lost: b.clock_lost ?? 0, reported_at: b.reported_at ?? null, last_seen_at: b.last_seen_at ?? null }))} />;
   }
   const values = series.flatMap((s) => s.points.map((p) => p.v));
   const nearest = (s: Series, t: number) => s.points.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
@@ -68,7 +68,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
         ariaLabel={`${variableLabel(variable)}, ${phrase}`}
         overlay={({ x, width }) => hover !== null && (
           <div className="sc-trace__tip" style={{ left: Math.min(x(hover) + 12, width - 180) }}>
-            <b>{hoverTime(hover, now)}</b>
+            <b>{hoverTime(hover)}</b>
             {series.map((s) => { const p = nearest(s, hover); return <div key={s.buoy.buoy_id}>{s.buoy.label}: {p.v} {unit}</div>; })}
           </div>
         )}>
@@ -89,7 +89,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
           <thead><tr><th scope="col">Buoy</th><th scope="col">Taken (UTC)</th><th scope="col" className="n">{variableLabel(variable)} ({unit})</th></tr></thead>
           <tbody>
             {series.flatMap((s) => s.points.slice(-10).map((p) => (
-              <tr key={`${s.buoy.buoy_id}-${p.t}`}><th scope="row">{s.buoy.label}</th><td className="sc-audit-table__when">{tableTime(p.t, now)}</td><td className="n">{p.v}</td></tr>
+              <tr key={`${s.buoy.buoy_id}-${p.t}`}><th scope="row">{s.buoy.label}</th><td className="sc-audit-table__when">{tableTime(p.t)}</td><td className="n">{p.v}</td></tr>
             )))}
           </tbody>
         </table>

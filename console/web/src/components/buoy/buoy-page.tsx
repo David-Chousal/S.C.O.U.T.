@@ -42,7 +42,7 @@ function Overview({ buoy, data, now }: { buoy: Buoy; data: BuoySettings; now: nu
   const next = nextTransmit(slots, now);
   return (
     <dl className="sc-buoy__facts">
-      <Fact label="Last heard">{heard ? `${agoWords(heard, now)} · ${proseTime(heard, now)}` : "Never heard"}</Fact>
+      <Fact label="Last heard">{heard ? `${agoWords(heard, now)} · ${proseTime(heard)}` : "Never heard"}</Fact>
       <Fact label="Next packet">{next === null ? "Not scheduled" : health.state === "ok" ? utcClock(next) : `Expected ${utcClock(next)} (unconfirmed)`}</Fact>
       <Fact label="Schedule">{transmitsLabel(buoy).main} <span className="sc-help">({transmitsLabel(buoy).sub})</span></Fact>
       <Fact label="Buoy ID">{buoy.buoy_id}{buoy.clock_lost ? <span className="sc-help"> · its clock lost power; times are when packets arrived</span> : null}</Fact>

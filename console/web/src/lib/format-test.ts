@@ -73,8 +73,8 @@ describe("a buoy whose clock was lost", () => {
 describe("copy-guide formats", () => {
   const T = Date.UTC(2026, 10, 18, 21, 3);
 
-  test("prose time: weekday, day, short month, time, zone", () => {
-    expect(proseTime(T)).toBe("Wed 18 Nov, 21:03 UTC");
+  test("prose time: weekday, day, short month, year, time, zone (the year always, 2026-12-08)", () => {
+    expect(proseTime(T)).toBe("Wed 18 Nov 2026, 21:03 UTC");
   });
 
   test("relative time in words for sentences", () => {
@@ -86,25 +86,23 @@ describe("copy-guide formats", () => {
 });
 
 describe("tableTime", () => {
-  test("day, short month and 24 h time, the year only when it is not this year", () => {
-    const now = Date.UTC(2026, 11, 4);
-    expect(tableTime(Date.UTC(2026, 10, 18, 21, 3), now)).toBe("18 Nov 21:03");
-    expect(tableTime(Date.UTC(2025, 10, 18, 21, 3), now)).toBe("18 Nov 2025 21:03");
+  test("day, short month, year and 24 h time, the year always", () => {
+    expect(tableTime(Date.UTC(2026, 10, 18, 21, 3))).toBe("18 Nov 2026 21:03");
+    expect(tableTime(Date.UTC(2025, 10, 18, 21, 3))).toBe("18 Nov 2025 21:03");
   });
 });
 
 describe("dayMonth", () => {
-  const now = Date.UTC(2026, 11, 6);
-  test("writes a date without a time as day and short month", () => {
-    expect(dayMonth(Date.UTC(2026, 10, 18, 21, 3), now)).toBe("18 Nov");
+  test("writes a date without a time as day, short month and year", () => {
+    expect(dayMonth(Date.UTC(2026, 10, 18, 21, 3))).toBe("18 Nov 2026");
   });
-  test("adds the year when it is not this year", () => {
-    expect(dayMonth(Date.UTC(2025, 10, 18), now)).toBe("18 Nov 2025");
+  test("any year reads the same way", () => {
+    expect(dayMonth(Date.UTC(2025, 10, 18))).toBe("18 Nov 2025");
   });
 });
 
 describe("hoverTime", () => {
   test("writes a hover readout as a table cell with the zone", () => {
-    expect(hoverTime(Date.UTC(2026, 10, 18, 21, 3), Date.UTC(2026, 11, 6))).toBe("18 Nov 21:03 UTC");
+    expect(hoverTime(Date.UTC(2026, 10, 18, 21, 3))).toBe("18 Nov 2026 21:03 UTC");
   });
 });

@@ -69,11 +69,10 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-/** A time in a sentence: "Wed 18 Nov, 21:03 UTC" (the year only when it is not this year). */
-export function proseTime(ms: number, now: number = Date.now()): string {
+/** A time in a sentence: "Wed 18 Nov 2026, 21:03 UTC". Every date carries its year (2026-12-08). */
+export function proseTime(ms: number): string {
   const d = new Date(ms);
-  const year = d.getUTCFullYear() === new Date(now).getUTCFullYear() ? "" : ` ${d.getUTCFullYear()}`;
-  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year}, ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+  return `${WEEKDAYS[d.getUTCDay()]} ${dayMonth(ms)}, ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
 }
 
 /** How long ago, in words for a sentence: "15 days ago", "3 hours ago", "just now". */
@@ -87,23 +86,21 @@ export function agoWords(ms: number, now: number = Date.now()): string {
   return "just now";
 }
 
-/** A time in a table cell, zone in the column header: "18 Nov 21:03" (the year when not this year). */
-export function tableTime(ms: number, now: number = Date.now()): string {
+/** A time in a table cell, zone in the column header: "18 Nov 2026 21:03". */
+export function tableTime(ms: number): string {
   const d = new Date(ms);
-  const year = d.getUTCFullYear() === new Date(now).getUTCFullYear() ? "" : ` ${d.getUTCFullYear()}`;
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+  return `${dayMonth(ms)} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
 }
 
-/** A date with no time: "18 Nov" (the year when not this year). */
-export function dayMonth(ms: number, now: number = Date.now()): string {
+/** A date with no time: "18 Nov 2026". */
+export function dayMonth(ms: number): string {
   const d = new Date(ms);
-  const year = d.getUTCFullYear() === new Date(now).getUTCFullYear() ? "" : ` ${d.getUTCFullYear()}`;
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year}`;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-/** A hover readout: a table cell with the zone, "18 Nov 21:03 UTC". */
-export function hoverTime(ms: number, now: number = Date.now()): string {
-  return `${tableTime(ms, now)} UTC`;
+/** A hover readout: a table cell with the zone, "18 Nov 2026 21:03 UTC". */
+export function hoverTime(ms: number): string {
+  return `${tableTime(ms)} UTC`;
 }
 
 /** A transmit schedule in the copy guide's words: "1 packet a day", "3 packets a day". */
