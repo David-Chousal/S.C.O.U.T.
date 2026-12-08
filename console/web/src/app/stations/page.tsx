@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Stations" };
 
 export default function Page() {
   return (
-    <AppShell title="Stations" width="list">
+    <AppShell title="Stations">
       <StationsBoard />
     </AppShell>
   );

@@ -71,11 +71,12 @@ export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onD
             const transmits = transmitsLabel(buoy);
             return (
               <tr key={buoy.buoy_id}>
-                <th scope="row"><Link className="sc-row-link" href={`/fleet/?buoy=${buoy.buoy_id}`}>{buoy.label}</Link><span className="sub">ID {buoy.buoy_id}</span></th>
-                <td>{transmits.main}<span className="sub">{transmits.sub}</span></td>
-                <td><Ago ms={lastHeard(buoy)} />{buoy.clock_lost ? <span className="sub">buoy clock lost</span> : null}</td>
-                <td>{!next ? <span className="sc-help">None while disconnected</span> : health.state === "ok" ? <>{untilLabel(next, now)}<span className="sub">{utcClock(next)}</span></>
-                  : <span className="sc-help">Expected {utcClock(next)} (unconfirmed)</span>}</td>
+                <th scope="row"><Link className="sc-row-link" href={`/fleet/?buoy=${buoy.buoy_id}`}>{buoy.label}</Link></th>
+                <td>{transmits.main}</td>
+                <td><Ago ms={lastHeard(buoy)} /></td>
+                {/* One line per cell: the ID, what was asked, a lost clock and an unconfirmed slot are on the buoy page. */}
+                <td>{!next ? <span className="sc-help">None</span> : health.state === "ok" ? `${untilLabel(next, now)} · ${utcClock(next)}`
+                  : <span className="sc-help" title="Not confirmed: the buoy has not been heard on schedule">{utcClock(next)}</span>}</td>
                 <td className="n">{buoy.battery_v ?? <span className="sc-help">Not measured</span>}</td>
                 <td className="n">{readingsLabel(buoy)}</td>
                 <td>

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Fleet" };
 
 export default function FleetPage() {
   return (
-    <AppShell title="Fleet" width="list">
+    <AppShell title="Fleet">
       <Suspense fallback={null}><FleetBoard /></Suspense>
     </AppShell>
   );

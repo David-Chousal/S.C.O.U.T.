@@ -8,6 +8,10 @@
 /* Where the table fits, the wrapper does not scroll, so its header can stick under the top bar
    as the page scrolls (audit 2, P2-48). Narrower, it scrolls sideways and the header stays put. */
 @container page (min-width: 1024px) { .sc-table-wrap { overflow-x: visible; } .sc-table thead th { top: var(--topbar); } }
+/* A dashboard bay can be narrower than the page (half width, or beside the editor's library): its
+   table scrolls inside the bay instead of running into the next column. */
+.sc-layout .sc-table-wrap { overflow-x: auto; }
+.sc-layout .sc-table thead th { top: 0; }
 .sc-table { width: 100%; border-collapse: collapse; font: var(--type-small); font-variant-numeric: tabular-nums; }
 .sc-table thead th { position: sticky; top: 0; z-index: var(--z-sticky); padding: 0 var(--space-3) var(--space-2); border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left; white-space: nowrap; }
 .sc-table th[aria-sort] { color: var(--ink); }
