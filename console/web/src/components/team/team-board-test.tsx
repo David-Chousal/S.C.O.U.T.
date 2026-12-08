@@ -14,7 +14,7 @@ const member = (id: string, name: string, extra: Partial<Member> = {}): Member =
 const TEAM: Team = {
   members: [
     member("me", "Ada", { role: "admin" }),
-    member("john", "John"),
+    member("john", "John", { last_active_at: Date.now() - 3 * 3600_000 }),
     member("visitor", "Vic", { role: "guest", self_signup: 1 }),
   ],
   invites: [],
@@ -31,6 +31,15 @@ const rowOf = async (name: string) => (await screen.findAllByRole("row")).find((
 const itemsIn = () => screen.getAllByRole("menuitem").map((item) => item.textContent);
 
 afterEach(() => vi.restoreAllMocks());
+
+describe("TeamBoard last active (TM1)", () => {
+  test("each person shows when they were last active, or that they have not signed in", async () => {
+    renderBoard();
+    expect(await screen.findByRole("columnheader", { name: "Last active" })).toBeDefined();
+    expect(within(await rowOf("John")).getByText("3 h ago")).toBeDefined();
+    expect(within(await rowOf("Vic")).getByText("Not yet")).toBeDefined();
+  });
+});
 
 describe("TeamBoard actions menu", () => {
   test("each row has one ⋯ menu instead of buttons: Reset link and Remove", async () => {

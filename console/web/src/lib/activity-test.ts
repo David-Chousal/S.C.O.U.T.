@@ -12,6 +12,10 @@ describe("sentence", () => {
     expect(sentence(entry({ action: "report.create", target: "x" }))).toBe("David made a CSV report");
   });
 
+  test("names the person by their current name when the row has one, not the label it kept (DV2)", () => {
+    expect(sentence(entry({ actor_label: "d•••@scout.test", actor_name: "David Chousal" }))).toBe("David Chousal renamed Buoy 1");
+  });
+
   test("never shows a raw action key, even for one nobody mapped", () => {
     expect(sentence(entry({ action: "report_image.upload", target: "a" }))).toBe("David uploaded a report image");
     expect(sentence(entry({ action: "widget.frob", target: "a" }))).toBe("David changed widget a");

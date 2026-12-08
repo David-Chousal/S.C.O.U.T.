@@ -133,6 +133,8 @@ export interface Member {
   has_github: number;
   has_google: number;
   self_signup: number;
+  /** Their newest sign-in or audited change; null if neither (TM1). */
+  last_active_at?: number | null;
 }
 
 export interface Invite {
@@ -188,6 +190,8 @@ export interface AuditEntry {
   id: number;
   at: number;
   actor_label: string;
+  /** The person's current name, when they have one; Activity prefers it to the kept label (DV2). */
+  actor_name?: string | null;
   action: string;
   target: string;
   before_json: string | null;

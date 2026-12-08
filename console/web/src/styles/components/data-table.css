@@ -80,6 +80,7 @@
 /* Team tables: fixed columns so members and invites line up. */
 .sc-team-table { table-layout: fixed; }
 .sc-team-table__role { width: 160px; }
+.sc-team-table__active { width: 128px; }
 /* One ⋯ menu per row. */
 .sc-team-table__actions { width: 64px; }
 .sc-team-table__select { height: var(--control-sm); width: 128px; }
@@ -91,11 +92,12 @@
   .sc-team-table, .sc-team-table tbody { display: block; }
   .sc-team-table colgroup, .sc-team-table thead { display: none; }
   /* Phones: the person and the ⋯ menu on one line, the role under the person. */
-  .sc-team-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who act" "role role"; column-gap: var(--space-3); align-items: center; row-gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .sc-team-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who act" "role last"; column-gap: var(--space-3); align-items: center; row-gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
   .sc-team-table td { border: 0; padding: 0; }
   .sc-team-table td:nth-child(1) { grid-area: who; }
-  .sc-team-table td:nth-child(2) { grid-area: role; padding-left: calc(calc(var(--space-6) + var(--space-1)) + var(--space-3)); }
-  .sc-team-table td:nth-child(3) { grid-area: act; }
+  .sc-team-table td:nth-child(2) { grid-area: last; justify-self: end; color: var(--ink-muted); font: var(--type-small); }
+  .sc-team-table td:nth-child(3) { grid-area: role; padding-left: calc(calc(var(--space-6) + var(--space-1)) + var(--space-3)); }
+  .sc-team-table td:nth-child(4) { grid-area: act; }
 }
 /* Audit log: the time never wraps; on phones each change stacks as when · who, then what. */
 .sc-audit-table__when { font: var(--type-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }

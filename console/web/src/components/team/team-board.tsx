@@ -18,6 +18,7 @@ import { useWhen } from "@/lib/preferences-context";
 import { useApi } from "@/lib/use-api";
 import { DeliveryNote } from "./delivery-note";
 import { InviteDialog } from "./invite-dialog";
+import { Ago } from "@/components/ui/ago";
 
 const ROLE_OPTIONS: SelectOption<Role>[] = [
   { value: "guest", label: "Guest" }, { value: "member", label: "Member" }, { value: "admin", label: "Admin" },
@@ -92,8 +93,8 @@ export function TeamBoard() {
         </div>
         <div className="sc-table-wrap">
           <table className="sc-table sc-team-table">
-            <colgroup><col /><col className="sc-team-table__role" /><col className="sc-team-table__actions" /></colgroup>
-            <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
+            <colgroup><col /><col className="sc-team-table__active" /><col className="sc-team-table__role" /><col className="sc-team-table__actions" /></colgroup>
+            <thead><tr><th scope="col">Person</th><th scope="col">Last active</th><th scope="col">Role</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
             <tbody>
               {data.members.map((member) => {
                 const you = member.id === user.id;
@@ -108,6 +109,7 @@ export function TeamBoard() {
                         </span>
                       </span>
                     </td>
+                    <td>{member.last_active_at ? <Ago ms={member.last_active_at} /> : <span className="sc-help">Not yet</span>}</td>
                     <td>
                       {!canManage ? <span>{ROLE_LABEL[member.role]}</span> : <Select className="sc-team-table__select" aria-label={`Role for ${member.email}`} value={member.role} options={ROLE_OPTIONS}
                         disabled={Boolean(member.self_signup)}

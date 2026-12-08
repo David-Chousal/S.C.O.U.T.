@@ -66,11 +66,14 @@ export function kindOf(action: string): ActivityKind {
   return KINDS.find(([pattern]) => pattern.test(action))?.[1] ?? "other";
 }
 
+/** Who did it: the person's current name, else the label the row kept (an email or a device). */
+export const who = (entry: AuditEntry): string => entry.actor_name || entry.actor_label;
+
 /** "David renamed Buoy 1": never a raw action key, even for an action nobody mapped. */
 export function sentence(entry: AuditEntry): string {
   const target = targetLabel(entry);
   const verb = VERBS[entry.action] ?? `changed ${entry.action.split(".")[0].replace(/_/g, " ")} {target}`;
-  return `${entry.actor_label} ${verb.replace("{target}", target)}`.trim();
+  return `${who(entry)} ${verb.replace("{target}", target)}`.trim();
 }
 
 const DAY = 24 * 3600 * 1000;
