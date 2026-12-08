@@ -9,6 +9,7 @@ import type { ReportAction } from "@/lib/report/reducer";
 export function FieldChips({ onPick }: { onPick: (field: string) => void }) {
   return (
     <div className="sc-rb-chips" role="group" aria-label="Insert a field">
+      <span className="sc-help">Insert a field:</span>
       {MERGE_FIELDS.map((field) => (
         <button key={field} type="button" className="sc-rb-chip" title={FIELD_HELP[field]} onClick={() => onPick(`{${field}}`)}>{`{${field}}`}</button>
       ))}

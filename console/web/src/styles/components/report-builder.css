@@ -86,7 +86,8 @@
 .sc-inspector__var-head .sc-link { font: var(--type-small-medium); }
 .sc-inspector__inherited { margin: 0; color: var(--ink-muted); font: var(--type-small); }
 .sc-inspector__field { display: grid; gap: var(--space-1); }
-.sc-inspector__field .sc-input { height: var(--control); max-width: 120px; }
+.sc-inspector__field .sc-input { width: 100%; height: var(--control); }
+.sc-inspector__field .sc-input[inputmode="numeric"], .sc-inspector__field .sc-input[type="number"] { max-width: 120px; }
 .sc-inspector .sc-seg { flex-wrap: wrap; height: auto; min-height: 28px; }
 .sc-rb-tools { position: absolute; top: -40px; right: -6px; z-index: 2; display: flex; gap: var(--space-0-5); padding: var(--space-0-5); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); }
 .sc-rb-tags { position: absolute; top: -18px; left: 0; display: flex; gap: var(--space-1); }
@@ -128,8 +129,8 @@
 .sc-rb-inline__h1, .sc-rb-inline__sub { width: 100%; box-sizing: border-box; padding: 0 var(--space-1); border: 1px dashed var(--accent); border-radius: var(--radius-sm); background: var(--paper-bg); color: var(--ink); }
 .sc-rb-inline__h1 { font: var(--type-print-24-700); }
 .sc-rb-inline__sub { font: var(--type-print-14); }
-.sc-rb-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.sc-rb-chip { padding: var(--stroke-1) var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: var(--surface-sunken); color: var(--ink); font: var(--type-label); cursor: pointer; }
+.sc-rb-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.sc-rb-chip { padding: 0 var(--space-1); border: 0; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink); font: var(--type-small); cursor: pointer; }
 .sc-rb-chip:hover { background: var(--accent-soft); }
 .sc-rb-lib-item { width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0; color: var(--ink); cursor: pointer; }
 .sc-rb-lib-item:hover:not(:disabled) { background: var(--surface-sunken); }
@@ -171,7 +172,8 @@
 
 /* Template cards: the first page drawn small above the name, two to a row (audit 1, RP5). */
 .sc-rb-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-4); }
-.sc-rb-tcard { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.sc-rb-tcard { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.sc-rb-tcard__keys { margin-top: auto; padding-top: var(--space-2); }
 .sc-rb-tcard.is-active { border-color: var(--accent); background: var(--accent-soft); }
 .sc-rb-tcard__name { font: var(--type-small-medium); }
 .sc-thumb { width: 100%; height: auto; }
@@ -184,3 +186,19 @@
 .sc-rb-templates { display: grid; gap: var(--space-3); }
 .sc-rb-confirm { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--caution-soft); }
 .sc-rb-confirm .sc-help { margin: 0; }
+
+/* A template previewed: the page larger beside its name and the blocks it holds. */
+.sc-rb-tpreview { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.sc-rb-tpreview__about { display: grid; gap: var(--space-2); }
+.sc-rb-tpreview__name { margin: 0; font: var(--type-title); }
+.sc-rb-tpreview__about .sc-help { margin: 0; }
+.sc-rb-tpreview__blocks { margin: 0 0 var(--space-2); padding-left: var(--space-5); font: var(--type-small); }
+/* The block library reads as a dense list, like the console's tables (pic 4). */
+.sc-rb-lib-item.sc-lib__item--pick { padding-block: var(--space-1); align-items: center; }
+
+/* Inspector: a quiet header, groups titled in plain words, the print switch last. */
+.sc-inspector__head { display: grid; gap: var(--space-0-5); }
+.sc-inspector__head .sc-help { margin: 0; }
+.sc-inspector__title { margin: 0; font: var(--type-title); }
+.sc-inspector__group-title { margin: 0; color: var(--ink); font: var(--type-small-medium); }
+.sc-inspector__print { padding-top: var(--space-3); border-top: 1px solid var(--line); }

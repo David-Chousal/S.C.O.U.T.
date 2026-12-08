@@ -36,6 +36,16 @@ describe("Templates", () => {
     for (const name of ["Weekly field summary", "Reef heat stress brief", "Data appendix", "One-page status", "Blank", "Field days"]) expect(screen.getByText(name)).toBeDefined();
   });
 
+  test("Preview shows a template larger with the blocks it holds, then Use applies it", async () => {
+    renderBuilder();
+    await tab();
+    await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Preview" }));
+    const preview = screen.getByRole("region", { name: "Preview of One-page status" });
+    expect(within(preview).getAllByRole("listitem").map((i) => i.textContent)).toEqual(["Title", "Key figures", "Buoy health"]);
+    await userEvent.click(within(preview).getByRole("button", { name: "Use this template" }));
+    expect(pageOrder()).toEqual(["Title block", "Key figures block", "Buoy health block"]);
+  });
+
   test("using a template on an untouched report replaces it without asking", async () => {
     renderBuilder();
     await tab();

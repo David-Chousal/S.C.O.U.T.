@@ -104,9 +104,10 @@ export function ReportToolbar({ title, buoys, variables, onVariables, page, onPa
       <div className="sc-report-bar__title">{title}</div>
       {/* One compact group that opens below the bar, so the bar stays on one row (audit 1, RP1). */}
       <details className="sc-report-settings">
-        <summary className="sc-input sc-input--select sc-input--filter" aria-label={`Report settings: ${settingsSummary(buoys, variables, pageValue)}`}>
+        {/* A fixed label, so the key never changes width as settings change; the summary is its tooltip (pic 6). */}
+        <summary className="sc-input sc-input--select sc-input--filter" title={settingsSummary(buoys, variables, pageValue)}>
           <Icon name="settings" />
-          <span className="sc-input--select__value">{settingsSummary(buoys, variables, pageValue)}</span>
+          <span className="sc-input--select__value">Report settings</span>
           <Icon name="chevron-down" />
         </summary>
         <div className="sc-report-settings__panel">
