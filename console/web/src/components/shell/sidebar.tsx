@@ -49,7 +49,7 @@ export function Sidebar({ shortcuts = false, collapsed = false, width = SIDE.max
         <div className="sc-nav">
           {NAV_GROUPS.map((group) => (
             <div key={group.id} className="sc-nav__group" role="group" aria-label={group.label}>
-              <span className={collapsed ? "sc-visually-hidden" : "sc-nav__heading"} aria-hidden="true">{group.label}</span>
+              <span className="sc-nav__heading" aria-hidden="true">{group.label}</span>
               {NAV_ITEMS.filter((item) => item.group === group.id).map((item) => (
                 <Link key={item.href} href={item.href} aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
                   title={collapsed ? item.label : undefined}>
@@ -58,19 +58,12 @@ export function Sidebar({ shortcuts = false, collapsed = false, width = SIDE.max
                   {keycap(item.key)}
                 </Link>
               ))}
-              {group.id === "produce" && onToggleFred && (
-                <button type="button" className="sc-nav__fred" aria-pressed={fredOpen} aria-controls="sc-fred-dock"
-                  title={collapsed ? "Fred, the console's assistant" : undefined} onClick={onToggleFred}>
-                  <Icon name="chat" size={20} />
-                  {label("Fred")}
-                </button>
-              )}
             </div>
           ))}
           {/* Help is its own section under Manage, so the rail's foot holds only the collapse key
               and the two icons never crowd each other. */}
           <div className="sc-nav__group" role="group" aria-label="Support">
-            <span className={collapsed ? "sc-visually-hidden" : "sc-nav__heading"} aria-hidden="true">Support</span>
+            <span className="sc-nav__heading" aria-hidden="true">Support</span>
             <Link href={HELP_ITEM.href} aria-current={isCurrent(pathname, HELP_ITEM.href) ? "page" : undefined}
               title={collapsed ? HELP_ITEM.label : undefined}>
               <Icon name={HELP_ITEM.icon} size={20} />

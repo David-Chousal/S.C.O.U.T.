@@ -22,7 +22,7 @@
    wide to centre it. (Centring the icons in the rail made them jump right while the column was
    still animating from its full width.) */
 .sc-nav__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:is(.sc-nav a, .sc-nav__fred) > .sc-ico { flex: none; }
+.sc-nav a > .sc-ico { flex: none; }
 /* Collapse or expand the menu: an icon in line with the menu's own icons. */
 .sc-side__toggle { display: grid; place-items: center; flex: none; width: var(--control); height: var(--control); margin-top: auto; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
 .sc-side__toggle:hover { background: var(--surface-sunken); color: var(--ink); }
@@ -40,14 +40,13 @@
 .sc-nav { display: grid; gap: var(--space-4); }
 /* Monitor, Produce, Manage: each a labelled group (audit 1, N1). */
 .sc-nav__group { display: grid; gap: var(--space-0-5); }
-.sc-nav__heading { padding: var(--space-1) var(--space-2); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; white-space: nowrap; }
+.sc-nav__heading { padding: var(--space-1) var(--space-2); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; white-space: nowrap; overflow: hidden; transition: opacity var(--dur-2) var(--ease-out); }
+/* Folding the menu fades the headings but keeps their space, so the icons below stay where they are. */
+.sc-side--rail .sc-nav__heading { opacity: 0; }
 .sc-nav__foot { display: flex; align-items: center; gap: var(--space-1); margin-top: auto; }
 .sc-nav__foot .sc-side__toggle { margin-top: 0; }
-.sc-nav__fred { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
-.sc-nav__fred[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
-.sc-nav__fred[aria-pressed="true"] .sc-ico { color: var(--accent); }
-.sc-nav a, .sc-nav__fred { display: flex; align-items: center; gap: var(--space-3); height: var(--control); padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-body-medium); text-decoration: none; }
-.sc-nav a:hover, .sc-nav__fred:hover { background: var(--surface-sunken); color: var(--ink); }
+.sc-nav a { display: flex; align-items: center; gap: var(--space-3); height: var(--control); padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-body-medium); text-decoration: none; }
+.sc-nav a:hover { background: var(--surface-sunken); color: var(--ink); }
 .sc-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); }
 .sc-nav a[aria-current="page"] .sc-ico { color: var(--accent); }
 .sc-nav kbd { margin-left: auto; color: var(--ink-muted); font: var(--type-label); }
@@ -138,3 +137,9 @@
 /* The guest's one view-only cue (audit 1, exec #7): quiet, beside the account. */
 .sc-pill { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-full); color: var(--ink-muted); font: var(--type-small-medium); white-space: nowrap; }
 .sc-pill .sc-ico { color: var(--ink-muted); }
+
+/* Ask Fred, top right: a quiet key; folded menu, an icon the size of the account's avatar key. */
+.sc-top__fred { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-small-medium); cursor: pointer; }
+.sc-top__fred:hover { background: var(--surface-sunken); }
+.sc-top__fred[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.sc-top__fred--icon { justify-content: center; width: calc(28px + 2 * var(--space-1)); height: calc(28px + 2 * var(--space-1)); padding: 0; }

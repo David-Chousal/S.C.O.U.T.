@@ -65,7 +65,7 @@ export function AppShell({ title, actions, children }: AppShellProps) {
   }, []);
   const closeFred = useCallback(() => {
     setFredOpen(false);
-    document.querySelector<HTMLButtonElement>(".sc-nav__fred")?.focus();
+    document.querySelector<HTMLButtonElement>(".sc-top__fred")?.focus();
   }, []);
 
   const update = useCallback((change: Partial<Preferences>) => {

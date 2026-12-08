@@ -58,6 +58,15 @@ export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false 
             <span id="sc-guest-note" className="sc-visually-hidden">{GUEST_LOCK}</span>
           </span>
         )}
+        {/* Fred is back at the top right (2026-12-08); with the menu folded it is an icon the
+            same size as the account's, so the two read as a pair. */}
+        {user && onToggleFred && (
+          <button type="button" className={`sc-top__fred${railMenu ? " sc-top__fred--icon" : ""}`} aria-pressed={fredOpen}
+            aria-controls="sc-fred-dock" aria-label={railMenu ? "Ask Fred" : undefined} title="Fred, the console's assistant" onClick={onToggleFred}>
+            <Icon name="chat" size={railMenu ? 20 : 16} />
+            {!railMenu && "Ask Fred"}
+          </button>
+        )}
         {user && railMenu && <AccountMenu user={user} />}
       </div>
     </header>

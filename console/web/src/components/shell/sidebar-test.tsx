@@ -17,7 +17,7 @@ describe("Sidebar", () => {
     }));
     expect(groups).toEqual([
       { heading: "Monitor", items: ["Dashboard", "Fleet", "Stations", "Readings", "Activity"] },
-      { heading: "Produce", items: ["Reports", "Fred"] },
+      { heading: "Produce", items: ["Reports"] },
       { heading: "Manage", items: ["Team", "Settings", "Developer"] },
       { heading: "Support", items: ["Help"] },
     ]);
@@ -31,13 +31,9 @@ describe("Sidebar", () => {
     expect(current?.textContent).toContain("Team");
   });
 
-  test("Fred is a toggle that shows when it is open", () => {
-    const toggle = vi.fn();
-    render(<Sidebar onToggleFred={toggle} fredOpen />);
-    const fred = within(screen.getByRole("navigation", { name: "Main" })).getByRole("button", { name: /Fred/ });
-    expect(fred.getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(fred);
-    expect(toggle).toHaveBeenCalledOnce();
+  test("Fred is not in the menu: it lives at the top right (2026-12-08)", () => {
+    render(<Sidebar onToggleFred={vi.fn()} fredOpen />);
+    expect(within(screen.getByRole("navigation", { name: "Main" })).queryByRole("button", { name: /Fred/ })).toBeNull();
   });
 });
 
