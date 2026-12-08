@@ -1,5 +1,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; }
+/* The page never scrolls sideways; a wide table scrolls inside its own wrapper (2026-12-08). clip,
+   not hidden, so sticky headers and bars still stick. */
+html, body { overflow-x: clip; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: var(--type-body); -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: var(--stroke-2) solid var(--focus); outline-offset: var(--stroke-2); }
