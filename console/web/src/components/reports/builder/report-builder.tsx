@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Banner } from "@/components/feedback/banner";
+import { Dialog } from "@/components/overlays/dialog";
 import { Key } from "@/components/ui/key";
 import { plainStart, type SavedLayout, type Start } from "@/lib/report/saved";
 import { Inspector } from "./inspector";
@@ -57,8 +58,11 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
   const pickOnPage = (id: string | null) => { setSelectedId(id); setLibraryOpen(id === null); };
   const selected = doc.blocks.find((b) => b.id === selectedId) ?? null;
   const { area: dropArea, pointer: drag } = useBlockDrag(dispatch, setSelectedId);
+  // Templates and saved reports open in their own dialog, so the left panel is only Blocks and Outline (RP5).
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const actions = (
     <>
+      <Key size="sm" icon="document" onClick={() => setTemplatesOpen(true)}>Templates</Key>
       {canEdit && <SaveControls saved={saving.saved} dirty={saving.dirty} saving={saving.saving} title={doc.title} onSave={saving.save} onSaveAs={saving.saveAs} />}
       <Key size="sm" iconOnly icon="undo" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={undo} />
       <Key size="sm" iconOnly icon="redo" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={redo} />
@@ -76,8 +80,6 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
         page={doc.page} onPage={(page) => dispatch({ type: "setPage", page })} actions={actions} />
       <aside className="sc-report-side sc-report-side--left" aria-label="Report library">
         <LibraryPanel footer={recent} collapsed={canEdit && Boolean(selected) && !libraryOpen} onExpand={() => setLibraryOpen(true)} tabs={[
-          { id: "templates", label: "Templates", icon: "document", content: <TemplatesTab layouts={layouts} variables={doc.variables} canEdit={canEdit} isAdmin={isAdmin}
-            dirty={saving.dirty} onOpen={(next, id) => { saving.open(next, id); setSelectedId(null); }} onLayoutsChanged={onLayoutsChanged} /> },
           { id: "blocks", label: "Blocks", icon: "layout", content: <BlocksTab canEdit={canEdit} drag={drag} onAdd={(block) => {
             dispatch({ type: "add", block, after: selected?.id ?? null });
             setSelectedId(block.id);
@@ -92,6 +94,10 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
         <ReportPreview content={content} pages={editPages} selectedId={selected?.id ?? null} onSelect={pickOnPage} canEdit={canEdit} dispatch={dispatch} drag={drag} dropArea={dropArea} />
         <MeasureColumn content={content} columnRef={column} />
       </div>
+      <Dialog open={templatesOpen} title="Templates" wide onClose={() => setTemplatesOpen(false)}>
+        <TemplatesTab layouts={layouts} variables={doc.variables} canEdit={canEdit} isAdmin={isAdmin} dirty={saving.dirty}
+          onOpen={(next, id) => { saving.open(next, id); setSelectedId(null); setTemplatesOpen(false); }} onLayoutsChanged={onLayoutsChanged} />
+      </Dialog>
       <aside className="sc-report-side sc-report-side--right" aria-label="Block options">
         {!canEdit ? <p className="sc-help">View only: change the buoys, dates and page above to preview, print and download. Editing blocks needs the member role.</p>
           : selected ? <Inspector block={selected} report={doc.variables} buoys={buoys} columns={columns} dispatch={dispatch} />

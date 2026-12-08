@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Dialog } from "@/components/overlays/dialog";
 import { useToast } from "@/components/feedback/toaster";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
@@ -69,6 +68,19 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
 
   return (
     <div className="sc-rb-templates">
+      {/* Asked here, in place, rather than in a second dialog over the Templates one. */}
+      {pending && (
+        <section className="sc-rb-confirm" role="group" aria-label="Replace this report?">
+          <strong>Replace this report?</strong>
+          <p className="sc-help">The report on the page has changes that are not saved. {pending.reportId
+            ? `Opening “${pending.label}” replaces it, and the changes are lost.`
+            : `Starting from “${pending.label}” replaces its layout; undo brings it back.`}</p>
+          <span className="sc-row">
+            <Key size="sm" onClick={() => setPending(null)}>Keep editing</Key>
+            <Key size="sm" variant="primary" onClick={() => { open(pending); setPending(null); }}>Replace</Key>
+          </span>
+        </section>
+      )}
       <h3 className="sc-label">Saved reports</h3>
       {reports.length === 0 && <p className="sc-help">None yet. Save this one from the toolbar.</p>}
       {reports.map((l) => (
@@ -95,13 +107,6 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
         </Card>
       ))}
       </div>
-      <Dialog open={pending !== null} title="Replace this report?" onClose={() => setPending(null)}
-        footer={<><Key onClick={() => setPending(null)}>Keep editing</Key>
-          <Key variant="primary" onClick={() => { if (pending) open(pending); setPending(null); }}>Replace</Key></>}>
-        <p>The report on the page has changes that are not saved. {pending?.reportId
-          ? `Opening “${pending.label}” replaces it, and the changes are lost.`
-          : `Starting from “${pending?.label}” replaces its layout; undo brings it back.`}</p>
-      </Dialog>
     </div>
   );
 }

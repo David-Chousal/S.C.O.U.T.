@@ -25,7 +25,8 @@ function renderBuilder({ canEdit = true, isAdmin = false, layouts = [TEAM, REPOR
   return changed;
 }
 const pageOrder = () => within(screen.getByLabelText("Report preview")).queryAllByRole("group").map((g) => g.getAttribute("aria-label"));
-const tab = () => userEvent.click(screen.getByRole("tab", { name: "Templates" }));
+// Templates and saved reports open in a dialog from the toolbar (pic 13).
+const tab = () => userEvent.click(screen.getByRole("button", { name: "Templates" }));
 const row = (name: string) => screen.getByText(name).closest(".sc-lib__item, .sc-rb-tcard") as HTMLElement;
 
 describe("Templates", () => {
@@ -48,7 +49,7 @@ describe("Templates", () => {
     await userEvent.type(screen.getAllByLabelText("Report title")[0], " edited");
     await tab();
     await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Use" }));
-    expect(screen.getByRole("dialog", { name: "Replace this report?" })).toBeDefined();
+    expect(screen.getByRole("group", { name: "Replace this report?" })).toBeDefined();
     await userEvent.click(screen.getByRole("button", { name: "Replace" }));
     expect(pageOrder()).toEqual(["Title block", "Key figures block", "Buoy health block"]);
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -59,6 +60,7 @@ describe("Templates", () => {
     renderBuilder();
     await tab();
     await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Use" }));
+    await tab();
     await userEvent.click(within(row("Data appendix")).getByRole("button", { name: "Use" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(pageOrder()).toEqual(["Title block", "Summary table block", "Readings table block"]);
