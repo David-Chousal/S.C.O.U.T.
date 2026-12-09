@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { AuditEntry } from "./api/types";
-import { dayHeading, groupByDay, kindOf, sentence } from "./activity";
+import { dayHeading, groupByDay, kindOf, sentence, filterPeople } from "./activity";
 
 const NOW = Date.UTC(2026, 11, 4, 18);
 const entry = (over: Partial<AuditEntry>): AuditEntry => ({ id: 1, at: NOW, actor_label: "David", action: "buoy.rename", target: "1", before_json: null, after_json: null, ...over });
@@ -42,5 +42,18 @@ describe("days", () => {
   test("groups newest first, one group per UTC day", () => {
     const groups = groupByDay([entry({ id: 1, at: NOW }), entry({ id: 2, at: NOW - 3600000 }), entry({ id: 3, at: NOW - 86400000 })], NOW);
     expect(groups.map((g) => [g.heading, g.entries.length])).toEqual([["Today", 2], ["Yesterday", 1]]);
+  });
+});
+
+describe("filterPeople", () => {
+  const e = (over: Partial<AuditEntry>) => entry({ action: "buoy.rename", ...over });
+  test("leaves guests out, and lists only people whose entries are shown", () => {
+    const entries = [
+      e({ actor_name: "Ada", actor_role: "admin" }),
+      e({ actor_name: "Vic", actor_role: "guest" }),
+      e({ actor_name: "Sam", actor_role: "member", action: "user.link" }),
+    ];
+    expect(filterPeople(entries, false)).toEqual(["Ada"]);
+    expect(filterPeople(entries, true)).toEqual(["Ada", "Sam"]);
   });
 });

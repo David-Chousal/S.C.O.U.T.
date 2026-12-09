@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { DelayedSkeleton, Freshness, LoadFailure } from "@/components/feedback/load-state";
-import { groupByDay, KIND_LABEL, kindOf, sentence, type ActivityKind, who } from "@/lib/activity";
+import { groupByDay, KIND_LABEL, kindOf, sentence, type ActivityKind, who, filterPeople } from "@/lib/activity";
 import { api } from "@/lib/api/client";
 import type { AuditEntry } from "@/lib/api/types";
 import { changeLines } from "@/lib/audit-format";
@@ -44,7 +44,7 @@ export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } 
   const [now] = useState(() => Date.now());
 
   if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={8} label="Loading activity" />;
-  const people = [...new Set(data.entries.map(who))].sort();
+  const people = filterPeople(data.entries, signIns);
   const about = (e: AuditEntry) => !buoy || (e.action.startsWith("buoy.") && (e.target === String(buoy.id) || e.target === buoy.label));
   const shown = data.entries.filter((e) => about(e) && (signIns || kindOf(e.action) !== "signins")
     && (!kind || kindOf(e.action) === kind) && (!person || who(e) === person));
