@@ -28,3 +28,11 @@ test("activity carries the person's name beside the label it keeps, so a guest s
   assert.equal(entry.actor_name, "Ada Boss");
   assert.match(entry.actor_label, /•••@/);
 });
+
+test("activity carries each person's role, so lists can leave guests out", async () => {
+  const env = makeEnv();
+  const { client } = await signedIn(env, "admin", "boss@scout.test");
+  await client.post("/api/devices", { name: "Kaneohe shore" });
+  const [entry] = (await client.get("/api/audit")).body.entries;
+  assert.equal(entry.actor_role, "admin");
+});
