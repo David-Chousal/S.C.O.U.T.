@@ -23,7 +23,7 @@
 .sc-fred__a code { padding: 0 var(--space-1); border-radius: var(--radius-sm); background: var(--surface-sunken); font: var(--type-label); }
 .sc-fred__a a { color: var(--accent); }
 .sc-fred__table { overflow-x: auto; margin-bottom: var(--space-2); }
-.sc-fred__table table { border-collapse: collapse; font: var(--type-small); }
+.sc-fred__table table { border: 1px solid var(--line); border-collapse: collapse; font: var(--type-small); }
 .sc-fred__table th, .sc-fred__table td { padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .sc-fred__table th { color: var(--ink-muted); font-weight: 600; }
 .sc-fred__turn-foot { display: flex; justify-content: flex-end; gap: var(--space-2); }

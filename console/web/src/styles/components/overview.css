@@ -145,6 +145,7 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 /* Phones: each buoy is a card, not a row of a table wider than the screen (audit 1, R1). */
 @container sc-health (max-width: 639px) {
   .sc-health-table, .sc-health-table tbody, .sc-health-table tr, .sc-health-table th, .sc-health-table td { display: block; }
+  .sc-health-table { border: 0; }
   .sc-health-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sc-health-table tr { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
   .sc-health-table tbody th, .sc-health-table td { height: auto; padding: var(--space-0-5) 0; border: 0; white-space: normal; }
