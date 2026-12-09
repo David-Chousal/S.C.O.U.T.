@@ -12,6 +12,7 @@ import { can, useSession } from "@/lib/session";
 import type { BoardData } from "./bay-content";
 import { LayoutBoard } from "./layout-board";
 import { RangeSelect } from "@/components/ui/range-select";
+import { loadScale, saveScale, scaleFromSearch, type TimeScale } from "@/lib/dashboard/time-scale";
 
 const failureText = (failure: unknown, fallback: string) => (failure instanceof Error ? failure.message : fallback);
 
@@ -41,6 +42,7 @@ export function DashboardBoard() {
   const [views, setViews] = useState<SavedView[] | null>(null);
   // A range in the address wins ("Show all history" links to ?range=all), then the one saved here.
   const [range, setRange] = useState<RangeId>(() => (typeof window === "undefined" ? null : rangeFromSearch(window.location.search)) ?? loadRange());
+  const [scale, setScale] = useState<TimeScale>(() => (typeof window === "undefined" ? null : scaleFromSearch(window.location.search)) ?? loadScale());
   const [data, setData] = useState<BoardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [heat, setHeat] = useState<HeatStressView | null | undefined>(undefined);
@@ -87,6 +89,14 @@ export function DashboardBoard() {
     setRange(next);
   }
 
+  function chooseScale(next: TimeScale) {
+    saveScale(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("scale", next);
+    window.history.replaceState(null, "", url);
+    setScale(next);
+  }
+
   const readingsBanner = readingsError && (
     <Banner tone="failed" action={<Key size="sm" onClick={retry} disabled={loading}>Try again</Key>}>{readingsError}</Banner>
   );
@@ -100,8 +110,8 @@ export function DashboardBoard() {
       {/* Only what needs saying: loading for screen readers, and a cut-short history when it is. */}
       <span className="sc-visually-hidden" role="status" aria-live="polite">{loading ? "Loading readings…" : ""}</span>
       {data.truncated && <p className="sc-help">The history is longer than one load allows, so the oldest readings are left out.</p>}
-      <LayoutBoard views={[overview, ...views]} data={{ ...data, heat, schedule }} canEdit={canEdit} onChanged={loadViews}
-        filters={<RangeSelect value={range} onChange={choose} />} />
+      <LayoutBoard views={[overview, ...views]} data={{ ...data, heat, schedule, scale }} canEdit={canEdit} onChanged={loadViews}
+        filters={<RangeSelect value={range} onChange={choose} scale={scale} onScale={chooseScale} />} />
     </>
   );
 }

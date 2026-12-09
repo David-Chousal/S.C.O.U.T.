@@ -13,6 +13,7 @@ import { HealthBay } from "./health-bay";
 import { HeatStressBay } from "./heat-stress-bay";
 import { MetricsBay } from "./metrics-bay";
 import { TraceBay } from "./trace-bay";
+import type { TimeScale } from "@/lib/dashboard/time-scale";
 
 const HOUR = 3600 * 1000;
 
@@ -27,6 +28,8 @@ export interface BoardData {
   phrase: string;
   /** The range is all history (each buoy then counts from its own first reading). */
   allHistory: boolean;
+  /** How finely charts draw the range; every reading when left out. */
+  scale?: TimeScale;
   /** True when all history was longer than one load and the oldest readings were left out. */
   truncated?: boolean;
   /** Heat stress per buoy (SCO-314): undefined while loading, null if it failed. */
@@ -105,7 +108,7 @@ export function BayContent({ bay, data }: { bay: BayConfig; data: BoardData }) {
       {bay.kind === "health" && <HealthBay buoys={data.buoys} readings={data.readings} heat={data.heat} schedule={data.schedule} window={data} />}
       {bay.kind === "metrics" && <MetricsBay buoys={data.buoys} readings={data.readings} window={data} />}
       {bay.kind === "readout" && <Readout bay={bay} data={data} />}
-      {bay.kind === "trace" && <TraceBay buoys={data.buoys} readings={data.readings} variable={bay.variable ?? "temp_c"} from={data.from} now={data.now} phrase={data.phrase} />}
+      {bay.kind === "trace" && <TraceBay buoys={data.buoys} readings={data.readings} variable={bay.variable ?? "temp_c"} from={data.from} now={data.now} phrase={data.phrase} scale={data.scale} />}
       {bay.kind === "fleet" && <Fleet data={data} />}
       {bay.kind === "latest" && <Latest bay={bay} data={data} />}
       {bay.kind === "heat" && <HeatStressBay view={data.heat} />}

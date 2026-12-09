@@ -32,25 +32,59 @@ describe("TopBar", () => {
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
   });
 
-  test("the account menu links to account and browser settings and signs out; theme and time live in This browser", async () => {
+  test("the account menu shows the email, links to account and browser settings, and signs out", async () => {
     vi.spyOn(api, "signOut").mockResolvedValue({ ok: true });
     renderBar();
     await userEvent.click(screen.getByRole("button", { name: "Account: David Chousal" }));
-    const panel = screen.getByRole("dialog", { name: "Account" });
-    expect(panel.textContent).toContain("Guest · view only");
-    expect(screen.queryByRole("radio", { name: "Dark" })).toBeNull();
-    expect(screen.getByRole("link", { name: /Theme and time zone/ }).getAttribute("href")).toMatch(/\?tab=browser$/);
-    expect(screen.getByRole("link", { name: /Account settings/ }).getAttribute("href")).toMatch(/\?tab=account$/);
-    await userEvent.click(screen.getByRole("button", { name: /Sign out/ }));
+    const menu = screen.getByRole("menu", { name: "Account" });
+    expect(menu.parentElement?.textContent).toContain("david@scout.test");
+    expect(menu.parentElement?.textContent).toContain("Guest · view only");
+    expect(screen.getByRole("menuitem", { name: /Account settings/ }).getAttribute("href")).toMatch(/\?tab=account$/);
+    expect(screen.getByRole("menuitem", { name: /Browser settings/ }).getAttribute("href")).toMatch(/\?tab=browser$/);
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: /Account settings/ }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /Sign out/ }));
     expect(api.signOut).toHaveBeenCalled();
     expect(replace).toHaveBeenCalledWith("/login/");
+  });
+
+  test("Theme opens a submenu with the current theme checked; picking one sets the preference", async () => {
+    const update = renderBar();
+    await userEvent.click(screen.getByRole("button", { name: "Account: David Chousal" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /Theme/ }));
+    const theme = screen.getByRole("menu", { name: "Theme" });
+    expect(screen.getByRole("menuitemradio", { name: "Light" }).getAttribute("aria-checked")).toBe("true");
+    expect(theme.textContent).toContain("System");
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "Dark" }));
+    expect(update).toHaveBeenCalledWith({ theme: "dark" });
+  });
+
+  test("→ opens Time zone on its checked choice; Escape closes the submenu first, then the menu", async () => {
+    const update = renderBar();
+    await userEvent.click(screen.getByRole("button", { name: "Account: David Chousal" }));
+    screen.getByRole("menuitem", { name: /Time zone/ }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "UTC" }));
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(update).toHaveBeenCalledWith({ time: "local" });
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("menu", { name: "Time zone" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: /Time zone/ }));
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("menu", { name: "Account" })).toBeNull();
+  });
+
+  test("arrow keys move through the menu and wrap", async () => {
+    renderBar();
+    await userEvent.click(screen.getByRole("button", { name: "Account: David Chousal" }));
+    await userEvent.keyboard("{ArrowUp}");
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: /Sign out/ }));
   });
 
   test("Escape closes the account menu", async () => {
     renderBar();
     await userEvent.click(screen.getByRole("button", { name: "Account: David Chousal" }));
     await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog", { name: "Account" })).toBeNull();
+    expect(screen.queryByRole("menu", { name: "Account" })).toBeNull();
   });
 });
 

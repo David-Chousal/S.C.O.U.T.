@@ -8,6 +8,7 @@ import "./components/segmented.css";
 import "./components/signal-meter.css";
 import "./components/readout.css";
 import "./components/fields.css";
+import "./components/range-picker.css";
 import "./components/choices.css";
 import "./components/switch.css";
 import "./components/lists.css";

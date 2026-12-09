@@ -1,0 +1,48 @@
+/* ───── Range picker (range-picker.tsx, month-calendar.tsx) ─────
+   Every time-range filter: presets on the left with a check by the current one, and where the
+   filter takes custom days a month calendar of rounded day tiles. On a phone it is a sheet from
+   the bottom, presets above the calendar, every target 44 px. */
+.sc-rangepick-key { max-width: 100%; }
+.sc-rangepick { box-sizing: border-box; display: grid; grid-template-columns: max-content auto; gap: var(--space-5); max-height: calc(100vh - 16px); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
+/* Placed by use-popover.ts, fixed from <body> like the console's other popovers, but tall enough for a month. */
+.sc-rangepick--pop { position: fixed; top: 0; left: 0; z-index: var(--z-menu); overflow-y: auto; }
+.sc-rangepick--presets { grid-template-columns: max-content; }
+.sc-rangepick__presets { display: grid; align-content: start; gap: var(--space-0-5); }
+.sc-rangepick__preset:focus { outline: none; background: var(--accent-soft); }
+.sc-rangepick__side { display: grid; align-content: start; gap: var(--space-4); }
+.sc-rangepick__preset { justify-content: flex-start; gap: var(--space-3); padding-right: var(--space-3); }
+.sc-rangepick__scale { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-2) 0; border-top: 1px solid var(--line); }
+.sc-rangepick__scale-label { color: var(--ink-muted); font: var(--type-label); }
+.sc-rangepick__scale-select { width: 100%; justify-content: space-between; }
+.sc-rangepick__custom { display: grid; gap: var(--space-3); }
+.sc-rangepick--presets .sc-rangepick__custom { display: none; }
+.sc-rangepick__reset { justify-content: center; width: 100%; }
+
+.sc-cal { display: grid; gap: var(--space-2); }
+.sc-cal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
+/* Month and year as the console's own dropdowns: the outline wraps the value and its chevron. */
+.sc-cal__select { flex: none; width: 88px; }
+/* A fixed width, so the picker keeps its size whichever month is shown. */
+.sc-cal__select--month { width: 128px; }
+.sc-cal__step { display: inline-grid; place-items: center; width: var(--control); height: var(--control); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); cursor: pointer; }
+.sc-cal__step:hover { background: var(--surface-sunken); }
+.sc-cal__grid { display: grid; grid-template-columns: repeat(7, 36px); gap: var(--space-1); }
+.sc-cal__weekday { display: grid; place-items: center; height: var(--control-sm); color: var(--ink-muted); font: var(--type-label); }
+.sc-cal__day { display: grid; place-items: center; height: 36px; padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: var(--ink); font: var(--type-small-medium); font-variant-numeric: tabular-nums; cursor: pointer; }
+.sc-cal__day:hover:not(:disabled) { background: var(--surface-sunken); }
+.sc-cal__day.is-outside { color: var(--ink-muted); }
+.sc-cal__day.is-today { text-decoration: underline; text-underline-offset: var(--space-1); }
+.sc-cal__day.is-in-range { background: var(--accent-soft); }
+.sc-cal__day.is-end, .sc-cal__day.is-end:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
+.sc-cal__day:disabled { color: var(--ink-muted); opacity: 0.45; cursor: default; }
+.sc-cal__hint { margin: 0; }
+
+.sc-rangepick-scrim { position: fixed; inset: 0; z-index: var(--z-menu); background: var(--scrim); }
+.sc-rangepick--sheet { position: fixed; right: 0; bottom: 0; left: 0; z-index: var(--z-menu); grid-template-columns: 1fr; max-height: 88vh; overflow-y: auto; padding: var(--space-4); border-width: 1px 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.sc-rangepick--sheet .sc-rangepick__preset { height: var(--control-touch); }
+.sc-rangepick--sheet .sc-rangepick__custom { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.sc-rangepick--sheet .sc-cal__grid { grid-template-columns: repeat(7, minmax(var(--control-touch), 1fr)); }
+.sc-rangepick--sheet .sc-cal__day { height: var(--control-touch); }
+.sc-rangepick--sheet .sc-cal__step, .sc-rangepick--sheet .sc-cal__select, .sc-rangepick--sheet .sc-rangepick__reset, .sc-rangepick--sheet .sc-rangepick__scale-select { height: var(--control-touch); }
+.sc-rangepick--sheet .sc-cal__step { width: var(--control-touch); }
+.sc-rangepick--sheet .sc-rangepick__presets { grid-template-columns: 1fr 1fr; }

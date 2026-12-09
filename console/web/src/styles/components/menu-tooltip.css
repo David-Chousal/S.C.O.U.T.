@@ -18,4 +18,7 @@
 /* The active option: accent tint and a 2 px accent bar, ≥ 3:1 in both themes (audit 2, P2-34). */
 .sc-select-list .sc-menu__item:focus { outline: none; background: var(--accent-soft); }
 .sc-select-list { min-width: 0; }
+/* Every dropdown list: text flush left, the check by the current choice at the right end. */
+.sc-select-list .sc-menu__item { justify-content: space-between; }
+.sc-select-list .sc-menu__item > .sc-ico { order: 1; }
 .sc-popover { position: fixed; top: 0; left: 0; z-index: var(--z-menu); max-height: min(320px, calc(100vh - 16px)); overflow-y: auto; }

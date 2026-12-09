@@ -15,6 +15,7 @@ import { lastGap } from "@/lib/chart/axes";
 import { padded, Plot, timeTicks, type Scale } from "./plot";
 import { seriesColor } from "./trace-bay";
 import { hoverTime } from "@/lib/format";
+import { gapFor } from "@/lib/dashboard/time-scale";
 
 const DAY_MS = 24 * 3600 * 1000;
 const HOUR_MS = 3600 * 1000;
@@ -53,7 +54,7 @@ function valueDomain(rows: BuoyAnalysis[], form: string): [number, number] {
 const nearest = (points: Point[], t: number) => points.reduce((best, p, i) => (Math.abs(p.t - t) < Math.abs(points[best].t - t) ? i : best), 0);
 const when = (t: number) => hoverTime(t);
 
-function Marks({ rows, scale, form, domain }: { rows: BuoyAnalysis[]; scale: Scale; form: string; domain: [number, number] }) {
+function Marks({ rows, scale, form, domain, gap }: { rows: BuoyAnalysis[]; scale: Scale; form: string; domain: [number, number]; gap: number }) {
   const { x, y } = scale;
   const clamp = (v: number) => Math.min(domain[1], Math.max(domain[0], v));
   return (
@@ -67,7 +68,7 @@ function Marks({ rows, scale, form, domain }: { rows: BuoyAnalysis[]; scale: Sca
             {form === "bars"
               ? analysis.points.map((p) => <line key={p.t} className="sc-detail__stem" x1={x(p.t) + offset} x2={x(p.t) + offset} y1={y(Math.max(0, domain[0]))} y2={y(clamp(p.v))} style={{ stroke: color }} />)
               : <path className="sc-trace__line" style={{ stroke: color }}
-                d={analysis.points.map((p, i) => `${i === 0 || p.t - analysis.points[i - 1].t > 26 * HOUR_MS ? "M" : "L"}${x(p.t).toFixed(1)},${y(clamp(p.v)).toFixed(1)}`).join("")} />}
+                d={analysis.points.map((p, i) => `${i === 0 || p.t - analysis.points[i - 1].t > gap ? "M" : "L"}${x(p.t).toFixed(1)},${y(clamp(p.v)).toFixed(1)}`).join("")} />}
             {sen && <line className="sc-detail__sen" x1={x(sen.from.t)} x2={x(sen.to.t)} y1={y(clamp(sen.from.v))} y2={y(clamp(sen.to.v))} style={{ stroke: color }} />}
             {analysis.points.map((p, i) => {
               const code = analysis.qc.flags[i].code;
@@ -101,7 +102,7 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
                 <text x={scale.x(t0) + 4} y={scale.y(r.value) - 4}>{r.label}</text>
               </g>
             ))}
-            <Marks rows={rows} scale={scale} form={profile.form} domain={domain} />
+            <Marks rows={rows} scale={scale} form={profile.form} domain={domain} gap={gapFor(window.scale ?? "raw")} />
             {hover !== null && <line className="sc-trace__cross" x1={scale.x(hover)} x2={scale.x(hover)} y1={scale.top} y2={scale.bottom} />}
           </>
         )}

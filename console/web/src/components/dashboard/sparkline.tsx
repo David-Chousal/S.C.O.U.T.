@@ -33,6 +33,8 @@ interface SparklineProps {
   phrase: string;
   /** False inside a metric tile: the tile is one tab stop and the analysis reads values (audit 1, A6). */
   focusable?: boolean;
+  /** Lift the pen across gaps longer than this (a coarser time scale draws farther-apart points). */
+  gap?: number;
 }
 
 const tipTime = (t: number) => hoverTime(t);
@@ -40,7 +42,7 @@ const tipTime = (t: number) => hoverTime(t);
 /** A sparkline for a stat tile over the chosen range: shared time axis, the tile's value scale, the IQR as a band,
  * suspect points ringed and failed points filled (QARTOD flags), counts as bars, and the
  * nearest reading on hover or from the arrow keys. */
-export function Sparkline({ points, from, to, color, unit, digits, label, domain, form, band, flags, references = [], phrase, focusable = true }: SparklineProps) {
+export function Sparkline({ points, from, to, color, unit, digits, label, domain, form, band, flags, references = [], phrase, focusable = true, gap = GAP_MS }: SparklineProps) {
   const [hover, setHover] = useState<number | null>(null);
   if (points.length === 0) return null;
   const [lo, hi] = form === "bars" ? [Math.min(0, domain[0]), domain[1]] : domain;
@@ -48,7 +50,7 @@ export function Sparkline({ points, from, to, color, unit, digits, label, domain
   const y = (v: number) => (hi === lo ? H / 2 : PAD + (1 - (v - lo) / (hi - lo)) * (H - 2 * PAD));
   const pct = (px: number, total: number) => `${(px / total) * 100}%`;
   const clamp = (v: number) => Math.min(hi, Math.max(lo, v));
-  const line = points.map((p, i) => `${i === 0 || p.t - points[i - 1].t > GAP_MS ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
+  const line = points.map((p, i) => `${i === 0 || p.t - points[i - 1].t > gap ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
   // A selection left over from a longer series (the range just changed) is dropped, never read past the end.
   const selected = hover !== null && hover < points.length ? hover : null;
   const marked = selected ?? points.length - 1;

@@ -16,6 +16,7 @@ import { VARIABLES, variableLabel } from "@/lib/variables";
 import { MetricDetail, type BuoyAnalysis } from "./metric-detail";
 import { HousingTile } from "./housing-tile";
 import { Sparkline } from "./sparkline";
+import { gapFor, scaleAnalysis } from "@/lib/dashboard/time-scale";
 import { MetricGroup, type GroupTile } from "./metric-group";
 import { useTileColumns } from "./tile-frame";
 import { seriesColor } from "./trace-bay";
@@ -36,7 +37,7 @@ interface MetricsBayProps {
 function analyses(props: MetricsBayProps, column: string): BuoyAnalysis[] {
   return props.buoys.flatMap((buoy, index) => {
     const analysis = analyse(props.readings[buoy.buoy_id] ?? [], column);
-    return analysis ? [{ buoy, index, analysis }] : [];
+    return analysis ? [{ buoy, index, analysis: scaleAnalysis(analysis, props.window.scale ?? "raw") }] : [];
   });
 }
 
@@ -90,7 +91,7 @@ function Tile({ column, rows, multi, window, onOpen }: { column: string; rows: B
             </span>
           </span>
           <Sparkline points={a.points} from={window.from} to={window.now} color={seriesColor(index)} unit={unit} digits={a.digits}
-            domain={domain} form={a.profile.form} band={a.spread ? [a.spread.q1, a.spread.q3] : undefined} flags={a.qc.flags} references={a.profile.references}
+            gap={gapFor(window.scale ?? "raw")} domain={domain} form={a.profile.form} band={a.spread ? [a.spread.q1, a.spread.q3] : undefined} flags={a.qc.flags} references={a.profile.references}
             label={`${variableLabel(column)}${multi ? ` · ${buoy.label}` : ""}`} phrase={window.phrase} focusable={false} />
           <span className="sc-metric__range">
             {a.spread ? `median ${a.spread.median.toFixed(a.digits)} · IQR ${a.spread.q1.toFixed(a.digits)} to ${a.spread.q3.toFixed(a.digits)}` : "no usable readings"} · <Ago ms={a.stats.latest.t} />

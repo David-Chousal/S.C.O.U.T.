@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
+import { RangePicker } from "@/components/ui/range-picker";
 import { Segmented } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import type { Buoy } from "@/lib/api/types";
+import { dayMonth } from "@/lib/format";
 import type { PageSetup } from "@/lib/report/page";
-import { isValidCustom, RANGE_OPTIONS, type ReportRange, type ReportVariables } from "@/lib/report/variables";
+import { RANGE_OPTIONS, type RangePreset, type ReportRange, type ReportVariables } from "@/lib/report/variables";
 
 const RANGE_WORDS: Record<string, string> = {
   "24h": "Last 24 hours", "7d": "Last 7 days", "30d": "Last 30 days", "90d": "Last 90 days", "1y": "Last year", all: "All history", custom: "Custom dates",
@@ -18,8 +20,9 @@ const PAGES = [
 ] as const;
 type PageValue = (typeof PAGES)[number]["value"];
 
-/** The presets in words ("Last 7 days"), the same as the Dashboard's filter. */
-const RANGE_LABELS = RANGE_OPTIONS.map((o) => ({ value: o.value, label: RANGE_WORDS[o.value] ?? o.label }));
+/** The presets in words ("Last 7 days"), the same as the Dashboard's filter; custom days come from
+ * the picker's calendar, not a preset. */
+const RANGE_PRESETS = RANGE_OPTIONS.filter((o) => o.value !== "custom").map((o) => ({ value: o.value, label: RANGE_WORDS[o.value] ?? o.label }));
 
 const toggled = <T,>(list: readonly T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
 
@@ -46,32 +49,14 @@ export function BuoyPick({ buoys, picked, onChange, label = "Buoys" }: BuoyPickP
 
 interface RangePickProps { range: ReportRange; onChange: (range: ReportRange) => void; label?: string }
 
-/** 24 h, 7 d, 30 d or a custom span of whole days. */
+/** 24 h, 7 d, 30 d... or a custom span of whole days picked on the calendar. */
 export function RangePick({ range, onChange, label = "Date range" }: RangePickProps) {
-  const [problem, setProblem] = useState("");
-  // A cleared or half-typed date input reports "", and a day past the other end would reverse
-  // the range: keep the last good range, and say why the edit did not take.
-  const setDay = (key: "from" | "to", value: string) => {
-    const next = { ...range, [key]: value };
-    if (value && isValidCustom(next)) {
-      setProblem("");
-      onChange(next);
-    } else {
-      setProblem(value ? "The first day must not be after the last; the range is unchanged." : "Pick a whole day; the range is unchanged.");
-    }
-  };
+  const custom = range.preset === "custom" ? { from: range.from, to: range.to } : null;
   return (
-    <div className="sc-report-range">
-      <Select aria-label={label} value={range.preset} options={RANGE_LABELS} onChange={(preset) => onChange({ ...range, preset })} />
-      {range.preset === "custom" && (
-        <span className="sc-report-range__days">
-          <input className="sc-input" type="date" aria-label="From" value={range.from} max={range.to} onChange={(e) => setDay("from", e.target.value)} />
-          <span aria-hidden="true">–</span>
-          <input className="sc-input" type="date" aria-label="To" value={range.to} min={range.from} onChange={(e) => setDay("to", e.target.value)} />
-        </span>
-      )}
-      {range.preset === "custom" && problem && <span className="sc-help sc-report-range__problem" role="alert">{problem}</span>}
-    </div>
+    <RangePicker label={label} presets={RANGE_PRESETS} preset={custom ? null : range.preset} custom={custom}
+      customLabel={custom ? `${dayMonth(Date.parse(`${range.from}T00:00:00Z`))} to ${dayMonth(Date.parse(`${range.to}T00:00:00Z`))}` : undefined} resetTo="7d"
+      onPreset={(preset) => onChange({ ...range, preset: preset as RangePreset })}
+      onCustom={(from, to) => onChange({ preset: "custom", from, to })} />
   );
 }
 
@@ -118,7 +103,7 @@ export function ReportToolbar({ title, buoys, variables, onVariables, page, onPa
           <span className="sc-report-settings__label">Time zone</span>
           <Segmented size="sm" label="Time zone" options={ZONES} value={variables.zone} onChange={(zone) => onVariables({ ...variables, zone })} />
           <span className="sc-report-settings__label">Paper</span>
-          <Select aria-label="Page size" value={pageValue} options={PAGES}
+          <Select aria-label="Page size" variant="filter" value={pageValue} options={PAGES}
             onChange={(value) => { const [size, orientation] = value.split("-") as [PageSetup["size"], PageSetup["orientation"]]; onPage({ size, orientation }); }} />
         </div>
       </details>

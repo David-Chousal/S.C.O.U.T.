@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
@@ -66,23 +66,15 @@ describe("ReportBuilder", () => {
   });
 });
 
-test("clearing a custom day keeps the last whole day and the page keeps working", async () => {
-  vi.spyOn(api, "readingsBetween").mockResolvedValue({ readings: [] });
+test("custom days are picked on the date range's calendar, and the report covers them", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  const read = vi.spyOn(api, "readingsBetween").mockResolvedValue({ readings: [] });
   render(<Toaster><ReportBuilder buoys={[buoy(1, "Reef north")]} columns={COLUMNS} canDownload canEdit now={NOW} onCreated={vi.fn()} recent={null} /></Toaster>);
   await userEvent.click(screen.getByRole("button", { name: "Date range" }));
-  await userEvent.click(screen.getByRole("option", { name: "Custom dates" }));
-  await userEvent.clear(screen.getByLabelText("From"));
-  expect((screen.getByLabelText("From") as HTMLInputElement).value).toBe("2026-10-24");
-  expect(screen.getByRole("button", { name: /CSV/ })).toBeDefined();
-});
-
-test("a reversed custom day is refused with a message, and the range stays as it was", async () => {
-  vi.spyOn(api, "readingsBetween").mockResolvedValue({ readings: [] });
-  render(<Toaster><ReportBuilder buoys={[buoy(1, "Reef north")]} columns={COLUMNS} canDownload canEdit now={NOW} onCreated={vi.fn()} recent={null} /></Toaster>);
-  await userEvent.click(screen.getByRole("button", { name: "Date range" }));
-  await userEvent.click(screen.getByRole("option", { name: "Custom dates" }));
-  const from = screen.getByLabelText("From") as HTMLInputElement;
-  fireEvent.change(from, { target: { value: "2026-12-30" } });
-  expect(screen.getByRole("alert").textContent).toContain("must not be after");
-  expect(from.value).toBe("2026-10-24");
+  await userEvent.click(screen.getByRole("button", { name: "Thursday, 1 October 2026" }));
+  await userEvent.click(screen.getByRole("button", { name: "Saturday, 3 October 2026" }));
+  expect(screen.getByRole("button", { name: "Date range" }).textContent).toContain("1 Oct 2026 to 3 Oct 2026");
+  await waitFor(() => expect(read).toHaveBeenCalledWith(1, "2026-10-01T00:00:00Z", "2026-10-03T23:59:59Z"));
+  vi.useRealTimers();
 });
