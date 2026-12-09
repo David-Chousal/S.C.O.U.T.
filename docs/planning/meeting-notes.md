@@ -1525,3 +1525,5 @@ From the Granola transcript, which labels only John's side of the audio, so some
 | Calibrate the leak sensor against a known amount of water | Isabella | [SCO-204](https://linear.app/scout1/issue/SCO-204) |
 | Sleeve the turbidity cable | John | [SCO-318](https://linear.app/scout1/issue/SCO-318) |
 | File the Army Corps of Engineers and Coast Guard replies as the record of the Hawaii clearance | John | none |
+| File the integration-test record | Isabella | none |
+| Report whether the SCO-152 microSD check passed | Isabella | [SCO-152](https://linear.app/scout1/issue/SCO-152) |
