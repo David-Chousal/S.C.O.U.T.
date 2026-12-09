@@ -155,7 +155,7 @@ def tokens() -> dict:
         "spacing": {"tokens": [{"name": f"space-{n}", "value": f"{px}px"} for n, px in (
             ("0-5", 2), (1, 4), (2, 8), (3, 12), (4, 16), (5, 20), (6, 24), (8, 32), (10, 40), (12, 48))]},
         "stroke": {"tokens": [{"name": f"stroke-{n}", "value": f"{n}px"} for n in (1, 2, 3)]},
-        "radius": {"tokens": [{"name": "radius-sm", "value": "2px"}, {"name": "radius-md", "value": "2px"},
+        "radius": {"tokens": [{"name": "radius-sm", "value": "4px"}, {"name": "radius-md", "value": "6px"},
                               {"name": "radius-full", "value": "999px"}]},
         "shadow": {"tokens": [{"name": n, "value": v} for n, v in _SHADOWS]},
         "size": {"tokens": [{"name": n, "value": v} for n, v in (

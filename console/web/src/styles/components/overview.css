@@ -60,7 +60,7 @@
 .sc-tile.is-moving > .sc-metric { border: 1px dashed var(--accent); background: var(--accent-soft); opacity: .7; }
 .sc-metrics__grid.is-ordering, .sc-metrics__grid.is-ordering * { cursor: grabbing !important; user-select: none; }
 body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resize !important; user-select: none; }
-.sc-metric { display: grid; gap: var(--space-3); align-content: start; min-width: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.sc-metric { display: grid; gap: var(--space-3); align-content: start; min-width: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
 .sc-metric__head { white-space: nowrap; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); font: var(--type-body-strong); }
 /* The unit rides right after the name (inline-block, so the name's underline stops before it). */
 .sc-metric__unit { display: inline-block; margin-left: var(--space-2); font: var(--type-small); color: var(--ink-muted); }
