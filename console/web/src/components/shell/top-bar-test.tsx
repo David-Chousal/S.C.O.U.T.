@@ -58,7 +58,7 @@ describe("TopBar notes and layout", () => {
   test("a guest sees one view-only pill that says what it means, on every page", () => {
     render(<TopBar user={user} onToggleFred={vi.fn()} />);
     const pill = screen.getByText("Guest · view only");
-    expect(pill.closest("[title]")?.getAttribute("title")).toContain("Ask a team member for access");
+    expect(pill.closest("[title]")?.getAttribute("title")).toContain("Guests can look but not change anything");
   });
 
   test("members and admins see no pill", () => {

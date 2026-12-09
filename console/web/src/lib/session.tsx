@@ -37,7 +37,7 @@ export function can(role: Role, action: Action): boolean {
  * stay enabled and say this when used, rather than sitting disabled with no reason (decided
  * 2026-12-03; audit 1, exec #7 and A5). The Worker still refuses every write it should. */
 /** What a guest is told by controls whose permission arrives as a member-level boolean. */
-export const GUEST_LOCK = "Guests can look but not change anything. Ask a team member for access.";
+export const GUEST_LOCK = "Guests can look but not change anything.";
 
 export function lockReason(role: Role, action: Action): string | undefined {
   if (can(role, action)) return undefined;

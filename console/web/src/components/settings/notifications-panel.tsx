@@ -35,7 +35,7 @@ export function NotificationsPanel() {
       <section className="sc-bay" aria-labelledby="alerts-guest-title">
         <div className="sc-bay__head"><h2 className="sc-bay__title" id="alerts-guest-title">Email alerts</h2></div>
         <p className="sc-help">Email alerts are for team members. They email you when a buoy goes silent, a battery runs low, the
-          housing gets damp, or heat stress reaches a level you pick. Ask a team member for access.</p>
+          housing gets damp, or heat stress reaches a level you pick.</p>
       </section>
     );
   }
