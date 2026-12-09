@@ -12,6 +12,12 @@
    table scrolls inside the bay instead of running into the next column. */
 .sc-layout .sc-table-wrap { overflow-x: auto; }
 .sc-layout .sc-table thead th { top: 0; }
+/* A long table (Readings) stops growing at a set height and pages instead; it scrolls inside that
+   height, both ways, header pinned. The scroll box carries the frame, as the inset well does:
+   on the table, the top edge would scroll away under the pinned header. */
+.sc-table-wrap--capped { max-height: min(70dvh, 44rem); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.sc-table-wrap--capped .sc-table { border: 0; border-radius: 0; }
+.sc-table-wrap--capped .sc-table thead th { top: 0; }
 /* Every table is fully outlined and rounded (2026-12-08/09): the frame here, the row rules below. A
    table in a dialog or drawer paints its header on that surface, not on the page. */
 .sc-table { width: 100%; border: 1px solid var(--line); border-collapse: separate; border-spacing: 0; border-radius: var(--radius-sm); font: var(--type-small); font-variant-numeric: tabular-nums; }

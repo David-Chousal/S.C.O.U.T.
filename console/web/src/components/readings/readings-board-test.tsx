@@ -17,6 +17,9 @@ const reading = (seq: number, temp: string, flags = ""): Reading => ({
   turbidity_v: "1.341", turbidity_fau: "", battery_v: "3.31", internal_humidity_pct: "", flags,
 });
 
+/** n readings an hour apart, newest first from 18 Nov 2026. */
+const hourly = (n: number) => Array.from({ length: n }, (_, i) => ({ ...reading(1, "26.1"), record_seq: String(200 - i), timestamp_utc: new Date(Date.UTC(2026, 10, 18) - i * 3600_000).toISOString().slice(0, 19) + "Z" }));
+
 function renderBoard(readings: Reading[], buoys = [buoy(1, "Reef north"), buoy(2, "Reef south")]) {
   vi.spyOn(api, "fleet").mockResolvedValue({ buoys } as Fleet);
   const load = vi.spyOn(api, "readingsPage").mockResolvedValue({ readings });
@@ -101,10 +104,26 @@ describe("ReadingsBoard", () => {
     expect(Date.parse(String(to)) - Date.parse(String(from))).toBe(30 * 86400_000);
   });
 
-  test("a full page offers the next page back, ending before the oldest row shown (RD1)", async () => {
-    const page = Array.from({ length: 100 }, (_, i) => ({ ...reading(1, "26.1"), record_seq: String(200 - i), timestamp_utc: new Date(Date.UTC(2026, 10, 18) - i * 3600_000).toISOString().slice(0, 19) + "Z" }));
-    const load = renderBoard(page);
-    await userEvent.click(await screen.findByRole("button", { name: "Show 100 older" }));
+  test("the table shows 20 rows at a time; Next and Previous move between them", async () => {
+    renderBoard(hourly(45));
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getAllByRole("row")).toHaveLength(21);
+    expect(screen.getByText("Rows 1–20 of 45")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Previous" })).toHaveProperty("disabled", true);
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Rows 41–45 of 45")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Next" })).toHaveProperty("disabled", true);
+    await userEvent.click(screen.getByRole("button", { name: "Previous" }));
+    expect(screen.getByText("Rows 21–40 of 45")).toBeDefined();
+  });
+
+  test("Next past the last loaded row fetches the next batch back, ending before the oldest row (RD1)", async () => {
+    const load = renderBoard(hourly(100));
+    await screen.findByRole("region", { name: "Latest reading" });
+    for (let i = 0; i < 4; i++) await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(load).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(load.mock.lastCall?.[2]).toBe("2026-11-13T20:59:59Z");
   });
 

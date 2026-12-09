@@ -18,8 +18,10 @@ import { nextSort, sortRows, type Sort } from "@/lib/table-sort";
 import { usePreferences, useWhen } from "@/lib/preferences-context";
 import { useApi } from "@/lib/use-api";
 
-/** Readings per page; "Show older" fetches the next page back (audit 1, RD1). */
+/** Readings fetched per request; Next past the last loaded row fetches the next batch back (audit 1, RD1). */
 const PAGE = 100;
+/** Rows the table shows at once; Previous and Next move between them. */
+const ROWS = 20;
 const QC_WORD: Record<number, string> = { 3: "Suspect", 4: "Fail" };
 
 /** The values a reading carries, in the order people look for them. Blank means not measured. */
@@ -66,7 +68,7 @@ interface ReadingsTableProps {
   phrase: string;
   hasOlder: boolean;
   loadingOlder: boolean;
-  onOlder: () => void;
+  onOlder: () => Promise<void>;
   onDownload: () => void;
 }
 
@@ -75,7 +77,20 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
   const utcZone = usePreferences().preferences.time !== "local";
   const [sort, setSort] = useState<Sort>({ key: "timestamp_utc", dir: "descending" });
   const sorted = sortRows(readings, sort, (reading, key) => String(reading[key] ?? ""));
-  const onSort = (key: string) => setSort(nextSort(sort, key, key === "timestamp_utc" ? "descending" : "ascending"));
+  const [pageIndex, setPageIndex] = useState(0);
+  const onSort = (key: string) => {
+    setSort(nextSort(sort, key, key === "timestamp_utc" ? "descending" : "ascending"));
+    setPageIndex(0);
+  };
+  const lastPage = Math.max(0, Math.ceil(sorted.length / ROWS) - 1);
+  const page = Math.min(pageIndex, lastPage);
+  const first = page * ROWS;
+  const shown = sorted.slice(first, first + ROWS);
+  const canNext = page < lastPage || hasOlder;
+  async function next() {
+    if (page === lastPage) await onOlder();
+    setPageIndex(page + 1);
+  }
   // A column with no value in any loaded reading becomes one sentence, not a column of blanks (CP5).
   const columns = COLUMNS.filter((c) => readings.some((r) => measured(r, c.key)));
   const unmeasured = COLUMNS.filter((c) => !columns.includes(c)).map((c) => c.label.toLowerCase());
@@ -84,13 +99,13 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
       <div className="sc-bay__head">
         <h2 className="sc-bay__title" id="readings-title">Readings</h2>
         <span className="sc-row">
-          <span className="sc-help">{readings.length} shown · {phrase}</span>
+          <span className="sc-help">{readings.length}{hasOlder ? "+" : ""} readings · {phrase}</span>
           <Link className="sc-link sc-link--go" href="/dashboard/?metric=temp_c">Chart on the Dashboard <span className="sc-link__arrow" aria-hidden="true">→</span></Link>
           <Key size="sm" icon="export" onClick={onDownload}>Download CSV</Key>
         </span>
       </div>
       {unmeasured.length > 0 && <p className="sc-help">Not measured in these readings: {unmeasured.join(", ")}.</p>}
-      <div className="sc-table-wrap">
+      <div className="sc-table-wrap sc-table-wrap--capped">
         <table className="sc-table sc-table--read-across">
           <thead>
             <tr>
@@ -100,7 +115,7 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
             </tr>
           </thead>
           <tbody>
-            {sorted.map((reading) => (
+            {shown.map((reading) => (
               <tr key={`${reading.record_seq}-${reading.timestamp_utc}`}>
                 <td className="sc-audit-table__when">{utcZone ? tableTime(Date.parse(reading.timestamp_utc)) : when(Date.parse(reading.timestamp_utc))}</td>
                 {columns.map((column) => {
@@ -120,11 +135,13 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
           </tbody>
         </table>
       </div>
-      {hasOlder && (
-        <span className="sc-row sc-readings-more">
-          <Key size="sm" onClick={onOlder} disabled={loadingOlder}>{loadingOlder ? "Loading…" : `Show ${PAGE} older`}</Key>
+      <nav className="sc-pager" aria-label="Readings pages">
+        <span className="sc-help">Rows {first + 1}–{first + shown.length} of {readings.length}{hasOlder ? "+" : ""}</span>
+        <span className="sc-row">
+          <Key size="sm" onClick={() => setPageIndex(page - 1)} disabled={page === 0}>Previous</Key>
+          <Key size="sm" onClick={() => void next()} disabled={!canNext || loadingOlder}>{loadingOlder ? "Loading…" : "Next"}</Key>
         </span>
-      )}
+      </nav>
     </section>
   );
 }
@@ -236,7 +253,7 @@ export function ReadingsBoard() {
         <>
           <Latest reading={loaded.rows[0]} />
           <ReadingsTable readings={loaded.rows} marks={qcMarks(loaded.rows, columns)} phrase={phrase}
-            hasOlder={loaded.hasOlder} loadingOlder={loadingOlder} onOlder={() => void older()}
+            hasOlder={loaded.hasOlder} loadingOlder={loadingOlder} onOlder={older}
             onDownload={() => download(`scout-${buoy?.label ?? buoyId}-readings-${range}.csv`, readingsCsv(loaded.rows, columns))} />
         </>
       )}
