@@ -20,7 +20,8 @@ export async function record(db, entry) {
 export async function recent(db, limit = 200) {
   const { results } = await db
     // The person's current name beside the label the row keeps, so Activity reads as Team does (audit 1, DV2).
-    .prepare("SELECT audit_log.*, NULLIF(users.name, '') AS actor_name FROM audit_log " +
+    // The role too, so the Activity page can leave guests out of its Person filter.
+    .prepare("SELECT audit_log.*, NULLIF(users.name, '') AS actor_name, users.role AS actor_role FROM audit_log " +
       "LEFT JOIN users ON users.id = audit_log.actor_id ORDER BY audit_log.id DESC LIMIT ?")
     .bind(limit)
     .all();
