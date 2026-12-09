@@ -61,7 +61,8 @@
 .sc-pager__step, .sc-pager__page { display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-sm); height: var(--control-sm); padding: 0 var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); font: var(--type-small-medium); font-variant-numeric: tabular-nums; cursor: pointer; }
 .sc-pager__step:hover:not(:disabled), .sc-pager__page:hover:not([aria-current]) { background: var(--surface-sunken); color: var(--ink); }
 .sc-pager__step:disabled { opacity: 0.35; cursor: default; }
-.sc-pager__page[aria-current="page"] { background: var(--ink); color: var(--bg); cursor: default; }
+/* The current page reads as selected, like the sidebar and segmented controls. */
+.sc-pager__page[aria-current="page"] { background: var(--accent-soft); color: var(--accent); cursor: default; }
 @media (pointer: coarse) { .sc-pager__step, .sc-pager__page { min-width: var(--control-touch); height: var(--control-touch); } }
 /* Phones: the count and rows per page share a row, the page steps take their own row below. */
 @container page (max-width: 639px) {
