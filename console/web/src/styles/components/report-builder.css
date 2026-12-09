@@ -144,7 +144,8 @@
 .sc-rb-block.is-drop-after::after { bottom: -14px; }
 .sc-report-pages.is-dragging-over { cursor: grabbing; }
 .sc-lib__item--drag { cursor: grab; touch-action: none; }
-.sc-rb-outline { display: grid; gap: var(--space-0-5); margin: 0; padding: 0; list-style: none; }
+/* Rows touch: each row's own divider sits under it, so a selected row's shade fills it edge to edge. */
+.sc-rb-outline { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .sc-rb-outline li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-1); }
 .sc-rb-outline li.is-lifted { opacity: .4; }
 .sc-rb-outline li.is-drop-before::before { content: ""; position: absolute; top: -2px; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm); background: var(--accent); }
