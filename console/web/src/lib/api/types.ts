@@ -192,6 +192,8 @@ export interface AuditEntry {
   actor_label: string;
   /** The person's current name, when they have one; Activity prefers it to the kept label (DV2). */
   actor_name?: string | null;
+  /** The person's role now; null for a device or someone removed. */
+  actor_role?: Role | null;
   action: string;
   target: string;
   before_json: string | null;

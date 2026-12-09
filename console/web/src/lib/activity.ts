@@ -103,3 +103,10 @@ export function groupByDay(entries: AuditEntry[], now: number): DayGroup[] {
   });
   return groups;
 }
+
+/** The Person filter's choices: people with entries on screen (sign-ins only when shown), never
+ * guests, sorted by name (2026-12-08). */
+export function filterPeople(entries: readonly AuditEntry[], signIns: boolean): string[] {
+  const shown = entries.filter((e) => e.actor_role !== "guest" && (signIns || kindOf(e.action) !== "signins"));
+  return [...new Set(shown.map(who))].sort((a, b) => a.localeCompare(b));
+}
