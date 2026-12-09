@@ -13,7 +13,8 @@
 .sc-layout .sc-table-wrap { overflow-x: auto; }
 .sc-layout .sc-table thead th { top: 0; }
 .sc-table { width: 100%; border-collapse: collapse; font: var(--type-small); font-variant-numeric: tabular-nums; }
-.sc-table thead th { position: sticky; top: 0; z-index: var(--z-sticky); padding: 0 var(--space-3) var(--space-2); border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left; white-space: nowrap; }
+/* Below the mobile tab bar (--z-sticky), so a table header scrolling under it does not paint over it. */
+.sc-table thead th { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-3) var(--space-2); border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left; white-space: nowrap; }
 .sc-table th[aria-sort] { color: var(--ink); }
 .sc-table th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .sc-table td { height: var(--row); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
