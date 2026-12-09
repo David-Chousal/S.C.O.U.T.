@@ -25,8 +25,6 @@ interface SelectProps<T extends string | number> {
   /** "filter": a compact key with an icon before the value, for a page's view filters. */
   variant?: "field" | "filter";
   icon?: IconName;
-  /** Extra class on the open list (rendered into <body>), for a list styled to its context. */
-  listClassName?: string;
 }
 
 const optionsIn = (list: HTMLElement | null) => (list ? [...list.querySelectorAll<HTMLElement>('[role="option"]')] : []);
@@ -34,7 +32,7 @@ const optionsIn = (list: HTMLElement | null) => (list ? [...list.querySelectorAl
 /** The console's dropdown: a key that opens a list in the menu's style (rendered into <body>, so
  * nothing clips it), with a check by the current choice. Keyboard as a native select: arrows,
  * Home/End, Enter or Space to pick, Escape to close, and typing a letter jumps to it. */
-export function Select<T extends string | number>({ value, options, onChange, id, disabled = false, className, title, variant = "field", icon, listClassName, ...aria }: SelectProps<T>) {
+export function Select<T extends string | number>({ value, options, onChange, id, disabled = false, className, title, variant = "field", icon, ...aria }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -97,7 +95,7 @@ export function Select<T extends string | number>({ value, options, onChange, id
       </button>
       {open && createPortal(
         <div ref={listRef} id={listId} role="listbox" aria-label={aria["aria-label"]}
-          aria-labelledby={aria["aria-label"] || !id ? undefined : id} className={`sc-menu sc-popover sc-select-list${listClassName ? ` ${listClassName}` : ""}`}
+          aria-labelledby={aria["aria-label"] || !id ? undefined : id} className="sc-menu sc-popover sc-select-list"
           onKeyDown={onListKeyDown}>
           {options.map((option) => {
             const selected = option.value === value;

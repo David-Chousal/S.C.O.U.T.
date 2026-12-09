@@ -143,7 +143,7 @@ function ScaleField({ scale }: { scale: RangeScale }) {
   return (
     <div className="sc-rangepick__scale">
       <label className="sc-rangepick__scale-label" htmlFor={id}>Time scale</label>
-      <Select id={id} value={scale.value} options={scale.options} onChange={scale.onChange} variant="filter" listClassName="sc-select-list--check-end" className="sc-rangepick__scale-select" />
+      <Select id={id} value={scale.value} options={scale.options} onChange={scale.onChange} variant="filter" className="sc-rangepick__scale-select" />
     </div>
   );
 }

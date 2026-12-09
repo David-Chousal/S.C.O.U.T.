@@ -74,9 +74,9 @@ export function MonthCalendar({ range, onPick, today, firstYear }: MonthCalendar
         <button type="button" className="sc-cal__step" aria-label="Previous month" onClick={() => setMonth(stepMonth(month, -1, firstYear, lastYear))}>
           <Icon name="chevron-left" />
         </button>
-        <Select aria-label="Month" variant="filter" listClassName="sc-select-list--check-end" className="sc-cal__select sc-cal__select--month" value={month.month}
+        <Select aria-label="Month" variant="filter" className="sc-cal__select sc-cal__select--month" value={month.month}
           options={MONTH_NAMES.map((name, i) => ({ value: i, label: name }))} onChange={(m) => setMonth({ ...month, month: m })} />
-        <Select aria-label="Year" variant="filter" listClassName="sc-select-list--check-end" className="sc-cal__select" value={month.year}
+        <Select aria-label="Year" variant="filter" className="sc-cal__select" value={month.year}
           options={years.map((year) => ({ value: year, label: String(year) }))} onChange={(year) => setMonth({ ...month, year })} />
         <button type="button" className="sc-cal__step" aria-label="Next month" onClick={() => setMonth(stepMonth(month, 1, firstYear, lastYear))}>
           <Icon name="chevron-right" />
