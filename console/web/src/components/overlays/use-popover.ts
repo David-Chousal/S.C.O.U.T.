@@ -45,15 +45,18 @@ export function usePopover(open: boolean, triggerRef: RefObject<HTMLElement | nu
   }, [open, triggerRef, popRef, align, matchWidth]);
 }
 
-/** Close when a pointer goes down outside both the trigger and the popover. */
-export function useDismiss(open: boolean, refs: RefObject<HTMLElement | null>[], onDismiss: () => void): void {
+/** Close when a pointer goes down outside both the trigger and the popover. `ignore` names elements
+ * that count as inside though they are rendered elsewhere, such as a dropdown's list in <body>. */
+export function useDismiss(open: boolean, refs: RefObject<HTMLElement | null>[], onDismiss: () => void, ignore?: string): void {
   useEffect(() => {
     if (!open) return undefined;
     function onPointerDown(event: PointerEvent) {
       const target = event.target as Node;
-      if (!refs.some((ref) => ref.current?.contains(target))) onDismiss();
+      if (refs.some((ref) => ref.current?.contains(target))) return;
+      if (ignore && target instanceof Element && target.closest(ignore)) return;
+      onDismiss();
     }
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open, refs, onDismiss]);
+  }, [open, refs, onDismiss, ignore]);
 }

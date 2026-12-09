@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { addDays, addMonths, dayName, inMonth, MONTH_NAMES, monthGrid, monthOf, ordered, WEEKDAYS, type Month } from "@/lib/calendar";
 import { Icon } from "./icon";
+import { Select } from "./select";
 
 interface MonthCalendarProps {
   /** The range shown as picked, or null. */
@@ -72,20 +73,10 @@ export function MonthCalendar({ range, onPick, today, firstYear }: MonthCalendar
         <button type="button" className="sc-cal__step" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
           <Icon name="chevron-left" />
         </button>
-        <label className="sc-cal__pick">
-          <span className="sc-visually-hidden">Month</span>
-          <select value={month.month} onChange={(e) => setMonth({ ...month, month: Number(e.target.value) })}>
-            {MONTH_NAMES.map((name, i) => <option key={name} value={i}>{name}</option>)}
-          </select>
-          <Icon name="chevron-up-down" />
-        </label>
-        <label className="sc-cal__pick">
-          <span className="sc-visually-hidden">Year</span>
-          <select value={month.year} onChange={(e) => setMonth({ ...month, year: Number(e.target.value) })}>
-            {years.map((year) => <option key={year} value={year}>{year}</option>)}
-          </select>
-          <Icon name="chevron-up-down" />
-        </label>
+        <Select aria-label="Month" variant="filter" className="sc-cal__select sc-cal__select--month" value={month.month}
+          options={MONTH_NAMES.map((name, i) => ({ value: i, label: name }))} onChange={(m) => setMonth({ ...month, month: m })} />
+        <Select aria-label="Year" variant="filter" className="sc-cal__select" value={month.year}
+          options={years.map((year) => ({ value: year, label: String(year) }))} onChange={(year) => setMonth({ ...month, year })} />
         <button type="button" className="sc-cal__step" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))}>
           <Icon name="chevron-right" />
         </button>

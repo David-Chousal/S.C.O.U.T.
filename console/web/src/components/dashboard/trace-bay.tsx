@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Buoy, Reading } from "@/lib/api/types";
 import { VARIABLES, variableLabel } from "@/lib/variables";
 import { GAP_MS, lastGap } from "@/lib/chart/axes";
+import { bucketPoints, gapFor, type TimeScale } from "@/lib/dashboard/time-scale";
 import { EmptyRange } from "./empty-range";
 import { Plot, timeTicks } from "./plot";
 import { hoverTime, tableTime } from "@/lib/format";
@@ -22,17 +23,17 @@ export { GAP_MS };
 type TraceBuoy = Pick<Buoy, "buoy_id" | "label"> & Partial<Pick<Buoy, "clock_lost" | "reported_at" | "last_seen_at">>;
 interface Series { buoy: TraceBuoy; index: number; points: { t: number; v: number }[] }
 
-function seriesFor(buoys: TraceBuoy[], readings: Record<number, Reading[]>, variable: string): Series[] {
+function seriesFor(buoys: TraceBuoy[], readings: Record<number, Reading[]>, variable: string, scale: TimeScale): Series[] {
   return buoys.map((buoy, index) => ({
     buoy, index,
-    points: (readings[buoy.buoy_id] ?? []).map((r) => ({ t: Date.parse(r.timestamp_utc), v: Number(r[variable]) }))
-      .filter((p) => Number.isFinite(p.v)),
+    points: bucketPoints((readings[buoy.buoy_id] ?? []).map((r) => ({ t: Date.parse(r.timestamp_utc), v: Number(r[variable]) }))
+      .filter((p) => Number.isFinite(p.v)), scale),
   })).filter((s) => s.points.length > 0);
 }
 
 /** A path that lifts the pen across gaps of more than 26 hours, so a silent buoy shows as a gap. */
-export function path(points: { t: number; v: number }[], x: (t: number) => number, y: (v: number) => number): string {
-  return points.map((p, i) => `${i === 0 || p.t - points[i - 1].t > GAP_MS ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
+export function path(points: { t: number; v: number }[], x: (t: number) => number, y: (v: number) => number, gap = GAP_MS): string {
+  return points.map((p, i) => `${i === 0 || p.t - points[i - 1].t > gap ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
 }
 
 interface TraceBayProps {
@@ -43,11 +44,13 @@ interface TraceBayProps {
   from: number;
   now: number;
   phrase: string;
+  /** How finely to draw the range; every reading when left out. */
+  scale?: TimeScale;
 }
 
-export function TraceBay({ buoys, readings, variable, from, now, phrase }: TraceBayProps) {
+export function TraceBay({ buoys, readings, variable, from, now, phrase, scale = "raw" }: TraceBayProps) {
   const [hover, setHover] = useState<number | null>(null);
-  const series = seriesFor(buoys, readings, variable);
+  const series = seriesFor(buoys, readings, variable, scale);
   const unit = VARIABLES[variable]?.unit ?? "";
   if (series.length === 0) {
     return <EmptyRange what={`${variableLabel(variable).toLowerCase()} readings`} phrase={phrase} allHistory={phrase === "all history"}
@@ -69,12 +72,12 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase }: Trace
         overlay={({ x, width }) => hover !== null && (
           <div className="sc-trace__tip" style={{ left: Math.min(x(hover) + 12, width - 180) }}>
             <b>{hoverTime(hover)}</b>
-            {series.map((s) => { const p = nearest(s, hover); return <div key={s.buoy.buoy_id}>{s.buoy.label}: {p.v} {unit}</div>; })}
+            {series.map((s) => { const p = nearest(s, hover); return <div key={s.buoy.buoy_id}>{s.buoy.label}: {scale === "raw" ? p.v : Number(p.v.toFixed(2))} {unit}</div>; })}
           </div>
         )}>
         {({ x, y, top, bottom }) => (
           <>
-            {series.map((s) => <path key={s.buoy.buoy_id} className="sc-trace__line" d={path(s.points, x, y)} style={{ stroke: seriesColor(s.index) }} />)}
+            {series.map((s) => <path key={s.buoy.buoy_id} className="sc-trace__line" d={path(s.points, x, y, gapFor(scale))} style={{ stroke: seriesColor(s.index) }} />)}
             {hover !== null && (
               <g>
                 <line className="sc-trace__cross" x1={x(hover)} x2={x(hover)} y1={top} y2={bottom} />

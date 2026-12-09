@@ -12,7 +12,7 @@ afterEach(() => vi.useRealTimers());
 const open = () => userEvent.click(screen.getByRole("button", { name: "Time range" }));
 
 describe("RangeSelect presets", () => {
-  test("names the range in words and changes it from the presets, with a check by the current one", async () => {
+  test("names the range in words and changes it from the presets, staying open", async () => {
     const onChange = vi.fn();
     render(<RangeSelect value="7d" onChange={onChange} />);
     expect(screen.getByRole("button", { name: "Time range" }).textContent).toContain("Last 7 days");
@@ -20,7 +20,7 @@ describe("RangeSelect presets", () => {
     expect(screen.getByRole("option", { name: "Last 7 days" }).getAttribute("aria-selected")).toBe("true");
     await userEvent.click(screen.getByRole("option", { name: "Last 90 days" }));
     expect(onChange).toHaveBeenCalledWith("90d");
-    expect(screen.queryByRole("dialog", { name: "Time range" })).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Time range" })).toBeDefined();
   });
 
   test("Escape closes the picker and returns focus to its key", async () => {
@@ -32,6 +32,20 @@ describe("RangeSelect presets", () => {
   });
 });
 
+describe("RangeSelect time scale", () => {
+  test("shows a time scale only where the page has one, and changes it", async () => {
+    const onScale = vi.fn();
+    const { rerender } = render(<RangeSelect value="7d" onChange={vi.fn()} />);
+    await open();
+    expect(screen.queryByLabelText("Time scale")).toBeNull();
+    rerender(<RangeSelect value="7d" onChange={vi.fn()} scale="raw" onScale={onScale} />);
+    expect((screen.getByLabelText("Time scale")).textContent).toContain("Every reading");
+    await userEvent.click(screen.getByLabelText("Time scale"));
+    await userEvent.click(screen.getByRole("option", { name: "Weekly" }));
+    expect(onScale).toHaveBeenCalledWith("week");
+  });
+});
+
 describe("RangeSelect calendar", () => {
   test("two days picked on the calendar set a custom range, in order whichever is first", async () => {
     const onChange = vi.fn();
@@ -40,6 +54,7 @@ describe("RangeSelect calendar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Thursday, 5 November 2026" }));
     await userEvent.click(screen.getByRole("button", { name: "Sunday, 1 November 2026" }));
     expect(onChange).toHaveBeenCalledWith("c:2026-11-01:2026-11-05");
+    expect(screen.getByRole("dialog", { name: "Time range" })).toBeDefined();
   });
 
   test("days after today cannot be picked", async () => {
@@ -63,8 +78,13 @@ describe("RangeSelect calendar", () => {
     await open();
     await userEvent.click(screen.getByRole("button", { name: "Previous month" }));
     expect(screen.getByRole("group", { name: "October 2026" })).toBeDefined();
-    await userEvent.selectOptions(screen.getByLabelText("Month"), "March");
+    await userEvent.click(screen.getByRole("button", { name: "Month" }));
+    await userEvent.click(screen.getByRole("option", { name: "March" }));
     expect(screen.getByRole("group", { name: "March 2026" })).toBeDefined();
+    expect(screen.getByRole("dialog", { name: "Time range" })).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Year" }));
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Time range" })).toBeDefined();
   });
 
   test("arrow keys move between days and across months", async () => {

@@ -3,6 +3,7 @@
 
 import type { Reading } from "@/lib/api/types";
 import { dayMonth } from "@/lib/format";
+import type { TimeScale } from "./time-scale";
 
 export type PresetId = "1d" | "7d" | "30d" | "90d" | "1y" | "all";
 /** A preset, or custom whole UTC days written "c:2026-11-01:2026-11-05" so it travels in the
@@ -97,6 +98,8 @@ export interface TimeWindow {
   /** "last 7 days", "all history"... */
   phrase: string;
   allHistory: boolean;
+  /** How finely charts draw the range; every reading when left out. */
+  scale?: TimeScale;
 }
 
 /** Where a buoy's own window starts: for all history its first reading (a buoy added later is not
