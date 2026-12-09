@@ -62,9 +62,9 @@ export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false 
             same size as the account's, so the two read as a pair. */}
         {user && onToggleFred && (
           <button type="button" className={`sc-top__fred${railMenu ? " sc-top__fred--icon" : ""}`} aria-pressed={fredOpen}
-            aria-controls="sc-fred-dock" aria-label={railMenu ? "Ask Fred" : undefined} title="Fred, the console's assistant" onClick={onToggleFred}>
+            aria-controls="sc-fred-dock" title="Fred, the console's assistant" onClick={onToggleFred}>
             <Icon name="chat" size={16} />
-            {!railMenu && "Ask Fred"}
+            <span className="sc-top__fred-label">Ask Fred</span>
           </button>
         )}
         {user && railMenu && <AccountMenu user={user} />}
