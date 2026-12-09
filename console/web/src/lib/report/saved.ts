@@ -22,7 +22,7 @@ export interface Draft { reportId: string | null; doc: ReportDocument }
 export interface Start { doc: ReportDocument; reportId: string | null; source: "saved" | "draft" | "template" | "new" }
 
 const DAY = 24 * 3600 * 1000;
-const PRESETS: RangePreset[] = ["24h", "7d", "30d", "custom"];
+const PRESETS: RangePreset[] = ["24h", "7d", "30d", "90d", "1y", "all", "custom"];
 
 export function plainStart(buoys: number[], now: number): ReportDocument {
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);

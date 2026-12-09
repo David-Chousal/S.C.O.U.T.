@@ -38,6 +38,10 @@ export interface Buoy {
   command_device_id: string | null;
   /** The station that answers this buoy now, and why (worker/routing.js); null = none has heard it. */
   answering_station?: AnsweringStation | null;
+  /** Battery voltage from the newest reading, as the row carries it; null before any reading. */
+  battery_v?: string | null;
+  /** Readings received in the last 7 days. */
+  readings_7d?: number;
   /** Set when an admin disconnected it on Fleet: its packets are not stored until it is added again. */
   disconnected_at?: number | null;
   state: CountState;
@@ -129,6 +133,8 @@ export interface Member {
   has_github: number;
   has_google: number;
   self_signup: number;
+  /** Their newest sign-in or audited change; null if neither (TM1). */
+  last_active_at?: number | null;
 }
 
 export interface Invite {
@@ -184,6 +190,8 @@ export interface AuditEntry {
   id: number;
   at: number;
   actor_label: string;
+  /** The person's current name, when they have one; Activity prefers it to the kept label (DV2). */
+  actor_name?: string | null;
   action: string;
   target: string;
   before_json: string | null;

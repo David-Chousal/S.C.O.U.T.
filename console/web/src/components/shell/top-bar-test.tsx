@@ -24,24 +24,22 @@ function renderBar(update = vi.fn()) {
 afterEach(() => vi.restoreAllMocks());
 
 describe("TopBar", () => {
-  test("holds the mark, the account and Ask Fred, but no page title", () => {
+  test("holds the mark and the account, but no page title; Fred opens from the menu", () => {
     renderBar();
     expect(screen.getByRole("link", { name: /S\.C\.O\.U\.T\. Console/ }).getAttribute("href")).toMatch(/^\/dashboard\/?$/);
     expect(screen.getByRole("button", { name: "Account: David Chousal" })).toBeDefined();
-    expect(screen.getByRole("button", { name: /Ask Fred/ })).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Ask Fred/ })).toBeNull();
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
   });
 
-  test("the account menu changes appearance and time, links to account settings, and signs out", async () => {
+  test("the account menu links to account and browser settings and signs out; theme and time live in This browser", async () => {
     vi.spyOn(api, "signOut").mockResolvedValue({ ok: true });
-    const update = renderBar();
+    renderBar();
     await userEvent.click(screen.getByRole("button", { name: "Account: David Chousal" }));
     const panel = screen.getByRole("dialog", { name: "Account" });
     expect(panel.textContent).toContain("Guest · view only");
-    await userEvent.click(screen.getByRole("button", { name: "Dark" }));
-    expect(update).toHaveBeenCalledWith({ theme: "dark" });
-    await userEvent.click(screen.getByRole("button", { name: "My time zone" }));
-    expect(update).toHaveBeenCalledWith({ time: "local" });
+    expect(screen.queryByRole("radio", { name: "Dark" })).toBeNull();
+    expect(screen.getByRole("link", { name: /Theme and time zone/ }).getAttribute("href")).toMatch(/\?tab=browser$/);
     expect(screen.getByRole("link", { name: /Account settings/ }).getAttribute("href")).toMatch(/\?tab=account$/);
     await userEvent.click(screen.getByRole("button", { name: /Sign out/ }));
     expect(api.signOut).toHaveBeenCalled();
@@ -56,28 +54,16 @@ describe("TopBar", () => {
   });
 });
 
-describe("Ask Fred", () => {
-  test("asks the shell to open Fred and says whether it is open", async () => {
-    const onToggleFred = vi.fn();
-    const { rerender } = render(<TopBar user={user} onToggleFred={onToggleFred} />);
-    const ask = screen.getByRole("button", { name: /Ask Fred/ });
-    expect(ask.getAttribute("aria-expanded")).toBe("false");
-    await userEvent.click(ask);
-    expect(onToggleFred).toHaveBeenCalledTimes(1);
-    rerender(<TopBar user={user} onToggleFred={onToggleFred} fredOpen />);
-    expect(screen.getByRole("button", { name: /Ask Fred/ }).getAttribute("aria-expanded")).toBe("true");
+describe("TopBar notes and layout", () => {
+  test("a guest sees one view-only pill that says what it means, on every page", () => {
+    render(<TopBar user={user} onToggleFred={vi.fn()} />);
+    const pill = screen.getByText("Guest · view only");
+    expect(pill.closest("[title]")?.getAttribute("title")).toContain("Ask a team member for access");
   });
 
-  test("is disabled before the session loads", () => {
-    render(<TopBar />);
-    expect((screen.getByRole("button", { name: /Ask Fred/ }) as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  test("shows the page's view-only note as plain text in the bar", () => {
-    const { container } = render(<TopBar user={user} onToggleFred={vi.fn()} note="View only: making API tokens needs the member role." />);
-    const note = container.querySelector(".sc-top__note");
-    expect(note?.textContent).toBe("View only: making API tokens needs the member role.");
-    expect(note?.closest(".sc-banner")).toBeNull();
+  test("members and admins see no pill", () => {
+    render(<TopBar user={{ ...user, role: "member" }} onToggleFred={vi.fn()} />);
+    expect(screen.queryByText("Guest · view only")).toBeNull();
   });
 
   test("with the menu as an icon rail, the account moves to the right end", () => {
@@ -87,19 +73,10 @@ describe("Ask Fred", () => {
   });
 });
 
-describe("More pages (phones)", () => {
-  test("lists the pages the bottom bar has no room for", async () => {
-    renderBar();
-    await userEvent.click(screen.getByRole("button", { name: "More pages" }));
-    const items = screen.getAllByRole("menuitem");
-    expect(items.map((i) => i.textContent)).toEqual(["Stations", "Reports", "Developer", "Help"]);
-    expect(items[3].getAttribute("href")).toMatch(/^\/help\/?$/);
-  });
-});
-
 describe("initials", () => {
   test("come from the name, else the email", () => {
     expect(initials({ name: "Isabella Rodriguez", email: "" })).toBe("IR");
     expect(initials({ name: "", email: "john.ryan@scout.test" })).toBe("JR");
+    expect(initials({ name: "David", email: "" })).toBe("DA");
   });
 });

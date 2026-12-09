@@ -7,7 +7,8 @@ type RowSlice = [number, number] | undefined;
 /** The same table as the screen's ReportTable: header, then rows, by the view's column widths. */
 export function PdfTable({ table, rows }: { table: TableView; rows?: RowSlice }) {
   const shown = rows ? table.rows.slice(rows[0], rows[1]) : table.rows;
-  const cell = (i: number) => ({ flex: table.widths[i], textAlign: table.numeric[i] ? ("right" as const) : ("left" as const) });
+  // Left-aligned like the console's tables (2026-12-08).
+  const cell = (i: number) => ({ flex: table.widths[i], textAlign: "left" as const });
   return (
     <View>
       <View style={S.tableHead}>

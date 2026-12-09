@@ -3,7 +3,7 @@
 import { Dialog } from "@/components/overlays/dialog";
 import { Key } from "@/components/ui/key";
 import type { Estimates } from "@/lib/api/types";
-import { lifeFor, months } from "@/lib/format";
+import { lifeFor, months, packetsADay } from "@/lib/format";
 
 interface TransmitConfirmProps {
   open: boolean;
@@ -20,14 +20,14 @@ interface TransmitConfirmProps {
  * battery life on one and two D cells (estimates, listen window included). */
 export function TransmitConfirm({ open, buoyLabel, from, to, sendTimes, estimates, onCancel, onConfirm }: TransmitConfirmProps) {
   const rows = [
-    { label: `Now · ${from} a day`, count: from },
-    { label: `After · ${to} a day`, count: to },
+    { label: `Now · ${packetsADay(from)}`, count: from },
+    { label: `After · ${packetsADay(to)}`, count: to },
   ];
   return (
-    <Dialog open={open} title={`Change ${buoyLabel} to ${to} a day?`} onClose={onCancel}
+    <Dialog open={open} title={`Change ${buoyLabel} to ${packetsADay(to)}?`} onClose={onCancel}
       footer={<>
         <Key onClick={onCancel}>Cancel</Key>
-        <Key variant="primary" onClick={onConfirm} data-autofocus>Change to {to} a day</Key>
+        <Key variant="primary" onClick={onConfirm} data-autofocus>Change to {packetsADay(to)}</Key>
       </>}>
       <p className="sc-help">It would send at {sendTimes}. Fewer transmits mean older data between packets; they barely change
         battery life, because the radio is under half a percent of the daily draw.</p>

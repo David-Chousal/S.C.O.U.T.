@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { api } from "@/lib/api/client";
 import type { Buoy, Fleet, Reading } from "@/lib/api/types";
@@ -14,12 +14,12 @@ const buoy = (buoy_id: number, label: string): Buoy => ({
 });
 const reading = (seq: number, temp: string, flags = ""): Reading => ({
   buoy_id: "SCOUT-01", record_seq: String(seq), timestamp_utc: `2026-10-30T0${seq}:10:00Z`, temp_c: temp,
-  turbidity_fau: "1.20", battery_v: "3.31", internal_humidity_pct: "", flags,
+  turbidity_v: "1.341", turbidity_fau: "", battery_v: "3.31", internal_humidity_pct: "", flags,
 });
 
 function renderBoard(readings: Reading[], buoys = [buoy(1, "Reef north"), buoy(2, "Reef south")]) {
   vi.spyOn(api, "fleet").mockResolvedValue({ buoys } as Fleet);
-  const load = vi.spyOn(api, "readings").mockResolvedValue({ readings });
+  const load = vi.spyOn(api, "readingsPage").mockResolvedValue({ readings });
   render(<PreferencesContext value={{ preferences: DEFAULT_PREFERENCES, update: vi.fn(), stored: true }}><ReadingsBoard /></PreferencesContext>);
   return load;
 }
@@ -36,21 +36,81 @@ describe("ReadingsBoard", () => {
     expect(within(rows[2]).getByText("26.1")).toBeDefined();
   });
 
-  test("a value that was not measured reads as a dash, not a blank", async () => {
+  test("a heading sorts the table by that column", async () => {
+    renderBoard([reading(2, "26.4"), reading(1, "26.1"), reading(3, "25.9")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getByRole("columnheader", { name: "Taken (UTC)" }).getAttribute("aria-sort")).toBe("descending");
+    fireEvent.click(screen.getByRole("button", { name: "Water (°C)" }));
+    const cells = screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[1].textContent);
+    expect(cells).toEqual(["25.9", "26.1", "26.4"]);
+  });
+
+  test("a column with no value in any reading is one sentence, not a column of blanks (CP5)", async () => {
+    renderBoard([reading(2, "26.4"), reading(1, "26.1")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getByText("Not measured in these readings: housing humidity.")).toBeDefined();
+    expect(screen.queryByRole("columnheader", { name: /Housing humidity/ })).toBeNull();
+  });
+
+  test("turbidity shows the sensor's voltage, as the Dashboard does, until it is calibrated to FAU", async () => {
     renderBoard([reading(1, "26.1")]);
     const latest = await screen.findByRole("region", { name: "Latest reading" });
-    expect(within(latest).getAllByText("—").length).toBeGreaterThan(0);
+    expect(within(latest).getByText("1.341")).toBeDefined();
+    expect(screen.getByRole("columnheader", { name: /Turbidity sensor \(V\)/ })).toBeDefined();
+  });
+
+  test("a value that was not measured says so, not a bare dash", async () => {
+    renderBoard([reading(1, "26.1")]);
+    const latest = await screen.findByRole("region", { name: "Latest reading" });
+    expect(within(latest).getAllByText("Not measured").length).toBeGreaterThan(0);
+  });
+
+  test("the zone sits once in the header; cells read as day, month and time", async () => {
+    renderBoard([reading(1, "26.1")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getByRole("columnheader", { name: "Taken (UTC)" })).toBeDefined();
+    expect(screen.getByText("30 Oct 2026 01:10")).toBeDefined();
+  });
+
+  test("with one buoy there is no buoy picker", async () => {
+    renderBoard([reading(1, "26.1")], [buoy(1, "Reef north")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.queryByRole("radiogroup", { name: "Buoy" })).toBeNull();
   });
 
   test("switching buoy loads that buoy's readings", async () => {
     const load = renderBoard([reading(1, "26.1")]);
     await screen.findByRole("region", { name: "Latest reading" });
-    await userEvent.click(screen.getByRole("button", { name: "Reef south" }));
-    expect(load).toHaveBeenLastCalledWith(2, 50);
+    await userEvent.click(screen.getByRole("radio", { name: "Reef south" }));
+    expect(load).toHaveBeenLastCalledWith(2, expect.any(String), expect.any(String), 100);
   });
 
-  test("says so when a buoy has no readings yet", async () => {
-    renderBoard([]);
-    expect(await screen.findByText(/No readings yet/)).toBeDefined();
+  test("an empty range says so and offers all history", async () => {
+    const load = renderBoard([]);
+    expect(await screen.findByText("No readings in the last 7 days")).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Show all history" }));
+    expect(load).toHaveBeenLastCalledWith(expect.any(Number), "2020-01-01T00:00:00Z", expect.any(String), 100);
+  });
+
+  test("a range picker sets the window the page asks for (RD1)", async () => {
+    const load = renderBoard([reading(1, "26.1")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    await userEvent.click(screen.getByRole("button", { name: "Time range" }));
+    await userEvent.click(screen.getByRole("option", { name: "Last 30 days" }));
+    const [, from, to] = load.mock.lastCall ?? [];
+    expect(Date.parse(String(to)) - Date.parse(String(from))).toBe(30 * 86400_000);
+  });
+
+  test("a full page offers the next page back, ending before the oldest row shown (RD1)", async () => {
+    const page = Array.from({ length: 100 }, (_, i) => ({ ...reading(1, "26.1"), record_seq: String(200 - i), timestamp_utc: new Date(Date.UTC(2026, 10, 18) - i * 3600_000).toISOString().slice(0, 19) + "Z" }));
+    const load = renderBoard(page);
+    await userEvent.click(await screen.findByRole("button", { name: "Show 100 older" }));
+    expect(load.mock.lastCall?.[2]).toBe("2026-11-13T20:59:59Z");
+  });
+
+  test("a value outside the sensor's range is marked Fail (RD1)", async () => {
+    renderBoard([reading(2, "150"), reading(1, "26.1")]);
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getByText("Fail")).toBeDefined();
   });
 });

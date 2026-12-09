@@ -1,10 +1,12 @@
 /* Signal meter: sync freshness as signal bars + a word */
-.sc-signal { display: inline-flex; align-items: flex-end; gap: var(--space-2); font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
-.sc-signal__bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; }
+/* Status words are sentence case, not shouted in mono capitals (audit 2, P2-06). */
+/* Bars stand on the text baseline, so the word sits level with them, not above (pic 8). */
+.sc-signal { display: inline-flex; align-items: baseline; gap: var(--space-2); font: var(--type-small-medium); vertical-align: baseline; }
+.sc-signal__bars { display: inline-flex; align-items: flex-end; gap: var(--space-0-5); height: 13px; }
 .sc-signal__bars i { width: 3px; background: currentColor; }
 .sc-signal__bars i:nth-child(1) { height: 4px; } .sc-signal__bars i:nth-child(2) { height: 7px; }
 .sc-signal__bars i:nth-child(3) { height: 10px; } .sc-signal__bars i:nth-child(4) { height: 13px; }
-.sc-signal__bars i.off { background: none; box-shadow: inset 0 0 0 1px currentColor; opacity: .45; }
+.sc-signal__bars i.off { background: none; box-shadow: inset 0 0 0 var(--stroke-1) currentColor; opacity: .45; }
 .sc-signal--ok { color: var(--positive); } .sc-signal--stale { color: var(--caution); }
 .sc-signal--failed { color: var(--negative); } .sc-signal--off { color: var(--ink-muted); }
 .sc-signal b { font-weight: 500; color: var(--ink-muted); }
@@ -14,6 +16,6 @@
 .sc-contact strong { color: var(--ink); font-weight: 600; }
 .sc-contact--ok { color: var(--positive); border-color: currentColor; }
 .sc-contact--ok strong { color: var(--positive); }
-.sc-contact__pulse { flex: none; width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: var(--caution); animation: sc-contact-pulse 1.4s ease-in-out infinite; }
+.sc-contact__pulse { flex: none; width: 10px; height: 10px; margin-top: var(--space-1); border-radius: var(--radius-full); background: var(--caution); animation: sc-contact-pulse var(--dur-pulse) ease-in-out 3; }
 .sc-contact__note { color: var(--caution); }
 @keyframes sc-contact-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }

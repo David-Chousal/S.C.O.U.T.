@@ -1,11 +1,13 @@
 "use client";
 
+import { GUEST_LOCK } from "@/lib/session";
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useState, type FormEvent } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
 import { Dialog } from "@/components/overlays/dialog";
 import { Ago } from "@/components/ui/ago";
-import { HoldKey } from "@/components/ui/hold-key";
+import { ConfirmKey } from "@/components/ui/confirm-key";
 import { Key } from "@/components/ui/key";
 import { Select } from "@/components/ui/select";
 import { api } from "@/lib/api/client";
@@ -13,7 +15,7 @@ import type { ApiToken, TokenList } from "@/lib/api/types";
 import { useWhen } from "@/lib/preferences-context";
 import { can, needs, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
-import { useViewOnlyNote } from "@/lib/view-only-note";
+import { CopyCommand } from "@/components/help/copy-command";
 
 const SCOPE_HELP: Record<string, string> = {
   "read:telemetry": "read buoys, readings and settings",
@@ -100,7 +102,8 @@ function TokenRow({ token, allowed, now, onRevoked }: { token: ApiToken; allowed
       <span className="sc-list__end">
         {token.revoked_at || expired
           ? <span className="sc-badge sc-badge--muted">{token.revoked_at ? "Revoked" : "Expired"}</span>
-          : <HoldKey size="sm" label="Hold to revoke" holdLabel={`Hold to revoke ${token.name}`} disabled={!allowed} onConfirm={revoke} />}
+          : <ConfirmKey size="sm" variant="danger" label="Revoke" title={`Revoke the token ${token.name}?`} confirmLabel="Revoke token"
+              locked={allowed ? undefined : GUEST_LOCK} onConfirm={revoke}>Anything using it stops working at once. This cannot be undone.</ConfirmKey>}
       </span>
     </div>
   );
@@ -114,10 +117,8 @@ export function DeveloperBoard() {
   const [making, setMaking] = useState(false);
   const [now] = useState(() => Date.now());
   const allowed = can(user.role, "tokens.write");
-  useViewOnlyNote(allowed ? null : `View only: making API tokens needs the ${needs("tokens.write")} role.`);
 
-  if (list.error) return <Banner tone="failed">{list.error}</Banner>;
-  if (!list.data) return <span className="sc-tag" aria-busy="true">Loading tokens…</span>;
+  if (!list.data) return list.error ? <LoadFailure error={list.error} onRetry={list.reload} /> : <DelayedSkeleton rows={3} label="Loading tokens" />;
   return (
     <>
       <section className="sc-bay" aria-labelledby="tokens-title">
@@ -125,7 +126,7 @@ export function DeveloperBoard() {
           <h2 className="sc-bay__title" id="tokens-title">Your API tokens</h2>
           <span className="sc-row">
             <span className="sc-tag">Shown once · stored hashed</span>
-            <Key size="sm" variant="primary" icon="plus" disabled={!allowed} onClick={() => setMaking(true)}
+            <Key size="sm" variant="primary" icon="plus" locked={allowed ? undefined : GUEST_LOCK} onClick={() => setMaking(true)}
               title={allowed ? undefined : `Making a token needs the ${needs("tokens.write")} role`}>New token</Key>
           </span>
         </div>
@@ -148,7 +149,8 @@ export function DeveloperBoard() {
           Send the token as a bearer header. It acts with your current role, limited to its scopes. Every path, parameter and
           reply is described in <a className="sc-link" href="/api/v1/openapi.json">openapi.json</a>.
         </p>
-        <code className="sc-secret">curl -H &quot;Authorization: Bearer sct_…&quot; {typeof window === "undefined" ? "" : window.location.origin}/api/v1/buoys/1/readings?limit=10</code>
+        {/* A copy key, so nobody retypes the example (audit 1, K6). */}
+        <CopyCommand command={`curl -H "Authorization: Bearer sct_…" ${typeof window === "undefined" ? "" : window.location.origin}/api/v1/buoys/1/readings?limit=10`} />
       </section>
     </>
   );

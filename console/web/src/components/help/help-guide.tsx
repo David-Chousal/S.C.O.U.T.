@@ -1,6 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { CopyCommand } from "./copy-command";
+import { useActiveSection } from "@/lib/active-section";
 import {
   BUOY_STEPS, PROBLEMS, ROLES, SHORE_STEPS, SHORTCUTS, TASKS, USB_FALLBACK_COMMAND, type HelpStep,
 } from "./help-content";
@@ -102,12 +105,18 @@ const PAGE_INDEX = [
   { id: "api", label: "Scripts and notebooks" },
 ];
 
+const INDEX_IDS = PAGE_INDEX.map((entry) => entry.id);
+
+/** "On this page", with the section being read marked as you scroll (2026-12-08). */
 function PageIndex() {
+  const active = useActiveSection(INDEX_IDS);
   return (
     <nav className="sc-guide__index" aria-label="On this page">
       <span className="sc-guide__eyebrow">On this page</span>
       <ul>
-        {PAGE_INDEX.map((entry) => <li key={entry.id}><a href={`#${entry.id}`}>{entry.label}</a></li>)}
+        {PAGE_INDEX.map((entry) => (
+          <li key={entry.id}><a href={`#${entry.id}`} aria-current={active === entry.id ? "location" : undefined}>{entry.label}</a></li>
+        ))}
       </ul>
     </nav>
   );
@@ -173,24 +182,24 @@ export function HelpGuide() {
           </p>
         </GuideSection>
 
-        <GuideSection id="shore" eyebrow="Admin" title="Connect a shore station">
+        <GuideSection id="shore" eyebrow="Needs admin" title="Connect a shore station">
           <Steps steps={SHORE_STEPS} done={<>the check under its new token turns green and says <b>Connected</b>.</>} />
           <ShoreFallback />
         </GuideSection>
 
-        <GuideSection id="buoy" eyebrow="Member" title="Add a buoy">
+        <GuideSection id="buoy" eyebrow="Needs member" title="Add a buoy">
           <Steps steps={BUOY_STEPS} done={<>the <b>Add buoy</b> dialog turns green and says <b>Connected</b>.</>} />
         </GuideSection>
 
-        <GuideSection id="settings" eyebrow="Member" title="Change how a buoy behaves"
-          lead={<>Open <b>Settings → Buoys</b>. Each setting that can change by radio has its own control.</>}>
+        <GuideSection id="settings" eyebrow="Needs member" title="Change how a buoy behaves"
+          lead={<>Open the buoy from <b>Fleet</b>, then its <b>Settings</b> tab. Each setting that can change by radio has its own control.</>}>
           <p className="sc-guide__text">
             You can change transmits a day, slot phase, reading interval, hydrophone clip, power thresholds and the housing humidity alert.
             The shore station sends the whole set right after the buoy&rsquo;s next packet.
           </p>
           <dl className="sc-guide__states">
             <div><dt>Pending</dt><dd>Sent, waiting for a packet from the buoy that reports the same settings.</dd></div>
-            <div><dt>Confirmed</dt><dd>The buoy is running the new settings.</dd></div>
+            <div><dt>In sync</dt><dd>The buoy is running the new settings.</dd></div>
             <div><dt>Rejected</dt><dd>The buoy refused the change and kept its old settings.</dd></div>
           </dl>
           <p className="sc-guide__text sc-guide__aside">The radio and the listen window never change by radio; they need a firmware update.</p>
@@ -208,7 +217,7 @@ export function HelpGuide() {
         </GuideSection>
 
         <GuideSection id="fred" eyebrow="Anyone" title="Ask Fred"
-          lead={<>Fred is the console&rsquo;s assistant. Open it with <b>Ask Fred</b> in the top bar on any page.</>}>
+          lead={<>Fred is the console&rsquo;s assistant. Open it with <b>Fred</b> in the menu (under Produce, or More on a phone) on any page.</>}>
           <p className="sc-guide__text">
             Ask about a page, the project or the live fleet: &ldquo;Which buoys missed a transmission today?&rdquo;, &ldquo;Why is buoy 2
             still Pending?&rdquo;, &ldquo;Why can&rsquo;t we send audio over LoRa?&rdquo; Fred looks things up with the same data the pages
@@ -231,7 +240,7 @@ export function HelpGuide() {
         <GuideSection id="api" eyebrow="Developer" title="Use the data in scripts and notebooks">
           <p className="sc-guide__text">
             Make a personal token on <b>Developer → API tokens</b> and send it as a header with every request to <code>/api/v1</code>. It acts
-            with your role, limited to the scopes you gave it. Every change anyone makes is listed on <b>Developer → Audit log</b>.
+            with your role, limited to the scopes you gave it. Every change anyone makes is listed on <b>Activity</b>.
           </p>
           <CopyCommand command="Authorization: Bearer sct_…" />
         </GuideSection>

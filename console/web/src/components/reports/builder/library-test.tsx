@@ -20,6 +20,9 @@ describe("Block library", () => {
   test("adding a block puts it below the selected one and selects it", async () => {
     await renderBuilder();
     await userEvent.click(paper().getByRole("group", { name: "Title block" }));
+    // Picking a block folds the library to an icon strip (RP2); its Blocks key opens it again.
+    expect(screen.queryByRole("tab", { name: "Blocks" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Blocks" }));
     await userEvent.click(screen.getByRole("button", { name: "Add Divider" }));
     const names = paper().getAllByRole("group").map((g) => g.getAttribute("aria-label"));
     expect(names.slice(0, 2)).toEqual(["Title block", "Divider block"]);

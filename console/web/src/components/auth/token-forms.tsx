@@ -15,15 +15,28 @@ function useToken(): string {
   return useSearchParams()?.get("token") ?? "";
 }
 
-function Gone({ title, message }: { title: string; message: string }) {
+interface InvalidLinkProps {
+  title: string;
+  message: string;
+  /** What the person can do about it (audit 2, P2-45). */
+  next: string;
+}
+
+/** An invite or reset link that cannot be used: why, what to do next, and the way back. */
+export function InvalidLink({ title, message, next }: InvalidLinkProps) {
+  useEffect(() => { document.title = `${title} · S.C.O.U.T. Console`; }, [title]);
   return (
     <div className="sc-auth-form">
-      <div className="sc-auth-form__head"><h2>{title}</h2></div>
-      <Banner tone="failed">{message}</Banner>
+      <div className="sc-auth-form__head"><h1>{title}</h1></div>
+      {message && <Banner tone="failed">{message}</Banner>}
+      <p className="sc-help">{next}</p>
       <a className="sc-link" href="/login/">Go to sign in</a>
     </div>
   );
 }
+
+const INVITE_NEXT = "Ask the person who invited you for a new link; invites last 7 days.";
+const RESET_NEXT = "Ask an admin for a new reset link.";
 
 /** /invite/?token=…: join with a password, or with GitHub / Google under the invited email. */
 export function InviteForm() {
@@ -47,19 +60,19 @@ export function InviteForm() {
     event.preventDefault();
     try {
       await api.acceptInvite(token, name.trim(), password);
-      router.replace("/fleet/");
+      router.replace("/dashboard/");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The account was not created.");
     }
   }
 
-  if (!token) return <Gone title="Invite not valid" message="This link has no invite in it." />;
+  if (!token) return <InvalidLink title="Invite not valid" message="This link has no invite in it." next={INVITE_NEXT} />;
   if (check.kind === "checking") return <span className="sc-tag" aria-busy="true">Checking the invite…</span>;
-  if (check.kind === "gone" || !invite) return <Gone title="Invite not valid" message={check.kind === "gone" ? check.message : ""} />;
+  if (check.kind === "gone" || !invite) return <InvalidLink title="Invite not valid" message={check.kind === "gone" ? check.message : ""} next={INVITE_NEXT} />;
   return (
     <form className="sc-auth-form" onSubmit={onSubmit}>
       <div className="sc-auth-form__head">
-        <h2>Join the console</h2>
+        <h1>Join the console</h1>
         <span className="sc-help">Invited as <strong>{invite.email}</strong> · {ROLE_LABEL[invite.role]}</span>
       </div>
       {error && <Banner tone="failed">{error}</Banner>}
@@ -69,7 +82,7 @@ export function InviteForm() {
         <input className="sc-input" autoComplete="name" maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
       </label>
       <PasswordField label="Password · 12 characters or more" autoComplete="new-password" minLength={12} value={password} onChange={setPassword} />
-      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Create account <kbd>⏎</kbd></button>
+      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Create account <kbd aria-hidden="true">⏎</kbd></button>
       <span className="sc-help">With GitHub or Google, the account&rsquo;s verified email must be {invite.email}.</span>
     </form>
   );
@@ -95,21 +108,21 @@ export function ResetForm() {
     event.preventDefault();
     try {
       await api.resetPassword(token, password);
-      router.replace("/fleet/");
+      router.replace("/dashboard/");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The password was not changed.");
     }
   }
 
-  if (!token) return <Gone title="Link not valid" message="This link has no reset token in it." />;
+  if (!token) return <InvalidLink title="Link not valid" message="This link has no reset token in it." next={RESET_NEXT} />;
   if (check.kind === "checking") return <span className="sc-tag" aria-busy="true">Checking the link…</span>;
-  if (check.kind === "gone") return <Gone title="Link not valid" message={check.message} />;
+  if (check.kind === "gone") return <InvalidLink title="Link not valid" message={check.message} next={RESET_NEXT} />;
   return (
     <form className="sc-auth-form" onSubmit={onSubmit}>
-      <div className="sc-auth-form__head"><h2>Set a new password</h2><span className="sc-help">Saving signs you out on every other device.</span></div>
+      <div className="sc-auth-form__head"><h1>Set a new password</h1><span className="sc-help">Saving signs you out on every other device.</span></div>
       {error && <Banner tone="failed">{error}</Banner>}
       <PasswordField label="New password · 12 characters or more" autoComplete="new-password" minLength={12} value={password} onChange={setPassword} />
-      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Save and sign in <kbd>⏎</kbd></button>
+      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Save and sign in <kbd aria-hidden="true">⏎</kbd></button>
     </form>
   );
 }

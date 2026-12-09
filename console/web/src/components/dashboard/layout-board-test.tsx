@@ -57,18 +57,17 @@ describe("LayoutBoard", () => {
 
   test("a guest sees the board but cannot customize it", () => {
     renderBoard(false);
-    expect((screen.getByRole("button", { name: /Customize/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: /Customize/ }).hasAttribute("data-locked")).toBe(true);
     expect(screen.queryByRole("tab", { name: "+ New view" })).toBeNull();
   });
 
-  test("Customize opens on the layout view, and Content previews the real bays", async () => {
+  test("Customize opens on the real bays; Collapse shows the grid as a sketch, Expand the real bays (CZ1)", async () => {
     renderBoard();
     await userEvent.click(screen.getByRole("button", { name: /Customize/ }));
-    expect(document.querySelectorAll(".sc-sketch")).toHaveLength(OVERVIEW.bays.length);
-    expect(screen.queryByRole("region", { name: /Every metric/ })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Content" }));
     expect(document.querySelectorAll(".sc-sketch")).toHaveLength(0);
     expect(screen.getByRole("region", { name: /Every metric/ })).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Collapse" }));
+    expect(document.querySelectorAll(".sc-sketch")).toHaveLength(OVERVIEW.bays.length);
   });
 
   test("a bay's right-edge handle resizes it from the keyboard", async () => {
@@ -85,22 +84,10 @@ describe("LayoutBoard", () => {
     expect(create).toHaveBeenCalledWith("My dashboard", false, expect.arrayContaining([expect.objectContaining({ id: "metrics", span: 6 })]));
   });
 
-  test("a bay's bottom-edge handle sets a height from the keyboard and Delete fits the content again", async () => {
-    const create = vi.spyOn(api, "createDashboard").mockResolvedValue({ id: "d1" });
+  test("there is no minimum-height handle to learn (CZ1)", async () => {
     renderBoard();
     await userEvent.click(screen.getByRole("button", { name: /Customize/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Content" }));
-    const height = screen.getByRole("slider", { name: /Height of Fleet status/ });
-    expect(height.getAttribute("aria-valuetext")).toBe("Fits its content");
-    height.focus();
-    // jsdom has no layout, so the content measures 0 px and the first step lands on the smallest minimum.
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
-    expect(height.getAttribute("aria-valuetext")).toBe("At least 140 px tall");
-    await userEvent.keyboard("{Delete}");
-    expect(height.getAttribute("aria-valuetext")).toBe("Fits its content");
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
-    await userEvent.click(screen.getByRole("button", { name: /Save view/ }));
-    expect(create).toHaveBeenCalledWith("My dashboard", false, expect.arrayContaining([expect.objectContaining({ id: "health", height: 140 })]));
+    expect(screen.queryByRole("slider", { name: /Height of/ })).toBeNull();
   });
 
   test("customizing the Overview and saving makes your own copy", async () => {

@@ -6,7 +6,7 @@
 /* Three columns: the menu, the page, and Fred's dock (0 px while Fred is closed). The widths are
    set by use-shell-layout.ts; changing them animates the columns, so opening Fred or collapsing
    the menu squeezes the page smoothly. No animation while a handle is being dragged. */
-.sc-shell { --side-w: 248px; --fred-w: 400px; --fred-col: 0px; --bar-h: 52px; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr) var(--fred-col); grid-template-rows: var(--bar-h) 1fr; min-height: 100%; transition: grid-template-columns 240ms cubic-bezier(.2, .7, .2, 1); }
+.sc-shell { --side-w: var(--sidebar); --fred-w: 400px; --fred-col: 0px; --bar-h: var(--topbar); display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr) var(--fred-col); grid-template-rows: var(--bar-h) 1fr; min-height: 100%; transition: grid-template-columns var(--dur-3) var(--ease-out); }
 /* Under 1024 px Fred floats over the page (assistant.css), so its column stays empty. */
 @media (max-width: 1023px) {
   .sc-shell { grid-template-columns: var(--side-w) minmax(0, 1fr) 0px; }
@@ -24,75 +24,79 @@
 .sc-nav__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-nav a > .sc-ico { flex: none; }
 /* Collapse or expand the menu: an icon in line with the menu's own icons. */
-.sc-side__toggle { display: grid; place-items: center; flex: none; width: 36px; height: 34px; margin-top: auto; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
+.sc-side__toggle { display: grid; place-items: center; flex: none; width: var(--control); height: var(--control); margin-top: auto; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
 .sc-side__toggle:hover { background: var(--surface-sunken); color: var(--ink); }
-.sc-side__toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* The drag handle on a panel's inner edge: an invisible hit area; the resize cursor is the only
    cue. Keyboard focus shows a neutral line, so the handle can still be found from the keyboard. */
 .sc-resize { position: absolute; top: 0; bottom: 0; z-index: var(--z-sticky); width: 8px; cursor: col-resize; touch-action: none; }
-.sc-resize:focus-visible { outline: none; box-shadow: inset -1px 0 0 var(--line-strong), inset 1px 0 0 var(--line-strong); }
+.sc-resize:focus-visible { outline: none; box-shadow: inset calc(var(--stroke-1) * -1) 0 0 var(--line-strong), inset var(--stroke-1) 0 0 var(--line-strong); }
 .sc-resize--side { right: 0; }
 /* The S.C.O.U.T. wordmark: the sign-in page and the printed report. */
-.sc-wordmark { display: flex; align-items: baseline; gap: var(--space-2); padding: 0 var(--space-2); color: var(--ink); font: 700 22px/1 var(--font-sans); letter-spacing: -.04em; }
+.sc-wordmark { display: flex; align-items: baseline; gap: var(--space-2); padding: 0 var(--space-2); color: var(--ink); font: var(--type-wordmark); letter-spacing: var(--track-tight); }
 /* The buoy-and-ripples mark (public/brand/scout-mark.png, from the site) used as a mask, so it is
    drawn in the ink colour and follows the light and dark themes. */
 .sc-logo { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-sm); color: var(--ink); }
-.sc-logo:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .sc-logo__mark { width: 26px; height: 26px; background: currentColor; -webkit-mask: url("/brand/scout-mark.png") center / contain no-repeat; mask: url("/brand/scout-mark.png") center / contain no-repeat; }
-.sc-nav { display: grid; gap: 2px; }
-.sc-nav a { display: flex; align-items: center; gap: var(--space-3); height: 34px; padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink-muted); font: 500 14px/1 var(--font-sans); text-decoration: none; }
+.sc-nav { display: grid; gap: var(--space-4); }
+/* Monitor, Produce, Manage: each a labelled group (audit 1, N1). */
+.sc-nav__group { display: grid; gap: var(--space-0-5); }
+.sc-nav__heading { padding: var(--space-1) var(--space-2); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; white-space: nowrap; overflow: hidden; transition: opacity var(--dur-2) var(--ease-out); }
+/* Folding the menu fades the headings but keeps their space, so the icons below stay where they are. */
+.sc-side--rail .sc-nav__heading { opacity: 0; }
+.sc-nav__foot { display: flex; align-items: center; gap: var(--space-1); margin-top: auto; }
+.sc-nav__foot .sc-side__toggle { margin-top: 0; }
+.sc-nav a { display: flex; align-items: center; gap: var(--space-3); height: var(--control); padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-body-medium); text-decoration: none; }
 .sc-nav a:hover { background: var(--surface-sunken); color: var(--ink); }
 .sc-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); }
 .sc-nav a[aria-current="page"] .sc-ico { color: var(--accent); }
-.sc-nav a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.sc-nav kbd { margin-left: auto; color: var(--ink-muted); font: 400 11px/1 var(--font-mono); }
+.sc-nav kbd { margin-left: auto; color: var(--ink-muted); font: var(--type-label); }
 /* The page is a size container: its tables, forms and grids switch layout on the room the page
    actually has (@container page), which changes as the menu and Fred's panel resize. Anything
    fixed-position must render outside it (dialogs portal to <body>). */
 .sc-shell__page { grid-row: 2; min-width: 0; container: page / inline-size; }
 /* Above the page's own sticky table headers and dragged bays, so the account menu is never covered;
    below dialogs, so a dialog's backdrop still covers the bar. */
-.sc-top { grid-column: 1 / -1; position: sticky; top: 0; z-index: var(--z-drawer); display: grid; grid-template-columns: var(--side-w) 1fr; align-items: center; height: var(--bar-h); border-bottom: 1px solid var(--line); background: var(--surface); transition: grid-template-columns 240ms cubic-bezier(.2, .7, .2, 1); }
+.sc-top { grid-column: 1 / -1; position: sticky; top: 0; z-index: var(--z-drawer); display: grid; grid-template-columns: var(--side-w) 1fr; align-items: center; height: var(--bar-h); border-bottom: 1px solid var(--line); background: var(--surface); transition: grid-template-columns var(--dur-3) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+/* Short screens: the bar slides away on scroll down, and back on scroll up or focus (audit 2, P2-39). */
+.sc-top--away:not(:focus-within) { transform: translateY(-100%); }
 /* No overflow clipping here: the account menu hangs below this block, and a clipped block scrolls
    when focus moves into the menu, which pushed the menu off the top of the screen. */
-.sc-top__brand { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); height: 100%; min-width: 0; padding: 0 var(--space-3) 0 14px; border-right: 1px solid var(--line); }
+.sc-top__brand { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); height: 100%; min-width: 0; padding: 0 var(--space-3) 0 var(--space-4); border-right: 1px solid var(--line); }
 .sc-top__brand .sc-account { flex: 0 1 auto; }
 /* The mark's centre is also 30 px from the left (14 px + half of 32), over the menu's icons, so it
    stays put too. With the menu as an icon rail the account moves to the right end. */
 .sc-top__end .sc-account__panel { right: 0; left: auto; }
 .sc-top__end .sc-top__account-name, .sc-top__end .sc-top__account > .sc-ico { display: none; }
 /* Avatar only: even padding, so the hover square is centred on it. */
-.sc-top__end .sc-top__account { padding: 4px; }
+.sc-top__end .sc-top__account { padding: var(--space-1); }
 .sc-account { position: relative; min-width: 0; }
-.sc-top__account { display: flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; padding: 4px var(--space-2) 4px 4px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 500 13px/1 var(--font-sans); cursor: pointer; }
+.sc-top__account { display: flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-small-medium); cursor: pointer; }
 .sc-top__account:hover, .sc-top__account[aria-expanded="true"] { background: var(--surface-sunken); }
-.sc-top__account:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.sc-top__account .sc-avatar { width: 24px; height: 24px; font-size: 10px; }
+.sc-top__account .sc-avatar { width: 24px; height: 24px; font: var(--type-label); }
 .sc-top__account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-top__account > .sc-ico { flex: none; color: var(--ink-muted); }
-/* The ☰ menu of pages missing from the phone bottom bar; phones only. */
-.sc-top__more { display: none; }
-/* The same size as Ask Fred beside it. */
-.sc-top__more .sc-key { width: 34px; height: 34px; padding: 0 0 2px; }
 .sc-top__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); min-width: 0; padding-right: var(--space-6); }
-/* The page's "View only: …" note: plain muted italics on the bar's left, one line, no fill. */
-.sc-top__note { flex: 1 1 auto; min-width: 0; margin: 0 auto 0 0; padding-left: var(--space-6); overflow: hidden; color: var(--ink-muted); font: italic 400 13px/18px var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .sc-main { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-6); min-width: 0; }
+/* Page header to first region is 24 px; region to region stays 32 px (audit 2, P2-19). */
+.sc-main > .sc-page-head + * { margin-top: calc(var(--space-6) - var(--space-8)); }
 .sc-grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); }
 .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; } .span-8 { grid-column: span 8; } .span-12 { grid-column: 1 / -1; }
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .sc-shell { grid-template-columns: 1fr; }
   .sc-shell__page { grid-row: 2; grid-column: 1; }
   .sc-side { display: none; }
 }
-@container page (max-width: 767px) {
+@container page (max-width: 639px) {
   .sc-grid12 > * { grid-column: 1 / -1; }
-  .sc-page-head__title { font-size: 22px; line-height: 28px; }
+  .sc-page-head__title { font: var(--type-value); }
 }
 .sc-bottomnav { display: none; }
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .sc-bottomnav { position: fixed; inset: auto 0 0 0; z-index: var(--z-sticky); display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--line); background: var(--surface); }
-  .sc-bottomnav a { display: grid; justify-items: center; gap: 2px; min-height: var(--control-touch); padding: 6px 0; color: var(--ink-muted); font: 500 10px/1.2 var(--font-sans); text-decoration: none; }
+  .sc-bottomnav .sc-menu-anchor { display: grid; }
+  .sc-bottomnav a, .sc-bottomnav__more { display: grid; justify-items: center; gap: var(--space-0-5); min-height: var(--control-touch); padding: var(--space-2) 0; color: var(--ink-muted); font: var(--type-small-medium); text-decoration: none; }
+  .sc-bottomnav__more { width: 100%; border: 0; background: none; cursor: pointer; }
+  .sc-bottomnav__more[aria-expanded="true"] { color: var(--ink); }
   .sc-bottomnav a[aria-current="page"] { color: var(--ink); }
   .sc-bottomnav a[aria-current="page"] .sc-ico { color: var(--accent); }
   .sc-main { padding-bottom: calc(var(--space-8) + var(--control-touch)); }
@@ -100,37 +104,42 @@
   .sc-top { grid-template-columns: auto 1fr; }
   .sc-top__brand { border-right: 0; padding: 0 var(--space-2) 0 var(--space-4); }
   .sc-top__account-name, .sc-top__account > .sc-ico { display: none; }
-  .sc-top__account { padding: 4px; }
+  .sc-top__account { padding: var(--space-1); }
   .sc-top__end { padding-right: var(--space-4); }
-  .sc-top__note { display: none; }
-  .sc-top__more { display: inline-flex; }
-}
+  }
 
 /* The account popover under the top bar's account. */
 .sc-account__panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--z-menu); display: grid; gap: var(--space-3); width: 300px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
 .sc-account__who { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .sc-account__who .sc-list__main { min-width: 0; }
 .sc-account__who .sc-list__main > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sc-account__row { display: grid; gap: var(--space-2); }
-.sc-account__row .sc-seg { justify-self: stretch; display: flex; }
-.sc-account__row .sc-seg button { flex: 1; }
-.sc-account__foot { display: grid; gap: 2px; padding-top: var(--space-2); border-top: 1px solid var(--line); }
-.sc-account__link { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 500 13px/1 var(--font-sans); text-align: left; text-decoration: none; cursor: pointer; }
+.sc-account__foot { display: grid; gap: var(--space-0-5); padding-top: var(--space-2); border-top: 1px solid var(--line); }
+.sc-account__link { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-small-medium); text-align: left; text-decoration: none; cursor: pointer; }
 .sc-account__link:hover { background: var(--surface-sunken); }
-.sc-account__link:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 /* Ask Fred, the console's assistant (ADR-0013); its panel is in assistant.css. */
 /* Ask Fred is a plain key (key.css), like Printable report; while Fred is open it stays pressed. */
-.sc-ask[aria-expanded="true"] { box-shadow: inset 0 -1px 0 var(--line); transform: translateY(1px); }
 
 /* Each page's title, back on the page under the top bar. */
 .sc-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.sc-page-head__title { margin: 0; font: 700 28px/32px var(--font-sans); letter-spacing: -.02em; }
+.sc-page-head__title { margin: 0; font: var(--type-display); letter-spacing: var(--track-tight); }
 .sc-page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .sc-account__panel { position: fixed; top: calc(var(--bar-h) + 6px); right: var(--space-4); left: var(--space-4); width: auto; }
 }
-@container page (min-width: 520px) and (max-width: 1031px) {
+@container page (min-width: 640px) and (max-width: 1023px) {
   .span-3 { grid-column: span 6; }
   .span-6 { grid-column: 1 / -1; }
 }
+/* Skip link: the first stop for a keyboard, visible only when focused (audit 1, A2). */
+.sc-skip { position: absolute; top: var(--space-2); left: var(--space-4); z-index: var(--z-tooltip); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font: var(--type-body-medium); text-decoration: none; translate: 0 calc(-100% - var(--space-4)); }
+.sc-skip:focus { translate: 0 0; }
+/* The guest's one view-only cue (audit 1, exec #7): quiet, beside the account. */
+.sc-pill { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-small-medium); white-space: nowrap; }
+.sc-pill .sc-ico { color: var(--ink-muted); }
+
+/* Ask Fred, top right: a quiet key; folded menu, an icon the size of the account's avatar key. */
+.sc-top__fred { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-small-medium); cursor: pointer; }
+.sc-top__fred:hover { background: var(--surface-sunken); }
+.sc-top__fred[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.sc-top__fred--icon { justify-content: center; width: 28px; height: 28px; padding: 0; }

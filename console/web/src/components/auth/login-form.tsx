@@ -29,7 +29,7 @@ export function LoginForm() {
     setBusy(true);
     try {
       await api.signIn(email.trim(), password);
-      router.replace("/fleet/");
+      router.replace("/dashboard/");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Sign-in failed.");
       setBusy(false);
@@ -40,7 +40,7 @@ export function LoginForm() {
     <div className="sc-auth-stack">
     <form className="sc-auth-form" onSubmit={onSubmit}>
       <div className="sc-auth-form__head">
-        <h2>Sign in</h2>
+        <h1>Sign in</h1>
         <span className="sc-help">The command center for the S.C.O.U.T. buoys: live readings, remote settings, shore stations and the team.</span>
       </div>
       {error && <Banner tone="failed">{error}</Banner>}
@@ -52,7 +52,7 @@ export function LoginForm() {
       </label>
       <PasswordField label="Password" autoComplete="current-password" value={password} onChange={setPassword} />
       <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit" disabled={busy}>
-        {busy ? "Signing in…" : "Sign in"} <kbd>⏎</kbd>
+        {busy ? "Signing in…" : "Sign in"} <kbd aria-hidden="true">⏎</kbd>
       </button>
       <span className="sc-help">Forgot it? Ask an admin for a reset link.</span>
     </form>

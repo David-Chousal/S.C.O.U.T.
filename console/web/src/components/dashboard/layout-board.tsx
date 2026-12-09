@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { useToast } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
-import { addBay, BAY_KINDS, DEFAULT_VIEW_ID, moveBay, placeBay, removeBay, setHeight, setSpan, systemDefault, type BayConfig, type BayKind, type SavedView, type Span } from "@/lib/dashboard/layout";
+import { addBay, BAY_KINDS, DEFAULT_VIEW_ID, moveBay, placeBay, removeBay, setSpan, systemDefault, type BayConfig, type BayKind, type SavedView, type Span } from "@/lib/dashboard/layout";
 import { BayContent, bayName, type BoardData } from "./bay-content";
 import { BayFrame } from "./bay-frame";
 import { BayLibrary } from "./bay-library";
@@ -20,6 +20,8 @@ interface LayoutBoardProps {
   data: BoardData;
   canEdit: boolean;
   onChanged: () => void;
+  /** The view's filters (the time range), shown beside Customize. */
+  filters?: ReactNode;
 }
 
 const STEP: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
@@ -27,7 +29,7 @@ const isTyping = (target: EventTarget | null) => target instanceof HTMLElement &
 const failure = (error: unknown) => (error instanceof Error ? error.message : undefined);
 
 /** The dashboard: saved views as tabs, the bay grid, and Customize mode (COR's layout editor). */
-export function LayoutBoard({ views, data, canEdit, onChanged }: LayoutBoardProps) {
+export function LayoutBoard({ views, data, canEdit, onChanged, filters }: LayoutBoardProps) {
   const { show } = useToast();
   const [activeViewId, setActiveViewId] = useState(views[0].id);
   const view = views.find((entry) => entry.id === activeViewId) ?? views[0];
@@ -35,7 +37,7 @@ export function LayoutBoard({ views, data, canEdit, onChanged }: LayoutBoardProp
   const saved = view.bays;
   const [editing, setEditing] = useState(false);
   // Customize opens on the layout view: every bay as a compact sketch, so the whole board fits on screen.
-  const [preview, setPreview] = useState<EditPreview>("layout");
+  const [preview, setPreview] = useState<EditPreview>("content");
   const sketching = editing && preview === "layout";
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<BayConfig[]>(saved);
@@ -44,9 +46,8 @@ export function LayoutBoard({ views, data, canEdit, onChanged }: LayoutBoardProp
   const [announcement, setAnnouncement] = useState("");
   const gridRef = useRef<HTMLDivElement>(null);
   const { drag, start } = useBoardDrag(gridRef, onDrop);
-  const { resizing, startWidth, startHeight } = useBayResize(gridRef, {
+  const { resizing, startWidth } = useBayResize(gridRef, {
     onWidth: (id, span) => setDraft((current) => setSpan(current, id, span)),
-    onHeight: (id, height) => setDraft((current) => setHeight(current, id, height)),
   });
   const bays = editing ? draft : saved;
   const dirty = editing && JSON.stringify(draft) !== JSON.stringify(saved);
@@ -86,11 +87,12 @@ export function LayoutBoard({ views, data, canEdit, onChanged }: LayoutBoardProp
   }, `Couldn't save ${view.name}`);
 
   const create = (name: string, shared: boolean) => run(async () => {
-    const { id } = await api.createDashboard(name, shared, bays);
+    // A new view starts empty, not as a copy of the one on screen (2026-12-08).
+    const { id } = await api.createDashboard(name, shared, []);
     setDialog(null);
     setActiveViewId(id);
     onChanged();
-    show({ tone: "ok", title: `Created ${name}`, detail: "Choose Customize to arrange its bays." });
+    show({ tone: "ok", title: `Created ${name}` });
   }, "Couldn't create the view");
 
   const remove = () => run(async () => {
@@ -185,8 +187,7 @@ export function LayoutBoard({ views, data, canEdit, onChanged }: LayoutBoardProp
     <BayFrame key={bay.id} bay={bay} name={bayName(bay, data)} editing={editing} sketch={sketching} picked={picked?.id === bay.id} resizing={resizing?.id === bay.id ? resizing.axis : null}
       onGripKeyDown={(event) => onGripKey(bay, event)} onDragStart={(event) => startBay(bay, event)}
       onRemove={() => setDraft((current) => removeBay(current, bay.id))}
-      onWidth={(span: Span) => setDraft((current) => setSpan(current, bay.id, span))} onWidthStart={(event) => startWidth(bay, event)}
-      onHeight={(height) => setDraft((current) => setHeight(current, bay.id, height))} onHeightStart={(event) => startHeight(bay, event)}>
+      onWidth={(span: Span) => setDraft((current) => setSpan(current, bay.id, span))} onWidthStart={(event) => startWidth(bay, event)}>
       {sketching ? <BaySketch bay={bay} /> : <BayContent bay={bay} data={data} />}
     </BayFrame>
   ));
@@ -195,7 +196,7 @@ export function LayoutBoard({ views, data, canEdit, onChanged }: LayoutBoardProp
 
   return (
     <div className="sc-layout-board">
-      <ViewTabs views={views} activeViewId={view.id} editing={editing} canEdit={canEdit}
+      <ViewTabs views={views} activeViewId={view.id} editing={editing} canEdit={canEdit} filters={filters}
         onSelect={setActiveViewId} onNew={() => setDialog("new")} onCustomize={() => enter()}
         editActions={<EditBar dirty={dirty} saving={busy} canDelete={view.id !== DEFAULT_VIEW_ID} preview={preview} onPreview={setPreview}
           onReset={() => setDialog("reset")} onDelete={() => setDialog("delete")} onCancel={cancel} onSave={save} />} />

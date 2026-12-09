@@ -4,12 +4,10 @@ import Link from "next/link";
 import { useEffect } from "react";
 import type { User } from "@/lib/api/types";
 import { usePreferences } from "@/lib/preferences-context";
-import { ActionMenu } from "@/components/overlays/action-menu";
+import { Icon } from "@/components/ui/icon";
+import { GUEST_LOCK } from "@/lib/session";
 import { AccountMenu } from "./account-menu";
-import { NAV_ITEMS } from "./nav";
-
-/** Phones: the pages the bottom bar has no room for. */
-const MORE_PAGES = NAV_ITEMS.filter((item) => item.desktopOnly).map((item) => ({ label: item.label, icon: item.icon, href: item.href }));
+import { useTopBarAway } from "@/lib/top-bar-away";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
@@ -22,16 +20,15 @@ interface TopBarProps {
   onToggleFred?: () => void;
   /** The menu is an icon rail, too narrow for the account: it moves to the right end. */
   railMenu?: boolean;
-  /** The page's "View only: …" note for this person's role, or null. */
-  note?: string | null;
 }
 
 /** The bar across the top of every page: the S.C.O.U.T. mark and the signed-in account over the
- * menu, and on the right Ask Fred, the console's assistant. With shortcuts on, A opens Fred.
- * Page titles live on the pages themselves. */
-export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false, note = null }: TopBarProps) {
+ * menu. Fred opens from the menu's Produce group (or More on phones); with shortcuts on, A opens
+ * it too. Page titles live on the pages themselves. */
+export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false }: TopBarProps) {
   const { preferences } = usePreferences();
 
+  const away = useTopBarAway();
   useEffect(() => {
     if (!user || !onToggleFred || !preferences.shortcuts) return;
     function onKeyDown(event: KeyboardEvent) {
@@ -46,7 +43,7 @@ export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false,
   }, [user, preferences.shortcuts, fredOpen, onToggleFred]);
 
   return (
-    <header className="sc-top">
+    <header className={`sc-top${away ? " sc-top--away" : ""}`}>
       <div className="sc-top__brand">
         <Link href="/dashboard/" className="sc-logo" aria-label="S.C.O.U.T. Console, go to the Dashboard" title="S.C.O.U.T. Console">
           <span className="sc-logo__mark" aria-hidden="true" />
@@ -54,14 +51,23 @@ export function TopBar({ user, fredOpen = false, onToggleFred, railMenu = false,
         {user && !railMenu && <AccountMenu user={user} />}
       </div>
       <div className="sc-top__end">
-        {note && <p className="sc-top__note" title={note}>{note}</p>}
+        {/* One view-only cue on every page, phones included (audit 1, exec #7; audit 2, P2-46). */}
+        {user?.role === "guest" && (
+          <span className="sc-pill" title={GUEST_LOCK} tabIndex={0} aria-describedby="sc-guest-note">
+            Guest · view only <Icon name="info" />
+            <span id="sc-guest-note" className="sc-visually-hidden">{GUEST_LOCK}</span>
+          </span>
+        )}
+        {/* Fred is back at the top right (2026-12-08); with the menu folded it is an icon the
+            same size as the account's, so the two read as a pair. */}
+        {user && onToggleFred && (
+          <button type="button" className={`sc-top__fred${railMenu ? " sc-top__fred--icon" : ""}`} aria-pressed={fredOpen}
+            aria-controls="sc-fred-dock" aria-label={railMenu ? "Ask Fred" : undefined} title="Fred, the console's assistant" onClick={onToggleFred}>
+            <Icon name="chat" size={16} />
+            {!railMenu && "Ask Fred"}
+          </button>
+        )}
         {user && railMenu && <AccountMenu user={user} />}
-        <button type="button" className="sc-key sc-ask" disabled={!user || !onToggleFred} aria-expanded={fredOpen} aria-controls="sc-fred-dock"
-          title={preferences.shortcuts ? "Ask Fred, the console's assistant (A)" : "Ask Fred, the console's assistant"}
-          onClick={onToggleFred}>
-          Ask Fred
-        </button>
-        {user && <span className="sc-top__more"><ActionMenu label="More pages" icon="menu" items={MORE_PAGES} /></span>}
       </div>
     </header>
   );

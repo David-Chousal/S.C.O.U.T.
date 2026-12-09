@@ -1,61 +1,83 @@
 /* ───── Data table ───── */
-.sc-table-wrap { min-width: 0; overflow-x: auto; }
-.sc-table { width: 100%; border-collapse: collapse; font: 400 14px/20px var(--font-sans); }
-.sc-table thead th { position: sticky; top: 0; z-index: var(--z-sticky); padding: 0 var(--space-3) var(--space-2); border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: 500 11px/14px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; text-align: left; white-space: nowrap; }
+.sc-table-wrap { min-width: 0; overflow-x: auto;
+  /* Scroll shadows: a 16 px fade appears on whichever side has more table (audit 1, R2). */
+  background: linear-gradient(90deg, var(--bg) 30%, transparent) left / var(--space-4) 100% no-repeat local,
+    linear-gradient(270deg, var(--bg) 30%, transparent) right / var(--space-4) 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 18%, transparent), transparent) left / var(--space-2) 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right / var(--space-2) 100% no-repeat scroll; }
+/* Where the table fits, the wrapper does not scroll, so its header can stick under the top bar
+   as the page scrolls (audit 2, P2-48). Narrower, it scrolls sideways and the header stays put. */
+@container page (min-width: 1024px) { .sc-table-wrap { overflow-x: visible; } .sc-table thead th { top: var(--topbar); } }
+/* A dashboard bay can be narrower than the page (half width, or beside the editor's library): its
+   table scrolls inside the bay instead of running into the next column. */
+.sc-layout .sc-table-wrap { overflow-x: auto; }
+.sc-layout .sc-table thead th { top: 0; }
+.sc-table { width: 100%; border-collapse: collapse; font: var(--type-small); font-variant-numeric: tabular-nums; }
+.sc-table thead th { position: sticky; top: 0; z-index: var(--z-sticky); padding: 0 var(--space-3) var(--space-2); border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left; white-space: nowrap; }
 .sc-table th[aria-sort] { color: var(--ink); }
 .sc-table th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-.sc-table td { padding: 10px var(--space-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
+.sc-table td { height: var(--row); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
+/* Touch screens keep a 44 px row to tap. */
+@media (pointer: coarse) { .sc-table td { height: var(--control-touch); } }
 /* A row header reads as the row's first cell, not as another column header. */
-.sc-table tbody th { padding: 10px var(--space-3); border-bottom: 1px solid var(--line); font: 500 14px/20px var(--font-sans); text-align: left; vertical-align: middle; }
+.sc-table tbody th { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); font: var(--type-small-medium); text-align: left; vertical-align: middle; }
 /* The first and last cells keep the same 12 px inset as the rest, so text never touches the edge
    of a tinted row (hover, selected). */
-.sc-table .n { text-align: right; }
-.sc-table td.n { font: 400 13px/20px var(--font-mono); font-variant-numeric: tabular-nums; }
-/* Hover: a faint grey that still shows on the white page (surface is near-white). */
-.sc-table tbody tr:hover > * { background: color-mix(in srgb, var(--surface-sunken) 45%, var(--bg)); }
+/* Every table reads left-aligned, numbers included (decided 2026-12-08); .n keeps tabular figures. */
+.sc-table .n { text-align: left; }
+.sc-table td.n { font: var(--type-small); font-variant-numeric: tabular-nums; }
+/* Hover only where the row does something (audit 2, P2-49): a linked or selectable row, or a
+   dense reading table where the tint helps the eye across (P2-51). */
+:is(.sc-table--rows-link, .sc-table--read-across, .sc-buoy-table) tbody tr:hover > * { background: color-mix(in srgb, var(--surface-sunken) 45%, var(--bg)); }
 .sc-table tr[aria-selected="true"] td { background: var(--accent-soft); }
 .sc-table tfoot td { border-top: 2px solid var(--rail); border-bottom: 0; font-weight: 500; }
-.sc-table td .sub, .sc-table tbody th .sub { display: block; color: var(--ink-muted); font: 400 12px/16px var(--font-mono); }
+.sc-table td .sub, .sc-table tbody th .sub { display: block; color: var(--ink-muted); font: var(--type-label); }
 /* The selected row: tinted, no outline. */
 .sc-table tr[aria-selected="true"] > th { background: var(--accent-soft); }
 .sc-minibar { display: inline-block; height: 6px; width: var(--w); vertical-align: middle; background: var(--ink-muted); }
 .sc-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-3); }
 /* Fleet and Settings buoy tables: one row per buoy. */
-.sc-fleet-table, .sc-buoy-table { table-layout: fixed; }
-.sc-fleet-table th:nth-child(1) { width: 26%; } .sc-fleet-table th:nth-child(3) { width: 150px; }
-.sc-fleet-table th:nth-child(4) { width: 170px; } .sc-fleet-table th:nth-child(5) { width: 130px; } .sc-fleet-table th:nth-child(6) { width: 96px; }
-.sc-table td.sc-fleet-table__go { padding-right: var(--space-4); text-align: right; }
+.sc-buoy-table { table-layout: fixed; }
+/* Fleet and Stations size every column to its content, headers included, so nothing clips or
+   collides; one column takes the rest of the full-width page (the name, or a station's status). */
+.sc-fleet-table, .sc-stations-table { table-layout: auto; }
+.sc-fleet-table :is(th, td), .sc-stations-table :is(th, td) { white-space: nowrap; }
+.sc-fleet-table th:first-child, .sc-stations-table th:nth-child(3) { width: 100%; }
+/* The age beside a quiet buoy's status shows only where Last heard is hidden (audit 1, R6). */
+.sc-fleet-table__age { display: none; margin-left: var(--space-1); color: var(--ink-muted); font: var(--type-small); }
+.sc-table td.sc-fleet-table__go { text-align: right; }
 .sc-buoy-table th:nth-child(1) { width: 26%; } .sc-buoy-table th:nth-child(2) { width: 150px; } .sc-buoy-table th:nth-child(4) { width: 130px; }
 .sc-buoy-table tbody tr { cursor: pointer; }
 .sc-buoy-table__pick { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.sc-buoy-table__pick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sc-buoy-table__changed { color: var(--ink-muted); }
-.sc-buoy-table__when, .sc-fleet-table td:nth-child(3) { color: var(--ink-muted); font: 400 13px/20px var(--font-mono); }
-@container page (max-width: 767px) {
+/* Relative times read as words in the body face, like their sibling columns; an absolute time
+   under one is the mono .sub line (audit 1, T3). */
+.sc-buoy-table__when, .sc-fleet-table td:nth-child(3) { color: var(--ink); font: var(--type-small); }
+@container page (max-width: 639px) {
   .sc-fleet-table, .sc-buoy-table { table-layout: auto; }
   .sc-fleet-table th:nth-child(n), .sc-buoy-table th:nth-child(n) { width: auto; }
   .sc-buoy-table th:nth-child(3), .sc-buoy-table td:nth-child(3), .sc-fleet-table th:nth-child(2), .sc-fleet-table td:nth-child(2), .sc-fleet-table th:nth-child(3), .sc-fleet-table td:nth-child(3) { display: none; }
-  /* Phones: buoy, status and the ⋯ menu; the next transmission is in Buoy info. */
-  .sc-fleet-table th:nth-child(4), .sc-fleet-table td:nth-child(4) { display: none; }
+  /* Phones: buoy, status (with its age) and the ⋯ menu; the rest is on the buoy page. */
+  .sc-fleet-table :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)) { display: none; }
+  .sc-fleet-table__age { display: inline; }
 }
 /* Between phone width and roomy, the fixed columns stop fitting (a page squeezed by the menu or
    Fred's panel): let the browser size them from their content, every column still shown. */
-@container page (max-width: 960px) {
+@container page (max-width: 1023px) {
+  /* Eight columns do not fit: Transmits and Readings · 7 d give way; both are on the buoy page. */
+  .sc-fleet-table :is(th, td):is(:nth-child(2), :nth-child(6)) { display: none; }
   .sc-fleet-table, .sc-buoy-table, .sc-stations-table { table-layout: auto; }
   .sc-fleet-table th:nth-child(n), .sc-buoy-table th:nth-child(n), .sc-stations-table th:nth-child(n) { width: auto; }
 }
 /* Stations table: same rhythm as Fleet, status before the actions. */
-.sc-stations-table { table-layout: fixed; }
-.sc-stations-table th:nth-child(2) { width: 160px; } .sc-stations-table th:nth-child(3) { width: 190px; }
-.sc-stations-table th:nth-child(4) { width: 96px; }
-.sc-stations-table__when { color: var(--ink-muted); font: 400 13px/20px var(--font-mono); }
+.sc-stations-table__when { color: var(--ink); font: var(--type-small); }
 /* The buoys a station commands, as chips. */
 .sc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.sc-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 500 12px/1 var(--font-sans); white-space: nowrap; }
-.sc-assign { display: grid; gap: 2px; margin: var(--space-3) 0 0; padding: 0; border: 0; }
+.sc-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-small-medium); white-space: nowrap; }
+.sc-assign { display: grid; gap: var(--space-0-5); margin: var(--space-3) 0 0; padding: 0; border: 0; }
 .sc-assign__row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-.sc-table td.sc-stations-table__actions { padding-right: var(--space-4); text-align: right; }
-@container page (max-width: 767px) {
+.sc-table td.sc-stations-table__actions { text-align: right; }
+@container page (max-width: 639px) {
   .sc-stations-table { table-layout: auto; }
   .sc-stations-table th:nth-child(n) { width: auto; }
   /* Phones: station, status and the ⋯ menu. */
@@ -64,32 +86,61 @@
 /* Team tables: fixed columns so members and invites line up. */
 .sc-team-table { table-layout: fixed; }
 .sc-team-table__role { width: 160px; }
+.sc-team-table__active { width: 128px; }
 /* One ⋯ menu per row. */
 .sc-team-table__actions { width: 64px; }
-.sc-team-table__select { height: 28px; width: 128px; }
+.sc-team-table__select { height: var(--control-sm); width: 128px; }
 .sc-person { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.sc-team-table__email { color: var(--ink-muted); overflow-wrap: anywhere; }
 .sc-invite-roles { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
 .sc-invite-roles legend { margin-bottom: var(--space-2); }
 /* Phones: each row stacks the person above a role | status | actions grid, so the controls still line up. */
-@container page (max-width: 767px) {
+@container page (max-width: 639px) {
   .sc-team-table, .sc-team-table tbody { display: block; }
   .sc-team-table colgroup, .sc-team-table thead { display: none; }
   /* Phones: the person and the ⋯ menu on one line, the role under the person. */
-  .sc-team-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who act" "role role"; column-gap: var(--space-3); align-items: center; row-gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .sc-team-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who act" "role last"; column-gap: var(--space-3); align-items: center; row-gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
   .sc-team-table td { border: 0; padding: 0; }
   .sc-team-table td:nth-child(1) { grid-area: who; }
-  .sc-team-table td:nth-child(2) { grid-area: role; padding-left: calc(28px + var(--space-3)); }
-  .sc-team-table td:nth-child(3) { grid-area: act; }
+  .sc-team-table td:nth-child(2) { display: none; }
+  .sc-team-table td:nth-child(3) { grid-area: last; justify-self: end; color: var(--ink-muted); font: var(--type-small); }
+  .sc-team-table td:nth-child(4) { grid-area: role; padding-left: calc(calc(var(--space-6) + var(--space-1)) + var(--space-3)); }
+  .sc-team-table td:nth-child(5) { grid-area: act; }
 }
 /* Audit log: the time never wraps; on phones each change stacks as when · who, then what. */
-.sc-audit-table__when { font: 400 13px/20px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-audit-table__when { font: var(--type-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sc-audit-table__who { overflow-wrap: anywhere; }
-@container page (max-width: 767px) {
+@container page (max-width: 639px) {
   .sc-audit-table, .sc-audit-table tbody { display: block; }
   .sc-audit-table thead { display: none; }
-  .sc-audit-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .sc-audit-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-0-5) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
   .sc-audit-table td { border: 0; padding: 0; }
   .sc-audit-table td:nth-child(n+3) { grid-column: 1 / -1; }
   .sc-audit-table td:nth-child(3) { font-weight: 500; }
   .sc-audit-table td:empty { display: none; }
 }
+/* Activity (audit 1, section 6.3): filters in a row, then days with sticky headings and one
+   sentence per change, the time in mono beside it. */
+.sc-activity__filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.sc-activity__day { display: grid; }
+.sc-activity__heading { position: sticky; top: var(--topbar); z-index: var(--z-sticky); margin: 0; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; }
+.sc-activity__list { display: grid; margin: 0; padding: 0; list-style: none; }
+.sc-activity__row { display: grid; grid-template-columns: var(--space-12) minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.sc-activity__time { color: var(--ink-muted); font: var(--type-mono); font-variant-numeric: tabular-nums; }
+.sc-activity__what { display: grid; gap: var(--space-1); font: var(--type-body); }
+.sc-activity__change { color: var(--ink); font: var(--type-small); overflow-wrap: anywhere; }
+.sc-activity__change del { color: var(--ink-muted); }
+.sc-activity__change ins { text-decoration: none; font-weight: 500; }
+/* A row that is a link: the name is the link, and its hit area covers the row (audit 1, F2). */
+.sc-table--rows-link tbody tr { position: relative; }
+.sc-row-link { color: var(--ink); font: var(--type-small-medium); text-decoration: none; }
+.sc-row-link::after { content: ""; position: absolute; inset: 0; }
+.sc-row-link:hover { text-decoration: underline; }
+.sc-table--rows-link td:last-child { position: relative; z-index: 1; }
+/* "Show as a table": an inset well at a set height that scrolls on its own, header pinned. */
+.sc-inset-table > summary { cursor: pointer; }
+.sc-inset-table__body { max-height: 240px; margin-top: var(--space-2); overflow: auto; border-radius: var(--radius-md); background: var(--surface-sunken); box-shadow: inset 0 0 0 var(--stroke-1) var(--line); }
+/* The well scrolls itself; the wrapper's white scroll-shadow covers would fade its grey edges. */
+.sc-inset-table__body .sc-table-wrap { overflow: visible; background: none; }
+.sc-inset-table__body .sc-table thead th { top: 0; padding-top: var(--space-3); padding-bottom: var(--space-3); background: var(--surface-sunken); }
+.sc-inset-table__body .sc-table :is(td, th):first-child { padding-left: var(--space-3); }

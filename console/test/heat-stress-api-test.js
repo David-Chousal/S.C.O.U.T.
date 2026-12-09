@@ -150,7 +150,7 @@ test("/api/heat-stress says how to set a missing MMM instead of showing zeros", 
   assert.equal(buoy.mmm, null);
   assert.equal(buoy.current, null);
   assert.deepEqual(buoy.series, []);
-  assert.match(buoy.note, /Settings → Buoys/);
+  assert.match(buoy.note, /buoy.s page under Heat stress/);
 });
 
 test("/api/heat-stress reports DHW and the CRW alert for the newest day", async () => {

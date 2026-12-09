@@ -82,7 +82,7 @@ export function DeleteBuoyDialog({ buoy, onClose, onDone }: BuoyDialogProps) {
   if (!buoy) return null;
   return (
     <Dialog open title={`Delete ${buoy.label}?`} onClose={onClose}
-      footer={<><Key onClick={onClose}>Cancel</Key><Key variant="primary" onClick={remove}>Delete</Key></>}>
+      footer={<><Key onClick={onClose}>Cancel</Key><Key variant="danger" onClick={remove}>Delete</Key></>}>
       <div className="sc-dialog__body">
         <p className="sc-help">
           It goes from the console with its requested settings and all its readings. The nightly backup keeps a copy for 35 days.

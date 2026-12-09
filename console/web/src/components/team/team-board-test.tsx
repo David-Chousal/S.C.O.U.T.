@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
@@ -14,7 +14,7 @@ const member = (id: string, name: string, extra: Partial<Member> = {}): Member =
 const TEAM: Team = {
   members: [
     member("me", "Ada", { role: "admin" }),
-    member("john", "John"),
+    member("john", "John", { last_active_at: Date.now() - 3 * 3600_000 }),
     member("visitor", "Vic", { role: "guest", self_signup: 1 }),
   ],
   invites: [],
@@ -27,9 +27,19 @@ function renderBoard(role: Role = "admin") {
 }
 
 const menuFor = (name: string) => screen.findByRole("button", { name: `Actions for ${name}` });
+const rowOf = async (name: string) => (await screen.findAllByRole("row")).find((row) => row.textContent?.includes(name)) as HTMLElement;
 const itemsIn = () => screen.getAllByRole("menuitem").map((item) => item.textContent);
 
 afterEach(() => vi.restoreAllMocks());
+
+describe("TeamBoard last active (TM1)", () => {
+  test("each person shows when they were last active, or that they have not signed in", async () => {
+    renderBoard();
+    expect(await screen.findByRole("columnheader", { name: "Last active" })).toBeDefined();
+    expect(within(await rowOf("John")).getByText("3 h ago")).toBeDefined();
+    expect(within(await rowOf("Vic")).getByText("Not yet")).toBeDefined();
+  });
+});
 
 describe("TeamBoard actions menu", () => {
   test("each row has one ⋯ menu instead of buttons: Reset link and Remove", async () => {
@@ -85,8 +95,10 @@ describe("TeamBoard actions menu", () => {
     expect(itemsIn()).toEqual(["Remove"]);
   });
 
-  test("a member sees the menus switched off", async () => {
+  test("a member sees each role as plain text and no actions menu (audit 1, TM3)", async () => {
     renderBoard("member");
-    expect(((await menuFor("John")) as HTMLButtonElement).disabled).toBe(true);
+    expect(await screen.findByText("Admin")).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Actions for John/ })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: /Role for/ })).toBeNull();
   });
 });

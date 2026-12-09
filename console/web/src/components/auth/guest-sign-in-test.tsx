@@ -22,7 +22,7 @@ describe("GuestSignIn", () => {
     expect(screen.queryByLabelText(/password/i)).toBeNull();
   });
 
-  test("signs in as a guest and opens the Fleet page", async () => {
+  test("signs in as a guest and opens the Dashboard", async () => {
     const guest = vi.spyOn(api, "guestSignIn").mockResolvedValue({ ok: true });
     render(<GuestSignIn />);
     await userEvent.click(screen.getByRole("button", { name: "Sign in as guest" }));
@@ -30,7 +30,7 @@ describe("GuestSignIn", () => {
     await userEvent.type(screen.getByLabelText("Email"), "shoba@scu.test");
     await userEvent.click(screen.getByRole("button", { name: /Continue as guest/ }));
     expect(guest).toHaveBeenCalledWith("Shoba", "shoba@scu.test");
-    expect(replace).toHaveBeenCalledWith("/fleet/");
+    expect(replace).toHaveBeenCalledWith("/dashboard/");
   });
 
   test("shows the server's reason when it refuses", async () => {

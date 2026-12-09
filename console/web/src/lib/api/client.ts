@@ -169,6 +169,9 @@ export const api = {
   createInvite: (email: string, role: Role) => call<LinkIssued>("POST", "/api/team/invites", { email, role }),
   revokeInvite: (id: string) => call<{ ok: true }>("POST", `/api/team/invites/${encodeURIComponent(id)}/revoke`),
   readings: (buoyId: number, limit = 50) => call<{ readings: Reading[] }>("GET", `/api/readings?buoy=${buoyId}&limit=${limit}`),
+  /** One page of a buoy's readings between two UTC times, newest first (the Readings explorer). */
+  readingsPage: (buoyId: number, from: string, to: string, limit: number) =>
+    call<{ readings: Reading[] }>("GET", `/api/readings?buoy=${buoyId}&from=${from}&to=${to}&limit=${limit}`),
   dashboards: () => call<{ dashboards: SavedView[] }>("GET", "/api/dashboards"),
   createDashboard: (name: string, shared: boolean, bays: BayConfig[]) => call<{ id: string }>("POST", "/api/dashboards", { name, shared, bays }),
   saveDashboard: (id: string, bays: BayConfig[]) => call<{ ok: true }>("POST", `/api/dashboards/${encodeURIComponent(id)}`, { bays }),

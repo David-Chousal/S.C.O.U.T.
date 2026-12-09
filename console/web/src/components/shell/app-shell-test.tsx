@@ -46,20 +46,20 @@ describe("AppShell", () => {
   test("Fred docks in the shell's third column, so the page squeezes rather than being covered", async () => {
     await renderShell();
     expect(shell().style.getPropertyValue("--fred-col")).toBe("0px");
-    expect(screen.queryByRole("dialog", { name: "Ask Fred" })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: /Ask Fred/ }));
-    expect(screen.getByRole("dialog", { name: "Ask Fred" })).toBeDefined();
+    expect(screen.queryByRole("complementary", { name: "Ask Fred" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Ask Fred" }));
+    expect(screen.getByRole("complementary", { name: "Ask Fred" })).toBeDefined();
     expect(shell().classList.contains("sc-shell--fred")).toBe(true);
     expect(shell().style.getPropertyValue("--fred-col")).toBe(`${FRED.start}px`);
     await userEvent.click(screen.getByRole("button", { name: "Close Fred" }));
-    expect(screen.queryByRole("dialog", { name: "Ask Fred" })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Ask Fred" })).toBeNull();
     expect(shell().style.getPropertyValue("--fred-col")).toBe("0px");
-    expect(document.activeElement?.className).toContain("sc-ask");
+    expect(document.activeElement?.className).toContain("sc-top__fred");
   });
 
   test("Fred's panel resizes from its edge with the keyboard, and the width is remembered", async () => {
     await renderShell();
-    await userEvent.click(screen.getByRole("button", { name: /Ask Fred/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Ask Fred" }));
     const handle = screen.getByRole("separator", { name: "Fred's panel width" });
     handle.focus();
     await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
@@ -85,7 +85,7 @@ describe("AppShell", () => {
   test("keeps the page at least its minimum width on a smaller screen", async () => {
     vi.stubGlobal("innerWidth", 1060);
     await renderShell();
-    await userEvent.click(screen.getByRole("button", { name: /Ask Fred/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Ask Fred" }));
     expect(shell().style.getPropertyValue("--fred-col")).toBe(`${1060 - SIDE.max - PAGE_MIN}px`);
   });
 

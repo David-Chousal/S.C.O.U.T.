@@ -23,7 +23,8 @@ export function SaveControls({ saved, dirty, saving, title, onSave, onSaveAs }: 
   const [name, setName] = useState(title);
   const [shared, setShared] = useState(true);
   const [busy, setBusy] = useState(false);
-  const state = saved ? (dirty ? "Unsaved changes" : "Saved") : "Not saved · draft kept in this browser";
+  // Short, so the toolbar stays on one row; the draft note is the tooltip (pic 15).
+  const state = saved ? (dirty ? "Unsaved changes" : "Saved") : "Draft";
   const submit = async () => {
     setBusy(true);
     if (await onSaveAs(kind, name.trim(), shared)) setAsking(false);
@@ -31,7 +32,8 @@ export function SaveControls({ saved, dirty, saving, title, onSave, onSaveAs }: 
   };
   return (
     <>
-      <span className={`sc-tag sc-rb-save-state${dirty ? " is-dirty" : ""}`} role="status">{state}</span>
+      <span className={`sc-help sc-rb-save-state${dirty ? " is-dirty" : ""}`} role="status"
+        title={saved ? undefined : "Not saved yet. A draft is kept in this browser."}>{state}</span>
       {saved && <Key size="sm" disabled={!dirty || saving} onClick={onSave}>{saving ? "Saving…" : "Save"}</Key>}
       <Key size="sm" onClick={() => { setName(saved ? `${saved.name} copy` : title); setAsking(true); }}>Save as…</Key>
       <Dialog open={asking} title="Save as" onClose={() => setAsking(false)}

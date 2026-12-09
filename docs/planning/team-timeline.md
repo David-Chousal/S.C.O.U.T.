@@ -199,7 +199,7 @@ every member completes before the next phase begins.
 - Fabricate mooring attachment point — stainless steel eyebolt or through-hull fitting
 - Test storm resistance concept: pour water over buoy, simulate wave impact by hand
 - Attach sacrificial zinc anode to metal hull components (galvanic corrosion protection)
-- Install navigation light bracket on top of hull (yellow LED, required by IALA)
+- Install navigation light bracket on top of hull (yellow LED, required by IALA). **Under review 2026-12-04:** John's assessment is that no light is needed for the current float and location; confirm against the written agency replies ([SCO-185](https://linear.app/scout1/issue/SCO-185)) before building or dropping it
 - Confirm solar panel is above waterline at all buoy orientations
 - Ship or bring prototype hull to campus for fall integration
 

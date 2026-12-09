@@ -1,10 +1,11 @@
 "use client";
 
+import { EmptyRange } from "./empty-range";
 import { SignalMeter } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
 import type { Buoy, BuoySettings, HeatStressView, Reading } from "@/lib/api/types";
 import { BAY_KINDS, type BayConfig } from "@/lib/dashboard/layout";
-import { lastHeard } from "@/lib/format";
+import { lastHeard, tableTime, packetsADay } from "@/lib/format";
 import { VARIABLES, variableLabel } from "@/lib/variables";
 import { freshness } from "@/components/stations/stations-board";
 import { HealthBay } from "./health-bay";
@@ -48,7 +49,7 @@ export function bayName(bay: BayConfig, data: BoardData): string {
 function Readout({ bay, data }: { bay: BayConfig; data: BoardData }) {
   const rows = data.readings[bay.buoy ?? 0] ?? [];
   const latest = [...rows].reverse().find((r) => r[bay.variable ?? ""]);
-  if (!latest) return <p className="sc-help">No reading in this time range.</p>;
+  if (!latest) return <EmptyRange what="readings" phrase={data.phrase} allHistory={data.allHistory} buoys={data.buoys.filter((b) => b.buoy_id === bay.buoy)} />;
   return (
     <div>
       <div className="sc-dash-readout">{latest[bay.variable ?? ""]}<small>{VARIABLES[bay.variable ?? ""]?.unit}</small></div>
@@ -63,7 +64,7 @@ function Fleet({ data }: { data: BoardData }) {
     <div className="sc-list">
       {data.buoys.map((buoy) => (
         <div key={buoy.buoy_id} className="sc-list__row">
-          <span className="sc-list__main"><strong>{buoy.label}</strong><span>heard <Ago ms={lastHeard(buoy)} /> · {buoy.tx_count_reported ?? "—"} a day</span></span>
+          <span className="sc-list__main"><strong>{buoy.label}</strong><span>heard <Ago ms={lastHeard(buoy)} /> · {packetsADay(buoy.tx_count_reported ?? 3)}</span></span>
           <span className="sc-list__end"><SignalMeter {...freshness(lastHeard(buoy), data.now, 9 * HOUR)} /></span>
         </div>
       ))}
@@ -73,16 +74,17 @@ function Fleet({ data }: { data: BoardData }) {
 
 function Latest({ bay, data }: { bay: BayConfig; data: BoardData }) {
   const rows = [...(data.readings[bay.buoy ?? 0] ?? [])].reverse().slice(0, 6);
-  if (rows.length === 0) return <p className="sc-help">No readings in this time range.</p>;
-  const columns = ["temp_c", "turbidity_fau", "battery_v"];
+  if (rows.length === 0) return <EmptyRange what="readings" phrase={data.phrase} allHistory={data.allHistory} buoys={data.buoys.filter((b) => b.buoy_id === bay.buoy)} />;
+  // Turbidity as the tiles show it, the sensor voltage, until it is calibrated to FAU (audit 1, D10).
+  const columns = ["temp_c", "turbidity_v", "battery_v"];
   return (
     <table className="sc-table">
       <thead><tr><th scope="col">Taken (UTC)</th>{columns.map((c) => <th key={c} scope="col" className="n">{variableLabel(c)}</th>)}</tr></thead>
       <tbody>
         {rows.map((r) => (
           <tr key={`${r.record_seq}-${r.timestamp_utc}`}>
-            <td className="sc-audit-table__when">{r.timestamp_utc.slice(5, 16).replace("T", " ")}</td>
-            {columns.map((c) => <td key={c} className="n">{r[c] || "—"}</td>)}
+            <td className="sc-audit-table__when">{tableTime(Date.parse(r.timestamp_utc))}</td>
+            {columns.map((c) => <td key={c} className="n">{r[c] || <span className="sc-help">Not measured</span>}</td>)}
           </tr>
         ))}
       </tbody>

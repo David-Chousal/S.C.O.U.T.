@@ -1,7 +1,8 @@
 "use client";
 
+import { installTooltipWarmth } from "@/lib/tooltip-warmth";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FredPanel } from "@/components/assistant/fred-panel";
 import { Banner } from "@/components/feedback/banner";
 import { Toaster } from "@/components/feedback/toaster";
@@ -9,7 +10,6 @@ import { api } from "@/lib/api/client";
 import { ApiError, type Session } from "@/lib/api/types";
 import { applyTheme, DEFAULT_PREFERENCES, loadPreferences, savePreferences, type Preferences } from "@/lib/preferences";
 import { FRED } from "@/lib/shell-layout";
-import { ViewOnlyNoteContext } from "@/lib/view-only-note";
 import { PreferencesContext } from "@/lib/preferences-context";
 import { SessionContext } from "@/lib/session";
 import { cachedSession, forgetSession, rememberSession } from "./session-cache";
@@ -34,16 +34,20 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+/** The cache has no events to subscribe to: it only changes when this page writes it. */
+const noSubscription = () => () => undefined;
+
 type Load = { kind: "loading" } | { kind: "ready"; session: Session } | { kind: "failed"; message: string };
 
 
 /** Every signed-in page: loads the session (or goes to sign-in), then sidebar, top bar, content. */
 export function AppShell({ title, actions, children }: AppShellProps) {
   const router = useRouter();
-  const [load, setLoad] = useState<Load>(() => {
-    const cached = cachedSession();
-    return cached ? { kind: "ready", session: cached } : { kind: "loading" };
-  });
+  const [checked, setLoad] = useState<Load>({ kind: "loading" });
+  // The last session answer (this tab's sessionStorage), read so hydration still matches the
+  // prerendered "loading" frame and then shows the page before the re-check lands (audit 1, D14).
+  const cached = useSyncExternalStore(noSubscription, cachedSession, () => null);
+  const load: Load = checked.kind === "loading" && cached ? { kind: "ready", session: cached } : checked;
   // The static HTML is prerendered with the defaults; nothing that reads preferences renders
   // until the session loads, so reading storage here cannot cause a hydration mismatch. The
   // theme itself was already applied before paint by the boot script in app/layout.tsx.
@@ -54,16 +58,14 @@ export function AppShell({ title, actions, children }: AppShellProps) {
   // Fred mounts on first open and then stays, so it can slide shut and keep its conversation.
   const [fredOpen, setFredOpen] = useState(false);
   const [fredMounted, setFredMounted] = useState(false);
-  // The open page's "View only: …" note, shown in the top bar (lib/view-only-note.tsx).
-  const [viewOnlyNote, setViewOnlyNote] = useState<string | null>(null);
-  const { shellRef, layout, fred, fredMax, dragging, setDragging, resizeSide, toggleSide, resizeFred } = useShellLayout(fredOpen);
+  const { shellRef, layout, collapsed, fred, fredMax, dragging, setDragging, resizeSide, toggleSide, resizeFred } = useShellLayout(fredOpen);
   const toggleFred = useCallback(() => {
     setFredMounted(true);
     setFredOpen((open) => !open);
   }, []);
   const closeFred = useCallback(() => {
     setFredOpen(false);
-    document.querySelector<HTMLButtonElement>(".sc-ask")?.focus();
+    document.querySelector<HTMLButtonElement>(".sc-top__fred")?.focus();
   }, []);
 
   const update = useCallback((change: Partial<Preferences>) => {
@@ -73,6 +75,9 @@ export function AppShell({ title, actions, children }: AppShellProps) {
     setPreferences(next);
   }, [preferences]);
   const preferencesValue = useMemo(() => ({ preferences, update, stored }), [preferences, update, stored]);
+
+  // Follow-on tooltips show at once while the pointer moves between controls (P2-30).
+  useEffect(() => installTooltipWarmth(document), []);
 
   useEffect(() => {
     let live = true;
@@ -97,8 +102,8 @@ export function AppShell({ title, actions, children }: AppShellProps) {
     // The frame stays up while the session loads, so the page never flashes blank.
     return (
       <div className="sc-shell" ref={shellRef}>
-        <TopBar railMenu={layout.sideCollapsed} />
-        <Sidebar shortcuts={preferences.shortcuts} collapsed={layout.sideCollapsed} width={layout.sideWidth} />
+        <TopBar railMenu={collapsed} />
+        <Sidebar shortcuts={preferences.shortcuts} collapsed={collapsed} width={layout.sideWidth} />
         <div className="sc-shell__page">
           <main className="sc-main" aria-busy={load.kind === "loading"}>
             <PageHead title={title} />
@@ -116,13 +121,14 @@ export function AppShell({ title, actions, children }: AppShellProps) {
       <Toaster>
         <div ref={shellRef}
           className={`sc-shell${fredOpen ? " sc-shell--fred" : ""}${dragging ? " sc-shell--resizing" : ""}`}>
-          <TopBar user={load.session.user} fredOpen={fredOpen} onToggleFred={toggleFred} railMenu={layout.sideCollapsed} note={viewOnlyNote} />
-          <Sidebar shortcuts={preferences.shortcuts} collapsed={layout.sideCollapsed} width={layout.sideWidth}
-            onResize={resizeSide} onDragging={setDragging} onToggle={toggleSide} />
+          <a className="sc-skip" href="#main">Skip to content</a>
+          <TopBar user={load.session.user} fredOpen={fredOpen} onToggleFred={toggleFred} railMenu={collapsed} />
+          <Sidebar shortcuts={preferences.shortcuts} collapsed={collapsed} width={layout.sideWidth}
+            onResize={resizeSide} onDragging={setDragging} onToggle={toggleSide} fredOpen={fredOpen} onToggleFred={toggleFred} />
           <div className="sc-shell__page">
-            <main className="sc-main">
+            <main className="sc-main" id="main" tabIndex={-1}>
               <PageHead title={title} actions={actions} />
-              <ViewOnlyNoteContext value={setViewOnlyNote}>{children}</ViewOnlyNoteContext>
+              {children}
             </main>
           </div>
           <div id="sc-fred-dock" className="sc-fred-dock" aria-hidden={!fredOpen} inert={!fredOpen}>

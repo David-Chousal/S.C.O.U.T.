@@ -1,5 +1,6 @@
 "use client";
 
+import { GUEST_LOCK } from "@/lib/session";
 import { useCallback, useState } from "react";
 import { useToast } from "@/components/feedback/toaster";
 import { Key } from "@/components/ui/key";
@@ -63,7 +64,7 @@ export function ReportActions({ content, printPages, columns, canDownload, loadi
 
   return (
     <>
-      <Key size="sm" icon="export" disabled={!canDownload || noBuoys || csv.length === 0 || busy !== null} onClick={downloadCsv}>{busy === "csv" ? "Making…" : "CSV"}</Key>
+      <Key size="sm" icon="export" disabled={noBuoys || csv.length === 0 || busy !== null} locked={canDownload ? undefined : GUEST_LOCK} onClick={downloadCsv}>{busy === "csv" ? "Making…" : "CSV"}</Key>
       <Key size="sm" icon="reports" disabled={nothing || loading || busy !== null}
         title={loading ? "Waiting for readings to load" : undefined} onClick={() => setBusy("print")}>Print</Key>
       <Key size="sm" variant="primary" icon="export" disabled={nothing || loading || busy !== null}

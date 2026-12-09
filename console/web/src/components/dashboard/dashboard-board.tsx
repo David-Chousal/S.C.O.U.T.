@@ -1,23 +1,24 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useCallback, useEffect, useState } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings, Fleet, HeatStressView } from "@/lib/api/types";
 import { DEFAULT_VIEW_ID, normalizeBays, systemDefault, type SavedView } from "@/lib/dashboard/layout";
-import { fetchHistory, loadRange, rangeOption, requestBounds, saveRange, windowStart, type RangeId } from "@/lib/dashboard/range";
-import { can, needs, useSession } from "@/lib/session";
-import { useViewOnlyNote } from "@/lib/view-only-note";
+import { fetchHistory, loadRange, rangeEnd, rangeFromSearch, rangeOption, requestBounds, saveRange, windowStart, type RangeId } from "@/lib/dashboard/range";
+import { can, useSession } from "@/lib/session";
 import type { BoardData } from "./bay-content";
 import { LayoutBoard } from "./layout-board";
-import { RangeBar } from "./range-bar";
+import { RangeSelect } from "@/components/ui/range-select";
 
 const failureText = (failure: unknown, fallback: string) => (failure instanceof Error ? failure.message : fallback);
 
 /** Every buoy's readings over the chosen range, oldest first; "all" pages back through the whole history. */
 async function loadReadings(range: RangeId): Promise<BoardData> {
-  const now = Date.now();
+  // A custom range's window ends on its last day, not now.
+  const now = rangeEnd(range, Date.now());
   const [from, to] = requestBounds(range, now);
   const fleet: Fleet = await api.fleet();
   const histories = await Promise.all(fleet.buoys.map((b) =>
@@ -38,7 +39,8 @@ async function loadReadings(range: RangeId): Promise<BoardData> {
 export function DashboardBoard() {
   const { user } = useSession();
   const [views, setViews] = useState<SavedView[] | null>(null);
-  const [range, setRange] = useState<RangeId>(() => loadRange());
+  // A range in the address wins ("Show all history" links to ?range=all), then the one saved here.
+  const [range, setRange] = useState<RangeId>(() => (typeof window === "undefined" ? null : rangeFromSearch(window.location.search)) ?? loadRange());
   const [data, setData] = useState<BoardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [heat, setHeat] = useState<HeatStressView | null | undefined>(undefined);
@@ -48,7 +50,6 @@ export function DashboardBoard() {
   const [readingsError, setReadingsError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const canEdit = can(user.role, "dashboards.write");
-  useViewOnlyNote(canEdit ? null : `View only: arranging dashboards needs the ${needs("dashboards.write")} role.`);
 
   const loadViews = useCallback(() => {
     api.dashboards().then((reply) => setViews(reply.dashboards.map((view) => ({ ...view, bays: normalizeBays(view.bays) }))), (failure: unknown) => setError(failureText(failure, "Could not load the views.")));
@@ -79,6 +80,9 @@ export function DashboardBoard() {
   function choose(next: RangeId) {
     if (next === range) return;
     saveRange(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("range", next);
+    window.history.replaceState(null, "", url);
     setLoading(true);
     setRange(next);
   }
@@ -86,15 +90,18 @@ export function DashboardBoard() {
   const readingsBanner = readingsError && (
     <Banner tone="failed" action={<Key size="sm" onClick={retry} disabled={loading}>Try again</Key>}>{readingsError}</Banner>
   );
-  if (error) return <Banner tone="failed">{error}</Banner>;
+  if (error) return <LoadFailure error={error} onRetry={() => window.location.reload()} />;
   if (!data && readingsBanner) return readingsBanner;
-  if (!views || !data) return <span className="sc-tag" aria-busy="true">Loading the dashboard…</span>;
+  if (!views || !data) return <DelayedSkeleton rows={6} label="Loading the dashboard" />;
   const overview: SavedView = { id: DEFAULT_VIEW_ID, name: "Overview", shared: true, bays: systemDefault(data.buoys.map((b) => b.buoy_id)) };
   return (
     <>
-      <RangeBar range={range} onChange={choose} loading={loading} data={data} />
       {readingsBanner}
-      <LayoutBoard views={[overview, ...views]} data={{ ...data, heat, schedule }} canEdit={canEdit} onChanged={loadViews} />
+      {/* Only what needs saying: loading for screen readers, and a cut-short history when it is. */}
+      <span className="sc-visually-hidden" role="status" aria-live="polite">{loading ? "Loading readings…" : ""}</span>
+      {data.truncated && <p className="sc-help">The history is longer than one load allows, so the oldest readings are left out.</p>}
+      <LayoutBoard views={[overview, ...views]} data={{ ...data, heat, schedule }} canEdit={canEdit} onChanged={loadViews}
+        filters={<RangeSelect value={range} onChange={choose} />} />
     </>
   );
 }

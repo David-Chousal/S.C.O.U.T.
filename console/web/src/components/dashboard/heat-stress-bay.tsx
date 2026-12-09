@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Select } from "@/components/ui/select";
 import { ALERT_LEVELS, type AlertLevel, type BuoyHeatStress, type HeatStressView } from "@/lib/api/types";
 import { DayChart, type Reference } from "./day-chart";
+import { dayMonth } from "@/lib/format";
 
 /** The heat-stress bay (SCO-314, ADR-0017): NOAA Coral Reef Watch's method on each buoy's own
  * temperature. Every buoy's current DHW and alert level, then for one buoy the daily-mean
@@ -41,14 +42,14 @@ function Legend() {
   );
 }
 
-const fmt = (value: number | null | undefined, digits: number) => (value === null || value === undefined ? "—" : value.toFixed(digits));
+const fmt = (value: number | null | undefined, digits: number, missing = "No data") => (value === null || value === undefined ? missing : value.toFixed(digits));
 
 function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
   return (
     <div className="sc-table-wrap">
       <table className="sc-table sc-heat-table">
         <thead>
-          <tr><th scope="col">Buoy</th><th scope="col">Alert level</th><th scope="col" className="n">DHW (°C-wk)</th>
+          <tr><th scope="col">Buoy</th><th scope="col">Alert level</th><th scope="col" className="n">DHW (°C-weeks)</th>
             <th scope="col" className="n">Daily mean (°C)</th><th scope="col" className="n">MMM (°C)</th><th scope="col">As of (UTC)</th></tr>
         </thead>
         <tbody>
@@ -60,12 +61,13 @@ function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
                   <td><AlertChip alert={b.current.alert} /></td>
                   <td className="n">{fmt(b.current.dhw, 1)}</td>
                   <td className="n">{fmt(b.current.sst, 2)}</td>
-                  <td className="n">{fmt(b.mmm.value_c, 2)}</td>
-                  <td className="sc-audit-table__when">{b.current.day}{b.current.days_old > 1 ? ` · ${b.current.days_old} days old` : ""}</td>
+                  <td className="n">{fmt(b.mmm.value_c, 2, "No MMM")}</td>
+                  <td className="sc-audit-table__when">{dayMonth(Date.parse(`${b.current.day}T00:00:00Z`))}{b.current.days_old > 1 ? ` · ${b.current.days_old} days old` : ""}</td>
                 </>
               ) : (
                 <td colSpan={5} className="sc-heat-table__note">
-                  {b.mmm ? b.note : <>No MMM set. <Link className="sc-link" href={`/settings/?buoy=${b.buoy_id}`}>Open Settings → Buoys</Link></>}
+                  {/* Why there is no heat stress is the link's tooltip, not a paragraph under the table. */}
+                  {b.mmm ? b.note : <>No MMM set. <Link className="sc-link sc-link--go" href={`/fleet/?buoy=${b.buoy_id}&tab=heat`} title={b.note ?? undefined}>Set its MMM <span className="sc-link__arrow" aria-hidden="true">→</span></Link></>}
                 </td>
               )}
             </tr>
@@ -92,13 +94,13 @@ function BuoyCharts({ buoy }: { buoy: BuoyHeatStress }) {
   return (
     <div className="sc-heat-charts">
       <div>
-        <h3 className="sc-tag">Daily-mean water temperature · {buoy.label}</h3>
+        <h3 className="sc-tag sc-heat-charts__title">Daily-mean water temperature</h3>
         <DayChart points={buoy.series.map((d) => ({ day: d.day, value: d.sst }))} label="Daily mean" unit="°C" color="var(--series-temp)"
           references={tempRefs} digits={2} ariaLabel={`${buoy.label} daily-mean water temperature over 12 weeks, with its MMM and bleaching threshold`} />
       </div>
       <div>
-        <h3 className="sc-tag">Degree Heating Weeks · {buoy.label}</h3>
-        <DayChart points={buoy.series.map((d) => ({ day: d.day, value: d.dhw }))} label="DHW" unit="°C-wk" color="var(--ink)"
+        <h3 className="sc-tag sc-heat-charts__title">Degree Heating Weeks</h3>
+        <DayChart points={buoy.series.map((d) => ({ day: d.day, value: d.dhw }))} label="DHW" unit="°C-weeks" color="var(--ink)"
           references={dhwRefs} floor={0} digits={1} ariaLabel={`${buoy.label} Degree Heating Weeks over 12 weeks, with CRW's alert floors`} />
       </div>
       <p className="sc-help">{source}. Daily means need half of a day&apos;s {buoy.samples_per_day ?? 3} transmits. Indicative: a buoy
@@ -118,9 +120,6 @@ export function HeatStressBay({ view }: { view: HeatStressView | null | undefine
   return (
     <div className="sc-heat">
       <NowTable buoys={view.buoys} />
-      {view.buoys.some((b) => !b.mmm) && (
-        <p className="sc-help">{view.buoys.find((b) => !b.mmm)?.note}</p>
-      )}
       <Legend />
       {withMmm.length > 1 && (
         <span className="sc-heat__pick">
