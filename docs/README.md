@@ -58,6 +58,7 @@ Technical design and component specification.
 | [Sensor Selection](engineering/sensor-selection.md) | Candidate sensors tiered V1 / V1.5 / future, with cost, interface, power draw, and vendor links |
 | [Sensor String Architecture](engineering/sensor-string-architecture.md) | Vertical multi-depth sensor string layout and placement rationale |
 | [On-Board CSV Data Schema](engineering/data-schema.md) | The microSD log format — columns, units, timestamps; the firmware ↔ shore-station/analytics contract |
+| [Readings per Wake](engineering/readings-per-wake.md) | Published guidance, energy estimate and a proposed burst for temperature and turbidity |
 | [First-boot checklist](engineering/first-boot-checklist.md) | Ordered go/no-go for first buoy + shore power-on (keys, Serial banners, WiFi vs USB) |
 | [Hardware/Software Integration Runbook](engineering/integration-runbook.md) | **How the software gets onto the hardware** — toolchain, what programs what, and the staged bring-up from bench to field, with a PASS gate at every step. Written to be executed by a Claude session. |
 | [Requirements Test Matrix](engineering/requirements-test-matrix.md) | **Every core requirement with its parameter, pass mark, test, curve and Linear issue**, for mechanical, electronics and software tests; every new test adds a row ([SCO-221](https://linear.app/scout1/issue/SCO-221)) |
