@@ -19,6 +19,8 @@ export const ICON_PATHS = {
   "chevron-right": "M6 4l4 4-4 4",
   "chevron-left": "M10 4l-4 4 4 4",
   "chevron-up-down": "M5 6l3-3 3 3 M5 10l3 3 3-3",
+  "chevrons-left": "M8 4l-4 4 4 4M12 4l-4 4 4 4",
+  "chevrons-right": "M4 4l4 4-4 4M8 4l4 4-4 4",
   "sync": "M13 8a5 5 0 0 1-8.5 3.5 M3 8a5 5 0 0 1 8.5-3.5 M11.5 1.5v3h-3 M4.5 14.5v-3h3",
   "export": "M8 2v8 M4.5 6.5L8 10l3.5-3.5 M2.5 13.5h11",
   "calendar": "M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PagedRows } from "@/components/table/paged-table";
 import { Dialog } from "@/components/overlays/dialog";
 import type { Buoy, Reading } from "@/lib/api/types";
 import { fixed, senLine, usablePoints, type MetricAnalysis } from "@/lib/dashboard/analysis";
@@ -155,52 +156,56 @@ function StatsTable({ rows, column, window, readings }: { rows: BuoyAnalysis[]; 
   const unit = VARIABLES[column]?.unit ?? "";
   const floor = column === "battery_v" ? 3.1 : null;
   return (
-    <div className="sc-table-wrap">
-      <table className="sc-table">
-        <thead>
-          <tr><th scope="col">Buoy</th><th scope="col" className="n">Readings</th><th scope="col" className="n">Median</th><th scope="col" className="n">IQR</th>
-            <th scope="col" className="n">Min – max</th><th scope="col">Trend (Theil–Sen, Mann–Kendall)</th><th scope="col" className="n">QC pass / suspect / fail</th></tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const { buoy, analysis: a } = row;
-            const expected = expectedReadings(buoy.tx_count_reported, startFor(window, readings[buoy.buoy_id] ?? []), window.now);
-            const left = floor === null ? null : daysTo(floor, a.stats.latest.v, a.trend);
-            return (
-              <tr key={buoy.buoy_id}>
-                <th scope="row">{buoy.label}</th>
-                <td className="n">{a.stats.count} of {expected} ({Math.round(completeness(a.stats.count, expected) * 100)} %)</td>
-                <td className="n">{a.spread ? a.spread.median.toFixed(a.digits) : "—"}</td>
-                <td className="n">{a.spread ? `${a.spread.q1.toFixed(a.digits)}–${a.spread.q3.toFixed(a.digits)}` : "no usable readings"}</td>
-                <td className="n">{a.stats.min === null ? "—" : `${fixed(a.stats.min, a.digits)}–${fixed(a.stats.max, a.digits)}`}</td>
-                <td>{trendText(row, unit)}{left !== null && <span className="sc-help"> · about {Math.round(left)} days to the 3.1 V critical level at this rate (estimate)</span>}</td>
-                <td className="n">{a.qc.pass} / {a.qc.suspect} / {a.qc.fail}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <PagedRows rows={rows} noun="buoys">
+      {(page) => (
+        <table className="sc-table">
+          <thead>
+            <tr><th scope="col">Buoy</th><th scope="col" className="n">Readings</th><th scope="col" className="n">Median</th><th scope="col" className="n">IQR</th>
+              <th scope="col" className="n">Min – max</th><th scope="col">Trend (Theil–Sen, Mann–Kendall)</th><th scope="col" className="n">QC pass / suspect / fail</th></tr>
+          </thead>
+          <tbody>
+            {page.map((row) => {
+              const { buoy, analysis: a } = row;
+              const expected = expectedReadings(buoy.tx_count_reported, startFor(window, readings[buoy.buoy_id] ?? []), window.now);
+              const left = floor === null ? null : daysTo(floor, a.stats.latest.v, a.trend);
+              return (
+                <tr key={buoy.buoy_id}>
+                  <th scope="row">{buoy.label}</th>
+                  <td className="n">{a.stats.count} of {expected} ({Math.round(completeness(a.stats.count, expected) * 100)} %)</td>
+                  <td className="n">{a.spread ? a.spread.median.toFixed(a.digits) : "—"}</td>
+                  <td className="n">{a.spread ? `${a.spread.q1.toFixed(a.digits)}–${a.spread.q3.toFixed(a.digits)}` : "no usable readings"}</td>
+                  <td className="n">{a.stats.min === null ? "—" : `${fixed(a.stats.min, a.digits)}–${fixed(a.stats.max, a.digits)}`}</td>
+                  <td>{trendText(row, unit)}{left !== null && <span className="sc-help"> · about {Math.round(left)} days to the 3.1 V critical level at this rate (estimate)</span>}</td>
+                  <td className="n">{a.qc.pass} / {a.qc.suspect} / {a.qc.fail}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </PagedRows>
   );
 }
 
 function QcTable({ rows }: { rows: BuoyAnalysis[] }) {
   const tests = QC_TESTS.filter(({ test }) => test !== "Clipped recording" || rows[0].analysis.profile.clipAware);
   return (
-    <div className="sc-table-wrap">
-      <table className="sc-table">
-        <thead><tr><th scope="col">Test</th>{rows.map(({ buoy }) => <th key={buoy.buoy_id} scope="col" className="n">{buoy.label}</th>)}<th scope="col">What it catches</th></tr></thead>
-        <tbody>
-          {tests.map(({ test, what }) => (
-            <tr key={test}>
-              <th scope="row">{test}</th>
-              {rows.map(({ buoy, analysis }) => <td key={buoy.buoy_id} className="n">{analysis.qc.byTest[test] ?? 0}</td>)}
-              <td className="sc-help">{what}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PagedRows rows={tests} noun="tests">
+      {(page) => (
+        <table className="sc-table">
+          <thead><tr><th scope="col">Test</th>{rows.map(({ buoy }) => <th key={buoy.buoy_id} scope="col" className="n">{buoy.label}</th>)}<th scope="col">What it catches</th></tr></thead>
+          <tbody>
+            {page.map(({ test, what }) => (
+              <tr key={test}>
+                <th scope="row">{test}</th>
+                {rows.map(({ buoy, analysis }) => <td key={buoy.buoy_id} className="n">{analysis.qc.byTest[test] ?? 0}</td>)}
+                <td className="sc-help">{what}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </PagedRows>
   );
 }
 

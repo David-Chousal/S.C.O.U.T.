@@ -1,5 +1,6 @@
 "use client";
 
+import { PagedRows } from "@/components/table/paged-table";
 import { useState } from "react";
 import type { Buoy, Reading } from "@/lib/api/types";
 import { VARIABLES, variableLabel } from "@/lib/variables";
@@ -88,14 +89,18 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase, scale =
         )}
       </Plot>
       <TableDisclosure>
-        <table className="sc-table">
-          <thead><tr><th scope="col">Buoy</th><th scope="col">Taken (UTC)</th><th scope="col" className="n">{variableLabel(variable)} ({unit})</th></tr></thead>
-          <tbody>
-            {series.flatMap((s) => s.points.slice(-10).map((p) => (
-              <tr key={`${s.buoy.buoy_id}-${p.t}`}><th scope="row">{s.buoy.label}</th><td className="sc-audit-table__when">{tableTime(p.t)}</td><td className="n">{p.v}</td></tr>
-            )))}
-          </tbody>
-        </table>
+        <PagedRows rows={series.flatMap((s) => s.points.slice(-10).map((p) => ({ s, p })))} noun="readings">
+          {(page) => (
+            <table className="sc-table">
+              <thead><tr><th scope="col">Buoy</th><th scope="col">Taken (UTC)</th><th scope="col" className="n">{variableLabel(variable)} ({unit})</th></tr></thead>
+              <tbody>
+                {page.map(({ s, p }) => (
+                  <tr key={`${s.buoy.buoy_id}-${p.t}`}><th scope="row">{s.buoy.label}</th><td className="sc-audit-table__when">{tableTime(p.t)}</td><td className="n">{p.v}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </PagedRows>
       </TableDisclosure>
     </div>
   );

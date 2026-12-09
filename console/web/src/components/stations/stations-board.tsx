@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PagedRows } from "@/components/table/paged-table";
 import { Banner } from "@/components/feedback/banner";
 import { DelayedSkeleton, Freshness, LoadFailure } from "@/components/feedback/load-state";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -106,33 +107,35 @@ export function StationsBoard() {
             A shore station appears here when you make a token for it.
           </EmptyState>
         ) : (
-          <div className="sc-table-wrap">
-            <table className="sc-table sc-stations-table">
-              <thead><tr><SortHeader column="name" sort={sort} onSort={onSort}>Station</SortHeader>
-                <SortHeader column="last_seen_at" sort={sort} onSort={onSort}>Last seen</SortHeader>
-                <th scope="col">Status</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
-              <tbody>
-                {sortRows(devices.data.devices, sort, (d, key) => String(key === "name" ? d.name : d.last_seen_at ?? "")).map((device) => (
-                  <tr key={device.id}>
-                    <th scope="row">{device.name}</th>
-                    <td className="sc-stations-table__when"><Ago ms={device.last_seen_at} /></td>
-                    <td>{device.revoked_at
-                      ? <span className="sc-badge sc-badge--muted">Revoked</span>
-                      : <span className="sc-row">
-                        <SignalMeter {...freshness(device.last_seen_at, now, 2 * HOUR)} />
-                        {wifiSetupPending(device, now) && <span className="sc-badge sc-badge--pending">WiFi setup open</span>}
-                      </span>}</td>
-                    <td className="sc-stations-table__actions">
-                      {device.revoked_at ? (
-                        <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
-                          title="Delete from the console" onClick={() => setDeleting(device)} />
-                      ) : <ActionMenu label={`Actions for ${device.name}`} items={menuFor(device)} />}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <PagedRows rows={sortRows(devices.data.devices, sort, (d, key) => String(key === "name" ? d.name : d.last_seen_at ?? ""))} noun="stations" resetKey={`${sort.key}-${sort.dir}`}>
+            {(rows) => (
+              <table className="sc-table sc-stations-table">
+                <thead><tr><SortHeader column="name" sort={sort} onSort={onSort}>Station</SortHeader>
+                  <SortHeader column="last_seen_at" sort={sort} onSort={onSort}>Last seen</SortHeader>
+                  <th scope="col">Status</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                  {rows.map((device) => (
+                    <tr key={device.id}>
+                      <th scope="row">{device.name}</th>
+                      <td className="sc-stations-table__when"><Ago ms={device.last_seen_at} /></td>
+                      <td>{device.revoked_at
+                        ? <span className="sc-badge sc-badge--muted">Revoked</span>
+                        : <span className="sc-row">
+                          <SignalMeter {...freshness(device.last_seen_at, now, 2 * HOUR)} />
+                          {wifiSetupPending(device, now) && <span className="sc-badge sc-badge--pending">WiFi setup open</span>}
+                        </span>}</td>
+                      <td className="sc-stations-table__actions">
+                        {device.revoked_at ? (
+                          <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
+                            title="Delete from the console" onClick={() => setDeleting(device)} />
+                        ) : <ActionMenu label={`Actions for ${device.name}`} items={menuFor(device)} />}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </PagedRows>
         )}
         {active.length > 1 && orphans.length > 0 && (
           <Banner tone="caution">

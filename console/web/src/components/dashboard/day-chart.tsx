@@ -1,5 +1,6 @@
 "use client";
 
+import { PagedRows } from "@/components/table/paged-table";
 import { useEffect, useState, type PointerEvent } from "react";
 import { niceTicks } from "@/lib/chart/axes";
 import { dayMonth } from "@/lib/format";
@@ -99,14 +100,18 @@ export function DayChart({ points, label, unit, color, references, floor, digits
         </div>
       )}
       <TableDisclosure>
-        <table className="sc-table">
-          <thead><tr><th scope="col">Day (UTC)</th><th scope="col" className="n">{label} ({unit})</th></tr></thead>
-          <tbody>
-            {[...points].reverse().map((p) => (
-              <tr key={p.day}><td className="sc-audit-table__when">{dayMonth(Date.parse(`${p.day}T00:00:00Z`))}</td><td className="n">{p.value === null ? "No data" : p.value.toFixed(digits)}</td></tr>
-            ))}
-          </tbody>
-        </table>
+        <PagedRows rows={[...points].reverse()} noun="days">
+          {(page) => (
+            <table className="sc-table">
+              <thead><tr><th scope="col">Day (UTC)</th><th scope="col" className="n">{label} ({unit})</th></tr></thead>
+              <tbody>
+                {page.map((p) => (
+                  <tr key={p.day}><td className="sc-audit-table__when">{dayMonth(Date.parse(`${p.day}T00:00:00Z`))}</td><td className="n">{p.value === null ? "No data" : p.value.toFixed(digits)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </PagedRows>
       </TableDisclosure>
     </div>
   );

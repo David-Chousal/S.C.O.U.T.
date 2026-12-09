@@ -1,6 +1,7 @@
 "use client";
 
 import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
+import { PagedRows } from "@/components/table/paged-table";
 import { useState } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
@@ -155,34 +156,36 @@ function RulesBay({ data, buoys, allowed, reload }: BayProps & { buoys: readonly
       {data.rules.length === 0
         ? <p className="sc-help">No alerts yet. Start from a preset or build one below.</p>
         : (
-          <div className="sc-table-wrap">
-            <table className="sc-table sc-alert-table">
-              <colgroup><col className="sc-alert-table__state" /><col /><col className="sc-alert-table__fired" /><col className="sc-alert-table__actions" /></colgroup>
-              <thead><tr><th scope="col">State</th><th scope="col">Alert</th><th scope="col">On</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
-              <tbody>
-                {data.rules.map((rule) => (
-                  <tr key={rule.id}>
-                    <td>{rule.firing && rule.enabled ? <span className="sc-badge sc-badge--pending">Firing</span>
-                      : <span className={`sc-badge${rule.enabled ? "" : " sc-badge--muted"}`}>{rule.enabled ? "Armed" : "Off"}</span>}</td>
-                    <td><span className="sc-list__main"><strong className={rule.enabled ? undefined : "sc-alert-table__paused"}>{rule.description}</strong>
-                      <span className="sc-help">{label(rule.buoy_id)}{rule.remind_hours ? ` · reminds every ${rule.remind_hours} h` : ""}</span></span></td>
-                    <td>
-                      <label className="sc-switch">
-                        <input type="checkbox" role="switch" aria-label={`${rule.description}: on`} checked={rule.enabled} disabled={!allowed}
-                          onChange={(event) => run(() => api.updateAlertRule(rule.id, { enabled: event.target.checked }), "Alert not changed")} />
-                        <span className="sc-switch__state">{rule.enabled ? "On" : "Off"}</span>
-                      </label>
-                    </td>
-                    <td><span className="sc-row sc-alert-table__buttons">
-                      <Key size="sm" locked={allowed ? undefined : GUEST_LOCK} onClick={() => edit(rule)} aria-label={`Edit ${rule.description}`}>Edit</Key>
-                      <Key size="sm" variant="danger" iconOnly icon="trash" locked={allowed ? undefined : GUEST_LOCK} aria-label={`Delete ${rule.description}`}
-                        onClick={() => run(() => api.deleteAlertRule(rule.id), "Alert not deleted")}>Delete</Key>
-                    </span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <PagedRows rows={data.rules} noun="alerts">
+            {(page) => (
+              <table className="sc-table sc-alert-table">
+                <colgroup><col className="sc-alert-table__state" /><col /><col className="sc-alert-table__fired" /><col className="sc-alert-table__actions" /></colgroup>
+                <thead><tr><th scope="col">State</th><th scope="col">Alert</th><th scope="col">On</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                  {page.map((rule) => (
+                    <tr key={rule.id}>
+                      <td>{rule.firing && rule.enabled ? <span className="sc-badge sc-badge--pending">Firing</span>
+                        : <span className={`sc-badge${rule.enabled ? "" : " sc-badge--muted"}`}>{rule.enabled ? "Armed" : "Off"}</span>}</td>
+                      <td><span className="sc-list__main"><strong className={rule.enabled ? undefined : "sc-alert-table__paused"}>{rule.description}</strong>
+                        <span className="sc-help">{label(rule.buoy_id)}{rule.remind_hours ? ` · reminds every ${rule.remind_hours} h` : ""}</span></span></td>
+                      <td>
+                        <label className="sc-switch">
+                          <input type="checkbox" role="switch" aria-label={`${rule.description}: on`} checked={rule.enabled} disabled={!allowed}
+                            onChange={(event) => run(() => api.updateAlertRule(rule.id, { enabled: event.target.checked }), "Alert not changed")} />
+                          <span className="sc-switch__state">{rule.enabled ? "On" : "Off"}</span>
+                        </label>
+                      </td>
+                      <td><span className="sc-row sc-alert-table__buttons">
+                        <Key size="sm" locked={allowed ? undefined : GUEST_LOCK} onClick={() => edit(rule)} aria-label={`Edit ${rule.description}`}>Edit</Key>
+                        <Key size="sm" variant="danger" iconOnly icon="trash" locked={allowed ? undefined : GUEST_LOCK} aria-label={`Delete ${rule.description}`}
+                          onClick={() => run(() => api.deleteAlertRule(rule.id), "Alert not deleted")}>Delete</Key>
+                      </span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </PagedRows>
         )}
       {/* The list first, then the builder (audit 2, P2-59). */}
       <AlertEditor catalog={data} buoys={buoys} draft={draft} onDraft={setDraft} editing={Boolean(editing)} disabled={!allowed} onSave={save}

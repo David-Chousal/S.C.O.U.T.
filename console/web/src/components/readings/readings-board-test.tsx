@@ -17,6 +17,9 @@ const reading = (seq: number, temp: string, flags = ""): Reading => ({
   turbidity_v: "1.341", turbidity_fau: "", battery_v: "3.31", internal_humidity_pct: "", flags,
 });
 
+/** n readings an hour apart, newest first from 18 Nov 2026. */
+const hourly = (n: number) => Array.from({ length: n }, (_, i) => ({ ...reading(1, "26.1"), record_seq: String(200 - i), timestamp_utc: new Date(Date.UTC(2026, 10, 18) - i * 3600_000).toISOString().slice(0, 19) + "Z" }));
+
 function renderBoard(readings: Reading[], buoys = [buoy(1, "Reef north"), buoy(2, "Reef south")]) {
   vi.spyOn(api, "fleet").mockResolvedValue({ buoys } as Fleet);
   const load = vi.spyOn(api, "readingsPage").mockResolvedValue({ readings });
@@ -101,10 +104,37 @@ describe("ReadingsBoard", () => {
     expect(Date.parse(String(to)) - Date.parse(String(from))).toBe(30 * 86400_000);
   });
 
-  test("a full page offers the next page back, ending before the oldest row shown (RD1)", async () => {
-    const page = Array.from({ length: 100 }, (_, i) => ({ ...reading(1, "26.1"), record_seq: String(200 - i), timestamp_utc: new Date(Date.UTC(2026, 10, 18) - i * 3600_000).toISOString().slice(0, 19) + "Z" }));
-    const load = renderBoard(page);
-    await userEvent.click(await screen.findByRole("button", { name: "Show 100 older" }));
+  test("the table shows 20 rows at a time; the pager moves between them", async () => {
+    renderBoard(hourly(45));
+    await screen.findByRole("region", { name: "Latest reading" });
+    expect(screen.getAllByRole("row")).toHaveLength(21);
+    expect(screen.getByText("1–20 of 45 readings")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Previous page" })).toHaveProperty("disabled", true);
+    await userEvent.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(screen.getByText("41–45 of 45 readings")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty("disabled", true);
+    await userEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    expect(screen.getByRole("button", { name: "Page 2" }).getAttribute("aria-current")).toBe("page");
+    await userEvent.click(screen.getByRole("button", { name: "First page" }));
+    expect(screen.getByText("1–20 of 45 readings")).toBeDefined();
+  });
+
+  test("rows per page changes how many rows show and returns to the first page", async () => {
+    renderBoard(hourly(45));
+    await screen.findByRole("region", { name: "Latest reading" });
+    await userEvent.click(screen.getByRole("button", { name: "Page 2" }));
+    await userEvent.click(screen.getByRole("button", { name: "Rows per page" }));
+    await userEvent.click(screen.getByRole("option", { name: "50" }));
+    expect(screen.getAllByRole("row")).toHaveLength(46);
+    expect(screen.getByText("1–45 of 45 readings")).toBeDefined();
+  });
+
+  test("Next past the last loaded row fetches the next batch back, ending before the oldest row (RD1)", async () => {
+    const load = renderBoard(hourly(100));
+    await screen.findByRole("region", { name: "Latest reading" });
+    await userEvent.click(screen.getByRole("button", { name: "Last loaded page" }));
+    expect(load).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(load.mock.lastCall?.[2]).toBe("2026-11-13T20:59:59Z");
   });
 
