@@ -135,7 +135,7 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 .sc-strip--failed { background: color-mix(in srgb, var(--negative) 8%, var(--bg)); }
 .sc-strip > .sc-ico { flex: none; color: var(--positive); }
 .sc-strip--caution > .sc-ico { color: var(--caution); } .sc-strip--failed > .sc-ico { color: var(--negative); }
-.sc-strip__text { flex: 1 1 320px; margin: 0; font: var(--type-body); }
+.sc-strip__text { flex: 1 1 200px; min-width: 0; margin: 0; font: var(--type-body); }
 .sc-strip__text strong { font: var(--type-title); }
 /* A KPI's value takes its state's colour, with a 3 px rule beside it (audit 1, C1). */
 /* A figure's state is its colour and a dot before its label, not a bar down its side. */
