@@ -52,7 +52,7 @@ input.sc-slot--channel { width: 148px; }
   .sc-settings-form { grid-template-columns: minmax(0, 1fr); }
   .sc-notify-table__channel { width: 72px; }
   .sc-feed__row { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
-  .sc-alert-table, .sc-alert-table tbody { display: block; }
+  .sc-alert-table, .sc-alert-table tbody { display: block; border: 0; }
   .sc-alert-table colgroup, .sc-alert-table thead { display: none; }
   .sc-settings-tabs { flex-wrap: nowrap; gap: var(--space-4); overflow-x: auto; scrollbar-width: none; }
   .sc-settings-tabs .sc-tab { flex: none; }

@@ -1,8 +1,8 @@
 /* ───── Data table ───── */
 .sc-table-wrap { min-width: 0; overflow-x: auto;
   /* Scroll shadows: a 16 px fade appears on whichever side has more table (audit 1, R2). */
-  background: linear-gradient(90deg, var(--bg) 30%, transparent) left / var(--space-4) 100% no-repeat local,
-    linear-gradient(270deg, var(--bg) 30%, transparent) right / var(--space-4) 100% no-repeat local,
+  background: linear-gradient(90deg, var(--table-surface, var(--bg)) 30%, transparent) left / var(--space-4) 100% no-repeat local,
+    linear-gradient(270deg, var(--table-surface, var(--bg)) 30%, transparent) right / var(--space-4) 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 18%, transparent), transparent) left / var(--space-2) 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right / var(--space-2) 100% no-repeat scroll; }
 /* Where the table fits, the wrapper does not scroll, so its header can stick under the top bar
@@ -12,9 +12,13 @@
    table scrolls inside the bay instead of running into the next column. */
 .sc-layout .sc-table-wrap { overflow-x: auto; }
 .sc-layout .sc-table thead th { top: 0; }
-.sc-table { width: 100%; border-collapse: collapse; font: var(--type-small); font-variant-numeric: tabular-nums; }
+/* Every table is fully outlined (decided 2026-12-08): the frame here, the row rules below. A
+   table in a dialog or drawer paints its header on that surface, not on the page. */
+.sc-table { width: 100%; border: 1px solid var(--line); border-collapse: collapse; font: var(--type-small); font-variant-numeric: tabular-nums; }
 /* Below the mobile tab bar (--z-sticky), so a table header scrolling under it does not paint over it. */
-.sc-table thead th { position: sticky; top: 0; z-index: 1; padding: 0 var(--space-3) var(--space-2); border-bottom: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left; white-space: nowrap; }
+.sc-dialog, .sc-drawer { --table-surface: var(--surface); }
+.sc-dialog .sc-table thead th, .sc-drawer .sc-table thead th { top: 0; }
+.sc-table thead th { position: sticky; top: 0; z-index: 1; padding: var(--space-2) var(--space-3) var(--space-2); border-bottom: 1px solid var(--line-strong); background: var(--table-surface, var(--bg)); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left; white-space: nowrap; }
 .sc-table th[aria-sort] { color: var(--ink); }
 .sc-table th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .sc-table td { height: var(--row); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -97,7 +101,7 @@
 .sc-invite-roles legend { margin-bottom: var(--space-2); }
 /* Phones: each row stacks the person above a role | status | actions grid, so the controls still line up. */
 @container page (max-width: 639px) {
-  .sc-team-table, .sc-team-table tbody { display: block; }
+  .sc-team-table, .sc-team-table tbody { display: block; border: 0; }
   .sc-team-table colgroup, .sc-team-table thead { display: none; }
   /* Phones: the person and the ⋯ menu on one line, the role under the person. */
   .sc-team-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who act" "role last"; column-gap: var(--space-3); align-items: center; row-gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
@@ -112,7 +116,7 @@
 .sc-audit-table__when { font: var(--type-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sc-audit-table__who { overflow-wrap: anywhere; }
 @container page (max-width: 639px) {
-  .sc-audit-table, .sc-audit-table tbody { display: block; }
+  .sc-audit-table, .sc-audit-table tbody { display: block; border: 0; }
   .sc-audit-table thead { display: none; }
   .sc-audit-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-0-5) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
   .sc-audit-table td { border: 0; padding: 0; }
@@ -143,5 +147,6 @@
 .sc-inset-table__body { max-height: 240px; margin-top: var(--space-2); overflow: auto; border-radius: var(--radius-md); background: var(--surface-sunken); box-shadow: inset 0 0 0 var(--stroke-1) var(--line); }
 /* The well scrolls itself; the wrapper's white scroll-shadow covers would fade its grey edges. */
 .sc-inset-table__body .sc-table-wrap { overflow: visible; background: none; }
+.sc-inset-table__body .sc-table { border: 0; }
 .sc-inset-table__body .sc-table thead th { top: 0; padding-top: var(--space-3); padding-bottom: var(--space-3); background: var(--surface-sunken); }
 .sc-inset-table__body .sc-table :is(td, th):first-child { padding-left: var(--space-3); }
