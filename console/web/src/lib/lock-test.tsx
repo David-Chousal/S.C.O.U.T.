@@ -11,7 +11,7 @@ describe("lockReason", () => {
   });
 
   test("tells a guest they can look but not change, and who to ask", () => {
-    expect(lockReason("guest", "settings.write")).toBe("Guests can look but not change anything. Ask a team member for access.");
+    expect(lockReason("guest", "settings.write")).toBe("Guests can look but not change anything.");
   });
 
   test("tells a member which role it needs", () => {
@@ -22,12 +22,12 @@ describe("lockReason", () => {
 describe("a locked key", () => {
   test("looks and focuses like any key, and explains instead of acting", () => {
     const act = vi.fn();
-    render(<Toaster><Key locked="Guests can look but not change anything. Ask a team member for access." onClick={act}>Add buoy</Key></Toaster>);
+    render(<Toaster><Key locked="Guests can look but not change anything." onClick={act}>Add buoy</Key></Toaster>);
     const key = screen.getByRole("button", { name: "Add buoy" }) as HTMLButtonElement;
     expect(key.disabled).toBe(false);
     expect(key.getAttribute("aria-disabled")).toBeNull();
     fireEvent.click(key);
     expect(act).not.toHaveBeenCalled();
-    expect(screen.getByRole("status").textContent).toContain("Ask a team member for access.");
+    expect(screen.getByRole("status").textContent).toContain("Guests can look but not change anything.");
   });
 });

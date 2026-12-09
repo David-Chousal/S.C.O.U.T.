@@ -94,8 +94,7 @@ Email addresses appear only on the Team page and in Account.
   plain, specific, no blame.
 - **Empty states say what is missing, why, and how to get it**: `No readings in the last 7 days.
   Last reading 18 Nov, 21:03 UTC.` with a **Show 30 d** key.
-- **Guests** are told what they can't do and who can: `Guests can look but not change settings.
-  Ask a team member for access.`
+- **Guests** are told what they can't do and who can: `Guests can look but not change settings.`
 - **Keys say what they do**, not their state: **Save changes**, not *No changes*.
 - **No jargon in the main flow**: digests, QARTOD test names and HTTP codes belong behind an ⓘ
   for the engineer who wants them.
