@@ -44,4 +44,13 @@ describe("ActivityFeed", () => {
     expect(screen.getByText("Isabella made a station token for shore-1")).toBeDefined();
     expect(window.location.search).toContain("kind=stations");
   });
+  test("pages its changes 20 at a time in the standard table frame", async () => {
+    const many = Array.from({ length: 25 }, (_, i) => ({ ...ENTRIES[1], id: 100 + i, at: NOW - (i + 1) * 60000 }));
+    vi.spyOn(api, "audit").mockResolvedValue({ entries: many });
+    render(<ActivityFeed />);
+    expect(await screen.findByText("1–20 of 25 changes")).toBeDefined();
+    expect(screen.getAllByText("David renamed Buoy 1")).toHaveLength(20);
+    await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getAllByText("David renamed Buoy 1")).toHaveLength(5);
+  });
 });

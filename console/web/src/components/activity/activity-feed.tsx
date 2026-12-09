@@ -9,6 +9,7 @@ import type { AuditEntry } from "@/lib/api/types";
 import { changeLines } from "@/lib/audit-format";
 import { useApi } from "@/lib/use-api";
 import { Select } from "@/components/ui/select";
+import { PagedTable, usePages } from "@/components/table/paged-table";
 
 const KINDS = Object.keys(KIND_LABEL).filter((k) => k !== "signins") as ActivityKind[];
 const clock = (at: number) => new Date(at).toISOString().slice(11, 16);
@@ -42,13 +43,15 @@ export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } 
   const [person, setPerson] = useState<string>(() => params?.get("person") ?? "");
   const [signIns, setSignIns] = useState(() => params?.get("signins") === "1");
   const [now] = useState(() => Date.now());
+  const all = data?.entries ?? [];
+  const about = (e: AuditEntry) => !buoy || (e.action.startsWith("buoy.") && (e.target === String(buoy.id) || e.target === buoy.label));
+  const shown = all.filter((e) => about(e) && (signIns || kindOf(e.action) !== "signins")
+    && (!kind || kindOf(e.action) === kind) && (!person || who(e) === person));
+  const pages = usePages(shown, { resetKey: `${kind}-${person}-${signIns}` });
 
   if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={8} label="Loading activity" />;
   const people = filterPeople(data.entries, signIns);
-  const about = (e: AuditEntry) => !buoy || (e.action.startsWith("buoy.") && (e.target === String(buoy.id) || e.target === buoy.label));
-  const shown = data.entries.filter((e) => about(e) && (signIns || kindOf(e.action) !== "signins")
-    && (!kind || kindOf(e.action) === kind) && (!person || who(e) === person));
-  const groups = groupByDay(shown, now);
+  const groups = groupByDay(pages.rows, now);
 
   return (
     <section className="sc-bay sc-bay--lead" aria-labelledby="activity-title">
@@ -70,23 +73,26 @@ export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } 
           Show sign-ins
         </label>
       </div>
-      {groups.length === 0 && <p className="sc-help">Nothing matches these filters.</p>}
-      {groups.map((group) => (
-        <div key={group.day} className="sc-activity__day">
-          <h3 className="sc-activity__heading">{group.heading}</h3>
-          <ol className="sc-activity__list">
-            {group.entries.map((entry) => (
-              <li key={entry.id} className="sc-activity__row">
-                <time className="sc-activity__time" dateTime={new Date(entry.at).toISOString()}>{clock(entry.at)}</time>
-                <span className="sc-activity__what">
-                  {sentence(entry)}
-                  {changeLines(entry).map((line) => <Change key={line} line={line} />)}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))}
+      {shown.length === 0 ? <p className="sc-help">Nothing matches these filters.</p> : (
+        <PagedTable pages={pages} noun="changes">
+          {groups.map((group) => (
+            <div key={group.day} className="sc-activity__day">
+              <h3 className="sc-activity__heading">{group.heading}</h3>
+              <ol className="sc-activity__list">
+                {group.entries.map((entry) => (
+                  <li key={entry.id} className="sc-activity__row">
+                    <time className="sc-activity__time" dateTime={new Date(entry.at).toISOString()}>{clock(entry.at)}</time>
+                    <span className="sc-activity__what">
+                      {sentence(entry)}
+                      {changeLines(entry).map((line) => <Change key={line} line={line} />)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </PagedTable>
+      )}
     </section>
   );
 }

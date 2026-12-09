@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PagedRows } from "@/components/table/paged-table";
 import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { freshness } from "@/components/stations/stations-board";
@@ -154,34 +155,36 @@ function BuoyCell({ row }: { row: BuoyHealthRow }) {
 
 function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
   return (
-    <div className="sc-table-wrap">
-      <table className="sc-table sc-health-table sc-table--rows-link">
-        <thead>
-          <tr>
-            <th scope="col">Buoy</th><th scope="col">Last heard</th><th scope="col" className="n">Packets</th>
-            <th scope="col">Heat stress</th><th scope="col">Schedule</th><th scope="col">Flags in range</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => {
-            const note = scheduleNote(r.buoy);
-            const heat = r.heat?.current;
-            return (
-              <tr key={r.buoy.buoy_id}>
-                <BuoyCell row={r} />
-                <td data-label="Last heard"><span className="sc-cell-row"><StatusDot state={r.link.state} word={r.link.word} /><span className="sc-help"><Ago ms={lastHeard(r.buoy)} /></span></span></td>
-                <td className="n" data-label="Packets">{r.delivered.received}<span className="sc-help"> / {r.delivered.expected}</span></td>
-                <td data-label="Heat stress">{heat
-                  ? <span className="sc-heat-cell"><i className={`sc-heat-cell__swatch sc-alert-chip--${alertSlug(heat.alert)}`} aria-hidden="true" />{heat.alert} <span className="sc-help">{heat.dhw.toFixed(1)} DHW</span></span>
-                  : <span className="sc-help">—</span>}</td>
-                <td data-label="Schedule"><span className="sc-cell-row">{packetsADay(r.buoy.tx_count_reported ?? 3)}{note && <StatusDot {...note} />}</span></td>
-                <td data-label="Flags"><IssueList list={r.issues} /></td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <PagedRows rows={rows} noun="buoys">
+      {(page) => (
+        <table className="sc-table sc-health-table sc-table--rows-link">
+          <thead>
+            <tr>
+              <th scope="col">Buoy</th><th scope="col">Last heard</th><th scope="col" className="n">Packets</th>
+              <th scope="col">Heat stress</th><th scope="col">Schedule</th><th scope="col">Flags in range</th>
+            </tr>
+          </thead>
+          <tbody>
+            {page.map((r) => {
+              const note = scheduleNote(r.buoy);
+              const heat = r.heat?.current;
+              return (
+                <tr key={r.buoy.buoy_id}>
+                  <BuoyCell row={r} />
+                  <td data-label="Last heard"><span className="sc-cell-row"><StatusDot state={r.link.state} word={r.link.word} /><span className="sc-help"><Ago ms={lastHeard(r.buoy)} /></span></span></td>
+                  <td className="n" data-label="Packets">{r.delivered.received}<span className="sc-help"> / {r.delivered.expected}</span></td>
+                  <td data-label="Heat stress">{heat
+                    ? <span className="sc-heat-cell"><i className={`sc-heat-cell__swatch sc-alert-chip--${alertSlug(heat.alert)}`} aria-hidden="true" />{heat.alert} <span className="sc-help">{heat.dhw.toFixed(1)} DHW</span></span>
+                    : <span className="sc-help">—</span>}</td>
+                  <td data-label="Schedule"><span className="sc-cell-row">{packetsADay(r.buoy.tx_count_reported ?? 3)}{note && <StatusDot {...note} />}</span></td>
+                  <td data-label="Flags"><IssueList list={r.issues} /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </PagedRows>
   );
 }
 

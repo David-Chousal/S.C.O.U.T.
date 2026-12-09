@@ -1,6 +1,7 @@
 "use client";
 
 import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
+import { PagedRows } from "@/components/table/paged-table";
 import { Banner } from "@/components/feedback/banner";
 import { api } from "@/lib/api/client";
 import type { StorageReport } from "@/lib/api/types";
@@ -29,16 +30,18 @@ export function StoragePanel() {
         The console stops itself at these ceilings, well under Cloudflare&rsquo;s free tier, so R2 cannot run up a bill. Backups
         are deleted after 35 days and reports after 2.
       </p>
-      <div className="sc-table-wrap">
-        <table className="sc-table">
-          <thead><tr><th scope="col">Use</th><th scope="col" className="n">Used</th><th scope="col" className="n">Console stops at</th><th scope="col" className="n">Free tier</th></tr></thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.label}><th scope="row">{row.label}</th><td className="n">{row.used}</td><td className="n">{row.cap}</td><td className="n">{row.free}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <PagedRows rows={rows} noun="rows">
+        {(page) => (
+          <table className="sc-table">
+            <thead><tr><th scope="col">Use</th><th scope="col" className="n">Used</th><th scope="col" className="n">Console stops at</th><th scope="col" className="n">Free tier</th></tr></thead>
+            <tbody>
+              {page.map((row) => (
+                <tr key={row.label}><th scope="row">{row.label}</th><td className="n">{row.used}</td><td className="n">{row.cap}</td><td className="n">{row.free}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </PagedRows>
       <p className="sc-help">
         Newest backup: {data.lastBackup ? <span className="sc-num">{data.lastBackup.key} ({mb(data.lastBackup.bytes)})</span> : "none yet"}. It runs nightly at 10:30 UTC.
       </p>

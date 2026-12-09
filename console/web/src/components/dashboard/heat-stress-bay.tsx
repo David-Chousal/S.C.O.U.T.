@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PagedRows } from "@/components/table/paged-table";
 import { useState } from "react";
 import { Select } from "@/components/ui/select";
 import { ALERT_LEVELS, type AlertLevel, type BuoyHeatStress, type HeatStressView } from "@/lib/api/types";
@@ -46,35 +47,37 @@ const fmt = (value: number | null | undefined, digits: number, missing = "No dat
 
 function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
   return (
-    <div className="sc-table-wrap">
-      <table className="sc-table sc-heat-table">
-        <thead>
-          <tr><th scope="col">Buoy</th><th scope="col">Alert level</th><th scope="col" className="n">DHW (°C-weeks)</th>
-            <th scope="col" className="n">Daily mean (°C)</th><th scope="col" className="n">MMM (°C)</th><th scope="col">As of (UTC)</th></tr>
-        </thead>
-        <tbody>
-          {buoys.map((b) => (
-            <tr key={b.buoy_id}>
-              <th scope="row">{b.label}</th>
-              {b.mmm && b.current ? (
-                <>
-                  <td><AlertChip alert={b.current.alert} /></td>
-                  <td className="n">{fmt(b.current.dhw, 1)}</td>
-                  <td className="n">{fmt(b.current.sst, 2)}</td>
-                  <td className="n">{fmt(b.mmm.value_c, 2, "No MMM")}</td>
-                  <td className="sc-audit-table__when">{dayMonth(Date.parse(`${b.current.day}T00:00:00Z`))}{b.current.days_old > 1 ? ` · ${b.current.days_old} days old` : ""}</td>
-                </>
-              ) : (
-                <td colSpan={5} className="sc-heat-table__note">
-                  {/* Why there is no heat stress is the link's tooltip, not a paragraph under the table. */}
-                  {b.mmm ? b.note : <>No MMM set. <Link className="sc-link sc-link--go" href={`/fleet/?buoy=${b.buoy_id}&tab=heat`} title={b.note ?? undefined}>Set its MMM <span className="sc-link__arrow" aria-hidden="true">→</span></Link></>}
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PagedRows rows={buoys} noun="buoys">
+      {(page) => (
+        <table className="sc-table sc-heat-table">
+          <thead>
+            <tr><th scope="col">Buoy</th><th scope="col">Alert level</th><th scope="col" className="n">DHW (°C-weeks)</th>
+              <th scope="col" className="n">Daily mean (°C)</th><th scope="col" className="n">MMM (°C)</th><th scope="col">As of (UTC)</th></tr>
+          </thead>
+          <tbody>
+            {page.map((b) => (
+              <tr key={b.buoy_id}>
+                <th scope="row">{b.label}</th>
+                {b.mmm && b.current ? (
+                  <>
+                    <td><AlertChip alert={b.current.alert} /></td>
+                    <td className="n">{fmt(b.current.dhw, 1)}</td>
+                    <td className="n">{fmt(b.current.sst, 2)}</td>
+                    <td className="n">{fmt(b.mmm.value_c, 2, "No MMM")}</td>
+                    <td className="sc-audit-table__when">{dayMonth(Date.parse(`${b.current.day}T00:00:00Z`))}{b.current.days_old > 1 ? ` · ${b.current.days_old} days old` : ""}</td>
+                  </>
+                ) : (
+                  <td colSpan={5} className="sc-heat-table__note">
+                    {/* Why there is no heat stress is the link's tooltip, not a paragraph under the table. */}
+                    {b.mmm ? b.note : <>No MMM set. <Link className="sc-link sc-link--go" href={`/fleet/?buoy=${b.buoy_id}&tab=heat`} title={b.note ?? undefined}>Set its MMM <span className="sc-link__arrow" aria-hidden="true">→</span></Link></>}
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </PagedRows>
   );
 }
 

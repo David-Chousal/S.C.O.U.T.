@@ -1,6 +1,7 @@
 "use client";
 
 import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
+import { PagedRows } from "@/components/table/paged-table";
 import { useState } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
@@ -91,38 +92,40 @@ export function TeamBoard() {
             <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "invites.write")} onClick={() => setInviting(true)}>Invite</Key>
           </span>
         </div>
-        <div className="sc-table-wrap">
-          <table className="sc-table sc-team-table">
-            <colgroup><col /><col /><col className="sc-team-table__active" /><col className="sc-team-table__role" /><col className="sc-team-table__actions" /></colgroup>
-            <thead><tr><th scope="col">Person</th><th scope="col">Email</th><th scope="col">Last active</th><th scope="col">Role</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
-            <tbody>
-              {data.members.map((member) => {
-                const you = member.id === user.id;
-                return (
-                  <tr key={member.id}>
-                    <td>
-                      <span className="sc-person">
-                        <span className="sc-avatar" aria-hidden="true">{initials(member)}</span>
-                        <span>{member.name || member.email} {you && <span className="sc-help">(you)</span>} {member.self_signup ? <span className="sc-badge sc-badge--muted">Self-signed-up</span> : null}</span>
-                      </span>
-                    </td>
-                    <td className="sc-team-table__email">{member.email}</td>
-                    <td>{member.last_active_at ? <Ago ms={member.last_active_at} /> : <span className="sc-help">Not yet</span>}</td>
-                    <td>
-                      {!canManage ? <span>{ROLE_LABEL[member.role]}</span> : <Select className="sc-team-table__select" aria-label={`Role for ${member.email}`} value={member.role} options={ROLE_OPTIONS}
-                        disabled={Boolean(member.self_signup)}
-                        title={member.self_signup ? "Signed in with just an email, so anyone could use it. Invite them to give them a role." : undefined}
-                        onChange={(role) => run(() => api.setRole(member.id, role), `${member.email} is now ${ROLE_LABEL[role]}`)} />}
-                    </td>
-                    <td className="n sc-team-table__menu">
-                      {canManage && <ActionMenu label={`Actions for ${member.name || member.email}`} items={actionsFor(member)} />}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <PagedRows rows={data.members} noun="people">
+          {(rows) => (
+            <table className="sc-table sc-team-table">
+              <colgroup><col /><col /><col className="sc-team-table__active" /><col className="sc-team-table__role" /><col className="sc-team-table__actions" /></colgroup>
+              <thead><tr><th scope="col">Person</th><th scope="col">Email</th><th scope="col">Last active</th><th scope="col">Role</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
+              <tbody>
+                {rows.map((member) => {
+                  const you = member.id === user.id;
+                  return (
+                    <tr key={member.id}>
+                      <td>
+                        <span className="sc-person">
+                          <span className="sc-avatar" aria-hidden="true">{initials(member)}</span>
+                          <span>{member.name || member.email} {you && <span className="sc-help">(you)</span>} {member.self_signup ? <span className="sc-badge sc-badge--muted">Self-signed-up</span> : null}</span>
+                        </span>
+                      </td>
+                      <td className="sc-team-table__email">{member.email}</td>
+                      <td>{member.last_active_at ? <Ago ms={member.last_active_at} /> : <span className="sc-help">Not yet</span>}</td>
+                      <td>
+                        {!canManage ? <span>{ROLE_LABEL[member.role]}</span> : <Select className="sc-team-table__select" aria-label={`Role for ${member.email}`} value={member.role} options={ROLE_OPTIONS}
+                          disabled={Boolean(member.self_signup)}
+                          title={member.self_signup ? "Signed in with just an email, so anyone could use it. Invite them to give them a role." : undefined}
+                          onChange={(role) => run(() => api.setRole(member.id, role), `${member.email} is now ${ROLE_LABEL[role]}`)} />}
+                      </td>
+                      <td className="n sc-team-table__menu">
+                        {canManage && <ActionMenu label={`Actions for ${member.name || member.email}`} items={actionsFor(member)} />}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </PagedRows>
       </section>
       <section className="sc-bay" aria-labelledby="invites-title">
         <div className="sc-bay__head">

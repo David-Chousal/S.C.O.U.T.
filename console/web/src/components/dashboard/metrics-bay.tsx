@@ -1,5 +1,6 @@
 "use client";
 
+import { PagedRows } from "@/components/table/paged-table";
 import { EmptyRange } from "./empty-range";
 import { useState, type CSSProperties } from "react";
 import { Ago } from "@/components/ui/ago";
@@ -104,31 +105,33 @@ function Tile({ column, rows, multi, window, onOpen }: { column: string; rows: B
 function StatsTable({ shown }: { shown: { column: string; rows: BuoyAnalysis[] }[] }) {
   return (
     <TableDisclosure label="Show every metric as a table">
-      <div className="sc-table-wrap">
-        <table className="sc-table">
-          <thead>
-            <tr><th scope="col">Metric</th><th scope="col">Buoy</th><th scope="col" className="n">Latest</th><th scope="col" className="n">24 h change</th>
-              <th scope="col" className="n">Median</th><th scope="col" className="n">IQR</th><th scope="col" className="n">Min – max</th>
-              <th scope="col" className="n">Trend /day</th><th scope="col" className="n">Readings</th><th scope="col">QC</th></tr>
-          </thead>
-          <tbody>
-            {shown.flatMap(({ column, rows }) => rows.map(({ buoy, analysis: a }) => (
-              <tr key={`${column}-${buoy.buoy_id}`}>
-                <th scope="row">{variableLabel(column)}{VARIABLES[column]?.unit ? ` (${VARIABLES[column].unit})` : ""}</th>
-                <td>{buoy.label}</td>
-                <td className="n">{a.stats.latest.v.toFixed(a.digits)}</td>
-                <td className="n">{a.stats.change === null ? "—" : signed(a.stats.change, a.digits)}</td>
-                <td className="n">{a.spread ? a.spread.median.toFixed(a.digits) : "—"}</td>
-                <td className="n">{a.spread ? `${a.spread.q1.toFixed(a.digits)} to ${a.spread.q3.toFixed(a.digits)}` : "—"}</td>
-                <td className="n">{a.stats.min === null ? "—" : `${fixed(a.stats.min, a.digits)} – ${fixed(a.stats.max, a.digits)}`}</td>
-                <td className="n">{a.trend.direction === "rising" || a.trend.direction === "falling" ? signed(a.trend.slopePerDay, a.digits + 1) : a.trend.direction === "steady" ? "no trend" : "—"}</td>
-                <td className="n">{a.stats.count}</td>
-                <td>{qcLabel(a.qc)}</td>
-              </tr>
-            )))}
-          </tbody>
-        </table>
-      </div>
+      <PagedRows rows={shown.flatMap(({ column, rows }) => rows.map((row) => ({ column, ...row })))} noun="rows">
+        {(page) => (
+          <table className="sc-table">
+            <thead>
+              <tr><th scope="col">Metric</th><th scope="col">Buoy</th><th scope="col" className="n">Latest</th><th scope="col" className="n">24 h change</th>
+                <th scope="col" className="n">Median</th><th scope="col" className="n">IQR</th><th scope="col" className="n">Min – max</th>
+                <th scope="col" className="n">Trend /day</th><th scope="col" className="n">Readings</th><th scope="col">QC</th></tr>
+            </thead>
+            <tbody>
+              {page.map(({ column, buoy, analysis: a }) => (
+                <tr key={`${column}-${buoy.buoy_id}`}>
+                  <th scope="row">{variableLabel(column)}{VARIABLES[column]?.unit ? ` (${VARIABLES[column].unit})` : ""}</th>
+                  <td>{buoy.label}</td>
+                  <td className="n">{a.stats.latest.v.toFixed(a.digits)}</td>
+                  <td className="n">{a.stats.change === null ? "—" : signed(a.stats.change, a.digits)}</td>
+                  <td className="n">{a.spread ? a.spread.median.toFixed(a.digits) : "—"}</td>
+                  <td className="n">{a.spread ? `${a.spread.q1.toFixed(a.digits)} to ${a.spread.q3.toFixed(a.digits)}` : "—"}</td>
+                  <td className="n">{a.stats.min === null ? "—" : `${fixed(a.stats.min, a.digits)} – ${fixed(a.stats.max, a.digits)}`}</td>
+                  <td className="n">{a.trend.direction === "rising" || a.trend.direction === "falling" ? signed(a.trend.slopePerDay, a.digits + 1) : a.trend.direction === "steady" ? "no trend" : "—"}</td>
+                  <td className="n">{a.stats.count}</td>
+                  <td>{qcLabel(a.qc)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </PagedRows>
     </TableDisclosure>
   );
 }

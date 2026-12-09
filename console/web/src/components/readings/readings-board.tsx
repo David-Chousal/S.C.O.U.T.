@@ -13,7 +13,7 @@ import { api } from "@/lib/api/client";
 import type { Fleet, Reading } from "@/lib/api/types";
 import { Segmented } from "@/components/ui/segmented";
 import { tableTime } from "@/lib/format";
-import { Pager } from "@/components/table/pager";
+import { PagedTable, usePages } from "@/components/table/paged-table";
 import { SortHeader } from "@/components/table/sort-header";
 import { nextSort, sortRows, type Sort } from "@/lib/table-sort";
 import { usePreferences, useWhen } from "@/lib/preferences-context";
@@ -21,8 +21,6 @@ import { useApi } from "@/lib/use-api";
 
 /** Readings fetched per request; Next past the last loaded row fetches the next batch back (audit 1, RD1). */
 const PAGE = 100;
-/** Rows per page the table offers; the first is the default. */
-const PAGE_SIZES = [20, 50, 100] as const;
 const QC_WORD: Record<number, string> = { 3: "Suspect", 4: "Fail" };
 
 /** The values a reading carries, in the order people look for them. Blank means not measured. */
@@ -78,22 +76,9 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
   const utcZone = usePreferences().preferences.time !== "local";
   const [sort, setSort] = useState<Sort>({ key: "timestamp_utc", dir: "descending" });
   const sorted = sortRows(readings, sort, (reading, key) => String(reading[key] ?? ""));
-  const [pageIndex, setPageIndex] = useState(0);
-  const onSort = (key: string) => {
-    setSort(nextSort(sort, key, key === "timestamp_utc" ? "descending" : "ascending"));
-    setPageIndex(0);
-  };
-  const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0]);
-  const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
-  const page = Math.min(pageIndex, pageCount - 1);
-  const first = page * pageSize;
-  const shown = sorted.slice(first, first + pageSize);
+  const onSort = (key: string) => setSort(nextSort(sort, key, key === "timestamp_utc" ? "descending" : "ascending"));
+  const pages = usePages(sorted, { resetKey: `${sort.key}-${sort.dir}`, hasMore: hasOlder, onMore: onOlder, busy: loadingOlder });
   const total = `${readings.length}${hasOlder ? "+" : ""}`;
-  // A page past the loaded rows asks for the next batch back first.
-  async function goTo(next: number) {
-    if (next >= pageCount) await onOlder();
-    setPageIndex(next);
-  }
   // A column with no value in any loaded reading becomes one sentence, not a column of blanks (CP5).
   const columns = COLUMNS.filter((c) => readings.some((r) => measured(r, c.key)));
   const unmeasured = COLUMNS.filter((c) => !columns.includes(c)).map((c) => c.label.toLowerCase());
@@ -108,42 +93,36 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
         </span>
       </div>
       {unmeasured.length > 0 && <p className="sc-help">Not measured in these readings: {unmeasured.join(", ")}.</p>}
-      <div className="sc-table-frame">
-        <div className="sc-table-wrap sc-table-wrap--capped">
-          <table className="sc-table sc-table--read-across">
-            <thead>
-              <tr>
-                <SortHeader column="timestamp_utc" sort={sort} onSort={onSort}>{utcZone ? "Taken (UTC)" : "Taken"}</SortHeader>
-                {columns.map((column) => <SortHeader key={column.key} column={column.key} sort={sort} onSort={onSort} numeric>{column.label} ({column.unit})</SortHeader>)}
-                <th scope="col">Flags</th>
+      <PagedTable pages={pages} noun="readings">
+        <table className="sc-table sc-table--read-across">
+          <thead>
+            <tr>
+              <SortHeader column="timestamp_utc" sort={sort} onSort={onSort}>{utcZone ? "Taken (UTC)" : "Taken"}</SortHeader>
+              {columns.map((column) => <SortHeader key={column.key} column={column.key} sort={sort} onSort={onSort} numeric>{column.label} ({column.unit})</SortHeader>)}
+              <th scope="col">Flags</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pages.rows.map((reading) => (
+              <tr key={`${reading.record_seq}-${reading.timestamp_utc}`}>
+                <td className="sc-audit-table__when">{utcZone ? tableTime(Date.parse(reading.timestamp_utc)) : when(Date.parse(reading.timestamp_utc))}</td>
+                {columns.map((column) => {
+                  const flag = marks.get(rowKey(reading))?.[column.key];
+                  return (
+                    <td key={column.key} className="n">
+                      {/* Left-aligned values, the QC chip right after the number. */}
+                      {value(reading, column.key)}
+                      {flag && <span className={`sc-badge sc-issue sc-issue--${flag.code === 4 ? "failed" : "caution"} sc-qcell__mark`}
+                        title={flag.tests.join(", ")}>{QC_WORD[flag.code]}</span>}
+                    </td>
+                  );
+                })}
+                <td><span className="sub">{reading.flags?.replaceAll("|", " · ") || "None"}</span></td>
               </tr>
-            </thead>
-            <tbody>
-              {shown.map((reading) => (
-                <tr key={`${reading.record_seq}-${reading.timestamp_utc}`}>
-                  <td className="sc-audit-table__when">{utcZone ? tableTime(Date.parse(reading.timestamp_utc)) : when(Date.parse(reading.timestamp_utc))}</td>
-                  {columns.map((column) => {
-                    const flag = marks.get(rowKey(reading))?.[column.key];
-                    return (
-                      <td key={column.key} className="n">
-                        {/* Left-aligned values, the QC chip right after the number. */}
-                        {value(reading, column.key)}
-                        {flag && <span className={`sc-badge sc-issue sc-issue--${flag.code === 4 ? "failed" : "caution"} sc-qcell__mark`}
-                          title={flag.tests.join(", ")}>{QC_WORD[flag.code]}</span>}
-                      </td>
-                    );
-                  })}
-                  <td><span className="sub">{reading.flags?.replaceAll("|", " · ") || "None"}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <Pager label="Readings pages" page={page} pageCount={pageCount} hasMore={hasOlder} busy={loadingOlder}
-          onPage={(next) => void goTo(next)} pageSize={pageSize} pageSizes={PAGE_SIZES}
-          onPageSize={(size) => { setPageSize(size); setPageIndex(0); }}
-          summary={loadingOlder ? "Loading older readings…" : `${first + 1}–${first + shown.length} of ${total} readings`} />
-      </div>
+            ))}
+          </tbody>
+        </table>
+      </PagedTable>
     </section>
   );
 }

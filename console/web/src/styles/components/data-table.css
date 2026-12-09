@@ -164,18 +164,18 @@
 .sc-activity__change { color: var(--ink); font: var(--type-small); overflow-wrap: anywhere; }
 .sc-activity__change del { color: var(--ink-muted); }
 .sc-activity__change ins { text-decoration: none; font-weight: 500; }
+/* In the standard table frame the day headings pin to the top of the frame, and nothing touches its edge. */
+.sc-table-wrap--capped .sc-activity__heading { top: 0; }
+.sc-table-frame :is(.sc-activity__heading, .sc-activity__row) { padding-inline: var(--space-3); }
+.sc-table-frame .sc-activity__day:last-child .sc-activity__row:last-child { border-bottom: 0; }
 /* A row that is a link: the name is the link, and its hit area covers the row (audit 1, F2). */
 .sc-table--rows-link tbody tr { position: relative; }
 .sc-row-link { color: var(--ink); font: var(--type-small-medium); text-decoration: none; }
 .sc-row-link::after { content: ""; position: absolute; inset: 0; }
 .sc-row-link:hover { text-decoration: underline; }
 .sc-table--rows-link td:last-child { position: relative; z-index: 1; }
-/* "Show as a table": an inset well at a set height that scrolls on its own, header pinned. */
+/* "Show as a table": the standard paged table, opened in place and kept short so it never
+   stretches its bay. */
 .sc-inset-table > summary { cursor: pointer; }
-.sc-inset-table__body { max-height: 240px; margin-top: var(--space-2); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-sunken); }
-/* The well scrolls, so it carries the frame: on the table, the top edge would scroll away under the pinned header. */
-.sc-inset-table__body .sc-table { border: 0; border-radius: 0; }
-/* The well scrolls itself; the wrapper's white scroll-shadow covers would fade its grey edges. */
-.sc-inset-table__body .sc-table-wrap { overflow: visible; background: none; }
-.sc-inset-table__body .sc-table thead th { top: 0; padding-top: var(--space-3); padding-bottom: var(--space-3); background: var(--surface-sunken); }
-.sc-inset-table__body .sc-table :is(td, th):first-child { padding-left: var(--space-3); }
+.sc-inset-table__body { margin-top: var(--space-2); }
+.sc-inset-table__body .sc-table-wrap--capped { max-height: 240px; }
