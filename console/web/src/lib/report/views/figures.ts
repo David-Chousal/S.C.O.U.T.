@@ -25,12 +25,12 @@ export function keyFiguresView(block: BlockOfKind<"keyFigures">, ctx: ViewContex
     kind: "keyFigures",
     sections: perBuoy<Tile[]>(block, ctx, (rows) => ({
       note: "",
-      body: summarize(rows, variables).map((s) => ({
-        label: variableLabel(s.column),
-        value: fmt(stat === "latest" ? latest(rows, s.column) : s[stat]),
-        unit: unitOf(s.column),
-        caption: STAT_LABEL[stat],
-      })),
+      body: summarize(rows, variables).map((s) => {
+        const value = stat === "latest" ? latest(rows, s.column) : s[stat];
+        // No unit after a missing value ("—", not "—FAU"), per the copy guide (audit 2, P2-53).
+        return { label: variableLabel(s.column), value: fmt(value), unit: value === null ? "" : unitOf(s.column),
+        caption: STAT_LABEL[stat] };
+      }),
     })),
   };
 }
@@ -64,7 +64,7 @@ export function timeSeriesView(block: BlockOfKind<"timeSeries">, ctx: ViewContex
         ? [...new Set(group.map((g) => mmm(g.id)).filter((v): v is number => v !== null))].map((value) => ({ value, label: `MMM ${value} °C`, color: ANNOTATION_HEX }))
         : [];
       const partial = group.some((g) => g.entry.status === "ready" && g.entry.truncated) ? INCOMPLETE : "";
-      const chart = chartGeometry({ width: ctx.contentWidth, height: 180, from, to, series, references: refs, digits: column === "battery_v" ? 2 : 1 });
+      const chart = chartGeometry({ width: ctx.contentWidth, height: 180, from, to, series, references: refs });
       sections.push(chart ? { heading, note: partial, status: "ready", message: "", body: chart } : { heading, note: partial, status: "empty", message: "No readings in this range.", body: null });
     }
   }

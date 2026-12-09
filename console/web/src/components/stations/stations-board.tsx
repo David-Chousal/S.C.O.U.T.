@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Banner } from "@/components/feedback/banner";
+import { DelayedSkeleton, Freshness, LoadFailure } from "@/components/feedback/load-state";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { SignalMeter, type SignalState } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
@@ -10,7 +11,9 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings, Device } from "@/lib/api/types";
 import { plural } from "@/lib/format";
-import { can, useSession } from "@/lib/session";
+import { SortHeader } from "@/components/table/sort-header";
+import { nextSort, sortRows, type Sort } from "@/lib/table-sort";
+import { can, lockReason, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { usePoll } from "@/lib/use-poll";
 import { AssignDialog } from "./assign-dialog";
@@ -40,6 +43,8 @@ export function StationsBoard() {
   const settings = useApi<BuoySettings>(api.settings);
   const devices = useApi<{ devices: Device[] }>(api.devices);
   const [adding, setAdding] = useState(false);
+  const [sort, setSort] = useState<Sort>({ key: "name", dir: "ascending" });
+  const onSort = (key: string) => setSort(nextSort(sort, key, key === "last_seen_at" ? "descending" : "ascending"));
   const [assigning, setAssigning] = useState<Device | null>(null);
   const [info, setInfo] = useState<Device | null>(null);
   const [revoking, setRevoking] = useState<Device | null>(null);
@@ -69,8 +74,13 @@ export function StationsBoard() {
   }
 
   const error = settings.error || devices.error;
-  if (error) return <Banner tone="failed">{error}</Banner>;
-  if (!settings.data || !devices.data) return <span className="sc-tag" aria-busy="true">Loading stations…</span>;
+  const retry = () => { settings.reload(); devices.reload(); };
+  if (!settings.data || !devices.data) {
+    return error ? <LoadFailure error={error} onRetry={retry} /> : <DelayedSkeleton rows={3} label="Loading stations" />;
+  }
+  // A failed poll keeps the last stations on screen, dimmed, under a caution banner (P2-40).
+  const updatedAt = Math.min(settings.updatedAt ?? 0, devices.updatedAt ?? 0) || null;
+  const refreshNote = <Freshness updatedAt={updatedAt} error={error} onRetry={retry} />;
   const buoys = settings.data.buoys;
   const routes = commandRoutes(buoys, active);
   const orphans = routes.orphans.filter((b) => !b.disconnected_at);
@@ -80,12 +90,14 @@ export function StationsBoard() {
 
   return (
     <>
-      <section className="sc-bay" aria-labelledby="shore-title">
+      {error && refreshNote}
+      <section className={error ? "sc-bay sc-bay--lead sc-stale" : "sc-bay sc-bay--lead"} aria-labelledby="shore-title">
         <div className="sc-bay__head">
-          <h2 className="sc-bay__title" id="shore-title">Shore stations</h2>
+          <h2 className="sc-visually-hidden" id="shore-title">Shore stations</h2>
+          <span className="sc-help">{plural(active.length, "station")} · {active.filter((d) => freshness(d.last_seen_at, now, 2 * HOUR).state === "failed").length} silent</span>
           <span className="sc-row">
-            <span className="sc-tag">{plural(active.length, "active token")}</span>
-            <Key size="sm" variant="primary" icon="plus" disabled={!allowed} onClick={() => setAdding(true)}
+            {!error && refreshNote}
+            <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
               title={allowed ? undefined : "Making a token needs the admin role"}>New token</Key>
           </span>
         </div>
@@ -96,10 +108,11 @@ export function StationsBoard() {
         ) : (
           <div className="sc-table-wrap">
             <table className="sc-table sc-stations-table">
-              <thead><tr><th scope="col">Station</th><th scope="col">Last seen</th>
+              <thead><tr><SortHeader column="name" sort={sort} onSort={onSort}>Station</SortHeader>
+                <SortHeader column="last_seen_at" sort={sort} onSort={onSort}>Last seen</SortHeader>
                 <th scope="col">Status</th><th scope="col"><span className="sc-visually-hidden">Actions</span></th></tr></thead>
               <tbody>
-                {devices.data.devices.map((device) => (
+                {sortRows(devices.data.devices, sort, (d, key) => String(key === "name" ? d.name : d.last_seen_at ?? "")).map((device) => (
                   <tr key={device.id}>
                     <th scope="row">{device.name}</th>
                     <td className="sc-stations-table__when"><Ago ms={device.last_seen_at} /></td>
@@ -111,7 +124,7 @@ export function StationsBoard() {
                       </span>}</td>
                     <td className="sc-stations-table__actions">
                       {device.revoked_at ? (
-                        <Key size="sm" iconOnly icon="trash" aria-label={`Delete ${device.name}`} disabled={!allowed}
+                        <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
                           title="Delete from the console" onClick={() => setDeleting(device)} />
                       ) : <ActionMenu label={`Actions for ${device.name}`} items={menuFor(device)} />}
                     </td>

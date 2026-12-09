@@ -48,4 +48,10 @@ describe("ActionMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
     expect(document.activeElement).toBe(trigger);
   });
+
+  test("with one item it is still a ⋯ menu, like every other row", async () => {
+    render(<ActionMenu label="Actions for shore-1" items={[{ label: "Info", icon: "info", onSelect: vi.fn() }]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for shore-1" }));
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Info"]);
+  });
 });

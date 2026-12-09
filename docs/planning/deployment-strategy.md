@@ -19,8 +19,8 @@
 | Why | Coral reef water is the target environment | No reef-building coral there; kelp forests and rocky reefs, so the data cannot show coral-reef health |
 | Tests | Reef readings, turbidity calibration ([SCO-12](https://linear.app/scout1/issue/SCO-12)), long deployment | Floating, seals, waves, fouling, corrosion, battery life; sensors read, packet sent, received at shore, processed ([SCO-182](https://linear.app/scout1/issue/SCO-182)) |
 | Window | Live deployment 2027-03-22 to 2027-05-28 | Before Hawaii, ideally weeks to months, early enough to finish first |
-| Permitting path | B: connect to the CRIMP2 mooring via HIMB (option O6); short tests tethered to an attended boat (O3) | B: tether to or hang from a host's pier, dock or slip |
-| Status | Email to HIMB / Chris Sabine not yet sent ([SCO-185](https://linear.app/scout1/issue/SCO-185)) | Host not yet chosen; sanctuary says a tethered buoy likely needs no permit |
+| Permitting path | Live deployment route **not decided**: the CRIMP2 mooring via HIMB (option O6, path B) or hung from a vessel (see the 2026-12-04 report below). Short tests hung or tethered from an attended boat (O3) | B: tether to or hang from a host's pier, dock or slip |
+| Status | Hung-from-vessel approach reported 2026-12-04, written replies not filed; email to HIMB / Chris Sabine not yet sent ([SCO-185](https://linear.app/scout1/issue/SCO-185)) | Host not yet chosen; sanctuary says a tethered buoy likely needs no permit |
 
 ## Hawaii sensor test from the boat in the slip (planned, pending club approval)
 
@@ -34,6 +34,8 @@ adjacent to the boat. This is option O5 in [Hawaii permitting](../research/hawai
 - **Needs:** a written yes from the club first (slip agreement, permit S-5407, insurance); DOBOR in writing after.
 - **Status:** club email drafted, not sent.
 - **First deployment (tentative, set 2026-11-06):** Monday 2026-12-14, the day after the Honolulu Marathon. Depends on the club's written yes ([SCO-194](https://linear.app/scout1/issue/SCO-194)); the date is not yet checked against all three members' availability and no backup site is chosen.
+
+**Reported 2026-12-04 (John, [meeting notes](meeting-notes.md)):** after contact with DLNR, the Coast Guard and the Army Corps of Engineers, the approach is a float that never touches the seafloor, hung from four loops as a vertically suspended appendage of a registered vessel, with no navigation light at this size and place. The written replies are not filed here yet ([SCO-185](https://linear.app/scout1/issue/SCO-185)). John spoke of it for winter break and spring break. **Which route applies:** this one covers tests hung from a vessel with no seafloor contact. The CRIMP2 mooring path is not retired and still applies if the buoy goes on that mooring; which of the two the spring live deployment (from 2027-03-22) uses is not recorded.
 
 ## Why California stands in for Hawaii
 
@@ -55,11 +57,11 @@ In order. Each is a Linear issue; a written answer is filed in the repo before t
 | # | Step | Issue | Status |
 |---|---|---|---|
 | 1 | Email the Kāneʻohe Yacht Club: may a sensor hang from the boat in its slip for weeks to months, removed each outing? Ask about the slip agreement, permit S-5407, insurance, who approves | [SCO-194](https://linear.app/scout1/issue/SCO-194) | Draft ready, not sent |
-| 2 | Email HIMB / Chris Sabine about hosting the buoy on the CRIMP2 mooring (live deployment, weeks to months, March 22 start) | [SCO-185](https://linear.app/scout1/issue/SCO-185) | Draft ready, not sent |
+| 2 | Email HIMB / Chris Sabine about hosting the buoy on the CRIMP2 mooring (live deployment, weeks to months, March 22 start). Applies only if the live deployment uses that mooring; not retired by the 2026-12-04 report | [SCO-185](https://linear.app/scout1/issue/SCO-185) | Draft ready, not sent |
 | 3 | Pick a Monterey or Santa Cruz host (first choice: UC Santa Cruz Long Marine Laboratory), get their written yes, then answer the sanctuary and ask for written confirmation of no permit | [SCO-195](https://linear.app/scout1/issue/SCO-195) | Contacts researched 2026-10-21 ([hosts and permissions](../research/monterey-santa-cruz-dock-test-hosts-and-permissions.md)); emails not sent |
 | 3b | Ask the Corps, Coast Guard, Coastal Commission and sanctuary for written answers on the dock test | [SCO-222](https://linear.app/scout1/issue/SCO-222) | Not started |
 | 4 | If the club says yes: ask DOBOR in writing whether the hung sensor counts as part of the vessel | [SCO-194](https://linear.app/scout1/issue/SCO-194) | After step 1 |
-| 5 | Confirm with DOBOR and the Coast Guard what a boat-tethered attended test in Hawaii needs | [SCO-185](https://linear.app/scout1/issue/SCO-185) | After step 1 |
+| 5 | Confirm with DOBOR and the Coast Guard what a boat-tethered attended test in Hawaii needs; file the replies behind the 2026-12-04 hung-from-vessel report | [SCO-185](https://linear.app/scout1/issue/SCO-185) | After step 1 |
 | 6 | **Only if a host says no and we need our own anchor:** send the Corps, OCCL, Land Division, DAR, DOBOR and USCG question emails | [SCO-185](https://linear.app/scout1/issue/SCO-185) | On hold |
 
 Dates that stay fixed: route decision by **2026-11-15**; permit filings by **2026-12-01** if an anchor is needed.
@@ -67,5 +69,5 @@ Dates that stay fixed: route decision by **2026-11-15**; permit filings by **202
 ## Open items
 
 - Pick the Monterey or Santa Cruz host (a marine lab dock, harbor slip or pier) and email them; then answer the sanctuary's question about the structure.
-- Send the HIMB email about CRIMP2.
+- Decide the live-deployment route; if it uses the CRIMP2 mooring, send the HIMB email.
 - Confirm with DOBOR and the Coast Guard what a boat-tethered test in Hawaii needs.

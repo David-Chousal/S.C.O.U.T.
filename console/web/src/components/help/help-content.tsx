@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { IconName } from "@/components/ui/icon-paths";
+import { CopyCommand } from "./copy-command";
 
 export interface HelpTask {
   id: string;
@@ -22,9 +23,9 @@ export interface HelpProblem {
 
 /** The four jobs people open Help for, in the order they usually meet them. */
 export const TASKS: readonly HelpTask[] = [
-  { id: "shore", icon: "connections", title: "Connect a shore station", summary: "Get readings flowing from the pier to the console.", who: "Admin" },
-  { id: "buoy", icon: "plus", title: "Add a buoy", summary: "Bring a new buoy online and give it a name.", who: "Member" },
-  { id: "settings", icon: "settings", title: "Change how a buoy behaves", summary: "Change its schedule, interval or alerts by radio.", who: "Member" },
+  { id: "shore", icon: "connections", title: "Connect a shore station", summary: "Get readings flowing from the pier to the console.", who: "Needs admin" },
+  { id: "buoy", icon: "plus", title: "Add a buoy", summary: "Bring a new buoy online and give it a name.", who: "Needs member" },
+  { id: "settings", icon: "settings", title: "Change how a buoy behaves", summary: "Change its schedule, interval or alerts by radio.", who: "Needs member" },
   { id: "trouble", icon: "warning", title: "Fix something that looks wrong", summary: "Stale buoys, rejected pushes, gaps in a chart.", who: "Anyone" },
 ];
 
@@ -61,14 +62,28 @@ export const BUOY_STEPS: readonly HelpStep[] = [
   {
     title: "Flash the firmware",
     body: (
-      <>Before flashing, generate gitignored <code>src/ota_pubkey.h</code> (<code>python3 firmware/tools/ota_release.py keygen --key ~/scout-ota.key --header firmware/src/ota_pubkey.h</code>) —
-        the shipped <code>feather_m0</code> env builds with <code>SCOUT_OTA</code> and will not compile without it. Set <code>BUOY_ID</code> in
-        <code>firmware/src/config.h</code> and flash <code>feather_m0</code> (never <code>*_downlink</code>). The buoy reports as <code>SCOUT-01</code>,
-        <code>SCOUT-02</code>, … (two digits). For radio settings, generate <b>one</b> key per buoy and put those <b>same</b> bytes in gitignored
-        <code>downlink_key.h</code> on the buoy (that buoy&rsquo;s row only) and on <b>every</b> S3 that can hear that buoy (the console may hand a buoy to whichever station hears it most, and a station
-        without the key cannot answer it — never leave a public example key for an active id). Copy from <code>downlink_key_example.h</code>, add a row if <code>BUOY_ID</code> is not 1 or 2,
-        <b>delete</b> <code>SCOUT_DOWNLINK_KEY_IS_EXAMPLE</code>, and flash both. Only the optional Python USB host also needs that key as
-        <code>SCOUT_CMD_KEY_&lt;id&gt;</code>. The console never holds it. Full order: <code>docs/engineering/first-boot-checklist.md</code>.</>
+      // Four short steps instead of one block of text (2026-12-08); the full order stays in the checklist.
+      <ol className="sc-guide__substeps">
+        <li>
+          <b>Make the update key header.</b> The <code>feather_m0</code> build checks over-the-air updates and will not compile without
+          the gitignored <code>src/ota_pubkey.h</code>:
+          <CopyCommand command="python3 firmware/tools/ota_release.py keygen --key ~/scout-ota.key --header firmware/src/ota_pubkey.h" />
+        </li>
+        <li>
+          <b>Set the buoy&rsquo;s number</b> as <code>BUOY_ID</code> in <code>firmware/src/config.h</code>, then flash <code>feather_m0</code>
+          (never a <code>*_downlink</code> build). It reports as <code>SCOUT-01</code>, <code>SCOUT-02</code> and so on.
+        </li>
+        <li>
+          <b>Give it a radio key</b> so settings can reach it. Copy <code>downlink_key_example.h</code> to the gitignored
+          <code>downlink_key.h</code>, put one new key in this buoy&rsquo;s row, and delete <code>SCOUT_DOWNLINK_KEY_IS_EXAMPLE</code>.
+          Use the same key on the buoy and on every shore station that can hear it, and never the example key on a live buoy.
+          The console never holds it.
+        </li>
+        <li>
+          <b>Follow the full order</b> in <code>docs/engineering/first-boot-checklist.md</code>, which also covers the optional USB host
+          (<code>SCOUT_CMD_KEY_&lt;id&gt;</code>).
+        </li>
+      </ol>
     ),
   },
   {
@@ -81,7 +96,7 @@ export const BUOY_STEPS: readonly HelpStep[] = [
   },
   {
     title: "Give it a name",
-    body: <>Open <b>Settings → Buoys</b>. The name is just a label in the console; the buoy keeps its ID.</>,
+    body: <>Open the buoy from <b>Fleet</b>, then <b>Settings</b>. The name is just a label in the console; the buoy keeps its ID.</>,
   },
 ];
 
@@ -120,8 +135,8 @@ export const PROBLEMS: readonly HelpProblem[] = [
     fix: (
       <>The <b>Heat stress</b> bay on the Dashboard runs NOAA Coral Reef Watch&rsquo;s method on the buoy&rsquo;s own water temperature:
         a daily mean, the HotSpot above the site&rsquo;s MMM (its warmest month&rsquo;s normal temperature), Degree Heating Weeks over
-        12 weeks and the alert level, from No Stress to Alert Level 5. It needs the buoy&rsquo;s MMM: a member opens{" "}
-        <b>Settings → Buoys</b>, picks the buoy, types its latitude and longitude under <b>Heat stress</b> and presses{" "}
+        12 weeks and the alert level, from No Stress to Alert Level 5. It needs the buoy&rsquo;s MMM: a member{" "}
+        opens the buoy from <b>Fleet</b>, types its latitude and longitude under <b>Heat stress</b> and presses{" "}
         <b>Look up from NOAA</b>, or types the MMM by hand. A day counts only with at least half of its transmits (2 of 3), so a quiet
         buoy leaves a gap. The numbers are indicative: the buoy reads water temperature day and night, NOAA&rsquo;s satellite reads
         the surface at night.</>
@@ -140,21 +155,22 @@ export const PROBLEMS: readonly HelpProblem[] = [
 ];
 
 export const ROLES: readonly { role: string; can: string }[] = [
-  { role: "Guest", can: "Sees every page, with the controls switched off. Signs in with a name and email, and cannot be promoted." },
+  { role: "Guest", can: "Sees every page and every control; trying to change something says who can. Signs in with a name and email, and cannot be promoted." },
   { role: "Member", can: "Everything a guest can, plus changing buoy settings, dashboards, reports and API tokens." },
   { role: "Admin", can: "Everything a member can, plus managing people on Team and shore stations on Stations." },
 ];
 
 export const SHORTCUTS: readonly { keys: readonly string[]; action: string; together?: boolean }[] = [
-  { keys: ["G", "H"], action: "Dashboard" },
+  { keys: ["G", "D"], action: "Dashboard" },
   { keys: ["G", "F"], action: "Fleet" },
-  { keys: ["G", "R"], action: "Readings" },
-  { keys: ["G", "E"], action: "Reports" },
   { keys: ["G", "S"], action: "Stations" },
+  { keys: ["G", "R"], action: "Readings" },
+  { keys: ["G", "A"], action: "Activity" },
+  { keys: ["G", "E"], action: "Reports" },
   { keys: ["G", "T"], action: "Team" },
-  { keys: ["G", "P"], action: "Settings" },
-  { keys: ["G", "D"], action: "Developer" },
-  { keys: ["G", "Y"], action: "Help" },
+  { keys: ["G", ","], action: "Settings" },
+  { keys: ["G", "V"], action: "Developer" },
+  { keys: ["?"], action: "Every shortcut" },
   { keys: ["A"], action: "Ask Fred" },
   { keys: ["E"], action: "Customize (on Dashboard)" },
   { keys: ["⌘", "S"], action: "Save (on Dashboard)", together: true },

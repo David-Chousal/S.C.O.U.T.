@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Key } from "@/components/ui/key";
 import type { Buoy } from "@/lib/api/types";
 import { BLOCK_INFO, type Block } from "@/lib/report/document";
 import type { ReportAction } from "@/lib/report/reducer";
@@ -18,7 +17,7 @@ interface InspectorProps {
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="sc-inspector__group" aria-label={title}><h3 className="sc-label">{title}</h3>{children}</section>;
+  return <section className="sc-inspector__group" aria-label={title}><h3 className="sc-inspector__group-title">{title}</h3>{children}</section>;
 }
 
 interface InheritedProps { label: string; inherited: string; overridden: boolean; onOverride: () => void; onReset: () => void; children: ReactNode }
@@ -44,7 +43,7 @@ function DataGroup({ block, report, buoys, dispatch }: Omit<InspectorProps, "col
   const names = (ids: number[]) => ids.map((id) => buoys.find((b) => b.buoy_id === id)?.label ?? `Buoy ${id}`).join(", ") || "None";
   const rangeName = RANGE_OPTIONS.find((o) => o.value === report.range.preset)?.label ?? "";
   return (
-    <Group title="Data">
+    <Group title="Which data">
       <Inherited label="Buoys" inherited={names(report.buoys)} overridden={Boolean(ownBuoys)}
         onOverride={() => set({ ...block.override, buoys: report.buoys })} onReset={() => set({ ...block.override, buoys: undefined })}>
         <BuoyPick label="This block's buoys" buoys={buoys} picked={ownBuoys ?? []} onChange={(picked) => set({ ...block.override, buoys: picked })} />
@@ -62,14 +61,18 @@ export function Inspector({ block, report, buoys, columns, dispatch }: Inspector
   const info = BLOCK_INFO[block.kind];
   return (
     <div className="sc-inspector">
-      <header><h2 className="sc-bay__title">{info.label}</h2><p className="sc-help">{info.description}</p></header>
+      {/* What the block is, then what it shows, then whether it prints: one column, plain labels (pic 5). */}
+      <header className="sc-inspector__head">
+        <span className="sc-help">Selected block</span>
+        <h2 className="sc-inspector__title">{info.label}</h2>
+        <p className="sc-help">{info.description}</p>
+      </header>
       {info.data && <DataGroup block={block} report={report} buoys={buoys} dispatch={dispatch} />}
-      <Group title="Display"><BlockOptionsForm block={block} columns={columns} dispatch={dispatch} /></Group>
-      <div className="sc-row sc-inspector__actions">
-        <Key size="sm" icon="eye" aria-pressed={block.hidden} onClick={() => dispatch({ type: "toggleHidden", id: block.id })}>
-          {block.hidden ? "Show in PDF" : "Hide in PDF"}
-        </Key>
-      </div>
+      <Group title="What it shows"><BlockOptionsForm block={block} columns={columns} dispatch={dispatch} /></Group>
+      <label className="sc-check sc-inspector__print">
+        <input type="checkbox" checked={!block.hidden} onChange={() => dispatch({ type: "toggleHidden", id: block.id })} />
+        Include in the PDF and print
+      </label>
     </div>
   );
 }

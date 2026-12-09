@@ -1,7 +1,9 @@
 // The report-wide variables (buoys, date range, time zone) and how a block reads them
 // (docs/engineering/console-report-builder-plan.md, "Variables: report-wide first").
 
-export type RangePreset = "24h" | "7d" | "30d" | "custom";
+import { HISTORY_START, RANGES } from "@/lib/dashboard/range";
+
+export type RangePreset = "24h" | "7d" | "30d" | "90d" | "1y" | "all" | "custom";
 /** `from` and `to` are calendar days (YYYY-MM-DD) and only matter for a custom range. */
 export interface ReportRange { preset: RangePreset; from: string; to: string }
 export type ZoneChoice = "utc" | "local";
@@ -13,10 +15,14 @@ export interface ResolvedRange { from: string; to: string }
 
 const HOUR_MS = 3600 * 1000;
 const DAY_MS = 24 * HOUR_MS;
-const PRESET_MS: Record<Exclude<RangePreset, "custom">, number> = { "24h": DAY_MS, "7d": 7 * DAY_MS, "30d": 30 * DAY_MS };
+const PRESET_MS: Record<Exclude<RangePreset, "custom" | "all">, number> = {
+  "24h": DAY_MS, "7d": 7 * DAY_MS, "30d": 30 * DAY_MS, "90d": 90 * DAY_MS, "1y": 365 * DAY_MS,
+};
 
+/** The Dashboard's presets, with the report's own ids ("24h" is the Dashboard's "1d"), then Custom (RP4). */
 export const RANGE_OPTIONS: readonly { value: RangePreset; label: string }[] = [
-  { value: "24h", label: "24 h" }, { value: "7d", label: "7 d" }, { value: "30d", label: "30 d" }, { value: "custom", label: "Custom" },
+  ...RANGES.map((r) => ({ value: (r.id === "1d" ? "24h" : r.id) as RangePreset, label: r.label })),
+  { value: "custom", label: "Custom" },
 ];
 
 /** The API's timestamp form: UTC to the second, no milliseconds. */
@@ -39,6 +45,7 @@ export const isValidCustom = (range: ReportRange) => isDay(range.from) && isDay(
  * A custom range with a missing or invalid day falls back to the last 7 days rather than throwing. */
 export function resolveRange(range: ReportRange, now: number, zone: ZoneChoice): ResolvedRange {
   if (range.preset === "custom" && !isValidCustom(range)) return resolveRange({ ...range, preset: "7d" }, now, zone);
+  if (range.preset === "all") return { from: HISTORY_START, to: apiTime(now) };
   if (range.preset !== "custom") return { from: apiTime(now - PRESET_MS[range.preset]), to: apiTime(now) };
   return { from: apiTime(dayEdge(range.from, false, zone)), to: apiTime(dayEdge(range.to, true, zone)) };
 }

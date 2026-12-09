@@ -61,7 +61,7 @@ export type Health = { state: "ok" | "stale" | "failed" | "off"; lit: number; wo
 /** Is it alive and connected? Live while it has not missed a slot (with an hour's grace for a late
  * relay), Late after one missed gap, Silent after two, Not heard before its first packet. */
 export function buoyHealth(lastHeardMs: number | null, slots: number[], nowMs: number): Health {
-  if (!lastHeardMs) return { state: "off", lit: 0, word: "Not heard" };
+  if (!lastHeardMs) return { state: "off", lit: 0, word: "Never heard" };
   const age = nowMs - lastHeardMs;
   const gap = longestGapMs(slots) + HOUR_MS;
   if (age <= gap) return { state: "ok", lit: 4, word: "Live" };

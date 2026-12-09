@@ -46,12 +46,12 @@ describe("HeatStressSettings", () => {
     expect(screen.getByText(/Bleaching threshold 27.87 °C/)).toBeDefined();
   });
 
-  test("a guest sees it but every control is disabled", () => {
+  test("a guest sees every control, and each says why it cannot be used", () => {
     renderPanel({ ...BUOY, mmm_c: 27 } as Buoy, false);
     for (const name of ["Look up from NOAA", "Save MMM by hand", "Clear MMM"]) {
-      expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.getByRole("button", { name }).hasAttribute("data-locked")).toBe(true);
     }
-    expect((screen.getByLabelText(/MMM \(°C\)/) as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByLabelText(/MMM \(°C\)/) as HTMLInputElement).disabled).toBe(false);
   });
 
   test("half a position, or a comma for a point, is refused before anything is sent", async () => {

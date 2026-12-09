@@ -37,7 +37,7 @@ describe("Outline", () => {
     renderBuilder();
     await userEvent.click(within(screen.getByLabelText("Report preview")).getByRole("group", { name: "Summary table block" }));
     await userEvent.click(screen.getAllByRole("button", { name: "Hide in PDF" })[0]);
-    await userEvent.click(screen.getByRole("tab", { name: "Outline" }));
+    await userEvent.click(screen.getByRole("button", { name: "Outline" }));
     expect(outline().getByText("Hidden")).toBeDefined();
   });
 

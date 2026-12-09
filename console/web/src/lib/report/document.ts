@@ -49,7 +49,8 @@ export interface ReportDocument {
 export const DOCUMENT_VERSION = 1;
 export const MAX_BLOCKS = 60;
 export const MAX_ROW_CAP = 2000;
-export const DEFAULT_VARIABLES = ["temp_c", "turbidity_fau", "battery_v"];
+// Turbidity as the sensor voltage until it is calibrated to FAU (audit 1, D10): turbidity_fau is empty until then.
+export const DEFAULT_VARIABLES = ["temp_c", "turbidity_v", "battery_v"];
 
 /** What each block is called, what it is for, and whether it reads buoy data (so can override the variables). */
 export const BLOCK_INFO: Record<BlockKind, { label: string; description: string; data: boolean }> = {

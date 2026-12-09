@@ -14,11 +14,16 @@ export interface ShellLayout {
   /** The menu's width when expanded. */
   sideWidth: number;
   sideCollapsed: boolean;
+  /** Under RAIL_BELOW the menu is a rail unless the person opened it there (audit 1, R3). */
+  sideOpenNarrow: boolean;
   fredWidth: number;
 }
 
+/** Below this viewport width the menu starts as an icon rail. */
+export const RAIL_BELOW = 1024;
+
 export const STORAGE_KEY = "scout-console-layout";
-export const DEFAULT_LAYOUT: ShellLayout = { sideWidth: SIDE.max, sideCollapsed: false, fredWidth: FRED.start };
+export const DEFAULT_LAYOUT: ShellLayout = { sideWidth: SIDE.max, sideCollapsed: false, sideOpenNarrow: false, fredWidth: FRED.start };
 
 const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -35,8 +40,13 @@ export function clampFred(px: number, viewport: number, side: number): number {
   return Math.round(within(px, FRED.min, Math.max(FRED.min, Math.min(FRED.max, room))));
 }
 
-export function sideOf(layout: ShellLayout): number {
-  return layout.sideCollapsed ? SIDE.rail : layout.sideWidth;
+/** Whether the menu shows as an icon rail at this viewport width. */
+export function isCollapsed(layout: ShellLayout, viewport: number): boolean {
+  return viewport < RAIL_BELOW ? !layout.sideOpenNarrow : layout.sideCollapsed;
+}
+
+export function sideOf(layout: ShellLayout, viewport = RAIL_BELOW): number {
+  return isCollapsed(layout, viewport) ? SIDE.rail : layout.sideWidth;
 }
 
 export function parseLayout(raw: string | null): ShellLayout {
@@ -47,6 +57,7 @@ export function parseLayout(raw: string | null): ShellLayout {
     return {
       sideWidth: within(number(value.sideWidth, SIDE.max), SIDE.min, SIDE.max),
       sideCollapsed: value.sideCollapsed === true,
+      sideOpenNarrow: value.sideOpenNarrow === true,
       fredWidth: within(number(value.fredWidth, FRED.start), FRED.min, FRED.max),
     };
   } catch {

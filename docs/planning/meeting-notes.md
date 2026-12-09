@@ -1430,6 +1430,34 @@ garbled; only points that are clear in it are recorded). Social talk and grade d
 
 ---
 
+## 2026-12-04 — S.C.O.U.T. weekly meeting (Navid Shaghaghi)
+
+**Attendees** — Navid Shaghaghi, John Ryan Myrdal, Isabella Rodriguez. The invite lists David Chousal Cantu, but the transcript has no speech from David and refers to a flight that day.
+
+From the [Granola note](https://notes.granola.ai/t/7f502dfb-dec1-429f-a03c-2ec4c0be36cf). The transcript labels speakers unreliably. Status below is as reported; nothing was checked against a bench log or test record.
+
+### Schedule
+
+- No meeting 2026-12-11 (finals).
+- Meeting 2026-12-18 stays; Isabella expects to be without service, and it may be moved.
+- No meetings 2026-12-25 or 2027-01-01.
+- From 2027-01-08 the Friday meeting moves to **17:00** (from 18:00). Navid put it on the calendar and moves his other Friday meeting. Tuesday and Thursday were ruled out. The slot still needs checking against everyone's winter schedules.
+- 2027-01-08: Navid joins by Zoom from a conference.
+
+### Status reported
+
+- **Isabella (electronics):** temperature and turbidity working on the M0; the leak (humidity and temperature) sensor sends alerts and also serves as a check on the second temperature reading. Antennas, coin cell and SD card fitted on the M0 and shore station. LoRa tested M0 to shore station over USB to a laptop, then shore station over Wi-Fi to the console, which more than one team member could view and get notifications from. David's scheduled packets and over-the-air updates are set up. Started a first range and connectivity check.
+- **Hydrophone:** waiting on an order through the School of Engineering; main focus in January. Isabella says she obtained existing amplifier hardware; David is to do the noise filtering in software.
+- **PCB:** first design review with Dr. Wolfe in week 1 of winter quarter; send out by the end of January, boards by March (a month to a month and a half, called worst case). Protoboard build first, into a sealed buoy in water; the PCB buoy is the final version.
+- **Batteries:** power-drain testing this week if there is time, otherwise week 1 of winter quarter.
+- **John (mechanical):** fins added to damp motion; modelled, printed and coated with Flex Seal as a prototype. Reports about 4 to 8 percent damping. Reports long-running motion tests. No test record is filed for these.
+- **Deployment:** reports contact with DLNR, the Coast Guard and the Army Corps of Engineers. The float must not touch the seafloor; it hangs from four loops and is treated as a vertically suspended appendage of an already registered vessel. John has a contact who can publish a Coast Guard notice. The written replies are not filed in the repo.
+- **Navigation light:** John's view is that none is needed at this size and location; a solar or reflective marker is a possible later addition.
+- **Sponsorship:** John contacted a representative about an official partnership (company name heard as "Nday", spelling not verified); no recent reply.
+
+### Advisor feedback
+
+- Fins add edges that a boat strike could break. John expects the infill to carry the loads. Navid suggested an impact analysis with and without fins, so the paper can justify the choice with a result ([SCO-335](https://linear.app/scout1/issue/SCO-335)).
 ## 2026-12-02 — S.C.O.U.T. Sr. Design GENG & ECEN advisor meeting
 
 **Attendees** — Dr. Shoba Krishnan, Dr. Jes Kuczenski, John Ryan Myrdal, Isabella Rodriguez. David Chousal Cantu was not in the meeting.
@@ -1468,6 +1496,8 @@ From the Granola transcript, which labels only John's side of the audio, so some
 
 | Meeting said | Repo says |
 |---|---|
+| Fins give about 4 to 8 percent damping | The Test Assembly 10 roll-decay run is not a clean measurement (the no-fins case gains energy); the fin benefit is estimated at about 2 percent of critical at best ([SCO-309](https://linear.app/scout1/issue/SCO-309)). No run behind the new figure is filed |
+| The hung deployment is "totally fine" with the agencies | [SCO-185](https://linear.app/scout1/issue/SCO-185), written permit determinations, is still open and no reply is filed |
 | All sensors but the hydrophone are integrated, with the SD card backup | [SCO-152](https://linear.app/scout1/issue/SCO-152) is open on the microSD check, and no test record since [RR-32](../../hardware/test/rr-32-shore-link-and-console-bench-2026-11-17.md) shows the full set |
 | "About 90%", said of the Phase 2 figure on the advisor sheet | Linear milestone completion for Phase 2 was 50% on the sheet. The Granola summary reads this as the buoy being 90% done; the transcript does not say that |
 | The hydrophone connects straight into the hardware design, with all filtering in software | Decision Log 2026-10-06 and [ADR-0011](../decisions/0011-audio-capture-parameters.md) put a 3.3 V preamp ahead of the ADC. Whether the preamp stays was not said |
@@ -1483,6 +1513,11 @@ From the Granola transcript, which labels only John's side of the audio, so some
 
 | Item | Owner | Issue |
 |---|---|---|
+| Add winter-quarter schedule to the shared calendar and confirm Friday 17:00 works for all | John | [SCO-336](https://linear.app/scout1/issue/SCO-336) |
+| Impact analysis of the buoy with and without fins | John | [SCO-335](https://linear.app/scout1/issue/SCO-335) |
+| Order the hydrophone and source batteries over break | Isabella | [SCO-158](https://linear.app/scout1/issue/SCO-158) |
+| Review the first PCB design with Dr. Wolfe, week 1 of winter quarter | Isabella | [SCO-321](https://linear.app/scout1/issue/SCO-321) |
+| Follow up the sponsorship contact | John | [SCO-337](https://linear.app/scout1/issue/SCO-337) |
 | Take several readings at each wake | David | [SCO-319](https://linear.app/scout1/issue/SCO-319) |
 | Measure battery drain from one reading per wake up to an extreme case, then pick the number | Isabella | [SCO-320](https://linear.app/scout1/issue/SCO-320) |
 | PCB design review in week 1 of winter quarter, board sent out by the end of January, approved vendor | Isabella | [SCO-321](https://linear.app/scout1/issue/SCO-321) |

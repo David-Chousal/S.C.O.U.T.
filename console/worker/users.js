@@ -235,7 +235,10 @@ export async function resetPassword(db, token, password) {
 export async function listUsers(db) {
   const { results } = await db
     .prepare("SELECT id, email, name, role, disabled, created_at, password_hash IS NOT NULL AS has_password, " +
-      "github_id IS NOT NULL AS has_github, google_sub IS NOT NULL AS has_google, self_signup FROM users " +
+      "github_id IS NOT NULL AS has_github, google_sub IS NOT NULL AS has_google, self_signup, " +
+      // Last active: their newest sign-in or audited change, whichever is later (audit 1, TM1).
+      "NULLIF(MAX(COALESCE((SELECT MAX(created_at) FROM sessions s WHERE s.user_id = users.id), 0), " +
+      "COALESCE((SELECT MAX(at) FROM audit_log a WHERE a.actor_id = users.id), 0)), 0) AS last_active_at FROM users " +
       "WHERE self_signup = 0 AND disabled = 0 ORDER BY created_at")
     .all();
   return results;

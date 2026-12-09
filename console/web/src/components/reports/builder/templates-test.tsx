@@ -25,14 +25,25 @@ function renderBuilder({ canEdit = true, isAdmin = false, layouts = [TEAM, REPOR
   return changed;
 }
 const pageOrder = () => within(screen.getByLabelText("Report preview")).queryAllByRole("group").map((g) => g.getAttribute("aria-label"));
-const tab = () => userEvent.click(screen.getByRole("tab", { name: "Templates" }));
-const row = (name: string) => screen.getByText(name).closest(".sc-lib__item") as HTMLElement;
+// Templates and saved reports open in a dialog from the toolbar (pic 13).
+const tab = () => userEvent.click(screen.getByRole("button", { name: "Templates" }));
+const row = (name: string) => screen.getByText(name).closest(".sc-lib__item, .sc-rb-tcard") as HTMLElement;
 
 describe("Templates", () => {
   test("lists the five built-ins and the team's templates", async () => {
     renderBuilder();
     await tab();
     for (const name of ["Weekly field summary", "Reef heat stress brief", "Data appendix", "One-page status", "Blank", "Field days"]) expect(screen.getByText(name)).toBeDefined();
+  });
+
+  test("Preview shows a template larger with the blocks it holds, then Use applies it", async () => {
+    renderBuilder();
+    await tab();
+    await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Preview" }));
+    const preview = screen.getByRole("region", { name: "Preview of One-page status" });
+    expect(within(preview).getAllByRole("listitem").map((i) => i.textContent)).toEqual(["Title", "Key figures", "Buoy health"]);
+    await userEvent.click(within(preview).getByRole("button", { name: "Use this template" }));
+    expect(pageOrder()).toEqual(["Title block", "Key figures block", "Buoy health block"]);
   });
 
   test("using a template on an untouched report replaces it without asking", async () => {
@@ -48,7 +59,7 @@ describe("Templates", () => {
     await userEvent.type(screen.getAllByLabelText("Report title")[0], " edited");
     await tab();
     await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Use" }));
-    expect(screen.getByRole("dialog", { name: "Replace this report?" })).toBeDefined();
+    expect(screen.getByRole("group", { name: "Replace this report?" })).toBeDefined();
     await userEvent.click(screen.getByRole("button", { name: "Replace" }));
     expect(pageOrder()).toEqual(["Title block", "Key figures block", "Buoy health block"]);
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -59,9 +70,20 @@ describe("Templates", () => {
     renderBuilder();
     await tab();
     await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Use" }));
+    await tab();
     await userEvent.click(within(row("Data appendix")).getByRole("button", { name: "Use" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(pageOrder()).toEqual(["Title block", "Summary table block", "Readings table block"]);
+  });
+
+  test("a template whose name says weekly, used over 30 days, shows a warning (P2-55)", async () => {
+    renderBuilder();
+    await tab();
+    await userEvent.click(within(row("Weekly field summary")).getByRole("button", { name: "Use" }));
+    expect(screen.queryByText(/The title says weekly/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Date range" }));
+    await userEvent.click(screen.getByRole("option", { name: "Last 30 days" }));
+    expect(screen.getByText("The title says weekly, but this report covers the last 30 days.")).toBeDefined();
   });
 
   test("an admin makes a team template the default", async () => {

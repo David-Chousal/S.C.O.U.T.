@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { Banner } from "@/components/feedback/banner";
 import { Segmented } from "@/components/ui/segmented";
 import type { ThemeChoice, TimeChoice } from "@/lib/preferences";
@@ -8,7 +10,7 @@ import { usePreferences, useWhen } from "@/lib/preferences-context";
 export const THEMES: readonly { value: ThemeChoice; label: string }[] = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
-  { value: "system", label: "Match system" },
+  { value: "system", label: "Auto" },
 ];
 export const TIMES: readonly { value: TimeChoice; label: string }[] = [
   { value: "utc", label: "UTC" },
@@ -19,12 +21,13 @@ export const TIMES: readonly { value: TimeChoice; label: string }[] = [
 export function BrowserSettingsPanel() {
   const { preferences, update, stored } = usePreferences();
   const when = useWhen();
-  const sample = Date.UTC(2026, 9, 26, 16, 10);
+  // Today's 16:10 UTC slot, not a fixed old date (audit 2, P2-60).
+  const [sample] = useState(() => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 16, 10); });
 
   return (
     <section className="sc-bay" aria-labelledby="browser-title">
       <div className="sc-bay__head">
-        <h3 className="sc-bay__title" id="browser-title">Page settings</h3>
+        <h3 className="sc-bay__title" id="browser-title">This browser</h3>
         <span className="sc-tag">This browser only · saved as you change them</span>
       </div>
       {!stored && <Banner tone="caution">This browser is blocking storage, so these apply until you close the page.</Banner>}
@@ -32,7 +35,7 @@ export function BrowserSettingsPanel() {
         <div className="sc-fieldset">
           <span className="sc-fieldset__label"><span className="sc-tag" id="theme-label">Theme</span></span>
           <Segmented label="Theme" options={THEMES} value={preferences.theme} onChange={(theme) => update({ theme })} />
-          <span className="sc-help">Light is the default. Match system follows your device&rsquo;s dark mode.</span>
+          <span className="sc-help">Light is the default. Auto follows your device&rsquo;s dark mode.</span>
         </div>
         <div className="sc-fieldset">
           <span className="sc-fieldset__label"><span className="sc-tag">Times</span></span>
@@ -44,8 +47,7 @@ export function BrowserSettingsPanel() {
           <label className="sc-switch">
             <input type="checkbox" role="switch" checked={preferences.shortcuts}
               onChange={(event) => update({ shortcuts: event.target.checked })} />
-            <span className="sc-switch__state">{preferences.shortcuts ? "On" : "Off"}</span>
-            <span>&ldquo;G then a letter&rdquo; to jump between pages (G F Fleet, G P Settings…)</span>
+            <span>&ldquo;G then a key&rdquo; to jump between pages (G D Dashboard, G F Fleet, G , Settings); ? lists them all</span>
           </label>
         </div>
       </div>
