@@ -29,5 +29,11 @@
 .sc-key:disabled, .sc-key[aria-disabled="true"] { opacity: .55; background: var(--surface-sunken); border-style: solid; box-shadow: none; cursor: not-allowed; }
 .sc-key--primary:disabled, .sc-key--primary[aria-disabled="true"] { background: var(--accent); }
 .sc-key.is-busy { color: var(--ink-muted); cursor: progress; }
-/* Touch: every key is a full 44 px target (WCAG 2.5.8 and the contract's touch rule). */
-@media (pointer: coarse) { .sc-key, .sc-key--sm { min-height: var(--control-touch); } .sc-key--icon, .sc-key--sm.sc-key--icon { min-width: var(--control-touch); } }
+/* Touch: every key is a full 44 px target (WCAG 2.5.8 and the contract's touch rule), but the key
+   itself is drawn at the standard 32 px; an invisible 6 px skirt makes up the rest, so a phone
+   is not filled with oversized buttons. */
+@media (pointer: coarse) {
+  .sc-key--sm { height: var(--control); }
+  .sc-key--sm.sc-key--icon { width: var(--control); }
+  .sc-key::after { content: ""; position: absolute; inset: calc((var(--control) - var(--control-touch)) / 2); }
+}
