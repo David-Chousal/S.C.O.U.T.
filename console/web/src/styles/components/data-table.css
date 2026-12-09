@@ -12,9 +12,14 @@
    table scrolls inside the bay instead of running into the next column. */
 .sc-layout .sc-table-wrap { overflow-x: auto; }
 .sc-layout .sc-table thead th { top: 0; }
-/* Every table is fully outlined (decided 2026-12-08): the frame here, the row rules below. A
+/* Every table is fully outlined and rounded (2026-12-08/09): the frame here, the row rules below. A
    table in a dialog or drawer paints its header on that surface, not on the page. */
-.sc-table { width: 100%; border: 1px solid var(--line); border-collapse: collapse; font: var(--type-small); font-variant-numeric: tabular-nums; }
+.sc-table { width: 100%; border: 1px solid var(--line); border-collapse: separate; border-spacing: 0; border-radius: var(--radius-sm); font: var(--type-small); font-variant-numeric: tabular-nums; }
+/* The frame is rounded like cards, buttons and dialogs, so cells do not collapse into it: the
+   last row drops its rule (it would double the frame) and the header's corners follow the curve. */
+.sc-table > tbody:last-child > tr:last-child > * { border-bottom: 0; }
+.sc-table > thead > tr:first-child > :first-child { border-top-left-radius: var(--radius-sm); }
+.sc-table > thead > tr:first-child > :last-child { border-top-right-radius: var(--radius-sm); }
 /* Below the mobile tab bar (--z-sticky), so a table header scrolling under it does not paint over it. */
 .sc-dialog, .sc-drawer { --table-surface: var(--surface); }
 .sc-dialog .sc-table thead th, .sc-drawer .sc-table thead th { top: 0; }
