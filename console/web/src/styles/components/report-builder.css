@@ -26,9 +26,6 @@
 }
 .sc-report-settings__panel > .sc-input--select { width: 100%; }
 @container page (max-width: 1023px) { .sc-report-bar { flex-wrap: wrap; } }
-.sc-report-range { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.sc-report-range__days { display: inline-flex; align-items: center; gap: var(--space-1); }
-.sc-report-range__days .sc-input { height: var(--control); width: 140px; }
 .sc-report-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
 .sc-report-side--left { grid-area: left; }
 .sc-report-side--right { grid-area: right; }
@@ -173,7 +170,6 @@
 .sc-rb-image__empty { display: grid; place-items: center; padding: var(--space-2); box-sizing: border-box; border: 1px dashed var(--line-strong); color: var(--ink-muted); font: var(--type-print-11); text-align: center; }
 .sc-rb-image figcaption { color: var(--ink-muted); font: var(--type-print-11); }
 .sc-rb-outline li.is-drop-after::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm); background: var(--accent); }
-.sc-report-range__problem { flex-basis: 100%; color: var(--negative); }
 .sc-lib__item--pick.is-active { background: var(--accent-soft); }
 
 /* Template cards: the first page drawn small above the name, two to a row (audit 1, RP5). */

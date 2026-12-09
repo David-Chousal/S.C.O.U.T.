@@ -109,13 +109,23 @@
   }
 
 /* The account popover under the top bar's account. */
-.sc-account__panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--z-menu); display: grid; gap: var(--space-3); width: 300px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
-.sc-account__who { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.sc-account__who .sc-list__main { min-width: 0; }
-.sc-account__who .sc-list__main > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sc-account__foot { display: grid; gap: var(--space-0-5); padding-top: var(--space-2); border-top: 1px solid var(--line); }
-.sc-account__link { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-small-medium); text-align: left; text-decoration: none; cursor: pointer; }
-.sc-account__link:hover { background: var(--surface-sunken); }
+.sc-account__panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--z-menu); display: grid; width: 260px; padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
+/* The signed-in email as a quiet header, its role beside it. */
+.sc-account__who { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; padding: var(--space-2) var(--space-2) var(--space-1); }
+.sc-account__email { min-width: 0; overflow: hidden; color: var(--ink-muted); font: var(--type-small); text-overflow: ellipsis; white-space: nowrap; }
+.sc-account__role { flex: none; }
+.sc-account__menu { display: grid; gap: var(--space-0-5); }
+.sc-account__link { display: flex; align-items: center; gap: var(--space-2); width: 100%; height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-small-medium); text-align: left; text-decoration: none; cursor: pointer; }
+.sc-account__link > .sc-ico { flex: none; color: var(--ink-muted); }
+.sc-account__link:hover, .sc-account__link:focus-visible, .sc-account__item[aria-expanded="true"] { background: var(--surface-sunken); }
+.sc-account__item .sc-menu__meta { font: var(--type-small); }
+.sc-account__item .sc-menu__meta + .sc-ico { margin-left: calc(var(--space-1) * -1); }
+/* Theme and Time zone fly out beside the menu: to the right from the left-hand account, to the left
+   from the right-hand one (the menu as an icon rail); inline beneath their row on a phone. */
+.sc-account__has-sub { position: relative; }
+.sc-account__sub { position: absolute; top: calc(var(--space-1) * -1); left: calc(100% + var(--space-2)); z-index: var(--z-menu); min-width: 180px; gap: var(--space-0-5); }
+.sc-top__end .sc-account__sub { right: calc(100% + var(--space-2)); left: auto; }
+.sc-account__check { display: inline-flex; margin-left: auto; color: var(--ink); }
 
 /* Ask Fred, the console's assistant (ADR-0013); its panel is in assistant.css. */
 /* Ask Fred is a plain key (key.css), like Printable report; while Fred is open it stays pressed. */
@@ -126,6 +136,10 @@
 .sc-page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 @media (max-width: 639px) {
   .sc-account__panel { position: fixed; top: calc(var(--bar-h) + 6px); right: var(--space-4); left: var(--space-4); width: auto; }
+  .sc-top__end .sc-account__panel { left: var(--space-4); }
+  .sc-account__link { height: var(--control-touch); }
+  .sc-account__item[aria-expanded="true"] > .sc-ico:last-child { rotate: 90deg; }
+  .sc-account__sub, .sc-top__end .sc-account__sub { position: static; min-width: 0; margin: var(--space-0-5) 0 var(--space-1) var(--space-6); padding: 0; border: 0; box-shadow: none; }
 }
 @container page (min-width: 640px) and (max-width: 1023px) {
   .span-3 { grid-column: span 6; }
