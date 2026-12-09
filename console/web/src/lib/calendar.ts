@@ -24,6 +24,14 @@ export function addMonths({ year, month }: Month, months: number): Month {
   return { year: Math.floor(index / 12), month: ((index % 12) + 12) % 12 };
 }
 
+/** A month `months` away that stays within the years `first` to `last`: past December of the last
+ * year it wraps to January of the first, and before January of the first to December of the last. */
+export function stepMonth(month: Month, months: number, first: number, last: number): Month {
+  const span = (last - first + 1) * 12;
+  const index = (((month.year - first) * 12 + month.month + months) % span + span) % span;
+  return { year: first + Math.floor(index / 12), month: index % 12 };
+}
+
 /** Six whole weeks, Sunday first, that hold the month: the same height every month. */
 export function monthGrid({ year, month }: Month): string[] {
   const first = Date.UTC(year, month, 1);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { addDays, addMonths, dayName, inMonth, MONTH_NAMES, monthGrid, monthOf, ordered, WEEKDAYS, type Month } from "@/lib/calendar";
+import { addDays, addMonths, dayName, inMonth, MONTH_NAMES, monthGrid, monthOf, ordered, stepMonth, WEEKDAYS, type Month } from "@/lib/calendar";
 import { Icon } from "./icon";
 import { Select } from "./select";
 
@@ -45,7 +45,8 @@ export function MonthCalendar({ range, onPick, today, firstYear }: MonthCalendar
 
   const [lo, hi] = anchor ? ordered(anchor, hover ?? anchor) : range ? [range.from, range.to] : [null, null];
   const days = monthGrid(month);
-  const years = Array.from({ length: monthOf(today).year - firstYear + 1 }, (_, i) => firstYear + i);
+  const lastYear = monthOf(today).year;
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
 
   function pick(day: string) {
     if (!anchor) return setAnchor(day);
@@ -70,14 +71,14 @@ export function MonthCalendar({ range, onPick, today, firstYear }: MonthCalendar
   return (
     <div className="sc-cal">
       <div className="sc-cal__head">
-        <button type="button" className="sc-cal__step" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
+        <button type="button" className="sc-cal__step" aria-label="Previous month" onClick={() => setMonth(stepMonth(month, -1, firstYear, lastYear))}>
           <Icon name="chevron-left" />
         </button>
         <Select aria-label="Month" variant="filter" className="sc-cal__select sc-cal__select--month" value={month.month}
           options={MONTH_NAMES.map((name, i) => ({ value: i, label: name }))} onChange={(m) => setMonth({ ...month, month: m })} />
         <Select aria-label="Year" variant="filter" className="sc-cal__select" value={month.year}
           options={years.map((year) => ({ value: year, label: String(year) }))} onChange={(year) => setMonth({ ...month, year })} />
-        <button type="button" className="sc-cal__step" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))}>
+        <button type="button" className="sc-cal__step" aria-label="Next month" onClick={() => setMonth(stepMonth(month, 1, firstYear, lastYear))}>
           <Icon name="chevron-right" />
         </button>
       </div>
