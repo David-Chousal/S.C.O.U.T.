@@ -9,7 +9,8 @@ import { PreferencesContext } from "@/lib/preferences-context";
 import { SessionContext } from "@/lib/session";
 import { DeveloperTabs } from "./developer-tabs";
 
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }));
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ replace }) }));
 
 function renderTabs(role: Session["user"]["role"] = "member") {
   vi.spyOn(api, "tokens").mockResolvedValue({ tokens: [], scopes: ["read:telemetry"], expiryDays: [30, 0] });
@@ -55,16 +56,10 @@ describe("DeveloperTabs", () => {
     expect(await screen.findByText("Your API tokens")).toBeDefined();
   });
 
-  test("the Audit log tab shows the log and puts ?tab=audit in the address", async () => {
-    renderTabs();
-    await userEvent.click(screen.getByRole("tab", { name: "Audit log" }));
-    expect(await screen.findByText("Changes")).toBeDefined();
-    expect(window.location.search).toBe("?tab=audit");
-  });
-
-  test("?tab=audit opens straight on the log", async () => {
+  test("the audit log moved to Activity: ?tab=audit is sent there, and there is no Audit tab", () => {
     window.history.replaceState(null, "", "/developer/?tab=audit");
     renderTabs();
-    expect(await screen.findByText("Changes")).toBeDefined();
+    expect(screen.queryByRole("tab", { name: "Audit log" })).toBeNull();
+    expect(replace).toHaveBeenCalledWith("/activity/");
   });
 });

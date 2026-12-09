@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import { Dialog } from "@/components/overlays/dialog";
-import { HoldKey } from "@/components/ui/hold-key";
 import { Key } from "@/components/ui/key";
 
 export type LayoutDialog = "reset" | "new" | "delete" | null;
@@ -55,7 +54,7 @@ export function LayoutDialogs({ open, viewName, busy, onClose, onReset, onCreate
         {open === "new" && <NewViewForm busy={busy} onClose={onClose} onCreate={onCreate} />}
       </Dialog>
       <Dialog open={open === "delete"} title={`Delete ${viewName}?`} onClose={onClose}
-        footer={<><Key onClick={onClose}>Cancel</Key><HoldKey label="Hold to delete" holdLabel={`Hold to delete ${viewName}`} onConfirm={onDelete} disabled={busy} /></>}>
+        footer={<><Key onClick={onClose}>Cancel</Key><Key variant="danger" onClick={onDelete} disabled={busy}>Delete view</Key></>}>
         <p style={{ margin: 0 }}>This deletes the view for everyone who can see it. The readings and other views aren&apos;t affected.</p>
       </Dialog>
     </>

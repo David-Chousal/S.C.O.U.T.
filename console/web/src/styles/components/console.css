@@ -14,19 +14,16 @@
 .sc-pair dd small { display: block; font: var(--type-label); color: var(--ink-muted); letter-spacing: 0; }
 /* A secret shown once (invite link, reset link, device token). */
 .sc-secret { display: block; padding: var(--space-3); border: 1px dashed var(--line-strong); background: var(--surface-sunken); font: var(--type-mono); word-break: break-all; }
-.sc-login__art h1 { margin: 0; font: var(--type-hero); font-style: italic; letter-spacing: var(--track-tight); }
+.sc-login__slogan { margin: 0; font: var(--type-hero); font-style: italic; letter-spacing: var(--track-tight); }
 .sc-login__about { margin: 0; font: var(--type-title); opacity: .86; }
-.sc-login__slots { width: 100%; max-width: 520px; }
-.sc-login__slots svg { display: block; width: 100%; height: 40px; }
-.sc-login__slots rect { fill: var(--bg); opacity: .35; } .sc-login__slots rect.on { opacity: 1; }
-@container page (max-width: 767px) { .sc-pair { gap: var(--space-4); } }
+ @container page (max-width: 639px) { .sc-pair { gap: var(--space-4); } }
 .sc-pair .sc-account__value { font: var(--type-title); letter-spacing: 0; overflow-wrap: anywhere; }
 .sc-banner .sc-secret { margin-top: var(--space-2); }
 .sc-caption { caption-side: top; text-align: left; padding-bottom: var(--space-2); }
 /* Signed-out forms (login, invite, reset). */
 .sc-auth-form { display: grid; gap: var(--space-4); width: 100%; max-width: 380px; }
 .sc-auth-form__head { display: grid; gap: var(--space-1); }
-.sc-auth-form__head h2 { margin: 0; font: var(--type-display); letter-spacing: var(--track-tight); }
+.sc-auth-form__head h1 { margin: 0; font: var(--type-display); letter-spacing: var(--track-tight); }
 .sc-auth-form__submit { justify-content: space-between; }
 /* Guest sign-in sits under the team form, behind one key, so the team's path stays first. */
 .sc-auth-stack { display: grid; gap: var(--space-4); width: 100%; max-width: 380px; }
@@ -47,12 +44,15 @@
 .sc-settings-count { gap: var(--space-3); }
 /* Stations: each buoy's command station sits under its freshness line. */
 .sc-command-station { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.sc-command-station__select { width: auto; min-width: 180px; height: 28px; }
+.sc-command-station__select { width: auto; min-width: 180px; height: var(--control-sm); }
 /* Readings: the newest values as four readouts above the table. */
 .sc-readings-latest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); margin: 0; }
 .sc-readings-latest dd { margin: var(--space-1) 0 0; font: var(--type-value); letter-spacing: var(--track-tight); font-variant-numeric: tabular-nums; }
-.sc-readings-latest dd small { margin-left: var(--space-1); font: var(--type-body-medium); color: var(--ink-muted); letter-spacing: 0; }
-@container page (max-width: 767px) { .sc-readings-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
+.sc-readings-latest dd small { margin-left: var(--space-0-5); font-size: .6em; font-weight: 500; color: var(--ink-muted); letter-spacing: 0; }
+/* QC marks on the Readings table: a chip like the flag chips, right after the value (audit 1, RD1). */
+.sc-qcell__mark { height: auto; margin-left: var(--space-2); padding: 0 var(--space-1); font: var(--type-small-medium); letter-spacing: 0; text-transform: none; vertical-align: 1px; }
+.sc-readings-more { justify-content: center; padding-top: var(--space-4); }
+@container page (max-width: 639px) { .sc-readings-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
 /* Developer: a token's scopes and dates under its name. */
 /* The New API token card (a dialog). */
 .sc-token-card { gap: var(--space-4); }
@@ -73,7 +73,7 @@ a.sc-key { text-decoration: none; }
 .sc-print__buoy { display: grid; gap: var(--space-4); break-inside: avoid-page; }
 .sc-print__buoy h2 { margin: 0; font: var(--type-print-18-700); }
 .sc-print__buoy h2 small { margin-left: var(--space-2); font: var(--type-print-13); color: var(--ink-muted); }
-@container page (max-width: 767px) { .sc-report-form { grid-template-columns: minmax(0, 1fr); } }
+@container page (max-width: 639px) { .sc-report-form { grid-template-columns: minmax(0, 1fr); } }
 @media print {
   :root { color-scheme: light; }
   body { background: var(--paper-bg); }
@@ -82,3 +82,12 @@ a.sc-key { text-decoration: none; }
   .sc-table thead th { position: static; }
   .sc-table tbody tr:hover > * { background: none; }
 }
+/* The buoy page (audit 1, section 6.2): name and status, then tabs; the overview is a grid of facts. */
+.sc-buoy__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); }
+.sc-buoy__name { margin: 0; font: var(--type-value); letter-spacing: var(--track-tight); }
+.sc-buoy__facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-6); margin: 0; }
+.sc-buoy__fact { display: grid; gap: var(--space-1); align-content: start; }
+.sc-buoy__fact dd { margin: 0; font: var(--type-body); }
+/* How old the latest reading is, tinted as Fleet judges a buoy (audit 1, RD3). */
+.sc-age--late { color: var(--caution); }
+.sc-age--silent { color: var(--negative); }

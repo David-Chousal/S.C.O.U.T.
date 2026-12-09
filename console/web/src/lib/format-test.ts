@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import estimates from "../../../worker/battery-life.json";
 import { freshness } from "@/components/stations/stations-board";
 import type { Estimates } from "./api/types";
-import { lastHeard, lifeFor, months, packetLabel, plural, utc } from "./format";
+import { agoWords, dayMonth, hoverTime, lastHeard, lifeFor, months, packetLabel, plural, proseTime, tableTime, utc } from "./format";
 import { can, needs } from "./session";
 
 const HOUR = 3600 * 1000;
@@ -67,5 +67,42 @@ describe("a buoy whose clock was lost", () => {
   test("says so instead of showing a time it cannot vouch for", () => {
     expect(packetLabel(good)).toBe("newest packet");
     expect(packetLabel(lost)).toBe("buoy clock lost · last heard");
+  });
+});
+
+describe("copy-guide formats", () => {
+  const T = Date.UTC(2026, 10, 18, 21, 3);
+
+  test("prose time: weekday, day, short month, year, time, zone (the year always, 2026-12-08)", () => {
+    expect(proseTime(T)).toBe("Wed 18 Nov 2026, 21:03 UTC");
+  });
+
+  test("relative time in words for sentences", () => {
+    expect(agoWords(T, T + 15 * 24 * 3600 * 1000)).toBe("15 days ago");
+    expect(agoWords(T, T + 3 * 3600 * 1000)).toBe("3 hours ago");
+    expect(agoWords(T, T + 60 * 1000)).toBe("1 minute ago");
+    expect(agoWords(T, T + 20 * 1000)).toBe("just now");
+  });
+});
+
+describe("tableTime", () => {
+  test("day, short month, year and 24 h time, the year always", () => {
+    expect(tableTime(Date.UTC(2026, 10, 18, 21, 3))).toBe("18 Nov 2026 21:03");
+    expect(tableTime(Date.UTC(2025, 10, 18, 21, 3))).toBe("18 Nov 2025 21:03");
+  });
+});
+
+describe("dayMonth", () => {
+  test("writes a date without a time as day, short month and year", () => {
+    expect(dayMonth(Date.UTC(2026, 10, 18, 21, 3))).toBe("18 Nov 2026");
+  });
+  test("any year reads the same way", () => {
+    expect(dayMonth(Date.UTC(2025, 10, 18))).toBe("18 Nov 2025");
+  });
+});
+
+describe("hoverTime", () => {
+  test("writes a hover readout as a table cell with the zone", () => {
+    expect(hoverTime(Date.UTC(2026, 10, 18, 21, 3))).toBe("18 Nov 2026 21:03 UTC");
   });
 });

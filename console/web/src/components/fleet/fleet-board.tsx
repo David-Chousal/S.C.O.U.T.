@@ -1,22 +1,31 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Banner } from "@/components/feedback/banner";
+import { BuoyPage } from "@/components/buoy/buoy-page";
+import { DelayedSkeleton, Freshness, LoadFailure } from "@/components/feedback/load-state";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings } from "@/lib/api/types";
-import { can, needs, useSession } from "@/lib/session";
+import { can, lockReason, needs, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { usePoll } from "@/lib/use-poll";
 import type { Buoy } from "@/lib/api/types";
 import { AddBuoyDialog } from "./add-buoy-dialog";
 import { DeleteBuoyDialog, DisconnectDialog } from "./buoy-dialogs";
 import { FleetList } from "./fleet-list";
+import { plural } from "@/lib/format";
 
 /** The Fleet page: every buoy at a glance, and adding one. Readings live on the Dashboard and
- * Reports, settings on Settings → Buoys. */
+ * Reports, a buoy's settings on its own page (/fleet/?buoy=N). */
 export function FleetBoard() {
+  const wanted = Number(useSearchParams()?.get("buoy") ?? NaN);
+  if (Number.isInteger(wanted) && wanted > 0) return <BuoyPage buoyId={wanted} />;
+  return <FleetOverview />;
+}
+
+function FleetOverview() {
   const { user } = useSession();
   const settings = useApi<BuoySettings>(api.settings);
   const [adding, setAdding] = useState(false);
@@ -26,19 +35,25 @@ export function FleetBoard() {
   // New packets, and each buoy's status, update without a reload.
   usePoll(() => { settings.reload(); setNow(Date.now()); }, 30 * 1000);
 
-  if (settings.error) return <Banner tone="failed">{settings.error}</Banner>;
-  if (!settings.data) return <span className="sc-tag" aria-busy="true">Loading the fleet…</span>;
+  if (!settings.data) {
+    return settings.error ? <LoadFailure error={settings.error} onRetry={settings.reload} /> : <DelayedSkeleton rows={4} label="Loading the fleet" />;
+  }
+  // A failed poll keeps the last fleet on screen, dimmed, under a caution banner (P2-40).
+  const refreshNote = <Freshness updatedAt={settings.updatedAt} error={settings.error} onRetry={settings.reload} />;
   const canAdd = can(user.role, "buoys.add");
   const { buoys } = settings.data;
 
   return (
     <>
-      <section className="sc-bay" aria-labelledby="buoys-title">
+      {settings.error && refreshNote}
+      {/* The page title already says Fleet: the section leads with its count, not a second title. */}
+      <section className={settings.error ? "sc-bay sc-bay--lead sc-stale" : "sc-bay sc-bay--lead"} aria-labelledby="buoys-title">
         <div className="sc-bay__head">
-          <h2 className="sc-bay__title" id="buoys-title">Buoys</h2>
+          <h2 className="sc-visually-hidden" id="buoys-title">Buoys</h2>
+          <span className="sc-help">{plural(buoys.length, "buoy")}</span>
           <span className="sc-row">
-            <span className="sc-tag">{buoys.length === 1 ? "1 buoy" : `${buoys.length} buoys`}</span>
-            <Key size="sm" variant="primary" icon="plus" disabled={!canAdd} onClick={() => setAdding(true)}
+            {!settings.error && refreshNote}
+                        <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "buoys.add")} onClick={() => setAdding(true)}
               title={canAdd ? undefined : `Adding a buoy needs the ${needs("buoys.add")} role`}>Add buoy</Key>
           </span>
         </div>

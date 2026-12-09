@@ -10,8 +10,9 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
-/** "G then letter" navigation (G A → Analytics). Ignored while typing in a field. */
-export function useGoShortcuts(navigate: (href: string) => void, enabled = true) {
+/** "G then key" navigation (G D → Dashboard, G , → Settings), and ? for the list of shortcuts.
+ * Ignored while typing in a field. */
+export function useGoShortcuts(navigate: (href: string) => void, enabled = true, onHelp?: () => void) {
   useEffect(() => {
     if (!enabled) return;
     let prefixAt = 0;
@@ -31,9 +32,13 @@ export function useGoShortcuts(navigate: (href: string) => void, enabled = true)
         return;
       }
       if (key === "g") prefixAt = now;
+      else if (event.key === "?" && onHelp) {
+        event.preventDefault();
+        onHelp();
+      }
     }
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [navigate, enabled]);
+  }, [navigate, enabled, onHelp]);
 }

@@ -63,3 +63,45 @@ export const COUNT_SIGNAL: Record<CountState, { state: "ok" | "stale" | "failed"
   unreported: { state: "stale", lit: 1, word: "Pending", detail: "The buoy has not reported a count yet." },
   rejected: { state: "failed", lit: 1, word: "Rejected", detail: "The buoy refused the last command (its packet carried CMD_REJECTED)." },
 };
+
+// Copy-guide formats (docs/engineering/console-copy-guide.md): one format per place.
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** A time in a sentence: "Wed 18 Nov 2026, 21:03 UTC". Every date carries its year (2026-12-08). */
+export function proseTime(ms: number): string {
+  const d = new Date(ms);
+  return `${WEEKDAYS[d.getUTCDay()]} ${dayMonth(ms)}, ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+}
+
+/** How long ago, in words for a sentence: "15 days ago", "3 hours ago", "just now". */
+export function agoWords(ms: number, now: number = Date.now()): string {
+  const seconds = Math.max(0, (now - ms) / 1000);
+  const units: [number, string][] = [[86400, "day"], [3600, "hour"], [60, "minute"]];
+  for (const [size, name] of units) {
+    const n = Math.floor(seconds / size);
+    if (n >= 1) return `${n} ${name}${n === 1 ? "" : "s"} ago`;
+  }
+  return "just now";
+}
+
+/** A time in a table cell, zone in the column header: "18 Nov 2026 21:03". */
+export function tableTime(ms: number): string {
+  const d = new Date(ms);
+  return `${dayMonth(ms)} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+}
+
+/** A date with no time: "18 Nov 2026". */
+export function dayMonth(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** A hover readout: a table cell with the zone, "18 Nov 2026 21:03 UTC". */
+export function hoverTime(ms: number): string {
+  return `${tableTime(ms)} UTC`;
+}
+
+/** A transmit schedule in the copy guide's words: "1 packet a day", "3 packets a day". */
+export const packetsADay = (count: number): string => `${plural(count, "packet")} a day`;

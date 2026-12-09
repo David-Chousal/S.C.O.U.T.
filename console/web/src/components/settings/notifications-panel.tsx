@@ -1,5 +1,6 @@
 "use client";
 
+import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { useState } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { useToast } from "@/components/feedback/toaster";
@@ -7,7 +8,7 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { AlertHistoryItem, AlertRule, AlertRuleInput, AlertsView, EmailDelivery, Fleet } from "@/lib/api/types";
 import { useWhen } from "@/lib/preferences-context";
-import { can, useSession } from "@/lib/session";
+import { can, GUEST_LOCK, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { AlertEditor, draftOfRule, emptyDraft, type Draft } from "./alert-editor";
 
@@ -26,9 +27,18 @@ export function NotificationsPanel() {
   const fleet = useApi<Fleet>(api.fleet);
   const allowed = can(user.role, "alerts.write");
 
-  if (view.error) return <Banner tone="failed">{view.error}</Banner>;
-  if (!view.data) return <span className="sc-tag" aria-busy="true">Loading your alerts…</span>;
+  if (!view.data) return view.error ? <LoadFailure error={view.error} onRetry={view.reload} /> : <DelayedSkeleton rows={4} label="Loading your alerts" />;
   const buoys = (fleet.data?.buoys ?? []).filter((b) => !b.disconnected_at);
+  // Guests cannot have alerts: say what they do and who to ask, not a form they cannot use (P2-43).
+  if (!allowed) {
+    return (
+      <section className="sc-bay" aria-labelledby="alerts-guest-title">
+        <div className="sc-bay__head"><h2 className="sc-bay__title" id="alerts-guest-title">Email alerts</h2></div>
+        <p className="sc-help">Email alerts are for team members. They email you when a buoy goes silent, a battery runs low, the
+          housing gets damp, or heat stress reaches a level you pick. Ask a team member for access.</p>
+      </section>
+    );
+  }
   return (
     <>
       <MasterBay data={view.data} allowed={allowed} reload={view.reload} />
@@ -97,7 +107,7 @@ function MasterBay({ data, allowed, reload }: BayProps) {
         your <span className="sc-num">{data.caps.person}</span> a day; the console sends at most <span className="sc-num">{data.caps.total}</span> alert
         emails a day for everyone.
       </p>
-      <span className="sc-row"><Key icon="bell" disabled={!allowed || busy} onClick={test}>Send test email</Key></span>
+      <span className="sc-row"><Key icon="bell" disabled={busy} locked={allowed ? undefined : GUEST_LOCK} onClick={test}>Send test email</Key></span>
     </section>
   );
 }
@@ -142,10 +152,8 @@ function RulesBay({ data, buoys, allowed, reload }: BayProps & { buoys: readonly
         <span className="sc-tag">{data.rules.length} {data.rules.length === 1 ? "rule" : "rules"}</span>
       </div>
       {!data.enabled && data.rules.length > 0 && <Banner tone="caution">Email alerts are off, so none of these send. Turn them on above.</Banner>}
-      <AlertEditor catalog={data} buoys={buoys} draft={draft} onDraft={setDraft} editing={Boolean(editing)} disabled={!allowed} onSave={save}
-        onCancel={() => { setEditing(null); setDraft(emptyDraft(data)); }} />
       {data.rules.length === 0
-        ? <p className="sc-help">No alerts yet. Start from a preset or build one above.</p>
+        ? <p className="sc-help">No alerts yet. Start from a preset or build one below.</p>
         : (
           <div className="sc-table-wrap">
             <table className="sc-table sc-alert-table">
@@ -166,8 +174,8 @@ function RulesBay({ data, buoys, allowed, reload }: BayProps & { buoys: readonly
                       </label>
                     </td>
                     <td><span className="sc-row sc-alert-table__buttons">
-                      <Key size="sm" disabled={!allowed} onClick={() => edit(rule)} aria-label={`Edit ${rule.description}`}>Edit</Key>
-                      <Key size="sm" icon="trash" disabled={!allowed} aria-label={`Delete ${rule.description}`}
+                      <Key size="sm" locked={allowed ? undefined : GUEST_LOCK} onClick={() => edit(rule)} aria-label={`Edit ${rule.description}`}>Edit</Key>
+                      <Key size="sm" variant="danger" iconOnly icon="trash" locked={allowed ? undefined : GUEST_LOCK} aria-label={`Delete ${rule.description}`}
                         onClick={() => run(() => api.deleteAlertRule(rule.id), "Alert not deleted")}>Delete</Key>
                     </span></td>
                   </tr>
@@ -176,6 +184,9 @@ function RulesBay({ data, buoys, allowed, reload }: BayProps & { buoys: readonly
             </table>
           </div>
         )}
+      {/* The list first, then the builder (audit 2, P2-59). */}
+      <AlertEditor catalog={data} buoys={buoys} draft={draft} onDraft={setDraft} editing={Boolean(editing)} disabled={!allowed} onSave={save}
+        onCancel={() => { setEditing(null); setDraft(emptyDraft(data)); }} />
     </section>
   );
 }

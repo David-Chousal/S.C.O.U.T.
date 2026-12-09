@@ -31,8 +31,8 @@ describe("HeatStressBay", () => {
     expect(within(row).getByText("9.2")).toBeDefined();
     const missing = screen.getByRole("row", { name: /Reef south/ });
     expect(within(missing).getByText(/No MMM set/)).toBeDefined();
-    expect(screen.getByText(/No MMM is set for this buoy/)).toBeDefined();
-    expect(within(missing).getByRole("link", { name: "Open Settings → Buoys" }).getAttribute("href")).toMatch(/^\/settings\/?\?buoy=2$/);
+    expect(screen.getByRole("link", { name: /Set its MMM/ }).getAttribute("title")).toMatch(/No MMM is set for this buoy/);
+    expect(within(missing).getByRole("link", { name: "Set its MMM" }).getAttribute("href")).toMatch(/^\/fleet\/?\?buoy=2&tab=heat$/);
   });
 
   test("draws the temperature with its MMM and MMM + 1 °C lines, and DHW with the Alert 1 floor", () => {
@@ -44,12 +44,12 @@ describe("HeatStressBay", () => {
     expect(container.querySelectorAll(".sc-heat-ref--annotation").length).toBeGreaterThanOrEqual(3);
   });
 
-  test("a missing day lifts the pen, and the table view lists it as a dash", () => {
+  test("a missing day lifts the pen, and the table view says No data (CP5)", () => {
     const { container } = render(<HeatStressBay view={VIEW} />);
     const temperature = container.querySelectorAll(".sc-trace__line")[0].getAttribute("d") ?? "";
     expect(temperature.match(/M/g)?.length).toBe(2);
     const table = container.querySelectorAll("details table")[0];
-    expect(within(table as HTMLElement).getByRole("row", { name: /2027-03-13 —/ })).toBeDefined();
+    expect(within(table as HTMLElement).getByRole("row", { name: /^13 Mar( 2027)? No data$/ })).toBeDefined();
   });
 
   test("the legend names every CRW level", async () => {
@@ -69,7 +69,7 @@ describe("HeatStressBay", () => {
   test("a chart that starts empty starts measuring its width once its points arrive", () => {
     const observed: Element[] = [];
     vi.stubGlobal("ResizeObserver", class { observe(element: Element) { observed.push(element); } disconnect() {} });
-    const props = { label: "DHW", unit: "°C-wk", color: "var(--ink)", references: [], digits: 1, ariaLabel: "DHW chart" };
+    const props = { label: "DHW", unit: "°C-weeks", color: "var(--ink)", references: [], digits: 1, ariaLabel: "DHW chart" };
     const { rerender } = render(<DayChart {...props} points={[{ day: "2027-03-01", value: null }]} />);
     expect(observed.length).toBe(0);
     rerender(<DayChart {...props} points={[{ day: "2027-03-01", value: 1 }, { day: "2027-03-02", value: 2 }]} />);

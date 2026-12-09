@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } f
 import { createPortal } from "react-dom";
 import { useDismiss, usePopover } from "@/components/overlays/use-popover";
 import { Icon } from "./icon";
+import type { IconName } from "./icon-paths";
 
 export interface SelectOption<T extends string | number> {
   value: T;
@@ -21,6 +22,9 @@ interface SelectProps<T extends string | number> {
   "aria-describedby"?: string;
   className?: string;
   title?: string;
+  /** "filter": a compact key with an icon before the value, for a page's view filters. */
+  variant?: "field" | "filter";
+  icon?: IconName;
 }
 
 const optionsIn = (list: HTMLElement | null) => (list ? [...list.querySelectorAll<HTMLElement>('[role="option"]')] : []);
@@ -28,7 +32,7 @@ const optionsIn = (list: HTMLElement | null) => (list ? [...list.querySelectorAl
 /** The console's dropdown: a key that opens a list in the menu's style (rendered into <body>, so
  * nothing clips it), with a check by the current choice. Keyboard as a native select: arrows,
  * Home/End, Enter or Space to pick, Escape to close, and typing a letter jumps to it. */
-export function Select<T extends string | number>({ value, options, onChange, id, disabled = false, className, title, ...aria }: SelectProps<T>) {
+export function Select<T extends string | number>({ value, options, onChange, id, disabled = false, className, title, variant = "field", icon, ...aria }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -81,10 +85,11 @@ export function Select<T extends string | number>({ value, options, onChange, id
 
   return (
     <>
-      <button ref={triggerRef} type="button" id={id} className={`sc-input sc-input--select${className ? ` ${className}` : ""}`}
+      <button ref={triggerRef} type="button" id={id} className={`sc-input sc-input--select${variant === "filter" ? " sc-input--filter" : ""}${className ? ` ${className}` : ""}`}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} disabled={disabled} title={title}
         aria-label={aria["aria-label"]} aria-describedby={aria["aria-describedby"]}
         onClick={() => setOpen((now) => !now)} onKeyDown={onTriggerKeyDown}>
+        {icon && <Icon name={icon} />}
         <span className="sc-input--select__value">{current?.label ?? ""}</span>
         <Icon name="chevron-down" />
       </button>

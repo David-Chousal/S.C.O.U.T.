@@ -155,11 +155,11 @@ def tokens() -> dict:
         "spacing": {"tokens": [{"name": f"space-{n}", "value": f"{px}px"} for n, px in (
             ("0-5", 2), (1, 4), (2, 8), (3, 12), (4, 16), (5, 20), (6, 24), (8, 32), (10, 40), (12, 48))]},
         "stroke": {"tokens": [{"name": f"stroke-{n}", "value": f"{n}px"} for n in (1, 2, 3)]},
-        "radius": {"tokens": [{"name": "radius-sm", "value": "2px"}, {"name": "radius-md", "value": "4px"},
+        "radius": {"tokens": [{"name": "radius-sm", "value": "2px"}, {"name": "radius-md", "value": "2px"},
                               {"name": "radius-full", "value": "999px"}]},
         "shadow": {"tokens": [{"name": n, "value": v} for n, v in _SHADOWS]},
         "size": {"tokens": [{"name": n, "value": v} for n, v in (
-            ("control-sm", "24px"), ("control", "32px"), ("control-touch", "44px"), ("row", "40px"),
+            ("control-sm", "24px"), ("control", "32px"), ("control-touch", "44px"), ("row", "36px"),
             ("topbar", "52px"), ("sidebar", "248px"), ("drawer", "440px"), ("dialog", "480px"),
             ("dialog-wide", "960px"), ("content", "1040px"), ("icon", "16px"))]},
         "motion": {"tokens": [{"name": n, "value": v} for n, v in (

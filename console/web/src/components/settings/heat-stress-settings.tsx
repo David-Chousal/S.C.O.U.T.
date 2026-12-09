@@ -1,5 +1,6 @@
 "use client";
 
+import { GUEST_LOCK } from "@/lib/session";
 import { useState, type FormEvent } from "react";
 import { useToast } from "@/components/feedback/toaster";
 import { Key } from "@/components/ui/key";
@@ -7,7 +8,7 @@ import { api } from "@/lib/api/client";
 import type { Buoy } from "@/lib/api/types";
 import { utc } from "@/lib/format";
 
-/** Settings → Buoys → Heat stress (SCO-314, ADR-0017): a buoy's position and site MMM, the
+/** A buoy page's Heat stress tab (SCO-314, ADR-0017): a buoy's position and site MMM, the
  * climatology Degree Heating Weeks needs. Look it up from NOAA Coral Reef Watch's 5 km product for
  * the position, or type it in (e.g. off the site's CRW virtual station). Guests see it read-only. */
 
@@ -104,24 +105,24 @@ export function HeatStressSettings({ buoy, canEdit, onSaved }: { buoy: Buoy; can
       <form className="sc-settings-form" onSubmit={save} aria-label={`${buoy.label} position and MMM`}>
         <label className="sc-fieldset">
           <span className="sc-fieldset__label"><span className="sc-tag">Latitude (°N, south negative)</span></span>
-          <input className="sc-input sc-num" inputMode="decimal" value={latitude} disabled={!canEdit || busy} placeholder="21.46"
+          <input className="sc-input sc-num" inputMode="decimal" value={latitude} disabled={busy} placeholder="e.g. 21.46"
             onChange={(event) => setLatitude(event.target.value)} />
         </label>
         <label className="sc-fieldset">
           <span className="sc-fieldset__label"><span className="sc-tag">Longitude (°E, west negative)</span></span>
-          <input className="sc-input sc-num" inputMode="decimal" value={longitude} disabled={!canEdit || busy} placeholder="-157.79"
+          <input className="sc-input sc-num" inputMode="decimal" value={longitude} disabled={busy} placeholder="e.g. −157.79"
             onChange={(event) => setLongitude(event.target.value)} />
         </label>
         <label className="sc-fieldset">
           <span className="sc-fieldset__label"><span className="sc-tag">MMM (°C)</span></span>
-          <input className="sc-input sc-num" inputMode="decimal" value={mmm} disabled={!canEdit || busy} placeholder="Look up, or type it"
+          <input className="sc-input sc-num" inputMode="decimal" value={mmm} disabled={busy} placeholder="Look up, or type it"
             onChange={(event) => setMmm(event.target.value)} />
           <span className="sc-help">The warmest climatological month&apos;s mean sea temperature for the site. Bleaching stress builds above MMM + 1 °C.</span>
         </label>
         <div className="sc-settings-form__foot">
-          <Key variant="primary" disabled={!canEdit || busy} onClick={lookUp}>Look up from NOAA</Key>
-          <Key type="submit" disabled={!canEdit || busy || mmm.trim() === ""}>Save MMM by hand</Key>
-          <Key disabled={!canEdit || busy || buoy.mmm_c === null || buoy.mmm_c === undefined}
+          <Key variant="primary" disabled={busy} locked={canEdit ? undefined : GUEST_LOCK} onClick={lookUp}>Look up from NOAA</Key>
+          <Key type="submit" disabled={busy || mmm.trim() === ""} locked={canEdit ? undefined : GUEST_LOCK}>Save MMM by hand</Key>
+          <Key disabled={busy || buoy.mmm_c === null || buoy.mmm_c === undefined} locked={canEdit ? undefined : GUEST_LOCK}
             onClick={() => void run(() => api.setMmm(buoy.buoy_id, { mmm_c: null }), `Cleared ${buoy.label}'s MMM`, "MMM not cleared")}>Clear MMM</Key>
         </div>
       </form>

@@ -22,7 +22,7 @@ export function GuestSignIn() {
     setError("");
     try {
       await api.guestSignIn(name.trim(), email.trim());
-      router.replace("/fleet/");
+      router.replace("/dashboard/");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Guest sign-in failed.");
       setBusy(false);

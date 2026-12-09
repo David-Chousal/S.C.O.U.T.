@@ -1,5 +1,5 @@
 /* Each buoy's site MMM (Maximum Monthly Mean, °C), the climatology heat stress needs (SCO-314,
- * ADR-0017). Set on Settings → Buoys by a member or admin, two ways:
+ * ADR-0017). Set on the buoy page's Heat stress tab by a member or admin, two ways:
  *
  *   look up   give the buoy's latitude and longitude; the Worker asks NOAA Coral Reef Watch's
  *             5 km product (ERDDAP dataset NOAA_DHW) for the newest day at the nearest grid cell

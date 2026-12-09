@@ -39,7 +39,7 @@ function BlockTools({ block, dispatch, onSelect }: Pick<BlockFrameProps, "block"
       }} />
       <Key size="sm" iconOnly icon="eye" aria-label={block.hidden ? "Show in PDF" : "Hide in PDF"} aria-pressed={block.hidden}
         title={block.hidden ? "Show in PDF" : "Hide in PDF"} onClick={() => dispatch({ type: "toggleHidden", id: block.id })} />
-      <Key size="sm" iconOnly icon="trash" aria-label="Delete" title="Delete (undo brings it back)" onClick={() => {
+      <Key size="sm" variant="danger" iconOnly icon="trash" aria-label="Delete" title="Delete (undo brings it back)" onClick={() => {
         dispatch({ type: "remove", id: block.id });
         onSelect(null);
       }} />

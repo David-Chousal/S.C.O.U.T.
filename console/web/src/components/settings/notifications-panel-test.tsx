@@ -156,12 +156,19 @@ describe("NotificationsPanel", () => {
     expect(await screen.findByText("Test email sent")).toBeDefined();
   });
 
-  test("a guest sees why alerts are not available, and every control is disabled", async () => {
+  test("a guest is told what alerts do and who to ask, with no form they cannot use (audit 2, P2-43)", async () => {
     renderPanel("guest", { ...VIEW, enabled: false, rules: [], history: [], caps: { ...VIEW.caps, cappedToday: 0 } });
-    expect(await screen.findByText(/Guests can.t have email alerts/)).toBeDefined();
-    expect((screen.getByRole("switch", { name: /Email me when/ }) as HTMLInputElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: "Send test email" }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: "Add alert" }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: "Battery low" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(await screen.findByText(/Email alerts are for team members/)).toBeDefined();
+    expect(screen.getByText(/a buoy goes silent/)).toBeDefined();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add alert" })).toBeNull();
+  });
+
+  test("your alerts come before the builder (audit 2, P2-59)", async () => {
+    renderPanel("member", VIEW);
+    await screen.findByRole("heading", { name: "Your alerts" });
+    const list = screen.getByRole("table");
+    const builder = screen.getByRole("button", { name: "Add alert" });
+    expect(list.compareDocumentPosition(builder) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

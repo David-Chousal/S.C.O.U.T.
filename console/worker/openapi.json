@@ -114,6 +114,15 @@
               "unreported",
               "rejected"
             ]
+          },
+          "battery_v": {
+            "type": "string",
+            "nullable": true,
+            "description": "Battery voltage from the buoy's newest reading, as the row carries it; null before any reading."
+          },
+          "readings_7d": {
+            "type": "integer",
+            "description": "Readings received from the buoy in the last 7 days."
           }
         }
       },

@@ -12,7 +12,7 @@ const DAY_MS = 24 * 3600 * 1000;
 export const TREND_DAYS = DHW_WINDOW_DAYS;
 
 const NO_MMM = "No MMM is set for this buoy, so heat stress cannot be computed. A member or admin sets it on " +
-  "Settings → Buoys: look it up from NOAA Coral Reef Watch for the buoy's position, or enter it by hand.";
+  "the buoy's page under Heat stress: look it up from NOAA Coral Reef Watch for the buoy's position, or enter it by hand.";
 
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 const withLevel = (d) => ({ ...d, level: alertIndex(d.alert) });
