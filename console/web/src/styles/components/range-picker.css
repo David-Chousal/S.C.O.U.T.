@@ -46,3 +46,7 @@
 .sc-rangepick--sheet .sc-cal__step, .sc-rangepick--sheet .sc-cal__select, .sc-rangepick--sheet .sc-rangepick__reset, .sc-rangepick--sheet .sc-rangepick__scale-select { height: var(--control-touch); }
 .sc-rangepick--sheet .sc-cal__step { width: var(--control-touch); }
 .sc-rangepick--sheet .sc-rangepick__presets { grid-template-columns: 1fr 1fr; }
+
+/* The picker's dropdown lists: text flush left, the check at the right end, like its presets. */
+.sc-select-list--check-end .sc-menu__item { justify-content: space-between; }
+.sc-select-list--check-end .sc-menu__item > .sc-ico { order: 1; }
