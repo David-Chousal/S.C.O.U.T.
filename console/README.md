@@ -199,10 +199,9 @@ tier of Google's Gemini API.
   person, from `wrangler.toml`. When Gemini is rate-limited it retries once, then a smaller
   Workers AI model answers with no drafting (the `[ai]` binding). Admins see today's use under
   Developer → Storage; check it before a demo.
-- **Morning brief:** the daily cron (with the backup) writes a note to the top of the Dashboard
-  from facts worked out in code (silent or late buoys, rejected or stuck settings, quiet
-  stations, storage near budget); Gemini Flash-Lite phrases them, or the facts show as they are.
-  Migration `0012-assistant-brief.sql`.
+- **Morning brief:** the daily cron (with the backup) still writes a brief from facts worked out
+  in code, served at `GET /api/assistant/brief`, but the Dashboard no longer shows it. Migration
+  `0012-assistant-brief.sql`.
 - **Knowledge:** `scripts/build_assistant_knowledge.py` builds `worker/assistant/knowledge.json`
   (generated, not committed) from the Help page, the settings registry, `docs/hub/facts.md` and
   every tracked doc. `npm test`, `npm run dev` and the deploy workflow run it first.

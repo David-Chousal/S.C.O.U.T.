@@ -11,7 +11,6 @@ import {
   type Device,
   type BuoySettings,
   type Fleet,
-  type FredBrief,
   type FredCard,
   type FredContext,
   type FredEvent,
@@ -220,7 +219,6 @@ export const api = {
   alertOffInfo: (token: string) => call<{ description: string; buoy_id: number | null }>("GET", `/api/alerts/off/${encodeURIComponent(token)}`),
   alertOff: (token: string) => call<{ description: string }>("POST", `/api/alerts/off/${encodeURIComponent(token)}`),
 
-  fredBrief: () => call<{ brief: FredBrief | null }>("GET", "/api/assistant/brief"),
   fredStatus: () => call<FredStatus>("GET", "/api/assistant/status"),
   askFred,
   confirmFred: (id: FredCard["id"]) => call<{ message: string; link?: string }>("POST", "/api/assistant/confirm", { id }),
