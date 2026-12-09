@@ -19,7 +19,7 @@ bench buoy sends over LoRa, so the loss is under 1 %?
 |---|---|---|---|---|
 | Frames valid | S3 `RX` / `OK` lines (length, CRC, version checked on the S3) | Every frame `OK`, 46 B | 108 of 108 `RX len=46` → `OK buoy=1` | Pass |
 | Loss (%) | `seq` gaps while the receiver was listening | < 1 % over 100+ frames | 0 missing of 108 expected (0.00 %) | Pass |
-| Cadence | Logger timestamps | One frame a minute | 60 s between every pair of received frames | Pass |
+| Cadence | Logger timestamps | One frame a minute | About 60 s between received frames within each listening session (59 s and 61 s seen at seq 120 to 122; the offline gap excluded) | Pass |
 | Flags | `flags` field | `0x0300` (transmit count 3, no faults) | `0x0300` on all 108 | Pass |
 | RSSI / SNR (dBm / dB) | S3 `RX` line | Record with distance | −35 to −18 dBm (mean −25.8), SNR 5 to 8; distance Not recorded (same desk) | Recorded |
 | Airtime, TX current, range | — | ≈ 0.76 s; ≤ 100 mA; ≥ 500 m | — | Not measured |
@@ -27,7 +27,7 @@ bench buoy sends over LoRa, so the loss is under 1 %?
 **How and steps.** Same boards, antennas and builds as RR-32, both on one desk. The S3's USB serial
 (COM6) was logged to a file with a timestamp on every line by a PowerShell serial reader for
 110 min; no WiFi (hotspot off), so nothing went to the console. The shore cable came out at
-23:13; the buoy kept sending on its LiPo; logging restarted at 23:36 for 25 min. Loss = missing
+23:13; the buoy kept sending, power source not recorded; logging restarted at 23:36 for 25 min. Loss = missing
 `seq` numbers while the receiver was listening.
 
 **Result.** All 108 frames sent while the shore station was listening arrived valid, one a minute,
@@ -37,7 +37,7 @@ was unplugged and are excluded as receiver-offline, not radio loss.
 **Does not establish.**
 
 - Loss at any distance beyond one desk, or in water; TX current, airtime or range.
-- That loss is below 1 % with statistical confidence: 0 of 108 bounds it at 2.7 % (95 %, one-sided).
+- That loss is below 1 % with statistical confidence: 0 of 108 bounds it at 2.7 % (exact one-sided binomial, 95 %; the rule of three gives 2.8 %).
 - The shipped (real-key) builds, the slot schedule, or the console path (tested in RR-32).
 
 **Decision.** Good enough for the bench loss metric; stop. R-11 stays Partial. Next: TX current
@@ -165,7 +165,7 @@ one row per frame: [`lk-loss-frames-2026-12-05.csv`](evidence/rr-33-2026-12-05/d
 | 21:50:49–23:12:48 | seq 2–84 (83 frames) | All `OK`, 60 s apart, `0x0300`, −35 to −18 dBm | — | seq 1 not captured: the buoy had just been powered up and sent it before the logger started; not counted |
 | 23:13–23:36 | — | No lines; COM6 port closed; COM5 not seen | — | Shore cable came out (D-01) |
 | 23:36:23 | Logger restart | `# shore loss run start …` | — | Appended to the same file |
-| 23:36:48–00:00:47 | seq 108–132 (25 frames) | All `OK`, 60 s apart, `0x0300` | — | Buoy kept sending from its LiPo |
+| 23:36:48–00:00:47 | seq 108–132 (25 frames) | All `OK`, 60 s apart, `0x0300` | — | Buoy kept sending; power source unknown (M0 USB state not recorded) |
 | Whole run | Sensors | 22.50–23.25 °C; turbidity ADC 1903–1954; battery 4.073–4.092 V | — | SHT40 read every frame (no `HUMIDITY_FAIL`) |
 | Throughout | S3 | `wifi: joining <hotspot>` every ≈ 30 s | — | Hotspot off; no console pushes. S3 warm, can hold a finger on it |
 
@@ -184,7 +184,7 @@ one row per frame: [`lk-loss-frames-2026-12-05.csv`](evidence/rr-33-2026-12-05/d
 | Metric (from A5) | Measured | Margin | Verdict |
 |---|---|---|---|
 | M1 frames valid | 108 / 108, all 46 B | — | Pass |
-| M2 loss | 0 of 108 (0.00 %) | Meets < 1 %; 95 % upper bound 2.7 % | Pass |
+| M2 loss | 0 of 108 (0.00 %) | Meets < 1 %; 95 % upper bound 2.7 % (exact one-sided binomial) | Pass |
 | M3 cadence | 60 s every step | — | Pass |
 | M4 flags | `0x0300` on all 108 | — | Pass |
 | M5 RSSI / SNR | −35 to −18 dBm, SNR 5–8, same desk | — | Recorded |
@@ -196,14 +196,14 @@ one row per frame: [`lk-loss-frames-2026-12-05.csv`](evidence/rr-33-2026-12-05/d
 
 No curve. Expected = 131 `seq` values (2 to 132) minus the 23 sent while the receiver was offline
 (85 to 107) = 108; received = 108; missing = 0. With 0 losses in 108 frames, the true loss is below
-2.7 % at 95 % confidence (rule of three), so "< 1 %" is met as measured but not proven
+2.7 % at 95 % confidence (exact one-sided binomial; the rule of three gives 2.8 %), so "< 1 %" is met as measured but not proven
 statistically. RSSI spread 17 dB with the boards still, as in RR-32. The turbidity ADC stayed within
 1903–1954 (sensor in air, unchanged), a sign the reading is stable over two hours.
 
 ### C3. Validity and limits
 
 - **Sources of error:** one desk distance; logger timestamps are the laptop's, not the buoy's.
-- **What this does establish:** the radio link, the shore validation and the S3 serial path did not drop a single frame in 108 at short range; the buoy kept sending on battery when USB was lost.
+- **What this does establish:** the radio link, the shore validation and the S3 serial path did not drop a single frame in 108 at short range; the buoy kept sending after the shore cable came out; the sequence numbers do not show its power source (the M0 USB state was not recorded).
 - **What this does not establish:** loss with distance, water or interference; TX current; airtime; range; the real-key builds; the console path (RR-32).
 - **Not recorded or shortcut taken:** the distance between the boards; whether the M0 USB was also disconnected at 23:13 or only stopped enumerating; no photo of the setup.
 
