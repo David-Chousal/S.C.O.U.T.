@@ -1,5 +1,6 @@
 "use client";
 
+import { PagedRows } from "@/components/table/paged-table";
 import { EmptyRange } from "./empty-range";
 import { SignalMeter } from "@/components/status/signal-meter";
 import { Ago } from "@/components/ui/ago";
@@ -78,17 +79,21 @@ function Latest({ bay, data }: { bay: BayConfig; data: BoardData }) {
   // Turbidity as the tiles show it, the sensor voltage, until it is calibrated to FAU (audit 1, D10).
   const columns = ["temp_c", "turbidity_v", "battery_v"];
   return (
-    <table className="sc-table">
-      <thead><tr><th scope="col">Taken (UTC)</th>{columns.map((c) => <th key={c} scope="col" className="n">{variableLabel(c)}</th>)}</tr></thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={`${r.record_seq}-${r.timestamp_utc}`}>
-            <td className="sc-audit-table__when">{tableTime(Date.parse(r.timestamp_utc))}</td>
-            {columns.map((c) => <td key={c} className="n">{r[c] || <span className="sc-help">Not measured</span>}</td>)}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <PagedRows rows={rows} noun="readings">
+      {(page) => (
+        <table className="sc-table">
+          <thead><tr><th scope="col">Taken (UTC)</th>{columns.map((c) => <th key={c} scope="col" className="n">{variableLabel(c)}</th>)}</tr></thead>
+          <tbody>
+            {page.map((r) => (
+              <tr key={`${r.record_seq}-${r.timestamp_utc}`}>
+                <td className="sc-audit-table__when">{tableTime(Date.parse(r.timestamp_utc))}</td>
+                {columns.map((c) => <td key={c} className="n">{r[c] || <span className="sc-help">Not measured</span>}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </PagedRows>
   );
 }
 
