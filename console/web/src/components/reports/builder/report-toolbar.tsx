@@ -103,7 +103,7 @@ export function ReportToolbar({ title, buoys, variables, onVariables, page, onPa
           <span className="sc-report-settings__label">Time zone</span>
           <Segmented size="sm" label="Time zone" options={ZONES} value={variables.zone} onChange={(zone) => onVariables({ ...variables, zone })} />
           <span className="sc-report-settings__label">Paper</span>
-          <Select aria-label="Page size" value={pageValue} options={PAGES}
+          <Select aria-label="Page size" variant="filter" value={pageValue} options={PAGES}
             onChange={(value) => { const [size, orientation] = value.split("-") as [PageSetup["size"], PageSetup["orientation"]]; onPage({ size, orientation }); }} />
         </div>
       </details>
