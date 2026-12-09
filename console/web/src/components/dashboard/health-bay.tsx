@@ -172,7 +172,7 @@ function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
                 <tr key={r.buoy.buoy_id}>
                   <BuoyCell row={r} />
                   <td data-label="Last heard"><span className="sc-cell-row"><StatusDot state={r.link.state} word={r.link.word} /><span className="sc-help"><Ago ms={lastHeard(r.buoy)} /></span></span></td>
-                  <td className="n" data-label="Packets">{r.delivered.received}<span className="sc-help"> / {r.delivered.expected}</span></td>
+                  <td className="n" data-label="Packets"><span>{r.delivered.received}<span className="sc-help"> / {r.delivered.expected}</span></span></td>
                   <td data-label="Heat stress">{heat
                     ? <span className="sc-heat-cell"><i className={`sc-heat-cell__swatch sc-alert-chip--${alertSlug(heat.alert)}`} aria-hidden="true" />{heat.alert} <span className="sc-help">{heat.dhw.toFixed(1)} DHW</span></span>
                     : <span className="sc-help">—</span>}</td>

@@ -1,6 +1,8 @@
 /* Bay: an unboxed widget hung from a 2px rail */
 .sc-bay { border-top: 1px solid var(--line); padding-top: var(--space-2); display: grid; gap: var(--space-4); min-width: 0; }
 .sc-bay__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
+/* A head with only a hidden title keeps its actions on the right. */
+.sc-bay__head > .sc-visually-hidden:first-child + .sc-row:last-child { margin-left: auto; }
 .sc-bay__title { margin: 0; font: var(--type-title); letter-spacing: var(--track-snug); }
 .sc-bay--drill { position: relative; }
 .sc-stretch { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
