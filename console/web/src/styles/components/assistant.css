@@ -37,7 +37,7 @@
 .sc-fred__send:disabled { color: var(--ink-muted); opacity: .6; cursor: default; }
 
 /* Confirm cards (Phase 2). */
-/* Cards and the brief share the Help flow cards' look, which is the key's: a strong border and a
+/* Cards share the Help flow cards' look, which is the key's: a strong border and a
    3 px inset at the foot, no coloured side bar. */
 .sc-fred__card { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-3) calc(var(--space-3) + var(--space-1)); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--bevel); }
 .sc-fred__card-title { margin: 0; font: var(--type-body-strong); }
@@ -48,13 +48,6 @@
 .sc-fred__card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .sc-fred__card-state { margin-right: auto; color: var(--ink-muted); font: var(--type-small-medium); }
 .sc-fred__card--gone { opacity: .75; }
-
-/* The morning brief on the Dashboard (Phase 3). */
-.sc-brief { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--space-1)); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--bevel); }
-.sc-brief__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
-.sc-brief__title { margin: 0; font: var(--type-title); }
-.sc-brief__meta { color: var(--ink-muted); font: var(--type-label); }
-.sc-brief .sc-fred__a p:last-child, .sc-brief .sc-fred__a ul:last-child { margin-bottom: 0; }
 
 @media (max-width: 1023px) {
   /* align-self: stretch, or the grid aligns this fixed box to the top and it shrinks to its content. */
@@ -73,10 +66,3 @@
   .sc-fred-dock { transition: none; }
 }
 
-/* Phones: the brief folds to its first line with a Read more link (audit 1, R5). */
-.sc-brief__more { display: none; justify-self: start; }
-@container page (max-width: 639px) {
-  .sc-brief__more { display: inline; }
-  .sc-brief:not(.is-open) .sc-brief__text > :not(:first-child) { display: none; }
-  .sc-brief:not(.is-open) .sc-brief__text > :first-child { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-}
