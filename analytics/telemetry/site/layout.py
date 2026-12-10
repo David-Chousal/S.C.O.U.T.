@@ -64,10 +64,12 @@ def _brand(base: str) -> str:
 
 # The speech-bubble icon shared by the navbar launcher and the floating (mobile) launcher.
 _CHAT_ICON = (
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    # Drawn to the burger's geometry (David, 2026-12-10): a 2-unit round-capped stroke on a 24-unit
+    # grid, 18 wide and as tall as the burger's three lines, so on a phone, at 24 px, the two read
+    # as a pair. A rounded bubble with a short tail at its lower left.
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    '<path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.9-.9L3 21l1.9-5.6a8.5 8.5 0 0 '
-    '1-.9-3.9A8.38 8.38 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>'
+    '<path d="M10 16.5h7a4 4 0 0 0 4-4v-4a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v4a4 4 0 0 0 3 3.87V19.5z"/></svg>'
 )
 
 

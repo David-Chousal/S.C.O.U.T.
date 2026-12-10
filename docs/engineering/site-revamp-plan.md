@@ -488,6 +488,10 @@ Linear keep a second action in the bar. It turns white over a dark hero with the
 header and returns with it on scroll up. The floating key, and the scroll padding that kept
 focus clear of it, are removed. CSS is 10.09 KB gzip.
 
+The chat icon is redrawn to the burger's geometry (David: it was out of proportion): a 2-unit
+round-capped stroke on a 24-unit grid, a rounded bubble with a short tail, drawn at 24 px on a
+phone in the burger's ink, so the two read as a pair. Desktop keeps it at 16 px beside "Fred".
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

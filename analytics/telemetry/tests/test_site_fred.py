@@ -63,6 +63,15 @@ class FredOnAPhone(unittest.TestCase):
         self.assertIn(".nav-social{margin-left:auto}", phone)
         self.assertIn(".nav-burger{order:1}", phone)
 
+    def test_the_phone_icon_is_drawn_to_the_burger(self):
+        # 2-unit stroke on a 24-unit grid, drawn at 24 px on a phone, in the burger's ink; the
+        # rules outrank the chat stylesheet's 16 px muted default, which loads later.
+        nav = header("", "home")
+        self.assertRegex(nav, r'class="chat-toggle nav-chat"[^>]*><svg viewBox="0 0 24 24"[^>]*stroke-width="2"')
+        phone = CSS[CSS.index("@media(max-width:639px){.wrap{padding-inline"):]
+        self.assertIn(".nav .nav-chat{color:var(--ink)}", phone)
+        self.assertIn(".nav .nav-chat svg{width:var(--space-6);height:var(--space-6)}", phone)
+
     def test_the_panel_is_a_full_screen_sheet_over_a_still_page(self):
         self.assertIn(".chat-panel{inset:0;width:auto;height:100dvh;border:0;border-radius:0", self.phone)
         self.assertIn("env(safe-area-inset-bottom)", self.phone)

@@ -81,7 +81,8 @@ html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40
      (David, 2026-12-10). GitHub and LinkedIn stay hidden here; the footer carries them. */
   .nav-social{margin-left:auto}
   .nav-burger{order:1}
-  .nav-chat{color:var(--ink)}
+  .nav .nav-chat{color:var(--ink)}
+  .nav .nav-chat svg{width:var(--space-6);height:var(--space-6)}
 }
 
 @media(min-width:1024px){
