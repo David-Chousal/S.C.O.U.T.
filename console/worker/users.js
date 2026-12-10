@@ -6,6 +6,7 @@
 import { record } from "./audit.js";
 import { hashPassword, passwordProblem, randomToken, sha256Hex } from "./crypto.js";
 import { isRole } from "./roles.js";
+import { guestFor, tooManyGuests } from "./guests.js";
 import { destroyUserSessions } from "./sessions.js";
 
 export const INVITE_TTL_MS = 7 * 24 * 3600 * 1000;
@@ -72,8 +73,10 @@ async function markAccepted(db, invite, user) {
   await record(db, { actor: user, action: "invite.accept", target: invite.email, after: { role: invite.role } });
 }
 
-/** The user an OAuth identity signs in as, creating or linking one where that is allowed. */
-export async function userForIdentity(db, identity, inviteToken, env) {
+/** The user an OAuth identity signs in as, creating or linking one where that is allowed.
+ * `guest` is set when the sign-in started from the guest card: a stranger then becomes a view-only
+ * guest (2026-12-10) instead of being turned away; `ip` counts against the network's guest limit. */
+export async function userForIdentity(db, identity, inviteToken, env, { guest = false, ip = "" } = {}) {
   const column = PROVIDER_COLUMN[identity.provider];
   const email = identity.email.toLowerCase();
   if (inviteToken) {
@@ -99,9 +102,11 @@ export async function userForIdentity(db, identity, inviteToken, env) {
   if (bySubject) return { user: bySubject };
   const byEmail = await db.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
   if (byEmail && !byEmail[column]) {
-    let user = byEmail;
-    if (byEmail.self_signup) user = await claimSelfSignup(db, byEmail, { [column]: identity.subject });
-    else await db.prepare(`UPDATE users SET ${column} = ? WHERE id = ?`).bind(identity.subject, byEmail.id).run();
+    await db.prepare(`UPDATE users SET ${column} = ? WHERE id = ?`).bind(identity.subject, byEmail.id).run();
+    // A guest stays a guest (masked, never promoted; David, 2026-12-10), now with a proven email.
+    // Sessions opened before the link end, in case someone else had used the address.
+    if (byEmail.self_signup) await destroyUserSessions(db, byEmail.id);
+    const user = await db.prepare("SELECT * FROM users WHERE id = ?").bind(byEmail.id).first();
     await record(db, { actor: user, action: "user.link", target: identity.provider });
     return { user };
   }
@@ -111,7 +116,11 @@ export async function userForIdentity(db, identity, inviteToken, env) {
     await record(db, { actor: user, action: "user.bootstrap_admin", target: email });
     return { user };
   }
-  return { error: `No account for ${identity.email}. Ask an admin for an invite.` };
+  if (guest && !byEmail) {
+    if (await tooManyGuests(db, ip)) return { error: "Too many guest sign-ins from here. Try again in 15 minutes." };
+    return { user: await guestFor(db, identity.name.trim(), email, Date.now(), { column, subject: identity.subject }) };
+  }
+  return { error: `No account for ${identity.email}. Ask an admin for an invite, or sign in as a guest.` };
 }
 
 export async function acceptInviteWithPassword(db, token, name, password) {

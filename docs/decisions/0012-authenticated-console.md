@@ -53,6 +53,13 @@ Decided by David, 2026-10-25:
    invited guest's full view, after being told the full view would show the team's emails to
    anyone), is rate-limited per address, cannot take an email a real account holds, and is taken
    over by an invite or a verified OAuth sign-in for its email ([`console/worker/guests.js`](../../console/worker/guests.js)).
+   **Amended 2026-12-10 (David): every guest proves the email.** A guest signs in with Google or
+   GitHub from the guest card, or with a name and an email and then a 6-digit code emailed through
+   Resend (10 minutes, 5 tries, hashed, 20 codes a day console-wide). The guest rules stay: no real
+   account, never promoted, other people's emails masked, not on the Team page. A Google or GitHub
+   sign-in for a guest's email now keeps it a guest (it used to clear the guest flag, which was safe
+   only while guest emails were unproven); only an invite takes a guest account over. Migration
+   `0021-guest-email-codes.sql` signs out every guest whose email was never proven.
 3. **Passwords: PBKDF2-HMAC-SHA256, 100,000 iterations, on the Workers Free plan.** David chose
    this over Workers Paid with argon2id and over passkeys. **Accepted risk:** the count is below
    OWASP's 600,000 for this hash, and the global rule asks for bcrypt or argon2. Correction made

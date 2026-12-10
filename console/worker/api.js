@@ -21,7 +21,7 @@ import { lastBackup } from "./backup.js";
 import { createDashboard, deleteDashboard, listDashboards, saveDashboard } from "./dashboards.js";
 import { MAX_IMAGE_BYTES, serveReportImage, uploadReportImage } from "./report-images.js";
 import { createReportLayout, deleteReportLayout, listReportLayouts, saveReportLayout, setDefaultTemplate } from "./report-layouts.js";
-import { guestSignIn, maskReply } from "./guests.js";
+import { guestSignIn, maskReply, requestGuestCode } from "./guests.js";
 import { heatStressView } from "./heat-stress-view.js";
 import { setMmm } from "./mmm.js";
 import { listReadings, readingsQuery } from "./readings.js";
@@ -108,8 +108,13 @@ async function signedOut(request, env, path, body) {
     const result = await passwordSignIn(env.DB, email, String(body.password || ""), clientIp(request));
     return result.user ? withSession(env, result.user) : apiError(result.error, 401);
   }
+  // A guest proves the email (2026-12-10): ask for a code, then sign in with it.
+  if (path === "/api/guest/code" && request.method === "POST") {
+    const result = await requestGuestCode(env, String(body.name || ""), String(body.email || ""), clientIp(request));
+    return result.ok ? json({ ok: true }) : apiError(result.error, result.status);
+  }
   if (path === "/api/guest" && request.method === "POST") {
-    const result = await guestSignIn(env.DB, String(body.name || ""), String(body.email || ""), clientIp(request));
+    const result = await guestSignIn(env.DB, String(body.name || ""), String(body.email || ""), String(body.code || ""));
     return result.user ? withSession(env, result.user) : apiError(result.error, result.status);
   }
   const file = /^\/api\/reports\/([\w-]{1,64})\/file$/.exec(path);

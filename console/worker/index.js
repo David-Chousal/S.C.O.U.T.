@@ -29,7 +29,7 @@ import { b64url, fromB64url } from "./crypto.js";
 import { handleDeviceApi } from "./device.js";
 import { FIRMWARE_UPLOAD, MAX_BUNDLE_BYTES } from "./firmware.js";
 import {
-  apiError, bodyWithin, clearCookie, json, OAUTH_COOKIE, readCookie, redirect, SESSION_COOKIE, setCookie,
+  apiError, bodyWithin, clearCookie, clientIp, json, OAUTH_COOKIE, readCookie, redirect, SESSION_COOKIE, setCookie,
 } from "./http.js";
 import { configured, finish, startUrl } from "./oauth.js";
 import { handleRest } from "./rest.js";
@@ -55,13 +55,14 @@ function backToLogin(message) {
 async function oauthRoute(request, env, key, callback) {
   if (!configured(key, env)) return backToLogin("That sign-in option is not set up.");
   if (!callback) {
-    const invite = new URL(request.url).searchParams.get("invite") || "";
-    const { url, cookie } = startUrl(key, env, /^[\w-]{1,64}$/.test(invite) ? invite : "");
+    const params = new URL(request.url).searchParams;
+    const invite = params.get("invite") || "";
+    const { url, cookie } = startUrl(key, env, /^[\w-]{1,64}$/.test(invite) ? invite : "", params.get("guest") === "1");
     return redirect(url, {}, [cookie]);
   }
   const done = await finish(key, request, env);
   if (done.error) return backToLogin(done.error);
-  const result = await userForIdentity(env.DB, done.identity, done.inviteToken, env);
+  const result = await userForIdentity(env.DB, done.identity, done.inviteToken, env, { guest: done.guest, ip: clientIp(request) });
   if (result.error) return backToLogin(result.error);
   if (result.user.disabled) return backToLogin("This account is disabled.");
   const { token } = await createSession(env.DB, result.user.id);

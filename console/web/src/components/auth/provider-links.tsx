@@ -32,7 +32,7 @@ function ProviderMark({ provider }: { provider: Provider }) {
  * Two sit side by side under their names (Google first: most of the team and the advisors have it),
  * one spans the card and spells out the action; a ruled "or continue with email" leads to the form
  * (it reads right on both the sign-in and the invite page). */
-export function ProviderLinks({ invite = "" }: { invite?: string }) {
+export function ProviderLinks({ invite = "", guest = false }: { invite?: string; guest?: boolean }) {
   const [providers, setProviders] = useState<Providers | null>(null);
   useEffect(() => {
     api.providers().then(setProviders, () => setProviders({ github: false, google: false }));
@@ -40,7 +40,8 @@ export function ProviderLinks({ invite = "" }: { invite?: string }) {
   if (!providers) return null;
   const shown = (["google", "github"] as const).filter((provider) => providers[provider]);
   if (shown.length === 0) return null;
-  const query = invite ? `?invite=${encodeURIComponent(invite)}` : "";
+  // From the guest card, the flag asks the Worker to make a stranger a guest instead of turning them away.
+  const query = invite ? `?invite=${encodeURIComponent(invite)}` : guest ? "?guest=1" : "";
   return (
     <div className="sc-providers" data-count={shown.length}>
       <div className="sc-providers__keys">
