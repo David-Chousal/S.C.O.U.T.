@@ -128,6 +128,7 @@
   --dur-2: 160ms;
   --dur-3: 240ms;
   --dur-pulse: 1400ms;
+  --dur-reveal: 1200ms;
   --delay-tip: 400ms;
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   --ease-in: cubic-bezier(.4, 0, 1, 1);

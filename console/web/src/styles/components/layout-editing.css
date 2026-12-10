@@ -142,8 +142,8 @@ body:has(.is-resizing-width) * { cursor: ew-resize !important; }
 .sc-tile-pick__check { position: absolute; top: var(--space-2); right: var(--space-2); display: inline-flex; color: var(--positive); }
 .sc-palette__hint { font: var(--type-small); }
 /* A bay the palette brought into view flashes its outline once. */
-.sc-bay-slot.is-revealed .sc-edit-card { animation: sc-reveal 1.2s var(--ease-out); }
-@keyframes sc-reveal { 0%, 40% { box-shadow: 0 0 0 2px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.sc-bay-slot.is-revealed .sc-edit-card { animation: sc-reveal var(--dur-reveal) var(--ease-out); }
+@keyframes sc-reveal { 0%, 40% { box-shadow: var(--ring); } 100% { box-shadow: none; } }
 /* A readout, trend or latest-readings bay picks its buoy and metric in its own header. */
 /* Their own row under the name and ×, so a quarter-width bay keeps its header on one line. */
 .sc-edit-card__choices { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: var(--space-1); }
