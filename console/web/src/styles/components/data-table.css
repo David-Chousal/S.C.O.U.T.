@@ -137,19 +137,19 @@
 .sc-team-table__email { color: var(--ink-muted); overflow-wrap: anywhere; }
 .sc-invite-roles { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
 .sc-invite-roles legend { margin-bottom: var(--space-2); }
-/* Phones: each row stacks the person above a role | status | actions grid, so the controls still line up. */
+/* The role under the name shows only on phones, where the role column is hidden. */
+.sc-team-table__role-note { display: none; color: var(--ink-muted); font: var(--type-small); }
+/* Phones: one line per person, the person and the ⋯ menu; the role changes from that menu and
+   last-active is left to the desktop table. */
 @container page (max-width: 639px) {
   .sc-team-table, .sc-team-table tbody { display: block; border: 0; }
   .sc-team-table colgroup, .sc-team-table thead { display: none; }
-  /* Phones: the person and the ⋯ menu on one line, the role under the person. */
-  .sc-team-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who act" "role last"; column-gap: var(--space-3); align-items: center; row-gap: var(--space-2); padding: var(--space-3); border-bottom: 1px solid var(--line); }
+  .sc-team-table tr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border-bottom: 1px solid var(--line); }
   .sc-team-table tbody tr:last-child { border-bottom: 0; }
   .sc-team-table td { height: auto; border: 0; padding: 0; }
-  .sc-team-table td:nth-child(1) { grid-area: who; }
-  .sc-team-table td:nth-child(2) { display: none; }
-  .sc-team-table td:nth-child(3) { grid-area: last; justify-self: end; color: var(--ink-muted); font: var(--type-small); }
-  .sc-team-table td:nth-child(4) { grid-area: role; padding-left: calc(calc(var(--space-6) + var(--space-1)) + var(--space-3)); }
-  .sc-team-table td:nth-child(5) { grid-area: act; justify-self: end; }
+  .sc-team-table td:nth-child(1) { flex: 1; min-width: 0; }
+  .sc-team-table td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { display: none; }
+  .sc-team-table__role-note { display: block; }
 }
 /* Audit log: the time never wraps; on phones each change stacks as when · who, then what. */
 .sc-audit-table__when { font: var(--type-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }

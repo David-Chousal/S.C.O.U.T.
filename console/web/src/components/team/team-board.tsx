@@ -20,6 +20,7 @@ import { useApi } from "@/lib/use-api";
 import { DeliveryNote } from "./delivery-note";
 import { InviteDialog } from "./invite-dialog";
 import { Ago } from "@/components/ui/ago";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 
 const ROLE_OPTIONS: SelectOption<Role>[] = [
   { value: "guest", label: "Guest" }, { value: "member", label: "Member" }, { value: "admin", label: "Admin" },
@@ -36,6 +37,7 @@ export function TeamBoard() {
   const [resetLink, setResetLink] = useState<LinkIssued | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
   const canManage = can(user.role, "invites.write");
+  const phone = useMediaQuery(PHONE_QUERY);
 
   async function run(action: () => Promise<unknown>, ok: string) {
     try {
@@ -55,9 +57,19 @@ export function TeamBoard() {
     }
   }
 
-  /** A row's ⋯ menu: a reset link, and Remove. Removed people leave the list (the audit log keeps them). */
+  /** On a phone the role picker does not fit the row, so the menu offers the other roles first. */
+  function roleItems(member: Member): ActionMenuItem[] {
+    if (!phone || member.self_signup) return [];
+    return ROLE_OPTIONS.filter((option) => option.value !== member.role).map((option) => ({
+      label: `Make ${option.label.toLowerCase()}`, icon: "team",
+      onSelect: () => run(() => api.setRole(member.id, option.value), `${member.email} is now ${option.label}`),
+    }));
+  }
+
+  /** A row's ⋯ menu: role changes on a phone, a reset link, and Remove. Removed people leave the
+   * list (the audit log keeps them). */
   function actionsFor(member: Member): ActionMenuItem[] {
-    const items: ActionMenuItem[] = [];
+    const items: ActionMenuItem[] = roleItems(member);
     if (!member.self_signup) items.push({ label: "Reset link", icon: "lock", onSelect: () => makeResetLink(member) });
     if (member.id !== user.id) {
       items.push({ label: "Remove", icon: "trash", danger: true, onSelect: () => setRemoving(member) });
@@ -105,7 +117,8 @@ export function TeamBoard() {
                       <td>
                         <span className="sc-person">
                           <span className="sc-avatar" aria-hidden="true">{initials(member)}</span>
-                          <span>{member.name || member.email} {you && <span className="sc-help">(you)</span>} {member.self_signup ? <span className="sc-badge sc-badge--muted">Self-signed-up</span> : null}</span>
+                          <span>{member.name || member.email} {you && <span className="sc-help">(you)</span>} {member.self_signup ? <span className="sc-badge sc-badge--muted">Self-signed-up</span> : null}
+                            <span className="sc-team-table__role-note">{ROLE_LABEL[member.role]}</span></span>
                         </span>
                       </td>
                       <td className="sc-team-table__email">{member.email}</td>
