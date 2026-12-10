@@ -82,7 +82,7 @@ class Edges(unittest.TestCase):
     def test_buttons_and_inputs_are_edged_at_three_to_one(self):
         css = theme.styles()
         self.assertRegex(css, r"\.btn\{[^}]*border:1px solid var\(--color-line-strong\)")
-        self.assertRegex(css, r"\.chat-field\{[^}]*border:1px solid var\(--color-line-strong\)")
+        self.assertRegex(css, r"\.chat-field\{[^}]*border:1px solid var\(--(color-)?line-strong\)")
 
 
 class Links(unittest.TestCase):

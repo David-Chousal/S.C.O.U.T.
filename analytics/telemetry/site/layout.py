@@ -82,7 +82,8 @@ def _nav_social(base: str) -> str:
         f'<a href="{base}about/#team" aria-label="The team on LinkedIn">'
         f'{assets.social_icon("linkedin")}</a>'
         '<button class="chat-toggle nav-chat" type="button" aria-expanded="false" '
-        f'aria-controls="scout-chat-panel" aria-label="Ask about S.C.O.U.T.">{_CHAT_ICON}</button>'
+        f'aria-controls="scout-chat-panel" aria-label="Ask Fred about S.C.O.U.T.">{_CHAT_ICON}'
+        '<span class="nav-chat-label">Fred</span></button>'
         "</div>"
     )
 
@@ -193,10 +194,9 @@ def footer(base: str) -> str:
 
 
 def chat_widget(base: str) -> str:
-    """'Ask Fred' — a centred, frosted-glass chat that floats over the page (Fin-style): a
-    smoked-glass conversation card with a detached input pill below it. It never dims or blocks
-    the page — the rest of the site stays usable while chatting. Launched from the navbar icon
-    (desktop) or the floating button (mobile). chat.js POSTs only to CHAT_ENDPOINT."""
+    """Fred, drawn as the console's Fred panel (ADR-0020 §5): one card above the page's corner
+    that never dims or blocks the page. Launched from the header (labelled "Fred" from 1024 px)
+    or the floating button on phones. chat.js POSTs only to CHAT_ENDPOINT."""
     # Fred's avatar is the S.C.O.U.T. buoy mark on his accent-coloured disc (CSS whitens the
     # black artwork so it reads on the teal). Same-origin WebP-with-raster-fallback via picture().
     avatar = assets.picture(

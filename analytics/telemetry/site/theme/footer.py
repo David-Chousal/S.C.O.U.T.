@@ -2,8 +2,8 @@
 
 CSS = """/* ── Footer ───────────────────────────────────────────────────────────────── */
 .site-footer{position:relative;isolation:isolate;overflow:hidden;
-  border-top:1px solid var(--color-line);margin-top:var(--space-section);
-  padding-top:var(--space-12);padding-bottom:var(--space-8)}
+  border-top:1px solid var(--line);margin-top:var(--space-section);
+  padding-top:var(--space-12);padding-bottom:var(--space-8);background:var(--surface-sunken)}
 .footer-grid{position:relative;z-index:1;display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--space-10)}
 @media(max-width:639px){.footer-grid{grid-template-columns:1fr 1fr}}
 .footer-brand{grid-column:1/-1;max-width:38ch}

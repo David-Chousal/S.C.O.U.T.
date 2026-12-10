@@ -170,10 +170,11 @@ CSS = """/* ── Grid / bento ────────────────
 .footer-social a:hover{color:var(--color-accent);opacity:1}
 .footer-social svg{width:20px;height:20px}
 
-/* ── Chips ────────────────────────────────────────────────────────────────── */
-.chip{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);
-  color:var(--color-text-subtle);background:color-mix(in srgb,currentColor 12%,var(--color-surface));font:var(--type-small-medium)}
-.chip::before{content:"";width:0.5rem;height:0.5rem;border-radius:var(--radius-full);background:currentColor}
-.chip.ok{color:var(--alert-nostress-text)}.chip.info{color:var(--color-accent)}
+/* ── Badges: project phases on About, as the console's .sc-badge (not instrument status) ── */
+.badge{display:inline-flex;align-items:center;padding:var(--space-0-5) var(--space-2);
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);color:var(--ink);
+  font:var(--type-label);letter-spacing:var(--track-caps);text-transform:uppercase;white-space:nowrap}
+.badge-solid{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.badge-muted{border-color:var(--line);color:var(--ink-muted)}
 
 """

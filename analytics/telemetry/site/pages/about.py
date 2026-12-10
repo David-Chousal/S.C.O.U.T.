@@ -51,9 +51,9 @@ _PHASES = [
 ]
 
 _PHASE_CHIPS = {
-    "done": '<span class="chip">Completed</span>',
-    "active": '<span class="chip info">In progress</span>',
-    "planned": '<span class="chip">Planned</span>',
+    "done": '<span class="badge badge-muted">Completed</span>',
+    "active": '<span class="badge badge-solid">In progress</span>',
+    "planned": '<span class="badge">Planned</span>',
 }
 
 

@@ -76,6 +76,7 @@ CSS = """/* ── Header / nav ────────────────
 .doc-body [id]{scroll-margin-top:calc(var(--topbar) + var(--space-8))}
 .doc-nav{display:none}
 @media(min-width:1024px){
+  .nav-chat .nav-chat-label{display:inline}
   .nav-social a{display:inline-flex}
   /* The sidebar is a deliberate exception to the centred content margin: the whole doc is
      left-aligned so the menu lives in the far-left margin, with content flowing to its right. */
