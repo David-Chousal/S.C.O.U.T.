@@ -32,7 +32,7 @@
     var q = function (s) { return root.querySelector(s); };
     var hot = q("[data-dhw-hot]"), weeks = q("[data-dhw-weeks]");
     if (!hot || !weeks) return;
-    var mark = q("[data-dhw-mark]");
+    var mark = q("[data-dhw-mark]"), tiers = root.querySelectorAll(".dhw-tiers li");
 
     // The slider's fill: the first background layer's width, so the track fills to the thumb.
     function paint(input) {
@@ -47,6 +47,10 @@
       q("[data-dhw-level]").textContent = l[0];
       q("[data-dhw-meaning]").textContent = l[1];
       q("[data-dhw-swatch]").setAttribute("data-tier", l[2]);
+      // The current tier at full strength, the rest dimmed; none when the HotSpot is under 1 °C.
+      Array.prototype.forEach.call(tiers, function (li) {
+        li.toggleAttribute("data-on", h >= 1 && li.getAttribute("data-tier") === l[2]);
+      });
       if (mark) {
         mark.hidden = h < 1;   // below a 1 °C HotSpot nothing accumulates: no place on the strip
         // Moved by transform, not left: the marker spans the strip, so 100% is the full width.

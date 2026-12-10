@@ -126,10 +126,12 @@ def _hero(ctx: SiteContext) -> str:
     )
 
 
-def _tier_strip() -> str:
-    """The alert tiers as one strip, each 4 °C-weeks wide, in NOAA's own alert colours; dhw.js
-    moves the marker along it (hidden without JavaScript, where the level is still spelled out)."""
-    cells = "".join(f'<li data-tier="{a[3]}"><span>{a[1]}</span></li>' for a in ALERT_LEVELS)
+def _tier_strip(current: str) -> str:
+    """The alert tiers as one strip, each 4 °C-weeks wide, in NOAA's own alert colours, the
+    current tier at full strength and the rest dimmed; dhw.js moves the highlight and the marker
+    (the marker stays hidden without JavaScript, where the level is still spelled out)."""
+    cells = "".join(f'<li data-tier="{a[3]}"{" data-on" if a[3] == current else ""}><span>{a[1]}</span></li>'
+                    for a in ALERT_LEVELS)
     return (f'<div class="dhw-scale" aria-hidden="true"><ol class="dhw-tiers">{cells}</ol>'
             '<span class="dhw-mark" data-dhw-mark hidden></span></div>')
 
@@ -148,11 +150,11 @@ def _heat(base: str) -> str:
         f'<input type="range" min="0" max="12" step="1" value="{DEFAULT_WEEKS}" data-dhw-weeks></label>'
         "</div>"
         '<div class="dhw-result" aria-live="polite">'
-        f'<p class="dhw-num"><span data-dhw-value>{dhw:g}</span> <small>°C-weeks</small></p>'
+        f'<p class="dhw-num"><span data-dhw-value>{dhw:g}</span> <small class="subtle">°C-weeks</small></p>'
         f'<p class="dhw-level"><i class="dhw-swatch" data-tier="{token}" data-dhw-swatch></i>'
         f"<span data-dhw-level>{level}</span></p>"
-        f'<p class="dhw-meaning" data-dhw-meaning>{meaning}</p></div>'
-        + _tier_strip() + "</div>"
+        f'<p class="subtle" data-dhw-meaning>{meaning}</p></div>'
+        + _tier_strip(token) + "</div>"
     )
     foot = (
         '<dl class="metrics">'
@@ -160,7 +162,6 @@ def _heat(base: str) -> str:
         "<div><dt>HotSpot</dt><dd>How far a day runs above it.</dd></div>"
         "<div><dt>DHW</dt><dd>HotSpots of 1 °C or more, added up over 12 weeks.</dd></div></dl>"
     )
-    every = c.spec([(name, f"DHW {start}+ · {what}") for name, start, what, _ in ALERT_LEVELS])
     return c.section(
         c.head_block("Heat stress", "How heat becomes bleaching",
                      "Corals bleach after weeks of water above their warmest normal month. NOAA "
@@ -171,8 +172,6 @@ def _heat(base: str) -> str:
         + "</div>"
         '<p class="subtle stack-4">Illustrative numbers on NOAA\'s method, not a reading from the '
         "water.</p>"
-        '<details class="how-details stack-4"><summary>All alert levels</summary>'
-        + every + "</details>"
         + f'<script defer src="{base}assets/js/dhw.js"></script>',
         sid="heat",
     )
@@ -234,7 +233,7 @@ def validation() -> tuple[int, int, float, list[tuple[float, float]]]:
 def _scatter(pts: list[tuple[float, float]]) -> str:
     """Buoy NDSI against shore NDSI, with the line where they would agree exactly. Drawn in
     currentColor with SVG attributes, as the Buoy page's dial is."""
-    x0, y0, w = 40, 12, 248          # plot box in a 300 × 300 view
+    x0, y0, w = 52, 8, 236           # plot box in a 300 × 300 view, room left and below for titles
 
     def px(v: float) -> float:
         return x0 + v * w
@@ -254,10 +253,12 @@ def _scatter(pts: list[tuple[float, float]]) -> str:
         f'<line x1="{px(0)}" y1="{py(0)}" x2="{px(1)}" y2="{py(1)}" stroke-width="1" '
         'stroke-dasharray="4 4" stroke-opacity=".45"/>'
         f"{ticks}"
+        f'<text x="{px(0.5):.0f}" y="{y0 + w + 40}">Full analysis on shore</text>'
+        f'<text transform="translate(12 {py(0.5):.0f}) rotate(-90)">Buoy\'s 14-byte summary</text>'
         f'<g class="a" fill-opacity=".85">{dots}</g>'
         "</svg></div>"
-        '<figcaption class="subtle stack-3">Each dot one minute of reef sound: the full analysis '
-        "(across) against the buoy's summary (up). On the dashed line they agree exactly."
+        '<figcaption class="subtle stack-3">Each dot is one minute of reef sound. On the dashed '
+        "line the two agree exactly."
         "</figcaption></figure>"
     )
 
@@ -265,7 +266,7 @@ def _scatter(pts: list[tuple[float, float]]) -> str:
 def _checked() -> str:
     clips, sessions, r, pts = validation()
     figures = (
-        '<dl class="figures figures-stack">'
+        '<dl class="figures reveal stack-7">'
         f'<div class="figure-cell"><dt>One-minute recordings</dt><dd class="fx-count">{clips}</dd></div>'
         f'<div class="figure-cell"><dt>Monthly sessions, Aug 2017 to Jul 2018</dt>'
         f'<dd class="fx-count">{sessions}</dd></div>'
@@ -278,39 +279,35 @@ def _checked() -> str:
         "<h2>The summary keeps the signal</h2>"
         '<p class="lead">Every recording was scored twice: by the full analysis on shore, and by '
         "the buoy's own 14-byte summary. They agree.</p>"
-        f'{figures}<p class="stack-5"><a class="textlink" href="{_DOC_VALIDATION}">The results, '
+        f'<p class="stack-5"><a class="textlink" href="{_DOC_VALIDATION}">The results, '
         "clip by clip</a></p></div>"
-        f"{_scatter(pts)}</div>",
+        f"{_scatter(pts)}</div>{figures}",
         sid="checked",
     )
 
 
 def _limits() -> str:
-    return c.section(
-        c.head_block("Limitations", "What the data can't tell you yet")
-        + '<div class="stack-6">' + c.spec(list(_LIMITS)) + "</div>",
-        cls="section-sm", sid="limits",
-    )
-
-
-def _references() -> str:
+    """The limitations, then where to read further: the two full methods and the references, in
+    the same section so the page ends without an orphaned block."""
     def cite(text: str, url: str) -> str:
         link = f' <a href="{url}">{url.split("//")[-1]}</a>' if url else ""
         return f"<li>{text}{link}</li>"
 
     items = "".join(cite(text, url) for text, url in _REFS)
     return c.section(
-        '<details class="how-details"><summary>References</summary>'
-        f'<ul class="refs">{items}</ul></details>'
-        f'<p class="stack-5"><a class="textlink" href="{_DOC_ENV}">The full method: heat stress</a></p>'
-        f'<p><a class="textlink" href="{_DOC_ACOUSTIC}">The full method: reef sound</a></p>',
-        cls="section-sm", sid="references",
+        c.head_block("Limitations", "What the data can't tell you yet")
+        + '<div class="stack-6">' + c.spec(list(_LIMITS)) + "</div>"
+        + f'<p class="stack-6"><a class="textlink" href="{_DOC_ENV}">The full method: heat stress</a></p>'
+        f'<p class="stack-3"><a class="textlink" href="{_DOC_ACOUSTIC}">The full method: reef sound</a></p>'
+        '<details class="how-details stack-5" id="references"><summary>References</summary>'
+        f'<ul class="refs">{items}</ul></details>',
+        cls="section-sm", sid="limits",
     )
 
 
 def body(ctx: SiteContext) -> str:
     return (
-        _hero(ctx) + _heat(ctx.base) + _bleaching(ctx) + _hears(ctx) + _checked() + _limits() + _references()
+        _hero(ctx) + _heat(ctx.base) + _bleaching(ctx) + _hears(ctx) + _checked() + _limits()
         + c.cta("See it live", "The metrics on live data",
                 f'<a class="btn btn-primary" href="{CONSOLE_URL}">Open the console</a>'
                 '<a class="btn" href="../buoy/">How the data gets there</a>')

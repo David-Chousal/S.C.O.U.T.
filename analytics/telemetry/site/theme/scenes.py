@@ -154,7 +154,7 @@ CSS = """
 .plot .a{color:var(--accent)}.plot .n{fill:var(--ink);font:var(--type-brand-heading)}
 /* ── Science (ADR-0021, plan step 4) ─────────────────────────────────────────── */
 /* Degree heating weeks: the sliders beside the result, the alert tiers in NOAA's colours below. */
-.dhw{display:grid;align-items:center;gap:var(--space-8) var(--space-12);
+.dhw{display:grid;gap:var(--space-8) var(--space-12);
   grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
 .dhw-controls{display:grid;gap:var(--space-6)}
 .dhw-ctl{display:grid;grid-template-columns:1fr auto;gap:var(--space-2) var(--space-4);color:var(--ink-muted);font:var(--type-small)}
@@ -168,15 +168,14 @@ CSS = """
 .dhw input::-moz-range-thumb{box-sizing:border-box;width:var(--space-4);height:var(--space-4);border-radius:var(--radius-full);
   background:var(--bg);border:2px solid var(--ink)}
 .dhw-num{margin:0;color:var(--ink);font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
-.dhw-num small{color:var(--ink-muted);font:var(--type-small);letter-spacing:0}
 .dhw-level{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 0;color:var(--ink);font:var(--type-body-medium)}
 .dhw-swatch{width:var(--space-3);height:var(--space-3);border-radius:var(--radius-full)}
-.dhw-meaning{margin:var(--space-1) 0 0;color:var(--ink-muted);font:var(--type-small)}
 .dhw-scale{grid-column:1/-1;position:relative;padding-bottom:var(--space-6)}
 .dhw-tiers{display:flex;gap:var(--space-0-5);list-style:none;margin:0;padding:0}
 .dhw-tiers li{position:relative;flex:1;height:var(--space-2)}
+.dhw-tiers li:not([data-on]){background-image:linear-gradient(var(--scrim),var(--scrim))}
 .dhw-tiers span{position:absolute;top:var(--space-3);color:var(--ink-muted);font:var(--type-label)}
-.dhw-mark{position:absolute;inset:calc(var(--space-1) * -1) 0 auto;height:var(--space-4);pointer-events:none;
+.dhw-mark{position:absolute;inset:calc(var(--space-1) * -1) 0 auto;height:var(--space-4);
   transition:transform var(--dur-3) var(--ease-out)}
 .dhw-mark::before{content:"";position:absolute;width:2px;height:100%;transform:translateX(-50%);background:var(--ink)}
 [data-tier=alert-nostress]{background:var(--alert-nostress)}[data-tier=alert-watch]{background:var(--alert-watch)}

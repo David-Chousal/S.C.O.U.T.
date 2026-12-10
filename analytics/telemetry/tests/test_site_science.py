@@ -43,6 +43,10 @@ class DegreeHeatingWeeks(unittest.TestCase):
                          [(n, f, m, t) for n, f, m, t in science.ALERT_LEVELS])
         self.assertIn(f"var SCALE = {science.DHW_SCALE_MAX};", js)
 
+    def test_the_starting_tier_is_lit_and_the_script_moves_it(self):
+        self.assertEqual(re.findall(r'<li data-tier="([\w-]+)" data-on>', HTML), ["alert-alert2"])
+        self.assertIn('toggleAttribute("data-on"', (_STATIC / "js" / "dhw.js").read_text())
+
     def test_every_tier_has_a_colour(self):
         for *_, token in science.ALERT_LEVELS + (science.NO_STRESS, science.WATCH):
             self.assertIn(f"[data-tier={token}]{{background:var(--{token})}}", CSS)

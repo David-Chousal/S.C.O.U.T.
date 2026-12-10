@@ -377,7 +377,7 @@ A fifth review the same day:
 
 ### 4.6 Step 4, as built: Science (2026-12-10)
 
-Science is rebuilt as seven scenes in 643 words (budget 700), on the same parts as Buoy: dark
+Science is rebuilt as seven scenes in 561 words (budget 700), on the same parts as Buoy: dark
 windows, figures drawn in `currentColor`, photographs as full scenes. It shows no buoy data
 (ADR-0020 §9): every number is NOAA's method on illustrative values, or a published recording.
 
@@ -401,8 +401,17 @@ windows, figures drawn in `currentColor`, photographs as full scenes. It shows n
 5. **The summary keeps the signal.** Three figures counted up from the committed validation
    results (38 one-minute recordings, 8 monthly sessions, r = 0.999) beside a scatter of the
    buoy's 14-byte NDSI against the full analysis, with the line where they would agree.
-6. **What the data can't tell you yet.** Five limitations, one line each.
-7. **References**, collapsed, then the links to the full methods and the console.
+6. **What the data can't tell you yet.** Five limitations, one line each, then the two full
+   methods and the references, collapsed.
+7. **See it live:** the console and the Buoy page.
+
+A taste pass the same day (David: "highest of standards"): the alert strip lights the current
+tier and shades the rest, so it shows where the reef stands, not just a scale; the loose "All
+alert levels" list under the window is gone (the slider reaches every level); the result sits
+top-aligned with the sliders; the scatter gains axis titles; the three validation figures sit in
+one row under the text and scatter, not two-plus-one beside them; and the references and the two
+"full method" links join the limitations, so the page no longer ends on an orphaned block. Two
+Science-only rules were folded into the shared `.subtle` style to pay for the highlight.
 
 Scene 4 of the plan ("what stays on the buoy and what is sent") is folded into scene 4 here:
 the window shows the sound, its footer what is sent. The old Science page's alert table, the
