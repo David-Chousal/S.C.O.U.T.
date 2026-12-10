@@ -28,9 +28,16 @@ class Links(unittest.TestCase):
         self.assertIn("color:var(--accent)", body)
         self.assertIn("text-decoration:none", body)
 
-    def test_a_plain_link_underlines_on_hover_and_never_fades(self):
-        self.assertIn("text-decoration:underline", _body("a:not([class]):hover"))
+    def test_a_plain_link_in_the_page_underlines_on_hover_and_never_fades(self):
+        self.assertIn("text-decoration:underline", _body("main a:not([class]):hover"))
         self.assertNotRegex(CSS, r"(?<![\w-])a:hover\{[^}]*opacity")
+
+    def test_header_and_footer_links_never_underline_on_hover(self):
+        # The nav and footer change colour on hover, as the console's menus do (David, 2026-12-10).
+        self.assertNotRegex(CSS, r"(?:^|[{}])a:not\(\[class\]\):hover\{")
+        for selector in (".nav-links a:hover", ".footer-col a:hover"):
+            with self.subTest(selector=selector):
+                self.assertNotIn("underline", _body(selector))
 
     def test_a_link_in_running_text_keeps_its_underline(self):
         body = _body("main :where(p,li,dd,td) a:not([class])")

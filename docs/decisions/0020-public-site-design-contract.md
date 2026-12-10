@@ -28,7 +28,9 @@ Q9 page rhythm) and asking for the delegated choices to be tasteful and codified
 David named [linear.app](https://linear.app/) and [cursor.com](https://cursor.com/) as the
 references for the site **as a whole**: how the pages are composed, how they read, and how they
 move. They are the bar for DoD point 12, not a source of values to copy. Some of their sizes were
-measured on 2026-12-09 as one input to the delegated choices below:
+measured on 2026-12-09 as one input to the delegated choices below. David added
+[spacex.com](https://www.spacex.com/) on 2026-12-10 (decision 11); it was not measured for these
+values:
 
 | Reference | Body and UI text | Headlines | Section spacing | Interaction motion | Header |
 |---|---|---|---|---|---|
@@ -115,7 +117,7 @@ is twice `--dur-3`, slow enough to read as arrival, faster than Cursor's 600 ms 
 |---|---|---|
 | Top bar | Console top bar | `--topbar` (52 px) at every width, white with a `--line` rule; over the hero, transparent with `--on-image` text. Nav links in `--type-small-medium`, sentence case; current page in `--accent` |
 | Buttons | Key (`.sc-key`) | 32 px, hover colour only, press 1 px down. Calls to action use `--control-lg` |
-| Links | Link (`.sc-link`) | Accent, underlined on hover, as the console. **Inside running text the underline stays at rest** (David, 2026-12-10; see Consequences) |
+| Links | Link (`.sc-link`) | Accent, underlined on hover, as the console. **Inside running text the underline stays at rest**; nav and footer links change colour on hover and never underline (David, 2026-12-10; see Consequences) |
 | Eyebrows, kickers, stat labels, table headers, spec terms, footer headings | `--type-label` | Mono 12/16, +0.06 em caps (David leaned mono; adopted) |
 | Values | `--type-value` | Sans, tabular, units per §6.1 |
 | Feature card, team card | Card + `--shadow-float` | Decision 7 |
@@ -178,11 +180,12 @@ static and gain:
 - the `meta refresh` as the no-script fallback, a `<link rel="canonical">` to the console page,
   and `noindex` as today.
 
-### 11. The bar: Linear and Cursor, as whole pages
+### 11. The bar: Linear, Cursor and SpaceX, as whole pages
 
-A site page is done when it holds up next to linear.app and cursor.com seen as whole pages:
-composition, hierarchy, restraint, the calm of the spacing and how motion carries the reader
-down the page. This is a judgement made in review against screenshots at 1440 and 375 px, not a
+A site page is done when it holds up next to linear.app, cursor.com and spacex.com seen as whole
+pages: composition, hierarchy, restraint, the calm of the spacing and how motion carries the
+reader down the page. SpaceX (added by David, 2026-12-10) is the bar for photographs: full-bleed
+images that carry one headline and one call to action, set on a strong edge. This is a judgement made in review against screenshots at 1440 and 375 px, not a
 check of individual values. Where taste and a token disagree, the token wins and the
 disagreement goes to David as a proposed token change.
 

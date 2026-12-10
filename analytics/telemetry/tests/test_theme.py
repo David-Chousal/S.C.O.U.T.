@@ -36,19 +36,19 @@ class ThemeOutputIsUnchanged(unittest.TestCase):
     def test_styles_without_fonts_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles()),
-            "6d19ee451f5af9137160a3907596c5c81e509c29e313c6eb1c93836b939e8863",
+            "8302c92cdabe572b641ec8f2bd78585c67be05219cc1a9b2657304c250b016da",
         )
 
     def test_styles_with_fonts_at_the_site_root_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="", fonts_present=True)),
-            "b662a44ed94fb257d29b8ec82978479067ca6c84d8e835b0f63658586491c50a",
+            "439c6266f000fad011122ebb6ef38e1bd3af951dfec72bcf7abeae5042563aa0",
         )
 
     def test_styles_with_fonts_one_level_deep_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="../", fonts_present=True)),
-            "488be68d74ab2b9fc70db3e87178c015d301870683880263d5cb3efbe6e372dd",
+            "9782351aa5b649c70090083152961638477b12320fd7f01ddb81bb09a4b7075c",
         )
 
     def test_favicon_is_unchanged(self):

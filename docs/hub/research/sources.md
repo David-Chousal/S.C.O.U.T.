@@ -461,11 +461,11 @@ status and series tokens.
 
 ## Public site design alignment (2026-12-10)
 
-Read as the bar for [ADR-0020](../../decisions/0020-public-site-design-contract.md) §11: whole pages
+Read as the bar for [ADR-0020](../../decisions/0020-public-site-design-contract.md) §11 (SpaceX added 2026-12-10): whole pages
 judged side by side, not values to copy. Studied at 1440 and 375 px in the built-in browser.
 
 | Key | Work | Access | Local | Relevance / used in |
 |---|---|---|---|---|
 | `linear-home` | Linear. *Home page*. [link](https://linear.app/), read 2026-12-10 | 🔓 | — | One left edge for every headline, one even gap between sections, few type sizes; [site audit §7](../../engineering/site-design-audit-2026-12-09.md#7-measurements-during-the-migration) |
 | `cursor-home` | Cursor. *Home page*. [link](https://cursor.com/), read 2026-12-10 | 🔓 | — | Centred hero, framed media wider than text, quick 100 to 300 ms motion; same |
-| `spacex-home` | SpaceX. *Home page*. [link](https://www.spacex.com/), read 2026-12-10 (named by David mid-build) | 🔓 | — | Full-bleed photographs with one headline and one key on a left edge; a candidate reference for the hero, not yet in ADR-0020 |
+| `spacex-home` | SpaceX. *Home page*. [link](https://www.spacex.com/), read 2026-12-10 (named by David mid-build) | 🔓 | — | Full-bleed photographs with one headline and one key on a left edge; the bar for photographs, added to ADR-0020 §11 by David on 2026-12-10 |

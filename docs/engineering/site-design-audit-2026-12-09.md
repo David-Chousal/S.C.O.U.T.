@@ -248,7 +248,7 @@ the goal is a unified design system, so it stays as close to the console as it c
 | Q14 | Should the console link back to the site? | No | — |
 | Q15 | Can the host send a 301? | The check found scoutscu.com is served by GitHub Pages directly (`server: GitHub.com`, Fastly, no Cloudflare proxy header), which cannot. The redirect pages gain a script that keeps the query, with the meta refresh as fallback | §10 |
 | Q16 | Real or simulated status on Home? | No real status. The check found the site **does still simulate**: Home shows "Sample data, simulated until the buoy is deployed" with four sample tiles (span 2026-08-14 → 2026-09-12). They are removed | §9 |
-| Q17 | DoD 12 comparator? | [Linear](https://linear.app/) and [Cursor](https://cursor.com/), each as a whole page (composition, hierarchy, motion), not as a source of values to copy | §11 |
+| Q17 | DoD 12 comparator? | [Linear](https://linear.app/), [Cursor](https://cursor.com/) and, from 2026-12-10, [SpaceX](https://www.spacex.com/) for photographs, each as a whole page (composition, hierarchy, motion), not as a source of values to copy | §11 |
 | Q18 | Is arrival motion allowed? | Yes, on a new `--dur-arrive` (480 ms), never for interaction | §8 |
 | Q19 | Fluid or fixed? | Both, by a rule: fluid only for brand headlines and section spacing; everything read or acted on is fixed | §2 |
 
@@ -302,7 +302,7 @@ when every applicable point holds.
 | 9 | `prefers-reduced-motion` and `forced-colors` both work | Yes. Reduced motion passes; forced colours has no rules (S-27) |
 | 10 | CLS under 0.05; data requests start in parallel | CLS yes. Parallel data requests do not apply: the site requests no data |
 | 11 | A guest sees the same layout as a member | No. The site has no sign-in |
-| 12 | Looks intentional next to the reference | Yes: holds up next to [linear.app](https://linear.app/) and [cursor.com](https://cursor.com/) as whole pages, judged in review from screenshots at 1440 and 375 px (Q17, ADR-0020 §11) |
+| 12 | Looks intentional next to the reference | Yes: holds up next to [linear.app](https://linear.app/), [cursor.com](https://cursor.com/) and [spacex.com](https://www.spacex.com/) as whole pages, judged in review from screenshots at 1440 and 375 px (Q17, ADR-0020 §11) |
 
 ## 7. Measurements during the migration
 
@@ -399,7 +399,7 @@ After step 7 the site's grounds are the console's (white `--bg` and `--surface`,
 | `on-image` · `on-image-muted` | scrim-image | 18.44 · 11.82 |
 | Link inside prose (accent against ink) | — | 2.29 |
 
-### 7.4 The bar: Linear and Cursor, as whole pages (ADR-0020 §11)
+### 7.4 The bar: Linear, Cursor and SpaceX, as whole pages (ADR-0020 §11)
 
 Studied at 1440 and 375 px on 2026-12-10 before building, then compared side by side with the
 finished pages. What makes the two references feel the way they do:
@@ -422,10 +422,15 @@ small, and the only colour is the accent. Home's hero stays centred, as Cursor's
 things still separate the site from the references, and neither needs a token: the inner pages
 open on text alone (Linear reaches its product within the first screen; the site has
 photographs and CAD it could lead with), and the doc sidebar and the hairline under each page
-title add chrome the references do not carry. No token change is proposed. David also named
-[spacex.com](https://www.spacex.com/) during the build: full-bleed photographs with one
-headline and one key on a left edge. It fits the hero better than either reference; whether to
-add it to ADR-0020 §11 is his call.
+title add chrome the references do not carry. No token change is proposed.
+
+**SpaceX**, added to ADR-0020 §11 by David on 2026-12-10, is the bar for photographs. Its home
+page is a run of full-bleed images, each carrying one uppercase headline, a short paragraph and
+one outline key on a left edge (x = 100 at 1440). Against it, the site's photographic moments
+are the Home hero and the Science figure. The hero matches its full-bleed image, scrim and
+restraint (two keys, one line of type), but centres its block where SpaceX sets it left. Moving
+the hero's text to the left edge is a composition change inside the existing tokens; it is
+proposed to David, not made here.
 
 ### 7.5 Choices made while building, for review
 
