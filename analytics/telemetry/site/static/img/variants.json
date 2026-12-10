@@ -23,10 +23,28 @@
     1024,
     2400
   ],
+  "reef-flat-wide": [
+    640,
+    1024,
+    2400
+  ],
   "shallow-reef-wide": [
     640,
     1024,
     1600,
     2400
+  ],
+  "update-ocean-surface": [
+    640,
+    1200
+  ],
+  "update-reef": [
+    1200
+  ],
+  "update-spectrogram": [
+    1011
+  ],
+  "update-ta10": [
+    1200
   ]
 }

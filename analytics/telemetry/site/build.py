@@ -5,6 +5,7 @@ Layout emitted into ``out_dir``::
     index.html                 Home
     buoy/index.html            The buoy (was technology/, which now forwards here)
     science/index.html         Methodology
+    updates/index.html         Milestones, newest first
     about/index.html           Team & story
     analytics/, fleet/         forwarding pages to the console (the data moved there 2026-10-30)
     site.webmanifest           name, ground colour and home-screen icon
@@ -26,7 +27,7 @@ from . import components, layout
 from .layout import CONSOLE_URL
 from .context import SiteContext
 from .theme.tokens import DAY_GROUND
-from .pages import about, buoy, credits, home, science
+from .pages import about, buoy, credits, home, science, updates
 
 _STATIC = Path(__file__).parent / "static"
 
@@ -153,6 +154,7 @@ def build_site(
     _write(out / "buoy" / "index.html", page("../", "buoy", buoy, buoy.body(ctx_deep)))
     _write(out / "science" / "index.html",
            page("../", "science", science, science.body(ctx_deep)))
+    _write(out / "updates" / "index.html", page("../", "updates", updates, updates.body(ctx_deep)))
     _write(out / "about" / "index.html", page("../", "about", about, about.body(ctx_deep)))
 
     # The Analytics and Fleet pages moved to the console; links people already shared land here.

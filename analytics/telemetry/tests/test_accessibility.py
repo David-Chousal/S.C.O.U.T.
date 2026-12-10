@@ -138,10 +138,5 @@ class HeaderOverHero(unittest.TestCase):
         self.assertIn('<ul class="nav-links" id="primary-menu">', nav)
 
 
-class DocNav(unittest.TestCase):
-    def test_current_section_is_exposed_to_assistive_tech(self):
-        self.assertIn("aria-current", (_JS / "doc-nav.js").read_text())
-
-
 if __name__ == "__main__":
     unittest.main()

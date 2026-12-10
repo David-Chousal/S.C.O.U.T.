@@ -1,0 +1,96 @@
+"""About and Updates (revamp plan step 5, ADR-0021 §4): four scenes and a phase timeline; a
+calm list of milestones, newest first, at most 60 words and one a week, three of them on Home."""
+
+from __future__ import annotations
+
+import re
+import unittest
+from datetime import date
+from pathlib import Path
+
+from telemetry.site import imagery, layout
+from telemetry.site.context import SiteContext
+from telemetry.site.pages import about, home, updates
+
+_STATIC = Path(__file__).resolve().parents[1] / "site" / "static"
+_REPO = Path(__file__).resolve().parents[3]
+_CTX = SiteContext(base="../", fonts_present=False, img_dir=None, ribbon=None, banner=None)
+
+
+class Entries(unittest.TestCase):
+    def test_each_entry_is_at_most_sixty_words(self):
+        for u in updates.ENTRIES:
+            with self.subTest(u.title):
+                self.assertLessEqual(len(u.text.split()), updates.ENTRY_WORDS)
+
+    def test_newest_first_and_at_most_one_a_week(self):
+        days = [u.day for u in updates.ENTRIES]
+        self.assertEqual(days, sorted(days, reverse=True))
+        weeks = [d.isocalendar()[:2] for d in days]
+        self.assertEqual(len(weeks), len(set(weeks)))
+
+    def test_every_image_is_committed_with_its_modern_formats(self):
+        for u in updates.ENTRIES:
+            for ext in ("jpg", "avif", "webp"):
+                with self.subTest(u.image, ext=ext):
+                    self.assertTrue((_STATIC / "img" / u.image.replace(".jpg", f".{ext}")).is_file())
+
+    def test_every_entry_names_where_its_fact_is_recorded(self):
+        for u in updates.ENTRIES:
+            self.assertTrue(u.source.strip(), u.title)
+
+    def test_no_buoy_status_or_readings(self):
+        # ADR-0020 §9: the site never reports a buoy's state or a reading.
+        text = " ".join(u.text for u in updates.ENTRIES).lower()
+        for word in ("online", "offline", "°c", "battery at", "last seen"):
+            self.assertNotIn(word, text)
+
+
+class Pages(unittest.TestCase):
+    def test_updates_is_in_the_header(self):
+        self.assertIn(("updates/", "Updates", True, True), layout._NAV)
+
+    def test_the_page_anchors_every_entry(self):
+        html = updates.body(_CTX)
+        for u in updates.ENTRIES:
+            self.assertIn(f'id="{u.day.isoformat()}"', html)
+
+    def test_home_shows_the_three_newest_as_links_to_their_entries(self):
+        html = home.body(SiteContext(base="", fonts_present=False, img_dir=None, ribbon=None,
+                                     banner=None))
+        links = re.findall(r'<a class="tile reveal" href="updates/#([\d-]+)"', html)
+        self.assertEqual(links, [u.day.isoformat() for u in updates.ENTRIES[:3]])
+
+    def test_the_stock_photographs_are_credited(self):
+        where = [w for w, *_ in imagery.credited(_STATIC / "img")]
+        for w in ("About, the opening photograph", "Updates and Home, the radio test",
+                  "Updates, the project's start"):
+            self.assertIn(w, where)
+
+
+class About(unittest.TestCase):
+    def test_all_three_advisors_are_named(self):
+        # Decision log 2026-10-09: Shoba Krishnan is the ECEN advisor (replacing Hoeseok Yang).
+        html = about.body(_CTX)
+        for name in ("Jes Kuczenski", "Shoba Krishnan", "Navid Shaghaghi"):
+            self.assertIn(name, html)
+        self.assertNotIn("Hoeseok", html)
+
+    def test_one_phase_is_in_progress_and_hawaii_is_phase_six(self):
+        self.assertEqual([p[0] for p in about.PHASES if p[4] == "active"], [2])
+        self.assertEqual(about.PHASES[-1][2], about.HAWAII_START)
+
+    def test_the_phase_windows_match_the_team_timeline(self):
+        timeline = (_REPO / "docs" / "planning" / "team-timeline.md").read_text()
+        for n, _, start, end, _ in about.PHASES:
+            window = f"{start:%b} {start.day}"
+            with self.subTest(phase=n):
+                self.assertIn(window, timeline)
+
+    def test_today_is_marked_only_inside_the_project(self):
+        self.assertIn(">Today</text>", about.timeline(date(2026, 12, 10)))
+        self.assertNotIn(">Today</text>", about.timeline(date(2027, 7, 1)))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,5 @@
-"""The site's chat is Fred, drawn as the console's Fred panel; About's phase chips are console
-badges (ADR-0020 §5, site audit S-37). Fred's back end is not part of this: chat.js still posts
+"""The site's chat is Fred, drawn as the console's Fred panel; About draws its phases as a timeline
+(ADR-0020 §5, site audit S-37, revamp step 5). Fred's back end is not part of this: chat.js posts
 only to CHAT_ENDPOINT (test_site.py)."""
 
 from __future__ import annotations
@@ -38,12 +38,13 @@ class Fred(unittest.TestCase):
         self.assertIn("background:var(--accent-soft)", _body(".chat-user"))
 
 
-class PhaseBadges(unittest.TestCase):
-    def test_about_draws_phases_as_badges_not_chips(self):
+class PhaseTimeline(unittest.TestCase):
+    def test_about_draws_phases_on_a_timeline_not_chips_or_badges(self):
         ctx = SiteContext(base="../", fonts_present=False, img_dir=None, ribbon=None, banner=None)
         html = about.body(ctx)
         self.assertNotIn('class="chip', html)
-        self.assertIn('class="badge', html)
+        self.assertNotIn('class="badge', html)
+        self.assertIn('class="roadmap plot', html)
         self.assertNotIn(".chip", CSS)
 
 

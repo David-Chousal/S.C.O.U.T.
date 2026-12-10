@@ -1,7 +1,7 @@
 """Home: what S.C.O.U.T. is, told as scenes (ADR-0021, revamp plan §3.2).
 
 The hero, the gap a buoy fills, four figures, what it measures, how a reading reaches shore,
-the water it is built for, the count to Hawaii, and where the data lives. Budget: 450 words
+the water it is built for, the latest updates, the count to Hawaii, and where the data lives. Budget: 450 words
 (``test_site_word_budget``). Longer explanations live on the Buoy and Science pages and
 in the engineering docs.
 """
@@ -13,6 +13,7 @@ from datetime import date
 from .. import assets, components as c, imagery
 from ..context import SiteContext
 from ..layout import CONSOLE_URL
+from . import updates
 from .about import HAWAII_START
 
 TITLE = "S.C.O.U.T. · Nearshore Ocean Monitoring Buoy"
@@ -140,6 +141,16 @@ def _nearshore(ctx: SiteContext) -> str:
     )
 
 
+def _latest(ctx: SiteContext) -> str:
+    """The three newest Updates entries, each a tile linking to its place on the Updates page."""
+    return c.section(
+        c.head_block("Updates", "Latest from the project")
+        + f'<div class="stack-7">{updates.tiles(ctx.base)}</div>'
+        + f'<p class="stack-6"><a class="textlink" href="{ctx.base}updates/">All updates {_ARROW}</a></p>',
+        sid="updates",
+    )
+
+
 def _countdown(today: date | None = None) -> str:
     days = (HAWAII_START - (today or date.today())).days
     if days > 0:
@@ -180,6 +191,7 @@ def body(ctx: SiteContext) -> str:
         + _signals()
         + _path()
         + _nearshore(ctx)
+        + _latest(ctx)
         + _countdown()
         + _console_band()
     )

@@ -2,6 +2,6 @@
 
 from __future__ import annotations
 
-from . import about, buoy, home, science
+from . import about, buoy, home, science, updates
 
-__all__ = ["home", "buoy", "science", "about"]
+__all__ = ["home", "buoy", "science", "updates", "about"]

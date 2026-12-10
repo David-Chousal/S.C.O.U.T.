@@ -87,6 +87,22 @@ CORAL_BOMMIE_ALT = ("A coral bommie covered in hard and soft corals, surrounded 
                     "fish in clear blue water.")
 
 
+# About's opening scene: a split shot at Misool, the surface above and a shallow reef flat below,
+# the nearshore water S.C.O.U.T. is built for. A 2400 px copy of the Alex Mustard master.
+REEF_FLAT = Photo(photographer="Alex Mustard", file="reef-flat-wide.jpg")
+REEF_FLAT_ALT = ("A split view at the water's surface: calm water above, and below it a shallow "
+                 "reef flat of table and boulder corals in clear blue water.")
+
+# Two Updates entries carry an image-bank photograph until S.C.O.U.T. has its own (ADR-0021 §5).
+# Neither shows the buoy: the ocean surface stands for a radio test, the reef for the project's
+# start. 1200 × 800 crops of the Kurt Arrigo and Dani Escayola masters.
+OCEAN_SURFACE = Photo(photographer="Kurt Arrigo", file="update-ocean-surface.jpg")
+OCEAN_SURFACE_ALT = "Seen from above, a wave breaks into white foam over dark blue water."
+RAJA_AMPAT = Photo(photographer="Dani Escayola", file="update-reef.jpg")
+RAJA_AMPAT_ALT = ("A reef in Raja Ampat: anemonefish among anemones, with red soft corals and "
+                  "fish over blue water behind.")
+
+
 def scene_photo(photo: Photo, alt: str, base: str, img_dir: Path | None, *, sizes: str,
                 width: int, height: int) -> str:
     """The ``<picture>`` for a scene photograph, or an empty string when the file is not placed
@@ -157,4 +173,9 @@ def credited(img_dir: Path | None) -> list[tuple[str, str, Photo]]:
         out.append(("Science, the opening photograph", CORAL_BOMMIE_ALT, CORAL_BOMMIE))
     if _bleaching_available(img_dir):
         out.append(("Science, what bleaching looks like", BLEACHING_ALT, BLEACHING))
+    for where, alt, photo in (("About, the opening photograph", REEF_FLAT_ALT, REEF_FLAT),
+                              ("Updates and Home, the radio test", OCEAN_SURFACE_ALT, OCEAN_SURFACE),
+                              ("Updates, the project's start", RAJA_AMPAT_ALT, RAJA_AMPAT)):
+        if img_dir and (img_dir / photo.file).exists():
+            out.append((where, alt, photo))
     return out

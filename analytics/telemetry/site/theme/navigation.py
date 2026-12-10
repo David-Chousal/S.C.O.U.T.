@@ -37,11 +37,9 @@ html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40
 .nav-social svg{width:15px;height:15px}
 /* Mobile nav toggle — hidden on desktop, where the links show inline. */
 .nav-toggle,.nav-burger{display:none}
-/* The doc layout's default gutter (ADR-0020 §6), before the phone query below that narrows it. */
-.doc{max-width:var(--content);margin-inline:auto;padding-inline:var(--space-6)}
 @media(max-width:639px){
   /* The console's compact gutter (ADR-0020 §6). */
-  .wrap,.doc{padding-inline:var(--space-4)}
+  .wrap{padding-inline:var(--space-4)}
   .nav{display:flex;justify-content:space-between;gap:var(--space-3);min-height:var(--topbar)}
   /* Hamburger button (a <label> driving the hidden checkbox). */
   .nav-burger{display:inline-flex;position:relative;width:var(--control-touch);height:var(--control-touch);cursor:pointer;z-index:2;color:var(--ink)}
@@ -73,39 +71,9 @@ html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40
   .nav-social{display:none}
 }
 
-/* ── Doc layout: a sticky left section sidebar for the long content pages ─────── */
-/* Below the two-column breakpoint the doc is a normal centred page. Its 24 px default gutter is
-   declared above the phone query, so the 16 px phone gutter there wins below 640 px. */
-/* The per-section .wrap is neutralised inside .doc so the grid (not a second centred column)
-   controls width; the .doc container supplies the gutter. */
-.doc-body .wrap{max-width:none;margin-inline:0;padding-inline:0}
-.doc-body [id]{scroll-margin-top:calc(var(--topbar) + var(--space-8))}
-.doc-nav{display:none}
 @media(min-width:1024px){
   .nav-chat .nav-chat-label{display:inline}
   .nav-social a{display:inline-flex}
-  /* The sidebar is a deliberate exception to the centred content margin: the whole doc is
-     left-aligned so the menu lives in the far-left margin, with content flowing to its right. */
-  .doc{max-width:1340px;margin-inline:0 auto;
-    padding-inline:var(--space-6);
-    display:grid;grid-template-columns:168px minmax(0,1fr);gap:var(--space-12);
-    align-items:start}
-  .doc-body{min-width:0}
-  /* No overflow clip here: overflow-y:auto would force overflow-x to clip and shave the dots'
-     left edge, since they sit at the container's far-left. The section lists are short. */
-  .doc-nav{display:block;position:sticky;top:calc(var(--topbar) + var(--space-8));align-self:start}
 }
-.doc-nav-title{
-  text-transform:uppercase;color:var(--ink-muted);margin:0 0 var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
-.doc-nav-list{list-style:none;margin:0;padding:0;position:relative}
-.doc-nav-list::before{content:"";position:absolute;left:3px;top:0.9rem;bottom:0.9rem;width:1px;
-  background:var(--line)}
-.doc-nav-link{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) 0;
-  color:var(--ink-muted);transition:color var(--dur-2) var(--ease-out);font:var(--type-small)}
-.doc-nav-link:hover{color:var(--ink-muted)}
-.doc-nav-dot{flex:none;width:7px;height:7px;border-radius:var(--radius-full);background:var(--bg);position:relative;z-index:1;
-  transition:background var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out);border:1px solid var(--line)}
-.doc-nav-link.is-active{color:var(--ink)}
-.doc-nav-link.is-active .doc-nav-dot{background:var(--accent);border-color:var(--accent)}
 
 """

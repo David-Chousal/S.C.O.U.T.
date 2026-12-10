@@ -4,7 +4,7 @@ CSS = """/* ── Grid / bento ────────────────
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-6)}
 .bento>*{grid-column:span 6}
 @media(min-width:640px){
-  .col-2{grid-column:span 2}.col-3{grid-column:span 3}.col-4{grid-column:span 4}
+  .col-2{grid-column:span 2}.col-4{grid-column:span 4}
 }
 .card-glyph{width:34px;height:34px;color:var(--accent);margin-bottom:var(--space-4)}
 /* ── Credits: each photograph as a card, its place on the site, photographer and licence ── */
@@ -56,20 +56,12 @@ CSS = """/* ── Grid / bento ────────────────
 .spec-row dt{color:var(--ink);font:var(--type-label);letter-spacing:var(--track-caps);text-transform:uppercase}
 .spec-row dd{margin:0;overflow-wrap:anywhere;color:var(--ink-muted)}
 /* A list too narrow for the term track beside its value stacks them. Measured on the list's own
-   width, not the viewport: About's institution spec is a .col-3, 284 px wide at 640 px (its values
-   wrapped to 28 px), 368 px at 1024 px and 496 px at 1280 px. The term track fills to its 14rem
-   maximum before the value gets any space, so two tracks need 14rem, the 2rem gap and a 12rem
-   value: 28rem. Below that (every .col-2, 181 to 323 px) the rows stack. */
+   width, not the viewport: the term track fills to its 14rem maximum before the value gets any
+   space, so two tracks need 14rem, the 2rem gap and a 12rem value: 28rem. Below that the rows
+   stack. */
 .spec{container:spec/inline-size}
 @container spec (max-width:28rem){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}}
-/* The About timeline: phase tag, name, window, status chip on one row from 640 px. */
-.spec-row.spec-row-timeline{grid-template-columns:6rem minmax(0,1fr) auto auto;gap:var(--space-4)}
-.spec-row-timeline dd:nth-of-type(2){text-align:right}
-@media(max-width:639px){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}
-  /* The timeline's four columns ran past a 375 px screen: window and phase wrap under the name. */
-  .spec-row.spec-row-timeline{grid-template-columns:6rem minmax(0,1fr)}
-  .spec-row-timeline dd:nth-of-type(2){grid-column:2;text-align:left}
-  .spec-row-timeline dd:nth-of-type(3){grid-column:2}}
+@media(max-width:639px){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}}
 
 /* ── Data table ───────────────────────────────────────────────────────────── */
 
@@ -104,11 +96,5 @@ CSS = """/* ── Grid / bento ────────────────
 .footer-social a:hover{color:var(--accent)}
 .footer-social svg{width:20px;height:20px}
 
-/* ── Badges: project phases on About, as the console's .sc-badge (not instrument status) ── */
-.badge{display:inline-flex;align-items:center;padding:var(--space-0-5) var(--space-2);
-  border:1px solid var(--line-strong);border-radius:var(--radius-sm);color:var(--ink);
-  font:var(--type-label);letter-spacing:var(--track-caps);text-transform:uppercase;white-space:nowrap}
-.badge-solid{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.badge-muted{border-color:var(--line);color:var(--ink-muted)}
 
 """

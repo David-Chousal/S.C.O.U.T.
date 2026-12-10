@@ -36,11 +36,13 @@ _NAV = (
     ("", "Home", False, True),
     ("buoy/", "Buoy", True, True),
     ("science/", "Science", True, True),
+    ("updates/", "Updates", True, True),
     ("about/", "About", True, True),
     (CONSOLE_URL, "Console", True, True),
 )
 _ACTIVE_SLUG = {"home": "", "buoy": "buoy/", "science": "science/",
-                "analytics": "analytics/", "fleet": "fleet/", "about": "about/"}
+                "analytics": "analytics/", "fleet": "fleet/", "about": "about/",
+                "updates": "updates/"}
 
 
 def _href(base: str, slug: str) -> str:

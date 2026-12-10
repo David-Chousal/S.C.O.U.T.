@@ -182,6 +182,19 @@ CSS = """
 [data-tier=alert-warning]{background:var(--alert-warning)}[data-tier=alert-alert1]{background:var(--alert-alert1)}
 [data-tier=alert-alert2]{background:var(--alert-alert2)}[data-tier=alert-alert3]{background:var(--alert-alert3)}
 [data-tier=alert-alert4]{background:var(--alert-alert4)}[data-tier=alert-alert5]{background:var(--alert-alert5)}
+/* About's roadmap: the phase timeline wider than the other drawn figures, for its labels. */
+.roadmap{width:min(100%,30rem)}
+/* Updates (ADR-0021 §4): each entry an image beside its date, headline and line, ruled apart;
+   Home shows the newest three as tiles. The images are 3:2, so they hold their box before load. */
+.updates{display:grid;gap:var(--space-12)}
+.update{display:grid;gap:var(--space-6) var(--space-12);align-items:center;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+.update+.update{padding-top:var(--space-12);border-top:1px solid var(--line)}
+.update img,.tile img{display:block;width:100%;height:auto;border-radius:var(--radius-md)}
+.tiles{display:grid;gap:var(--space-8) var(--space-6);grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.tile{display:grid;gap:var(--space-3);align-content:start;color:var(--ink)}
+.tile .eyebrow{margin:var(--space-2) 0 0}
+.tile:hover h3{text-decoration:underline}
 /* What the buoy hears: the spectrogram with its three bands marked over it. */
 .spectro{position:relative;margin:0}
 .spectro img{display:block;width:100%;height:auto;min-height:calc(var(--space-24) * 2.5);object-fit:cover;border-radius:var(--radius-sm)}

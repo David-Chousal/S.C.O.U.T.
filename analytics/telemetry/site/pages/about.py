@@ -1,205 +1,199 @@
-"""About — the team, the institution, the advisors, and the story."""
+"""About, told as four scenes (ADR-0021, revamp plan step 5): who builds S.C.O.U.T., why, the
+team and its advisors, and where the project stands on its seven phases.
+
+Budget: 600 words (``test_site_word_budget``). The phase dates are Linear's, mirrored in
+docs/planning/team-timeline.md; change them there and here together.
+"""
 
 from __future__ import annotations
 
 from datetime import date
 
-from .. import components as c, docnav
+from .. import assets, components as c, imagery
 from ..context import SiteContext
-from ..layout import CONSOLE_URL, REPO_URL
-
-# (section id, sidebar label) — ids must match the `sid=` on each section below.
-_NAV = [
-    ("overview", "Overview"),
-    ("story", "Story"),
-    ("team", "Team"),
-    ("institution", "University"),
-    ("roadmap", "Roadmap"),
-]
+from ..layout import REPO_URL
 
 TITLE = "About · S.C.O.U.T."
 DESCRIPTION = (
     "S.C.O.U.T. is a Santa Clara University Senior Design Capstone (2026–2027): a three-person "
-    "team building a low-cost nearshore reef-monitoring buoy, advised by Jes Kuczenski and "
-    "Navid Shaghaghi."
+    "team building a low-cost nearshore monitoring buoy, advised by Jes Kuczenski, Shoba Krishnan "
+    "and Navid Shaghaghi."
 )
 
-# (name, role, disc, initials, hue, _h2, bio, linkedin, photo). ``photo`` is a basename under
-# assets/img/ (or None → circular monogram fallback).
-_TEAM = [
-    ("David Chousal Cantu", "Software lead", "CSEN", "DC", 165, 165,
-     "Leads the software: firmware on the buoy, the shore-station receiver, and the telemetry "
-     "pipeline that produces the metrics on this site.",
+# (name, role, disc, initials, hue, bio, linkedin, photo under assets/img/).
+_TEAM = (
+    ("David Chousal Cantu", "Software lead", "CSEN", "DC", 165,
+     "The firmware on the buoy, the shore station that receives it, and the team console where "
+     "the readings are read.",
      "https://www.linkedin.com/in/david-chousal-749010297", "team/david.jpg"),
-    ("John Ryan Myrdal", "Field &amp; mechanical lead", "GENG", "JM", 32, 30,
-     "Leads the physical build: hull, enclosure, mooring, and deployment. This is the part of "
-     "the system exposed directly to the ocean.",
+    ("John Ryan Myrdal", "Field &amp; mechanical lead", "GENG", "JM", 32,
+     "The float, the housing, the mooring and the deployment: every part that meets the ocean.",
      "https://www.linkedin.com/in/john-ryan-myrdal-33a292298/", "team/john.jpg"),
-    ("Isabella Rodriguez", "Hardware lead", "ECEN", "IR", 210, 200,
-     "Leads the electrical design: the PCB, the power system, and the sensor and radio front "
-     "end, all of which have to run for a year in salt water on battery power.",
+    ("Isabella Rodriguez", "Hardware lead", "ECEN", "IR", 210,
+     "The circuit board, the power system and the sensor and radio electronics, built to run a "
+     "year on battery in salt water.",
      "https://www.linkedin.com/in/isabellarodriguez17/", "team/isabella.jpg"),
-]
+)
 
-# The first day of Phase 6, Hawaii live deployment (Linear, mirrored in
-# docs/planning/team-timeline.md). Home counts down to it; change it with the Linear date.
+# The faculty advisors (decision log 2026-10-09: Shoba Krishnan replaced Hoeseok Yang for ECEN).
+_ADVISORS = (
+    ("Jes Kuczenski", "General engineering"),
+    ("Shoba Krishnan", "Electrical engineering"),
+    ("Navid Shaghaghi", "Computer science &amp; engineering"),
+)
+
+# The first day of Phase 6, Hawaii live deployment. Home counts down to it.
 HAWAII_START = date(2027, 3, 22)
 
-# Each phase's state mirrors its Linear project: "done", "active" or "planned".
-_PHASES = [
-    ("Phase 0", "Kickoff", "Aug – Sep 2026", "done"),
-    ("Phase 1", "Subsystem bring-up", "Sep – Oct 2026", "done"),
-    ("Phase 2", "System integration", "Oct – Dec 2026", "active"),
-    ("Phase 3", "Enclosure &amp; waterproofing", "Nov 2026 – Jan 2027", "planned"),
-    ("Phase 4", "Field prototype deployment", "Jan – Feb 2027", "planned"),
-    ("Phase 5", "Hawaii deployment prep", "Mar 2027", "planned"),
-    ("Phase 6", "Hawaii live deployment", "Mar – May 2027", "planned"),
-]
-
-_PHASE_CHIPS = {
-    "done": '<span class="badge badge-muted">Completed</span>',
-    "active": '<span class="badge badge-solid">In progress</span>',
-    "planned": '<span class="badge">Planned</span>',
-}
+# (number, name, start, end, state). State mirrors the phase's Linear project: "done", "active"
+# or "planned"; the dates are its Linear window (they overlap where Linear's do).
+PHASES = (
+    (0, "Kickoff", date(2026, 8, 14), date(2026, 9, 20), "done"),
+    (1, "Subsystem bring-up", date(2026, 9, 7), date(2026, 10, 23), "done"),
+    (2, "System integration", date(2026, 10, 22), date(2026, 12, 6), "active"),
+    (3, "Enclosure &amp; waterproofing", date(2026, 11, 30), date(2027, 1, 15), "planned"),
+    (4, "Field prototype", date(2027, 1, 18), date(2027, 2, 26), "planned"),
+    (5, "Hawaii prep", date(2027, 3, 1), date(2027, 3, 19), "planned"),
+    (6, "Hawaii live deployment", HAWAII_START, date(2027, 5, 28), "planned"),
+)
+_AXIS_START, _AXIS_END = date(2026, 8, 1), date(2027, 6, 1)
 
 
-def _overview() -> str:
-    inner = (
-        c.head_block(
-            "The project",
-            "A monitoring platform, not a one-off buoy",
-            "S.C.O.U.T., the Santa Clara Oceanic Utilities Transmitter, is a low-cost, "
-            "battery-powered buoy that carries several sensing signals at once. Coral-reef health is "
-            "the first mission, and the platform is built to take on others.")
-        + '<div class="bento align-start stack-7">'
-        '<div class="col-4 prose reveal">'
-        "<p>S.C.O.U.T. addresses a specific gap in ocean monitoring. Satellites map "
-        "sea-surface temperature at scale but lose accuracy in the shallow nearshore water where "
-        "reefs actually live, and research-grade moorings cost too much to place in the numbers "
-        "real coverage would need. The result is thin ground-truth data in exactly the places "
-        "that matter most for reef health. S.C.O.U.T. is a buoy <strong>cheap and rugged enough "
-        "to put there and leave in place</strong>.</p>"
-        "<p>A single buoy wakes about every half hour to log water temperature, turbidity, and "
-        "battery health, then sleeps to conserve power. Three times a day it sends its latest reading to "
-        "a shore station over a long-range 915&nbsp;MHz radio link; the full raw archive, audio "
-        "included, never leaves the buoy. On shore, a small ESP32-S3 base station receives it and "
-        "forwards it over WiFi, and a standard-library pipeline runs quality control and NOAA "
-        "Coral Reef Watch thermal-stress metrics, then regenerates this public site, with no "
-        "server to keep running.</p>"
-        "<p>Every choice serves one constraint: it has to survive. The buoy must run "
-        "<strong>more than a year unattended</strong> on battery power in salt water, stay under a "
-        "cost ceiling a small program can actually afford, and be simple enough for a "
-        "three-person team to build, deploy, and maintain. The sensor payload is modular, so the "
-        "same platform can grow past temperature and turbidity as the science asks for more.</p>"
-        "</div>"
-        '<div class="col-2 reveal">'
-        + c.spec([
-            ("Platform", "Nearshore monitoring buoy"),
-            ("First mission", "Coral-reef health"),
-            ("Target cost", "Under $5,000"),
-            ("Autonomy", "1+ year unattended"),
-            ("Power", "Primary lithium cell (under review)"),
-            ("Deployment depth", "2–8 m"),
-            ("Shore link", "915 MHz LoRa · ~2 km"),
-            ("First site", "Hawaii · Spring 2027"),
-            ("License", "Open source · MIT"),
-        ])
-        + "</div></div>"
+def _hero(ctx: SiteContext) -> str:
+    media = imagery.scene_photo(imagery.REEF_FLAT, imagery.REEF_FLAT_ALT, ctx.base, ctx.img_dir,
+                                sizes=assets.SIZES_FULL, width=2400, height=1600)
+    media = media.replace('loading="lazy"', 'loading="eager" fetchpriority="high"') if media \
+        else assets.reef_atmosphere("sunlit", 140)
+    return (
+        # The sentinel marks a dark hero: the header floats clear over it, as on the other pages.
+        '<section class="scene scene-full scene-top" id="top">'
+        '<span class="hero-sentinel" aria-hidden="true"></span>'
+        f'<div class="scene-media">{media}</div>'
+        '<div class="scene-inner wrap"><div class="scene-text reveal">'
+        '<p class="eyebrow">About · Santa Clara University</p>'
+        "<h1>Built by three students, for the reef</h1>"
+        '<p class="scene-line">A senior design capstone, 2026–27: one engineer each from '
+        "electrical, mechanical and software, with a field deployment in Hawaii as the goal.</p>"
+        "</div></div></section>"
     )
-    return c.section(inner, sid="overview", cls="section-sm")
 
 
-def _story() -> str:
+def _why() -> str:
     return c.section(
-        '<div class="bento align-start">'
-        '<div class="col-2 reveal"><p class="eyebrow">The story</p>'
-        '<p class="quote">It started from a question: where is the real gap in reef '
-        "monitoring?</p></div>"
-        '<div class="col-4 prose reveal">'
-        "<p>S.C.O.U.T. began as a Santa Clara University senior design capstone. Early on, we "
-        "interviewed three NOAA coral-reef researchers to understand where the need was "
-        "greatest. They consistently pointed to the same gap: <strong>affordable ground-truth "
-        "measurements in shallow nearshore water</strong>, where satellite products lose "
-        "accuracy. The aim is to add coverage where it is currently missing.</p>"
-        "<p>The result is a buoy a small program can afford to deploy and leave in place, with "
-        "battery power, low maintenance, a modular sensor payload, and data-quality reporting "
-        "built in. Coral-reef health is the first application, and the platform is designed to "
-        "support others.</p>"
-        "</div></div>",
-        sid="story",
+        '<div class="overview">'
+        '<div class="overview-text reveal"><p class="eyebrow">Why</p>'
+        '<p class="quote">“Where is the real gap in reef monitoring?”</p>'
+        '<p class="lead">We put that to three NOAA coral-reef researchers. They pointed to the same '
+        "place: affordable measurements in shallow nearshore water, where satellites lose "
+        "accuracy and research moorings cost too much to leave in numbers. S.C.O.U.T. is built "
+        "for that gap, with a modular payload so the same buoy can carry more than reef "
+        "sensors.</p></div>"
+        '<div class="reveal">'
+        + c.spec([
+            ("First mission", "Coral-reef health"),
+            ("Target cost", "Under $5,000, an engineering target"),
+            ("Autonomy", "Target: a year or more, unattended"),
+            ("Depth", "2 to 8 m"),
+            ("Shore link", "915 MHz LoRa, about 2 km line of sight"),
+            ("Licence", f'Open source, MIT · <a href="{REPO_URL}">GitHub</a>'),
+        ])
+        + "</div></div>",
+        sid="why",
     )
 
 
 def _team(base: str) -> str:
     cards = "".join(
         c.member(name, role, disc, bio, initials, uid, hue, linkedin,
-                 photo=f"{base}assets/img/{photo}" if photo else None)
-        for uid, (name, role, disc, initials, hue, _h2, bio, linkedin, photo)
-        in enumerate(_TEAM, start=1)
-    )
+                 photo=f"{base}assets/img/{photo}")
+        for uid, (name, role, disc, initials, hue, bio, linkedin, photo) in enumerate(_TEAM, 1))
+    advisors = "".join(f'<li class="signal"><h3>{name}</h3><p>{dept}</p></li>'
+                       for name, dept in _ADVISORS)
     return c.section(
-        c.head_block("Who built it", "The team",
-                     "Three students, one each from electrical, mechanical, and software "
-                     "engineering, each responsible for the part of the system in their field.")
-        + f'<div class="team stack-6">{cards}</div>',
-        cls="section-sm",
-        sid="team",
-    )
-
-
-def _institution() -> str:
-    return c.section(
-        '<div class="bento align-center">'
-        '<div class="col-3 reveal"><p class="eyebrow">Institution &amp; advisors</p>'
-        '<h2>Santa Clara University</h2>'
-        '<p class="lead stack-3">School of Engineering · Senior Design '
-        "Capstone · 2026–2027</p></div>"
-        '<div class="col-3 reveal">'
-        + c.spec([
-            ("Faculty advisor", "Jes Kuczenski"),
-            ("Faculty advisor", "Navid Shaghaghi"),
-            ("Program", "Senior Design Capstone"),
-            ("Deployment target", "Hawaii · Spring 2027"),
-        ])
-        + "</div></div>",
-        cls="section-sm",
-        sid="institution",
+        c.head_block("The team", "Three students, three disciplines",
+                     "Each leads the part of the system in their field.")
+        + f'<div class="team stack-7">{cards}</div>'
+        '<p class="eyebrow stack-7">Faculty advisors</p>'
+        f'<ul class="signals stack-4">{advisors}</ul>'
+        '<p class="subtle stack-6">Santa Clara University · School of Engineering · Senior Design '
+        "Capstone, 2026–27</p>",
+        cls="section-sm", sid="team",
     )
 
 
-def _roadmap() -> str:
-    rows = ""
-    for tag, name, window, state in _PHASES:
-        chip = _PHASE_CHIPS[state]
-        rows += (
-            '<div class="spec-row spec-row-timeline">'
-            f'<dt>{tag}</dt><dd>{name}</dd>'
-            f'<dd>{window}</dd><dd>{chip}</dd></div>'
-        )
+def current_phase() -> tuple[int, str]:
+    """The phase in progress (Linear's state), for the roadmap's line."""
+    n, name, *_ = next(p for p in PHASES if p[4] == "active")
+    return n, name
+
+
+def _x(d: date, width: float) -> float:
+    span = (_AXIS_END - _AXIS_START).days
+    return round(min(max((d - _AXIS_START).days, 0), span) / span * width, 1)
+
+
+def timeline(today: date) -> str:
+    """The seven phases as bars on one time axis, drawn in currentColor like the Buoy dial: done
+    phases solid, the one in progress in the accent, planned ones as outlines, and a line at
+    today. The phase dates overlap where Linear's do."""
+    w, row = 320, 38
+    rows, marks = "", ""
+    nx = _x(today, w) if _AXIS_START <= today <= _AXIS_END else None
+    for i, (n, name, start, end, state) in enumerate(PHASES):
+        y = 28 + i * row
+        x0, x1 = _x(start, w), _x(end, w)
+        label_cls = ' class="a"' if state == "active" else ""
+        bar = {
+            "done": f'<rect x="{x0}" y="{y + 7}" width="{x1 - x0}" height="8" rx="4" fill-opacity=".55"/>',
+            "active": f'<rect class="a" x="{x0}" y="{y + 7}" width="{x1 - x0}" height="8" rx="4" fill="currentColor"/>',
+            "planned": f'<rect x="{x0 + 0.5}" y="{y + 7.5}" width="{x1 - x0 - 1}" height="7" rx="3.5" '
+                       'fill="none" stroke="currentColor" stroke-opacity=".5"/>',
+        }[state]
+        rows += f'<text x="0" y="{y}"{label_cls}>{n} · {name}</text>{bar}'
+        if nx is not None:   # today, across the bars only, so it never strikes through a name
+            marks += f'<line x1="{nx}" x2="{nx}" y1="{y + 4}" y2="{y + 18}"/>'
+    base = 28 + len(PHASES) * row - 10
+    ticks = "".join(
+        f'<text x="{_x(d, w)}" y="{base + 16}" text-anchor="{a}">{d:%b}</text>'
+        for d, a in ((date(2026, 8, 1), "start"), (date(2026, 11, 1), "middle"),
+                     (date(2027, 2, 1), "middle"), (date(2027, 5, 1), "middle")))
+    years = (f'<text x="0" y="{base + 30}" fill-opacity=".7">2026</text>'
+             f'<text x="{_x(date(2027, 1, 1), w)}" y="{base + 30}" fill-opacity=".7">2027</text>')
+    now = ""
+    if nx is not None:
+        now = (f'<g class="a" stroke="currentColor" stroke-width="1.5">{marks}</g>'
+               f'<text class="a" x="{nx}" y="8" text-anchor="middle">Today</text>')
+    label = ("Seven phases from August 2026 to May 2027: Phases 0 and 1 complete, Phase 2 in "
+             "progress, Phases 3 to 6 planned, ending with the Hawaii live deployment from 22 March "
+             "to 28 May 2027.")
+    return (
+        f'<figure class="roadmap plot reveal" role="img" aria-label="{label}"><div aria-hidden="true">'
+        f'<svg viewBox="0 0 {w} {base + 36}" fill="currentColor" stroke-width="1">'
+        f'<line x1="0" x2="{w}" y1="{base}" y2="{base}" stroke="currentColor" stroke-opacity=".2"/>'
+        f"{rows}{ticks}{years}{now}</svg></div></figure>"
+    )
+
+
+def _roadmap(today: date | None = None) -> str:
+    today = today or date.today()
+    n, name = current_phase()
     return c.section(
-        c.head_block("Roadmap", "Project phases",
-                     "Re-baselined in August 2026. The plan runs from campus bring-up to a field "
-                     "deployment in Hawaii.")
-        + f'<dl class="spec stack-6">{rows}</dl>',
-        cls="section-sm",
+        '<div class="overview">'
+        '<div class="overview-text reveal"><p class="eyebrow">Roadmap</p>'
+        "<h2>From a campus bench to a reef in Hawaii</h2>"
+        f'<p class="lead">Seven phases, August 2026 to May 2027. In progress: Phase {n}, '
+        f"{name.lower()}.</p>"
+        '<p class="stack-5"><a class="textlink" href="../updates/">What has happened so far</a></p>'
+        "</div>"
+        f"{timeline(today)}</div>",
         sid="roadmap",
     )
 
 
 def body(ctx: SiteContext) -> str:
-    content = (
-        c.page_header("About",
-                      "A student-built reef buoy",
-                      "S.C.O.U.T. is a Santa Clara University senior design capstone, built by three "
-                      "students in electrical, mechanical, and software engineering, with a field "
-                      "deployment as the goal.")
-        + _overview()
-        + _story()
-        + _team(ctx.base)
-        + _institution()
-        + _roadmap()
+    return (
+        _hero(ctx) + _why() + _team(ctx.base) + _roadmap()
         + c.cta("Open source", "The project is open source under the MIT License",
                 f'<a class="btn btn-primary" href="{REPO_URL}">View on GitHub</a>'
-                f'<a class="btn" href="{CONSOLE_URL}">See the live data</a>')
+                '<a class="btn" href="../updates/">Read the updates</a>')
     )
-    return docnav.page(title="About", items=_NAV, content=content, base=ctx.base)
