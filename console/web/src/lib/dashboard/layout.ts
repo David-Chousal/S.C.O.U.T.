@@ -123,3 +123,24 @@ export function isOnBoard(bays: BayConfig[], bay: Pick<BayConfig, "kind" | "buoy
   const key = bayKey(bay);
   return bays.some((entry) => bayKey(entry) === key);
 }
+
+/** The choices a new bay of `kind` starts with: the first buoy and metric pair not already on the
+ * board ({} for a kind without choices), or null when every choice is taken. */
+export function freeOptions(bays: BayConfig[], kind: BayKind, buoys: { buoy_id: number }[]): { buoy?: number; variable?: string } | null {
+  const info = BAY_KINDS[kind];
+  if (info.buoy && buoys.length === 0) return null;
+  const buoyChoices = info.buoy ? buoys.map((b) => b.buoy_id) : [undefined];
+  const variableChoices = info.variable ? [...DASHBOARD_VARIABLES] : [undefined];
+  for (const buoy of buoyChoices) {
+    for (const variable of variableChoices) {
+      const options = { ...(buoy === undefined ? {} : { buoy }), ...(variable === undefined ? {} : { variable }) };
+      if (!isOnBoard(bays, { kind, ...options })) return options;
+    }
+  }
+  return null;
+}
+
+/** Change one bay's buoy or metric, set from the bay's own header in Customize. */
+export function setBayOptions(bays: BayConfig[], id: string, options: { buoy?: number; variable?: string }): BayConfig[] {
+  return bays.map((bay) => (bay.id === id ? { ...bay, ...options } : bay));
+}

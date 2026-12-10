@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { addBay, BAY_KINDS, isOnBoard, moveBay, normalizeBays, placeBay, setSpan, snapSpan, systemDefault } from "./layout";
+import { addBay, BAY_KINDS, freeOptions, isOnBoard, setBayOptions, moveBay, normalizeBays, placeBay, setSpan, snapSpan, systemDefault } from "./layout";
 
 describe("dashboard layout", () => {
   test("kinds and widths match the Worker's validator", () => {
@@ -47,5 +47,35 @@ describe("dashboard layout", () => {
 
   test("a bay dropped from the library lands where it was dropped", () => {
     expect(addBay(systemDefault([1]), "fleet", {}, 2)[2]).toMatchObject({ id: "fleet", kind: "fleet" });
+  });
+});
+
+describe("palette helpers", () => {
+  const buoys = [{ buoy_id: 1 }, { buoy_id: 2 }];
+
+  test("a kind without choices has no free options once it is on the board", () => {
+    expect(freeOptions([], "health", buoys)).toEqual({});
+    expect(freeOptions(addBay([], "health"), "health", buoys)).toBeNull();
+  });
+
+  test("a readout defaults to the first buoy and water temperature", () => {
+    expect(freeOptions([], "readout", buoys)).toEqual({ buoy: 1, variable: "temp_c" });
+  });
+
+  test("a second readout picks the next choice not already on the board", () => {
+    const bays = addBay([], "readout", { buoy: 1, variable: "temp_c" });
+    expect(freeOptions(bays, "readout", buoys)).toEqual({ buoy: 1, variable: "turbidity_fau" });
+  });
+
+  test("a readout needs a buoy to exist", () => {
+    expect(freeOptions([], "readout", [])).toBeNull();
+  });
+
+  test("setBayOptions changes one bay's buoy or metric and keeps the rest", () => {
+    const bays = addBay(addBay([], "health"), "readout", { buoy: 1, variable: "temp_c" });
+    const id = bays[0].id;
+    const next = setBayOptions(bays, id, { variable: "battery_v" });
+    expect(next[0]).toMatchObject({ id, buoy: 1, variable: "battery_v" });
+    expect(next[1]).toBe(bays[1]);
   });
 });

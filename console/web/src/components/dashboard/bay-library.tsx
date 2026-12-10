@@ -1,11 +1,10 @@
 "use client";
 
-import { useId, useState, type PointerEvent } from "react";
+import { useId, useRef, type MouseEvent, type PointerEvent } from "react";
 import { Icon } from "@/components/ui/icon";
 import type { Buoy } from "@/lib/api/types";
-import { BAY_KINDS, DASHBOARD_VARIABLES, isOnBoard, type BayConfig, type BayKind } from "@/lib/dashboard/layout";
-import { variableLabel } from "@/lib/variables";
-import { Select } from "@/components/ui/select";
+import { BAY_KINDS, freeOptions, type BayConfig, type BayKind } from "@/lib/dashboard/layout";
+import { GLYPHS } from "./bay-sketch";
 
 interface BayLibraryProps {
   bays: BayConfig[];
@@ -13,56 +12,56 @@ interface BayLibraryProps {
   onAdd: (kind: BayKind, options: { buoy?: number; variable?: string }) => void;
   /** Start dragging a new bay of this kind onto the board. */
   onDragStart: (kind: BayKind, options: { buoy?: number; variable?: string }, event: PointerEvent<HTMLElement>) => void;
+  /** Bring a bay already on the board into view. */
+  onReveal: (id: string) => void;
 }
 
-function LibraryItem({ kind, bays, buoys, onAdd, onDragStart }: BayLibraryProps & { kind: BayKind }) {
+const DRAG_PX = 5;
+
+/** One bay kind as a tile: its wireframe and name, the description as a hover tip. Click adds it at
+ * the top, drag places it. A kind already on the board (with no choice left) is faded with a ✓,
+ * and clicking it shows that bay instead. Buoy and metric are chosen on the bay itself. */
+function LibraryTile({ kind, bays, buoys, onAdd, onDragStart, onReveal }: BayLibraryProps & { kind: BayKind }) {
   const info = BAY_KINDS[kind];
   const tipId = useId();
-  const [buoy, setBuoy] = useState(buoys[0]?.buoy_id);
-  const [variable, setVariable] = useState<string>(DASHBOARD_VARIABLES[0]);
-  const options = { buoy: info.buoy ? buoy : undefined, variable: info.variable ? variable : undefined };
-  const onBoard = isOnBoard(bays, { kind, ...options });
-  const canAdd = !onBoard && !(info.buoy && buoy === undefined);
+  const down = useRef<{ x: number; y: number } | null>(null);
+  const options = freeOptions(bays, kind, buoys);
+  const placed = options === null ? bays.find((bay) => bay.kind === kind) : undefined;
+  const canAdd = options !== null;
+
+  function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
+    down.current = { x: event.clientX, y: event.clientY };
+    if (canAdd && event.pointerType !== "touch") onDragStart(kind, options, event);
+  }
+  function onClick(event: MouseEvent<HTMLButtonElement>) {
+    const start = down.current;
+    // A press that travelled was a drag; its drop already placed the bay.
+    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= DRAG_PX) return;
+    if (canAdd) onAdd(kind, options);
+    else if (placed) onReveal(placed.id);
+  }
+
   return (
-    <div className={canAdd ? "sc-lib__item sc-lib__item--pick sc-lib__item--drag" : "sc-lib__item sc-lib__item--pick"}>
-      {/* The description is a hover tip (the console's standard delay), so the list reads as names. */}
-      <span className="sc-lib__text sc-tip-host" onPointerDown={canAdd ? (event) => { if (event.pointerType !== "touch") onDragStart(kind, options, event); } : undefined}
-        aria-describedby={tipId}>
-        <strong>{info.name}</strong>
-        <span id={tipId} className="sc-tip sc-tip--hover">{info.description}</span>
-      </span>
-      {/* Said in words, not only by a disabled key: a bay with this choice is already showing. */}
-      {onBoard ? <span className="sc-badge sc-badge--muted sc-lib__state">On the board</span> : (
-        <button type="button" className="sc-key sc-key--sm sc-key--icon" aria-label={`Add ${info.name}`} aria-describedby={tipId} disabled={!canAdd}
-          onClick={() => onAdd(kind, options)}>
-          <Icon name="plus" />
-        </button>
-      )}
-      {(info.buoy || info.variable) && (
-        <span className="sc-lib__choices">
-          {info.buoy && (
-            <Select aria-label={`${info.name} buoy`} value={buoy} onChange={setBuoy}
-              options={buoys.map((b) => ({ value: b.buoy_id, label: b.label }))} />
-          )}
-          {info.variable && (
-            <Select aria-label={`${info.name} variable`} value={variable} onChange={setVariable}
-              options={DASHBOARD_VARIABLES.map((v) => ({ value: v, label: variableLabel(v) }))} />
-          )}
-        </span>
-      )}
-    </div>
+    <span className="sc-tip-host">
+      <button type="button" className={canAdd ? "sc-tile-pick" : "sc-tile-pick is-placed"} aria-describedby={tipId}
+        aria-label={canAdd ? `Add ${info.name}` : `${info.name}, on the board: show it`} onPointerDown={onPointerDown} onClick={onClick}>
+        <svg className="sc-tile-pick__glyph" viewBox="0 0 64 32" aria-hidden="true">{GLYPHS[kind]}</svg>
+        <span className="sc-tile-pick__name">{info.name}</span>
+        {!canAdd && <span className="sc-tile-pick__check"><Icon name="check" /></span>}
+      </button>
+      <span id={tipId} className="sc-tip sc-tip--hover">{info.description}</span>
+    </span>
   );
 }
 
-/** Every bay the board can show, each with its buoy or variable choice: drag one onto the board where it should go, or choose + to add it at the top. */
+/** Every bay the board can show, as a palette of tiles. */
 export function BayLibrary(props: BayLibraryProps) {
   return (
     <aside className="sc-lib-rail" aria-label="Add a bay">
-      <span className="sc-tag">Add a bay</span>
-      <span className="sc-help">Drag a bay onto the board, or choose + to add it at the top.</span>
-      <div className="sc-lib">
-        {(Object.keys(BAY_KINDS) as BayKind[]).map((kind) => <LibraryItem key={kind} kind={kind} {...props} />)}
+      <div className="sc-palette">
+        {(Object.keys(BAY_KINDS) as BayKind[]).map((kind) => <LibraryTile key={kind} kind={kind} {...props} />)}
       </div>
+      <span className="sc-help sc-palette__hint">Drag a tile onto the board, or click to add it at the top.</span>
     </aside>
   );
 }
