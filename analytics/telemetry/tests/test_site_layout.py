@@ -63,10 +63,18 @@ class Overflow(unittest.TestCase):
         self.assertIn("overflow-wrap:anywhere", "".join(_rules(".refs")))
 
     def test_the_about_timeline_drops_to_two_columns_on_a_phone(self):
-        phone = re.search(r"@media\(max-width:[0-9]+px\)\{[^@]*\.spec-row\.spec-row-timeline\{"
-                          r"grid-template-columns:([^;}]+)", CSS)
-        self.assertIsNotNone(phone)
-        self.assertEqual(len(phone.group(1).split()), 2)
+        # The winning declaration, not the first match: a later desktop rule used to override the
+        # phone one and leave four tracks at 375 px (CodeRabbit, PR #405).
+        columns = _effective(".spec-row.spec-row-timeline", "grid-template-columns", 375)
+        self.assertEqual(len(columns.split()), 2, columns)
+        self.assertEqual(_effective(".spec-row-timeline dd:nth-of-type(2)", "text-align", 375),
+                         "left")
+
+    def test_the_about_timeline_keeps_four_columns_on_a_desktop(self):
+        columns = _effective(".spec-row.spec-row-timeline", "grid-template-columns", 1280)
+        self.assertEqual(len(columns.split()), 4, columns)
+        self.assertEqual(_effective(".spec-row-timeline dd:nth-of-type(2)", "text-align", 1280),
+                         "right")
 
     def test_the_doc_gutter_is_the_compact_one_on_a_phone(self):
         # ADR-0020 §6: 16 px below 640 px, 24 px from 640 px.

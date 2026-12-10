@@ -133,6 +133,9 @@ CSS = """/* ── Grid / bento ────────────────
    value: 28rem. Below that (every .col-2, 181 to 323 px) the rows stack. */
 .spec{container:spec/inline-size}
 @container spec (max-width:28rem){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}}
+/* The About timeline: phase tag, name, window, status chip on one row from 640 px. */
+.spec-row.spec-row-timeline{grid-template-columns:6rem minmax(0,1fr) auto auto;gap:var(--space-4)}
+.spec-row-timeline dd:nth-of-type(2){text-align:right}
 @media(max-width:639px){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}
   /* The timeline's four columns ran past a 375 px screen: window and phase wrap under the name. */
   .spec-row.spec-row-timeline{grid-template-columns:6rem minmax(0,1fr)}
