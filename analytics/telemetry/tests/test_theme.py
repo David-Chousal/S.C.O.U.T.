@@ -19,7 +19,7 @@ printed-parts carousel (one slide rule for every carousel; the two-column drawin
 and again the same day when the stability explorer stopped being an iframe (the ``.sim-frame`` rule went;
 its stage ships its own ``assets/explorer/explorer.css``). Re-pinned 2026-11-13 for drawing every button as a
 console key with the console's focus ring. Re-pinned 2026-12-03 for the colour-blind-safe status
-colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4). Re-pinned 2026-12-10 for setting every size from the console's and ADR-0020's type tokens (migration step 8). Re-pinned 2026-12-10 for laying the site out on the console's space scale and rhythm, with floating and flat cards per ADR-0020 §7 (migration step 9). Re-pinned 2026-12-10 for moving site motion onto the console's durations and --dur-arrive, with colour-only key hover (migration step 10). Re-pinned 2026-12-10 for the console's 640 and 1024 px breakpoints and its 52 px top bar (migration step 11). Re-pinned 2026-12-10 for sizing keys, targets and focus to the console's controls (migration step 12). Re-pinned 2026-12-10 for drawing the chat as the console's Fred panel and About's phases as console badges (migration step 13). Re-pinned 2026-12-10 for deleting every site-only token name once no rule read it; the site declares tokens.json's names only (migration step 16).
+colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4). Re-pinned 2026-12-10 for setting every size from the console's and ADR-0020's type tokens (migration step 8). Re-pinned 2026-12-10 for laying the site out on the console's space scale and rhythm, with floating and flat cards per ADR-0020 §7 (migration step 9). Re-pinned 2026-12-10 for moving site motion onto the console's durations and --dur-arrive, with colour-only key hover (migration step 10). Re-pinned 2026-12-10 for the console's 640 and 1024 px breakpoints and its 52 px top bar (migration step 11). Re-pinned 2026-12-10 for sizing keys, targets and focus to the console's controls (migration step 12). Re-pinned 2026-12-10 for drawing the chat as the console's Fred panel and About's phases as console badges (migration step 13). Re-pinned 2026-12-10 for deleting every site-only token name once no rule read it; the site declares tokens.json's names only (migration step 16). Re-pinned 2026-12-10 for the console's link (accent, underline on hover), keeping the underline on links inside running text (David; migration step 14).
 """
 
 import hashlib
@@ -36,19 +36,19 @@ class ThemeOutputIsUnchanged(unittest.TestCase):
     def test_styles_without_fonts_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles()),
-            "c2234390b8cf1b01a9156ce9abf8a1bbb946f9516cc37832389bf1a8ecd4eabe",
+            "6d19ee451f5af9137160a3907596c5c81e509c29e313c6eb1c93836b939e8863",
         )
 
     def test_styles_with_fonts_at_the_site_root_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="", fonts_present=True)),
-            "986f2dceea92a7e4f3639f4e58f7ec88c9338ae1d39dda86e26a05d5d1d3cd69",
+            "b662a44ed94fb257d29b8ec82978479067ca6c84d8e835b0f63658586491c50a",
         )
 
     def test_styles_with_fonts_one_level_deep_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="../", fonts_present=True)),
-            "f6b506de53d0fdf9721f5f902d2c4d909ec1c7ae85b1e9506fe90d2551ce3b94",
+            "488be68d74ab2b9fc70db3e87178c015d301870683880263d5cb3efbe6e372dd",
         )
 
     def test_favicon_is_unchanged(self):

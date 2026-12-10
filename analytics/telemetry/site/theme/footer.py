@@ -14,7 +14,7 @@ CSS = """/* ── Footer ──────────────────
   color:var(--ink-muted);margin:0 0 var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
 .footer-col ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
 .footer-col a{color:var(--ink-muted);font:var(--type-small)}
-.footer-col a:hover{color:var(--ink);opacity:1}
+.footer-col a:hover{color:var(--ink)}
 .footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2);
   margin-top:var(--space-12);padding-top:var(--space-6);border-top:1px solid var(--line);
   color:var(--ink-muted);font:var(--type-small)}

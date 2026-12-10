@@ -1,0 +1,46 @@
+"""Site links follow the console's link (ADR-0020 §5, plan step 14), with one rule of the site's
+own: a link inside running text keeps its underline (David, 2026-12-10).
+
+The console's link is the accent colour alone, underlined on hover. Inside a paragraph that
+would leave a link distinguishable from the text by colour alone, at 2.29:1 against ink, below
+WCAG 1.4.1's 3:1 (technique G183), so running-text links are underlined at rest.
+"""
+
+from __future__ import annotations
+
+import re
+import unittest
+
+from telemetry.site import theme
+from telemetry.site.theme import tokens
+from telemetry.site.theme.colour import wcag
+
+CSS = theme.styles()
+
+
+def _body(selector: str) -> str:
+    return "".join(b for s, b in re.findall(r"([^{}]+)\{([^{}]*)\}", CSS) if s.strip() == selector)
+
+
+class Links(unittest.TestCase):
+    def test_a_link_is_the_accent_with_no_underline_at_rest(self):
+        body = _body("a")
+        self.assertIn("color:var(--accent)", body)
+        self.assertIn("text-decoration:none", body)
+
+    def test_a_plain_link_underlines_on_hover_and_never_fades(self):
+        self.assertIn("text-decoration:underline", _body("a:not([class]):hover"))
+        self.assertNotRegex(CSS, r"(?<![\w-])a:hover\{[^}]*opacity")
+
+    def test_a_link_in_running_text_keeps_its_underline(self):
+        body = _body("main :where(p,li,dd,td) a:not([class])")
+        self.assertIn("text-decoration:underline", body)
+
+    def test_the_in_prose_ratio_is_why_the_underline_stays(self):
+        # Reported, not hidden: if the accent or ink ever reaches 3:1 the rule can be revisited.
+        ratio = wcag(tokens.hex_of("color-accent"), tokens.hex_of("color-text"))
+        self.assertLess(ratio, 3.0, f"accent against ink is {ratio:.2f}:1")
+
+
+if __name__ == "__main__":
+    unittest.main()

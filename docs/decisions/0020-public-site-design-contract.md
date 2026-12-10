@@ -115,7 +115,7 @@ is twice `--dur-3`, slow enough to read as arrival, faster than Cursor's 600 ms 
 |---|---|---|
 | Top bar | Console top bar | `--topbar` (52 px) at every width, white with a `--line` rule; over the hero, transparent with `--on-image` text. Nav links in `--type-small-medium`, sentence case; current page in `--accent` |
 | Buttons | Key (`.sc-key`) | 32 px, hover colour only, press 1 px down. Calls to action use `--control-lg` |
-| Links | Link (`.sc-link`) | Accent, underlined on hover, as the console (see Consequences) |
+| Links | Link (`.sc-link`) | Accent, underlined on hover, as the console. **Inside running text the underline stays at rest** (David, 2026-12-10; see Consequences) |
 | Eyebrows, kickers, stat labels, table headers, spec terms, footer headings | `--type-label` | Mono 12/16, +0.06 em caps (David leaned mono; adopted) |
 | Values | `--type-value` | Sans, tabular, units per §6.1 |
 | Feature card, team card | Card + `--shadow-float` | Decision 7 |
@@ -206,3 +206,5 @@ disagreement goes to David as a proposed token change.
   (`--accent` #1f6763 against `--ink` #2b2520). WCAG 1.4.1 (technique G183) asks for 3:1 against
   the surrounding text. The console has few links inside running text; the site has many.
   David decides before the links PR merges.
+  **Decided 2026-12-10 (David): keep the underline.** A link inside a paragraph, list item or
+  table cell is underlined at rest; every other link is the console's.

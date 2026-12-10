@@ -1,7 +1,8 @@
 # S.C.O.U.T. public site design audit against the console contract (2026-12-09)
 
-> **Update 2026-12-10** — Built in one PR (branch `site/console-design-alignment`), every step of
-> section 5 but step 14. Results, measurements and the remaining gaps are in
+> **Update 2026-12-10** — Built in one PR ([#405](https://github.com/David-Chousal/S.C.O.U.T./pull/405)),
+> every step of section 5. Step 14 was built after David ruled that links inside running text
+> keep their underline. Results, measurements and the remaining gaps are in
 > [section 7](#7-measurements-during-the-migration).
 >
 > **Update 2026-12-09** — David answered the 19 questions the same day. The answers are in
@@ -338,6 +339,7 @@ fall with each step and may never rise.
 | Step 12 | 0 | 22 | 0 | 2 | 0 | 0 | 9 | 14 | 0 | 2 | 49 |
 | Step 13 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 14 | 0 | 0 | 16 |
 | Step 16 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 0 | 15 |
+| Step 14 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 14 | 0 | 0 | 15 |
 
 ### 7.2 Pages
 
@@ -468,6 +470,7 @@ Against section 6. ✅ meets, ⚠️ partly, ❌ does not, — does not apply.
 | 11 | Guest sees member's layout | — | — | — | — |
 | 12 | Holds up next to the references | ⚠️ see 7.4 | ✅ | ✅ | ✅ |
 
-Plan step 14 (console-style links) is not built: a link inside a paragraph would differ from
-the text by colour alone at 2.29:1 (ADR-0020, Consequences). Until David rules, links inside
-running text keep their underline.
+Plan step 14 was built once David ruled (2026-12-10): links are the console's, accent and
+underlined on hover, and a link inside running text keeps its underline at rest, because its
+colour alone is 2.29:1 against the text (ADR-0020, Consequences). `test_site_links.py` reports
+that ratio, so the rule can be revisited if the accent or ink ever changes.

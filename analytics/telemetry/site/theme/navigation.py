@@ -7,7 +7,6 @@ CSS = """/* ── Header / nav ────────────────
 /* Three-column header: brand left, nav menu centred, social icons right. */
 .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--space-6);min-height:var(--topbar)}
 .brand{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);justify-self:start}
-.brand:hover{opacity:1}
 .brand .mark{width:26px;height:26px;flex:none}
 .brand-txt{display:flex;flex-direction:column}
 .brand-txt b{font:var(--type-wordmark);letter-spacing:var(--track-tight)}
@@ -18,7 +17,7 @@ CSS = """/* ── Header / nav ────────────────
 .nav-links{display:flex;align-items:center;gap:var(--space-6);
   list-style:none;margin:0;padding:0}
 .nav-links a{color:var(--ink-muted);padding:var(--space-2) 0;position:relative;font:var(--type-small-medium)}
-.nav-links a:hover{color:var(--ink);opacity:1}
+.nav-links a:hover{color:var(--ink)}
 .nav-links a[aria-current=page]{color:var(--ink)}
 .nav-links .nav-mark{position:absolute;left:0;right:0;bottom:-4px;height:1.5px;border-radius:var(--radius-full);
   background:var(--accent)}
@@ -29,7 +28,7 @@ CSS = """/* ── Header / nav ────────────────
 /* GitHub and LinkedIn join the bar from 1024 px; between 640 and 1023 they would push it past
    the edge, and the footer carries both. The chat launcher stays at every width. */
 .nav-social a{color:var(--ink-muted);display:none;transition:color var(--dur-2) var(--ease-out);min-width:var(--control-sm);min-height:var(--control-sm);align-items:center;justify-content:center}
-.nav-social a:hover{color:var(--accent);opacity:1}
+.nav-social a:hover{color:var(--accent)}
 .nav-social svg{width:15px;height:15px}
 /* Mobile nav toggle — hidden on desktop, where the links show inline. */
 .nav-toggle,.nav-burger{display:none}
@@ -96,7 +95,7 @@ CSS = """/* ── Header / nav ────────────────
   background:var(--line)}
 .doc-nav-link{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) 0;
   color:var(--ink-muted);transition:color var(--dur-2) var(--ease-out);font:var(--type-small)}
-.doc-nav-link:hover{color:var(--ink-muted);opacity:1}
+.doc-nav-link:hover{color:var(--ink-muted)}
 .doc-nav-dot{flex:none;width:7px;height:7px;border-radius:var(--radius-full);background:var(--bg);position:relative;z-index:1;
   transition:background var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out);border:1px solid var(--line)}
 .doc-nav-link.is-active{color:var(--ink)}

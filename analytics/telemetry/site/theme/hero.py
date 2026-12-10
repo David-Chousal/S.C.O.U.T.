@@ -10,7 +10,7 @@ CSS = """/* ── Buttons ─────────────────�
   transition:transform var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out);
   font:var(--type-body-medium)}
 /* Hover changes colour only, as the console's key (P2-29); press drops a pixel. */
-.btn:hover{background:var(--surface-sunken);opacity:1}
+.btn:hover{background:var(--surface-sunken)}
 .btn:active{transform:translateY(1px);box-shadow:var(--rule-under);transition-duration:var(--dur-1)}
 .btn-primary,.btn-primary:hover{background:var(--accent);box-shadow:var(--bevel-primary);
   border-color:var(--accent);color:var(--on-accent)}
@@ -23,7 +23,7 @@ CSS = """/* ── Buttons ─────────────────�
 .center .btn-row{justify-content:center}
 .textlink{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--ink);font:var(--type-body-medium);min-height:var(--control-sm)}
 .textlink svg{width:0.9em;height:0.9em;transition:transform var(--dur-3) var(--ease-out)}
-.textlink:hover{opacity:1;color:var(--accent)}
+.textlink:hover{color:var(--accent)}
 .textlink:hover svg{transform:translateX(3px)}
 
 /* Over the home hero the header floats on the photograph: no sand bar cutting the top of the

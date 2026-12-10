@@ -36,15 +36,15 @@ h1{font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 h2{font:var(--type-brand-heading);letter-spacing:var(--track-tight)}
 h3{font:var(--type-title)}
 p{margin:0 0 var(--space-4)}
-a{color:var(--accent);text-decoration:none;transition:color var(--dur-2) var(--ease-out),
-  opacity var(--dur-2) var(--ease-out)}
-a:hover{opacity:0.7}
-/* Links inside running text carry an underline: their colour alone is only 2.3:1 against the
-   body text around them (WCAG 1.4.1). Classed links — buttons, nav, cards — are recognisable
-   by form and position. */
-main :where(p,li,dd,td) a:not([class]){text-decoration:underline;text-decoration-thickness:1px;
-  text-underline-offset:0.2em}
-main :where(p,li,dd,td) a:not([class]):hover{opacity:1;text-decoration-thickness:2px}
+/* Links are the console's (.sc-link): the accent alone, underlined on hover. Classed links
+   (keys, nav, cards) draw their own hover. */
+a{color:var(--accent);text-decoration:none;transition:color var(--dur-2) var(--ease-out)}
+a:not([class]):hover{text-decoration:underline;text-underline-offset:var(--space-0-5)}
+/* The site's one exception (David, 2026-12-10): a link inside running text keeps its underline,
+   because its colour alone is only 2.29:1 against the text around it (WCAG 1.4.1 asks 3:1). */
+main :where(p,li,dd,td) a:not([class]){text-decoration:underline;text-decoration-thickness:var(--stroke-1);
+  text-underline-offset:var(--space-0-5)}
+main :where(p,li,dd,td) a:not([class]):hover{text-decoration-thickness:var(--stroke-2)}
 strong{font-weight:600;color:var(--ink)}
 em{font-style:italic}
 code{background:var(--surface-sunken);

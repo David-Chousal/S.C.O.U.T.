@@ -151,7 +151,7 @@ CSS = """/* ── Grid / bento ────────────────
   padding:var(--space-6);box-shadow:var(--shadow-float);
   transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
 
-.member:hover{opacity:1;border-color:var(--line-strong)}
+.member:hover{border-color:var(--line-strong)}
 .member-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-5)}
 .member .avatar{width:60px;height:60px;border-radius:var(--radius-full);margin:0;object-fit:cover;display:block}
 .member-linkedin{color:var(--ink-muted);display:inline-flex;margin-top:var(--space-1);
@@ -167,7 +167,7 @@ CSS = """/* ── Grid / bento ────────────────
 /* Footer email icon */
 .footer-social{display:flex;gap:var(--space-4);margin-top:var(--space-6)}
 .footer-social a{color:var(--ink-muted);display:inline-flex;transition:color var(--dur-2) var(--ease-out);min-width:var(--control-sm);min-height:var(--control-sm);align-items:center;justify-content:center}
-.footer-social a:hover{color:var(--accent);opacity:1}
+.footer-social a:hover{color:var(--accent)}
 .footer-social svg{width:20px;height:20px}
 
 /* ── Badges: project phases on About, as the console's .sc-badge (not instrument status) ── */
