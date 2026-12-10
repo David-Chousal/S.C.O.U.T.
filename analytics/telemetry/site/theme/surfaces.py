@@ -7,9 +7,9 @@ The content and dashboard bundles both use these, so they ship on every page (se
 CSS = """
 /* ── Shared surfaces ── */
 .card{height:100%;background:var(--color-surface);border-radius:var(--radius-none);
-  padding:clamp(1.5rem,1.1rem + 1.2vw,2.2rem);box-shadow:var(--shadow-1);
+  padding:clamp(1.5rem,1.1rem + 1.2vw,2.2rem);box-shadow:var(--legacy-shadow-1);
   transition:transform var(--dur-settle) var(--ease-settle),box-shadow var(--dur-settle) var(--ease-settle)}
-.card.hoverable:hover{transform:translateY(-4px);box-shadow:var(--shadow-2)}
+.card.hoverable:hover{transform:translateY(-4px);box-shadow:var(--legacy-shadow-2)}
 .card h3{margin-bottom:0.5rem}
 .card p{color:var(--color-text-muted);margin-bottom:0}
 .card .kicker{font-size:var(--text-micro);letter-spacing:var(--track-micro);text-transform:uppercase;

@@ -19,7 +19,7 @@ printed-parts carousel (one slide rule for every carousel; the two-column drawin
 and again the same day when the stability explorer stopped being an iframe (the ``.sim-frame`` rule went;
 its stage ships its own ``assets/explorer/explorer.css``). Re-pinned 2026-11-13 for drawing every button as a
 console key with the console's focus ring. Re-pinned 2026-12-03 for the colour-blind-safe status
-colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9).
+colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte.
 """
 
 import hashlib
@@ -36,19 +36,19 @@ class ThemeOutputIsUnchanged(unittest.TestCase):
     def test_styles_without_fonts_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles()),
-            "fb930a431677df4cc0ee19f3d90b55785349181edbeb368068f33a050520e256",
+            "e6683218288323023cb5d842bc72a5cd058b6b7aa515f70d8d118e29074e81e6",
         )
 
     def test_styles_with_fonts_at_the_site_root_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="", fonts_present=True)),
-            "4e2a943e23ab2894d3fa29dbe8786cfb771964daeb71f1aee796af70cb690382",
+            "ce07af3abe785a3eefcb9a6ae13a9d133e5a48379ae0d49ae15c49c888bf73ca",
         )
 
     def test_styles_with_fonts_one_level_deep_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="../", fonts_present=True)),
-            "4dc77013e165e1f1ffd382443108de7b1a75c84e4f4d21fe620212eaf079c9be",
+            "2a7768e0ea92f9a754aff7d93299989a27b389c749fa5a64a58cd37fb43965f0",
         )
 
     def test_favicon_is_unchanged(self):

@@ -13,7 +13,7 @@ CSS = """/* ── Ask Fred — centred frosted-glass chat (Fin-style) ───
 /* Floating launcher — shown only on mobile, where .nav-social is hidden. */
 .chat-fab{position:fixed;right:clamp(1rem,2vw,1.6rem);bottom:clamp(1rem,2vw,1.6rem);z-index:var(--z-overlay);
   width:56px;height:56px;border-radius:50%;background:var(--color-accent);color:var(--color-on-accent);
-  display:none;place-items:center;box-shadow:var(--shadow-2);
+  display:none;place-items:center;box-shadow:var(--legacy-shadow-2);
   transition:transform var(--dur-settle) var(--ease-settle),opacity var(--dur-quick) var(--ease-standard)}
 .chat-fab:hover{transform:translateY(-2px) scale(1.04)}
 .chat-fab svg{width:24px;height:24px}

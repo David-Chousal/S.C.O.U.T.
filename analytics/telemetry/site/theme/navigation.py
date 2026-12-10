@@ -53,7 +53,7 @@ CSS = """/* ── Header / nav ────────────────
      content). Absolute, so it never pushes the page. */
   .nav-links{position:absolute;left:0;right:0;top:100%;z-index:1;flex-direction:column;
     align-items:stretch;gap:0;padding:0.3rem 0 0.6rem;background:var(--color-canvas);
-    border-bottom:1px solid var(--color-line);box-shadow:var(--shadow-1);
+    border-bottom:1px solid var(--color-line);box-shadow:var(--legacy-shadow-1);
     opacity:0;visibility:hidden;transform:translateY(-8px);
     transition:opacity 0.24s var(--ease-settle),transform 0.24s var(--ease-settle),visibility 0.24s}
   .nav-toggle:checked ~ .nav-links{opacity:1;visibility:visible;transform:translateY(0)}

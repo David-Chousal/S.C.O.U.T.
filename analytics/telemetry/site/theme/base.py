@@ -6,8 +6,8 @@ CSS = """
   /* The site is deliberately light-only: one sandy canvas regardless of the OS colour scheme.
      Colours, space, z-index and motion live in theme/tokens.py; this block holds the type
      scale, layout measures and the two shadows. */
-  --shadow-1:0 12px 32px -22px rgba(42,37,32,0.18);
-  --shadow-2:0 22px 52px -30px rgba(42,37,32,0.26);
+  --legacy-shadow-1:0 12px 32px -22px rgba(42,37,32,0.18);
+  --legacy-shadow-2:0 22px 52px -30px rgba(42,37,32,0.26);
   --font-sans:'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
   --font-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
 

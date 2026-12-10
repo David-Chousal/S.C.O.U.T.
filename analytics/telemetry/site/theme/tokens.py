@@ -164,7 +164,10 @@ def _css() -> str:
         *((name, value) for name, value in DATA.items() if name not in _NOT_IN_CSS),
         *((f"alert-{lvl}-{part}", val) for lvl, (fill, _) in ALERTS.items()
           for part, val in (("fill", fill), ("text", ALERT_TEXT[lvl]))),
-        *((f"space-{i}", f"{px}px") for i, px in enumerate(_SPACE, 1)),
+        # Steps 5 and up are named legacy-: the console's --space-5 and up mean other values
+        # (site audit S-01). They go once the last caller moves to the console scale.
+        *((f"space-{i}" if i <= 4 else f"legacy-space-{i}", f"{px}px")
+          for i, px in enumerate(_SPACE, 1)),
         ("radius-none", "0"), ("radius-xs", "4px"),
         ("shadow-0", "none"),
         ("border-hairline", "1px solid var(--color-line)"),

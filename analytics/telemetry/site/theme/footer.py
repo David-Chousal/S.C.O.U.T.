@@ -22,7 +22,7 @@ CSS = """/* ── Footer ──────────────────
 
 /* ── Sample-data banner (Analytics) ───────────────────────────────────────── */
 .banner{max-width:1140px;margin:1.6rem auto 0;padding:0.9rem 1.3rem;border-radius:var(--radius-none);
-  background:var(--color-surface);box-shadow:var(--shadow-1);color:var(--color-text-subtle);font-size:var(--text-small)}
+  background:var(--color-surface);box-shadow:var(--legacy-shadow-1);color:var(--color-text-subtle);font-size:var(--text-small)}
 .banner b{color:var(--status-warning)}
 
 /* ── Page header (inner pages) ────────────────────────────────────────────── */
@@ -58,7 +58,7 @@ CSS = """/* ── Footer ──────────────────
 /* ── Figures / diagrams ───────────────────────────────────────────────────── */
 .flow{width:100%;height:auto;display:block;overflow:visible}
 .figure-card{background:var(--color-surface);border-radius:var(--radius-none);
-  padding:clamp(1.4rem,1rem + 1.4vw,2.4rem);box-shadow:var(--shadow-1)}
+  padding:clamp(1.4rem,1rem + 1.4vw,2.4rem);box-shadow:var(--legacy-shadow-1)}
 .figure-card figcaption{color:var(--color-text-muted);font-size:var(--text-small);margin-top:1.2rem;
   text-align:center;max-width:52ch;margin-inline:auto}
 

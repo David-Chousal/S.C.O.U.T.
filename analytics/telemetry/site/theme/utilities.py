@@ -6,8 +6,8 @@ They replace the static inline ``style=""`` attributes the page builders used to
 CSS = """
 /* ── Utilities ── */
 .stack-3{margin-top:var(--space-3)}
-.stack-4{margin-top:var(--space-4)}.stack-5{margin-top:var(--space-5)}
-.stack-6{margin-top:var(--space-6)}.stack-7{margin-top:var(--space-7)}
+.stack-4{margin-top:var(--space-4)}.stack-5{margin-top:var(--legacy-space-5)}
+.stack-6{margin-top:var(--legacy-space-6)}.stack-7{margin-top:var(--legacy-space-7)}
 .stack-section{margin-top:var(--space-section)}
 .align-start{align-items:start}.align-center{align-items:center}
 .flush{margin:0}.flush-x{padding-inline:0}

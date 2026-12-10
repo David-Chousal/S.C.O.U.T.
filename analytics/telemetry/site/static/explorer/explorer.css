@@ -9,7 +9,7 @@
   --xp-sans:var(--font-sans,'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif);
   --xp-mono:var(--font-mono,'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace);
   --xp-pin:#8a5e3a;--xp-good:#1d9e75;--xp-warn:#ba7517;--xp-bad:#e24b4a;--xp-g:#ba7517;--xp-b:#185fa5;
-  color-scheme:light;color:var(--xp-text);font-family:var(--xp-sans);line-height:1.55;margin-block:var(--space-6,1.5rem) var(--space-7,2rem)}
+  color-scheme:light;color:var(--xp-text);font-family:var(--xp-sans);line-height:1.55;margin-block:var(--legacy-space-6,1.5rem) var(--legacy-space-7,2rem)}
 .xp *,.xp *::before,.xp *::after{box-sizing:border-box}
 .xp :focus-visible{outline:2px solid var(--xp-focus);outline-offset:3px;border-radius:4px}
 .xp-micro{font-family:var(--xp-mono);font-variant-numeric:tabular-nums;font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--xp-subtle);margin:0}
@@ -125,7 +125,7 @@
 .xp-how summary{cursor:pointer;color:var(--xp-accent)}.xp-how p{margin:.5rem 0 0;max-width:62ch}
 
 /* "How we know": the method in three numbers, under the stage on the Technology page. */
-.xp-facts{margin:0 0 var(--space-5,1.25rem);padding:var(--space-5,1.25rem) 0 0;border-top:1px solid var(--color-line,rgb(43 37 32 / .10))}
+.xp-facts{margin:0 0 var(--legacy-space-5,1.25rem);padding:var(--legacy-space-5,1.25rem) 0 0;border-top:1px solid var(--color-line,rgb(43 37 32 / .10))}
 .xp-facts-head{margin:0 0 .8rem;font-family:var(--font-mono,'JetBrains Mono',ui-monospace,monospace);font-size:.75rem;font-weight:500;
   letter-spacing:.14em;text-transform:uppercase;color:var(--color-text-subtle,#6f6760)}
 .xp-facts dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 1.75rem;margin:0}

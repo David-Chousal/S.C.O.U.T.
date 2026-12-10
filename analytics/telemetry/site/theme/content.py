@@ -50,10 +50,10 @@ CSS = """/* ── Grid / bento ────────────────
 /* Four pills across, on the standard content width so the section lines up with the ones above
    and below. Explicit 4-up (not auto-fit, which spawned a phantom 5th column) with a tight gap. */
 .pill{position:relative;width:100%;border-radius:var(--radius-none);overflow:hidden;isolation:isolate;
-  aspect-ratio:6/8;background:var(--color-canvas-sunken);box-shadow:var(--shadow-1);
+  aspect-ratio:6/8;background:var(--color-canvas-sunken);box-shadow:var(--legacy-shadow-1);
   transition:transform var(--dur-settle) var(--ease-settle),box-shadow var(--dur-settle) var(--ease-settle)}
 .pill.wide{aspect-ratio:1/1}
-.pill:hover{transform:translateY(-5px);box-shadow:var(--shadow-2)}
+.pill:hover{transform:translateY(-5px);box-shadow:var(--legacy-shadow-2)}
 .pill img,.pill svg.atmos{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   z-index:0;transition:transform var(--dur-settle) var(--ease-settle)}
 .pill:hover img,.pill:hover svg.atmos{transform:scale(1.06)}
@@ -80,7 +80,7 @@ CSS = """/* ── Grid / bento ────────────────
 @media(min-width:1000px){.carousel-track>*{flex-basis:calc(33.333% - 8px)}}
 .carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;
   width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;color:var(--color-text);
-  background:color-mix(in srgb,var(--color-surface) 86%,transparent);box-shadow:var(--shadow-1);
+  background:color-mix(in srgb,var(--color-surface) 86%,transparent);box-shadow:var(--legacy-shadow-1);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;
   transition:opacity var(--dur-quick) var(--ease-standard),transform var(--dur-settle) var(--ease-settle)}
 .carousel-prev{left:-10px}.carousel-next{right:-10px}
@@ -115,15 +115,15 @@ CSS = """/* ── Grid / bento ────────────────
 .carousel-track>.drawing img{aspect-ratio:1650/2550;object-fit:contain}
 /* .drawing is a <figure>; its UA margin is handled by the scoped `main figure{margin:0}` reset. */
 .drawing{background:#fff;border-radius:var(--radius-none);overflow:hidden;
-  box-shadow:var(--shadow-1);transition:transform var(--dur-settle) var(--ease-settle),box-shadow var(--dur-settle) var(--ease-settle)}
-.drawing:hover{transform:translateY(-4px);box-shadow:var(--shadow-2)}
+  box-shadow:var(--legacy-shadow-1);transition:transform var(--dur-settle) var(--ease-settle),box-shadow var(--dur-settle) var(--ease-settle)}
+.drawing:hover{transform:translateY(-4px);box-shadow:var(--legacy-shadow-2)}
 .drawing img{width:100%;height:auto;display:block}
 .drawing figcaption{padding:0.85rem 1.1rem 1rem;border-top:1px solid var(--color-line);
   color:var(--color-text);font-weight:500;font-size:0.98rem}
 
 
 /* The slot rule as a divider: the schedule only, every tick hollow. */
-.slot-divider{display:grid;gap:var(--space-2);padding-block:var(--space-6) 0}
+.slot-divider{display:grid;gap:var(--space-2);padding-block:var(--legacy-space-6) 0}
 .slot-divider svg{display:block;width:100%;height:24px}
 .slot-divider .base{stroke:var(--color-line-strong);stroke-width:1;vector-effect:non-scaling-stroke}
 .slot-divider .sched{fill:var(--color-canvas);stroke:var(--color-text-subtle);stroke-width:1.5;
@@ -164,7 +164,7 @@ CSS = """/* ── Grid / bento ────────────────
 @property --edge-angle{syntax:"<angle>";inherits:true;initial-value:0deg}
 .member{display:block;color:inherit;text-decoration:none;background:var(--color-surface);
   border-radius:var(--radius-none);position:relative;--edge-angle:0deg;
-  padding:clamp(1.6rem,1.2rem + 1vw,2.1rem);box-shadow:var(--shadow-1);
+  padding:clamp(1.6rem,1.2rem + 1vw,2.1rem);box-shadow:var(--legacy-shadow-1);
   transition:--edge-angle var(--dur-settle) var(--ease-settle)}
 .member::after{content:"";position:absolute;inset:0;border-radius:inherit;
   border:2px solid var(--color-accent);pointer-events:none;
