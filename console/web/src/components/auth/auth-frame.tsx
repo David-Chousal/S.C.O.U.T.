@@ -19,6 +19,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
           <span className="sc-wordmark">S.C.O.U.T. <span className="sc-tag">Console</span></span>
         </header>
         <main className="sc-login__form">{children}</main>
+        <footer className="sc-login__foot"><a className="sc-link" href="/privacy/">Privacy</a></footer>
       </div>
       <aside className="sc-login__art" aria-label="About the console">
         <OceanVideo />

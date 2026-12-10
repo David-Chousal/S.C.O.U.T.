@@ -44,7 +44,7 @@ describe("preferences", () => {
     }
 
     test("the boot script keeps sign-in, invite, reset and alert links light, whatever theme is saved", () => {
-      for (const path of ["/login/", "/login", "/invite/?token=x", "/reset/", "/alerts/off/?t=1"]) {
+      for (const path of ["/login/", "/login", "/invite/?token=x", "/reset/", "/alerts/off/?t=1", "/privacy/"]) {
         expect(bootAt(path), path).toBe("light");
       }
     });
@@ -55,7 +55,7 @@ describe("preferences", () => {
     });
 
     test("isSignedOutPath names exactly those pages", () => {
-      expect(["/login/", "/invite/", "/reset/", "/alerts/off/"].every(isSignedOutPath)).toBe(true);
+      expect(["/login/", "/invite/", "/reset/", "/alerts/off/", "/privacy/"].every(isSignedOutPath)).toBe(true);
       expect(["/", "/dashboard/", "/alerts/", "/logins/"].some(isSignedOutPath)).toBe(false);
     });
   });
