@@ -76,7 +76,8 @@
 .sc-top__account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-top__account > .sc-ico { flex: none; color: var(--ink-muted); }
 .sc-top__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); min-width: 0; padding-right: var(--space-6); }
-.sc-main { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-6); min-width: 0; }
+/* One column that never grows past the page: a wide child scrolls or wraps instead of eating the gutter. */
+.sc-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-8); padding: var(--space-6); min-width: 0; }
 /* Page header to first region is 24 px; region to region stays 32 px (audit 2, P2-19). */
 .sc-main > .sc-page-head + * { margin-top: calc(var(--space-6) - var(--space-8)); }
 .sc-grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); }

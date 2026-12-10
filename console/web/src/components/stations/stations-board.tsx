@@ -11,7 +11,6 @@ import { ActionMenu, type ActionMenuItem } from "@/components/overlays/action-me
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings, Device } from "@/lib/api/types";
-import { plural } from "@/lib/format";
 import { SortHeader } from "@/components/table/sort-header";
 import { nextSort, sortRows, type Sort } from "@/lib/table-sort";
 import { can, lockReason, useSession } from "@/lib/session";
@@ -95,7 +94,6 @@ export function StationsBoard() {
       <section className={error ? "sc-bay sc-bay--lead sc-stale" : "sc-bay sc-bay--lead"} aria-labelledby="shore-title">
         <div className="sc-bay__head">
           <h2 className="sc-visually-hidden" id="shore-title">Shore stations</h2>
-          <span className="sc-help">{plural(active.length, "station")} · {active.filter((d) => freshness(d.last_seen_at, now, 2 * HOUR).state === "failed").length} silent</span>
           <span className="sc-row">
             {!error && refreshNote}
             <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}

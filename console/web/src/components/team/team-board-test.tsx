@@ -97,8 +97,41 @@ describe("TeamBoard actions menu", () => {
 
   test("a member sees each role as plain text and no actions menu (audit 1, TM3)", async () => {
     renderBoard("member");
-    expect(await screen.findByText("Admin")).toBeDefined();
+    expect(within(await rowOf("Ada")).getAllByText("Admin").length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: /Actions for John/ })).toBeNull();
     expect(screen.queryByRole("combobox", { name: /Role for/ })).toBeNull();
+  });
+});
+
+describe("TeamBoard on a phone", () => {
+  function onPhone() {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(max-width: 639px)", media: query, onchange: null,
+      addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false,
+    }) as MediaQueryList);
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  test("the ⋯ menu offers the other roles before the row's actions", async () => {
+    onPhone();
+    renderBoard();
+    await userEvent.click(await menuFor("John"));
+    expect(itemsIn()).toEqual(["Make guest", "Make admin", "Reset link", "Remove"]);
+  });
+
+  test("choosing a role from the menu changes it", async () => {
+    onPhone();
+    const setRole = vi.spyOn(api, "setRole").mockResolvedValue({ ok: true });
+    renderBoard();
+    await userEvent.click(await menuFor("John"));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Make admin" }));
+    expect(setRole).toHaveBeenCalledWith("john", "admin");
+  });
+
+  test("a self-signed-up guest gets no role choices", async () => {
+    onPhone();
+    renderBoard();
+    await userEvent.click(await menuFor("Vic"));
+    expect(itemsIn()).toEqual(["Remove"]);
   });
 });
