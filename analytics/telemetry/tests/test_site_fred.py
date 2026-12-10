@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 import unittest
+from pathlib import Path
 
 from telemetry.site import theme
 from telemetry.site.layout import chat_widget, header
@@ -46,6 +47,32 @@ class PhaseTimeline(unittest.TestCase):
         self.assertNotIn('class="badge', html)
         self.assertIn('class="roadmap plot', html)
         self.assertNotIn(".chip", CSS)
+
+
+class FredOnAPhone(unittest.TestCase):
+    """David, 2026-12-10: the phone Fred was a support bubble over a floating card. It is now a
+    quiet "Ask Fred" key and a full-screen sheet, like the phone menu."""
+
+    def setUp(self):
+        css = CSS
+        self.phone = css[css.index("html:has(.chat-open){overflow:hidden}") - 40:]
+
+    def test_the_launcher_is_labelled_and_steps_aside_while_reading(self):
+        self.assertIn('<span aria-hidden="true">Ask Fred</span>', chat_widget(""))
+        self.assertIn("html.nav-away .chat-fab{opacity:0", CSS)
+        self.assertIn("html:has(.nav-toggle:checked) .chat-fab{display:none}", CSS)
+
+    def test_the_panel_is_a_full_screen_sheet_over_a_still_page(self):
+        self.assertIn(".chat-panel{inset:0;width:auto;height:100dvh;border:0;border-radius:0", self.phone)
+        self.assertIn("env(safe-area-inset-bottom)", self.phone)
+
+    def test_the_field_is_sixteen_pixels_so_ios_does_not_zoom(self):
+        self.assertIn(".chat-input{font:var(--type-prose)}", self.phone)
+        self.assertRegex(CSS, r"--type-prose:400 16px/")
+
+    def test_opening_on_a_phone_does_not_raise_the_keyboard(self):
+        js = (Path(__file__).resolve().parents[1] / "site" / "static" / "js" / "chat.js").read_text()
+        self.assertIn("(phone && closeBtn ? closeBtn : input).focus()", js)
 
 
 if __name__ == "__main__":

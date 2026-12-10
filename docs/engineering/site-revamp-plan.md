@@ -474,6 +474,15 @@ blur while the sheet is open, because a `backdrop-filter` makes the header the c
 a fixed child and would trap the sheet inside the bar. Reduced motion leaves no movement. CSS
 is 10.06 KB gzip after it.
 
+**Fred on a phone, the same day** (David did not like it): the teal support bubble becomes a
+frosted "Ask Fred" key that steps aside with the header while reading down the page and hides
+behind the open menu. The floating card becomes a full-screen sheet rising from the bottom, as the
+menu does, with the page behind held still and the notch and home bar respected. The starter
+questions are full-width ruled rows. Two real bugs went with it: the 14 px field made iOS zoom
+the page on focus (now 16 px), and opening Fred raised the keyboard over the greeting (focus now
+goes to the sheet's close key on a phone). Desktop is unchanged. CSS is 10.2 KB gzip, 35 bytes
+under the budget, so the next change to the site's CSS has to retire some first.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

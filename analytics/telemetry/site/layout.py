@@ -218,7 +218,8 @@ def chat_widget(base: str) -> str:
     return (
         f'<div id="scout-chat" class="chat" data-endpoint="{CHAT_ENDPOINT}">'
         f'<button class="chat-toggle chat-fab" type="button" aria-expanded="false" '
-        f'aria-controls="scout-chat-panel" aria-label="Ask Fred about the project">{_CHAT_ICON}</button>'
+        f'aria-controls="scout-chat-panel" aria-label="Ask Fred about the project">{_CHAT_ICON}'
+        '<span aria-hidden="true">Ask Fred</span></button>'
         '<div class="chat-panel" id="scout-chat-panel" role="dialog" aria-label="Ask Fred about '
         'the S.C.O.U.T. project">'
         '<div class="chat-glass">'
