@@ -109,8 +109,10 @@ class MinimumTextSize(unittest.TestCase):
 class HeaderOverHero(unittest.TestCase):
     def test_scrim_top_stop_and_nav_text_carry_the_measured_values(self):
         css = theme.styles()
-        self.assertIn("linear-gradient(180deg,rgba(8,16,21,0.62) 0%", css)
-        self.assertIn("color:rgba(251,248,244,0.92)", css)
+        # Measured as rgba(8,16,21,.62) under foam at .92; since 2026-12-10 the same stop on the
+        # shared abyss scrim, and the nav at full --on-image, which only raises the contrast.
+        self.assertIn("linear-gradient(180deg,color-mix(in srgb,var(--scrim-image) 62%,transparent) 0%", css)
+        self.assertRegex(css, r"\.nav-chat\{color:var\(--on-image\)\}")
 
     def test_header_floats_over_the_hero_only_on_wide_screens(self):
         # On a phone the header stays the default sand bar over the hero, so the open menu's

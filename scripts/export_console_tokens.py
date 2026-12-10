@@ -23,7 +23,7 @@ sys.path.insert(0, str(_ROOT / "analytics"))
 
 from telemetry.site.theme.colour import mix, oklch_to_hex  # noqa: E402
 from telemetry.site.theme.tokens import (  # noqa: E402
-    ALERTS, CATEGORICAL, DATA, PRIMITIVES, SHARED, SHARED_COLOURS, STATUS)
+    ALERTS, CATEGORICAL, DATA, DAY_GROUND, PRIMITIVES, SHARED, SHARED_COLOURS, STATUS)
 
 OUT = _ROOT / "console" / "web" / "design" / "tokens.json"
 
@@ -91,11 +91,11 @@ def colours() -> dict[str, dict]:
     return {
         # White by day (David, 2026-11-06), not the site's warm-stone canvas: the console reads as a tool,
         # and its bays, inputs and the sign-in art keep their contrast against it.
-        "bg": _pair("#ffffff", P["p-abyss-900"], "The page ground: white by day, the abyss by night."),
+        "bg": _pair(DAY_GROUND["bg"], P["p-abyss-900"], "The page ground: white by day, the abyss by night."),
         # White and a neutral grey by day too (David, 2026-11-06): the menu, top bar, Fred's panel and
         # cards match the white page, and inputs are no longer sand-coloured.
-        "surface": _pair("#ffffff", night_surface, "Floating layers (menus, dialogs, drawers), the menu, top bar and Fred's panel."),
-        "surface-sunken": _pair("#f1f1f0", P["p-abyss-950"], "Inputs, table header rows, empty-state wells: a neutral grey by day."),
+        "surface": _pair(DAY_GROUND["surface"], night_surface, "Floating layers (menus, dialogs, drawers), the menu, top bar and Fred's panel."),
+        "surface-sunken": _pair(DAY_GROUND["surface-sunken"], P["p-abyss-950"], "Inputs, table header rows, empty-state wells: a neutral grey by day."),
         "line": _pair(P["p-stone-300"], P["p-abyss-700"], "1px hairlines: table rules, gridlines, range tracks."),
         "line-strong": _pair(P["p-stone-500"], mix(P["p-foam-0"], .42, P["p-abyss-900"]), "Input and control borders (3:1 on surface)."),
         "rail": _pair("{ink}", mix(P["p-foam-0"], .60, P["p-abyss-900"]), "The 2px rule across the top of every bay. The only heavy line; softer than ink by night so the rails do not glare."),
@@ -120,7 +120,7 @@ def colours() -> dict[str, dict]:
         "series-other": _pair("{ink-muted}", "{ink-muted}", "Anything past the categorical set, grouped as Other."),
         # Paper: the report page preview is always printed light, whatever the theme (audit 2, P2-14).
         **{f"paper-{name}": _pair(light, light, f"Report page preview: the day theme's {name}, in both themes.")
-           for name, light in (("bg", "#ffffff"), ("surface-sunken", "#f1f1f0"), ("ink", P["p-stone-900"]),
+           for name, light in (("bg", DAY_GROUND["bg"]), ("surface-sunken", DAY_GROUND["surface-sunken"]), ("ink", P["p-stone-900"]),
                                ("ink-muted", P["p-stone-600"]), ("line", P["p-stone-300"]),
                                ("line-strong", P["p-stone-500"]))},
         # NOAA Coral Reef Watch's alert hues, the same fills the public site's Science page uses (SCO-314).

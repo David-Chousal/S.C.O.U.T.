@@ -32,19 +32,6 @@ CSS = """/* ── Grid / bento ────────────────
   /* 68px is .nav's min-height, i.e. the sticky header this must clear. */
   .sticky-split-head{position:sticky;top:calc(68px + clamp(1.4rem,4vh,3rem))}
 }
-.card-ink{background:var(--color-text);color:var(--color-canvas);box-shadow:none}
-.card-ink h2,.card-ink h3{color:var(--color-canvas)}
-.card-ink p{color:color-mix(in srgb,var(--color-canvas) 78%,transparent)}
-.card-ink .kicker{color:color-mix(in srgb,var(--color-canvas) 66%,transparent)}
-.card-ink .btn{--bed:color-mix(in srgb,var(--color-canvas) 22%,transparent);
-  border-color:color-mix(in srgb,var(--color-canvas) 34%,transparent);color:var(--color-canvas)}
-.card-ink .btn:hover{border-color:var(--color-canvas)}
-.card-ink .btn-primary,.card-ink .btn-primary:hover{--bed:rgb(0 0 0/.28);border-color:var(--color-accent);
-  color:var(--color-on-accent)}
-.card-ink .stat{background:color-mix(in srgb,var(--color-canvas) 8%,transparent);box-shadow:none;
-  border:1px solid color-mix(in srgb,var(--color-canvas) 16%,transparent)}
-.card-ink .stat .stat-label{color:color-mix(in srgb,var(--color-canvas) 62%,transparent)}
-.card-ink .stat .stat-value{color:var(--color-canvas)}
 
 /* ── Pill image cards ─────────────────────────────────────────────────────── */
 /* Four pills across, on the standard content width so the section lines up with the ones above
@@ -58,15 +45,15 @@ CSS = """/* ── Grid / bento ────────────────
   z-index:0;transition:transform var(--dur-settle) var(--ease-settle)}
 .pill:hover img,.pill:hover svg.atmos{transform:scale(1.06)}
 .pill-scrim{position:absolute;inset:0;z-index:1;
-  background:linear-gradient(180deg,transparent 45%,rgba(20,16,12,0.62))}
-.pill-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:1.2rem 1.3rem;color:#f6f2ec;
-  text-shadow:0 1px 6px rgba(15,12,8,0.45)}
+  background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--scrim-image) 62%,transparent))}
+.pill-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:1.2rem 1.3rem;color:var(--on-image);
+  text-shadow:0 1px 6px color-mix(in srgb,var(--scrim-image) 45%,transparent)}
 .pill-cap b{display:block;font-weight:600;font-size:1.05rem}
-.pill-cap span{display:block;font-size:var(--text-micro);color:rgba(246,242,236,0.8);
+.pill-cap span{display:block;font-size:var(--text-micro);color:var(--on-image-muted);
   margin-top:0.25rem;letter-spacing:0.02em}
 .pill-credit{position:absolute;top:0.8rem;right:1rem;z-index:2;font-size:0.75rem;
-  color:rgba(246,242,236,0.9);text-align:right;max-width:72%;letter-spacing:0.02em;
-  text-shadow:0 1px 4px rgba(15,12,8,0.6)}
+  color:var(--on-image);text-align:right;max-width:72%;letter-spacing:0.02em;
+  text-shadow:0 1px 4px color-mix(in srgb,var(--scrim-image) 60%,transparent)}
 .pill-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 /* Carousel (Home "The nearshore zone") — native scroll-snap; each .pill is a slide.
    Without JS the track is still a scrollable, snapping strip; carousel.js adds arrows + dots. */
@@ -114,7 +101,7 @@ CSS = """/* ── Grid / bento ────────────────
 /* The turbidity sheet is a shorter page; letterbox it so every caption lines up. */
 .carousel-track>.drawing img{aspect-ratio:1650/2550;object-fit:contain}
 /* .drawing is a <figure>; its UA margin is handled by the scoped `main figure{margin:0}` reset. */
-.drawing{background:#fff;border-radius:var(--radius-none);overflow:hidden;
+.drawing{background:var(--surface);border-radius:var(--radius-none);overflow:hidden;
   box-shadow:var(--legacy-shadow-1);transition:transform var(--dur-settle) var(--ease-settle),box-shadow var(--dur-settle) var(--ease-settle)}
 .drawing:hover{transform:translateY(-4px);box-shadow:var(--legacy-shadow-2)}
 .drawing img{width:100%;height:auto;display:block}

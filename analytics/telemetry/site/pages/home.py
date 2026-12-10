@@ -139,15 +139,14 @@ def _console_band() -> str:
     """Where the readings are. The site shows no buoy data or status, real or simulated
     (ADR-0020 §9): the console is the one place that tells the buoy's story."""
     return c.section(
-        '<article class="card card-ink">'
         '<div class="bento align-center live-band">'
-        '<div class="col-4"><p class="kicker">The data</p>'
+        '<div class="col-4"><p class="eyebrow">The data</p>'
         '<h2>Every reading lives in the team console</h2>'
         '<p class="live-note">Temperature, turbidity, the reef soundscape and the buoy\'s link, '
         'as the buoy sends them. Guests can sign in to read them.</p></div>'
         '<div class="col-2"><div class="btn-row">'
         f'<a class="btn btn-primary" href="{CONSOLE_URL}">Open the console {_ARROW}</a></div></div>'
-        "</div></article>",
+        "</div>",
         sid="live",
     )
 

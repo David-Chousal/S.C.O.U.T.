@@ -27,12 +27,12 @@ def head_block(eyebrow: str, title: str, lead: str | None = None, *, cls: str = 
 
 
 def cta(kicker: str, title: str, buttons: str) -> str:
-    """A single warm ink card — the one bold moment on an otherwise calm page."""
+    """The page's closing call: a centred headline and its keys on the page ground, no box."""
     return section(
-        '<article class="card card-ink center">'
-        f'<p class="kicker">{kicker}</p>'
+        '<div class="cta center">'
+        f'<p class="eyebrow">{kicker}</p>'
         f'<h2 class="cta-title">{title}</h2>'
-        f'<div class="btn-row stack-6">{buttons}</div></article>',
+        f'<div class="btn-row stack-6">{buttons}</div></div>',
         cls="section-sm",
     )
 

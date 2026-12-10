@@ -326,6 +326,7 @@ fall with each step and may never rise.
 | Baseline (step 1) | 226 | 58 | 31 | 28 | 33 | 20 | 20 | 14 | 11 | 10 | 451 |
 | Step 4 | 219 | 58 | 31 | 28 | 33 | 18 | 20 | 14 | 11 | 10 | 442 |
 | Step 6 | 219 | 58 | 31 | 28 | 33 | 18 | 20 | 14 | 11 | 10 | 442 |
+| Step 7 | 219 | 28 | 31 | 28 | 33 | 18 | 20 | 14 | 11 | 10 | 412 |
 
 ### 7.2 Pages
 
@@ -350,3 +351,15 @@ four fixed columns (`.spec-row-timeline`). It is added to S-30's fix.
 | `color-accent` | canvas · surface · accent tint | 6.00 · 6.31 · 5.44 |
 | `color-on-accent` | accent · accent hover | 6.47 · 8.73 |
 | Link inside prose (accent against text) | — | 2.29 |
+
+After step 7 the site's grounds are the console's (white `--bg` and `--surface`, grey
+`--surface-sunken`), and muted text is the console's `--ink-muted`:
+
+| Text | Ground | Step 7 |
+|---|---|---|
+| `ink` | bg · surface · surface-sunken | 15.13 · 15.13 · 13.38 |
+| `ink-muted` | bg · surface · surface-sunken · accent-soft | 5.55 · 5.55 · 4.91 · 4.57 |
+| `accent` | bg · surface · accent-soft | 6.61 · 6.61 · 5.44 |
+| `on-accent` | accent | 6.47 |
+| `on-image` · `on-image-muted` | scrim-image | 18.44 · 11.82 |
+| Link inside prose (accent against ink) | — | 2.29 |

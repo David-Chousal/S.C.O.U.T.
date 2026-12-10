@@ -33,7 +33,7 @@ CSS = """/* ── Buttons ─────────────────�
 html.at-top .page-home .site-header{background:transparent;backdrop-filter:none;
   -webkit-backdrop-filter:none}
 html.at-top .page-home .site-header .brand,
-html.at-top .page-home .site-header .nav-links a[aria-current=page]{color:#fbf8f4}
+html.at-top .page-home .site-header .nav-links a[aria-current=page]{color:var(--on-image)}
 /* The brand mark is black raster artwork, so `color` cannot reach it — it stayed dark against
    the photograph while every other header element inverted. Same whitening filter the chat
    avatar uses on the same asset. Transitioned so it changes with the header, not after it. */
@@ -41,10 +41,10 @@ html.at-top .page-home .site-header .nav-links a[aria-current=page]{color:#fbf8f
 html.at-top .page-home .site-header .brand .mark{filter:brightness(0) invert(1)}
 html.at-top .page-home .site-header .nav-links a,
 html.at-top .page-home .site-header .nav-social a,
-html.at-top .page-home .site-header .nav-chat{color:rgba(251,248,244,0.92)}
+html.at-top .page-home .site-header .nav-chat{color:var(--on-image)}
 html.at-top .page-home .site-header .nav-links a:hover,
 html.at-top .page-home .site-header .nav-social a:hover,
-html.at-top .page-home .site-header .nav-chat:hover{color:#fff}}
+html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
 /* The sentinel is a zero-height marker, never a visible element. */
 /* Spans the hero minus one header height, so it stays on screen exactly while the header is
    still over the photograph — not just for the first pixel of scroll. */
@@ -55,19 +55,19 @@ html.at-top .page-home .site-header .nav-chat:hover{color:#fff}}
    tokens to their dark-ground equivalents, so every child (buttons, eyebrow, signals) inverts
    through the cascade instead of needing its own override. */
 .hero{
-  --color-text:#fbf8f4;             /* h1, .btn text, .btn-primary ground, .textlink */
-  --color-canvas:#101d24;           /* .btn-primary label, read against the cream ground */
-  --color-text-muted:rgba(251,248,244,0.80);
-  --color-text-subtle:rgba(251,248,244,0.80);  /* eyebrow, hero-expand: measured on the scrim */
-  --color-line-strong:rgba(251,248,244,0.42);  /* .btn border */
-  --color-focus:#b0dbd7;            /* the console's night focus ring, visible on the scrim */
+  --color-text:var(--on-image);     /* h1, .btn text, .textlink */
+  --color-canvas:var(--scrim-image);
+  --color-text-muted:var(--on-image-muted);
+  --color-text-subtle:var(--on-image-muted);  /* eyebrow, hero-expand: measured on the scrim */
+  --color-line-strong:var(--on-image-muted);  /* .btn border */
+  --color-focus:var(--p-lagoon-200);  /* the console's night focus ring, visible on the scrim */
   position:relative;isolation:isolate;padding-block:0;text-align:center;overflow:hidden;
   /* Pulled up under the sticky header so the photograph runs to the very top of the page and
      the first screen is a true full viewport, not a viewport minus the nav. `.hero-body`
      carries the header's height back as padding so the type still optically centres. */
   margin-top:calc(var(--nav-h) * -1);padding-top:var(--nav-h);
   min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
-  justify-content:center;background:#0d171d}
+  justify-content:center;background:var(--scrim-image)}
 /* GENERIC media figure. `.hero-figure` is NOT hero-only — Science's "Bleaching alert levels"
    section reuses the class for its bleaching photograph, so this block must keep describing a
    normal-flow, cover-cropped figure whose height comes from its ratio class (a fixed height as
@@ -79,8 +79,8 @@ html.at-top .page-home .site-header .nav-chat:hover{color:#fff}}
 .hero-figure img,.hero-figure .atmos{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover}
 .hero-figure figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;
-  padding:1.4rem 1.6rem;text-align:left;color:#f6f2ec;font-size:var(--text-small);
-  background:linear-gradient(180deg,transparent,rgba(20,16,12,0.5))}
+  padding:1.4rem 1.6rem;text-align:left;color:var(--on-image);font-size:var(--text-small);
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--scrim-image) 50%,transparent))}
 /* HERO ONLY: the figure stops being a banner and becomes the full-screen backdrop. */
 .hero .hero-figure{position:absolute;inset:0;height:auto;z-index:0;margin:0}
 /* Layered scrim: darkest through the middle where the title sits (so contrast is carried by
@@ -93,16 +93,16 @@ html.at-top .page-home .site-header .nav-chat:hover{color:#fff}}
    replaced — a brighter frame moves every one of these numbers. */
 .hero-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
   background:
-    radial-gradient(105% 88% at 50% 47%,rgba(4,10,14,0.72) 0%,rgba(4,10,14,0.58) 40%,
-      rgba(4,10,14,0.34) 66%,rgba(4,10,14,0.10) 85%,rgba(4,10,14,0) 100%),
-    linear-gradient(180deg,rgba(8,16,21,0.62) 0%,rgba(8,16,21,0.44) 38%,
-      rgba(8,16,21,0.54) 72%,rgba(6,12,16,0.88) 100%)}
+    radial-gradient(105% 88% at 50% 47%,color-mix(in srgb,var(--scrim-image) 72%,transparent) 0%,color-mix(in srgb,var(--scrim-image) 58%,transparent) 40%,
+      color-mix(in srgb,var(--scrim-image) 34%,transparent) 66%,color-mix(in srgb,var(--scrim-image) 10%,transparent) 85%,transparent 100%),
+    linear-gradient(180deg,color-mix(in srgb,var(--scrim-image) 62%,transparent) 0%,color-mix(in srgb,var(--scrim-image) 44%,transparent) 38%,
+      color-mix(in srgb,var(--scrim-image) 54%,transparent) 72%,color-mix(in srgb,var(--scrim-image) 88%,transparent) 100%)}
 .hero-body{position:relative;z-index:3;width:100%;
   padding-block:clamp(5rem,12vh,9rem) clamp(7rem,16vh,11rem)}
 .hero .eyebrow{margin-bottom:2rem}
 .hero .btn-row{justify-content:center;margin-top:clamp(2rem,1.4rem + 1.6vw,2.6rem)}
 .hero-title{font-size:var(--text-hero);letter-spacing:0.06em;font-weight:500;color:var(--color-text);
-  margin:0;text-shadow:0 2px 30px rgba(4,10,14,0.55)}
+  margin:0;text-shadow:0 2px 30px color-mix(in srgb,var(--scrim-image) 55%,transparent)}
 .hero-expand{font-size:clamp(0.75rem,0.65rem + 0.5vw,0.95rem);letter-spacing:0.24em;
   text-transform:uppercase;color:var(--color-text-subtle);margin:1.2rem 0 0;font-weight:500}
 
