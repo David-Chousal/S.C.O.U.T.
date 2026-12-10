@@ -91,35 +91,34 @@
 
   /* ---- markup ----------------------------------------------------------------------------------------------- */
   function skeleton(host) {
+    // One order at every width: the designs, then the model with its toolbar and the tilt right under it (the thing you
+    // play with), then the readout (name, verdict, numbers, payload), then the curve. A wide stage puts the readout
+    // beside the model and the curve across the foot (explorer.css).
     host.innerHTML =
       '<div class="xp-pick">' +
         '<div class="xp-pick-head"><p class="xp-micro">Design <span class="xp-count"></span></p>' +
         '<p class="xp-hint">Pick a design, then tilt it and let go.</p></div>' +
         '<div class="xp-strip" role="radiogroup" aria-label="Design, oldest to newest"></div>' +
-        '<div class="xp-now" aria-live="polite"><h3 class="xp-name"></h3><p class="xp-when"></p></div>' +
       '</div>' +
       '<div class="xp-body">' +
-        '<div class="xp-stage" role="group" aria-label="3D model of the selected design floating at its waterline">' +
-          '<p class="xp-tilt-big"><span class="xp-micro">Tilt</span> <b class="xp-tilt-val">0°</b></p>' +
-          '<div class="xp-tools"><button type="button" class="xp-btn xp-spread" aria-pressed="false">Spread parts</button>' +
-          '<button type="button" class="xp-btn xp-cut" aria-pressed="false">Cut in half</button>' +
-          '<button type="button" class="xp-btn xp-reset">Reset view</button></div>' +
-          '<p class="xp-legend"><span><i class="xp-dot-g"></i>G weight</span><span><i class="xp-dot-b"></i>B buoyancy</span>' +
-          '<span>Drag to turn · scroll to zoom</span></p>' +
-          '<p class="xp-status" role="status"></p>' +
-        '</div>' +
-        '<div class="xp-curve">' +
-          '<div class="xp-curve-head"><h4>Push back upright, by tilt</h4><p class="xp-at" aria-live="polite"></p></div>' +
-          '<div class="xp-compare"><button type="button" class="xp-btn xp-pin">Pin this curve to compare</button>' +
-          '<p class="xp-pin-key" hidden><span class="xp-key-now"></span><span class="xp-key-pin"></span></p></div>' +
-          '<svg class="xp-chart" role="img"></svg>' +
+        '<div class="xp-view">' +
+          '<div class="xp-stage" role="group" aria-label="3D model of the selected design floating at its waterline">' +
+            '<p class="xp-tilt-big"><span class="xp-micro">Tilt</span> <b class="xp-tilt-val">0°</b></p>' +
+            '<p class="xp-status" role="status"></p>' +
+          '</div>' +
+          '<div class="xp-stagebar">' +
+            '<div class="xp-tools"><button type="button" class="xp-tool xp-spread" aria-pressed="false">Spread parts</button>' +
+            '<button type="button" class="xp-tool xp-cut" aria-pressed="false">Cut in half</button>' +
+            '<button type="button" class="xp-tool xp-reset">Reset view</button></div>' +
+            '<p class="xp-legend"><span><i class="xp-dot-g"></i>G weight</span><span><i class="xp-dot-b"></i>B buoyancy</span></p>' +
+          '</div>' +
           '<div class="xp-tilt-row"><label for="xp-tilt-' + host.dataset.n + '">Tilt</label>' +
           '<input type="range" class="xp-tilt" id="xp-tilt-' + host.dataset.n + '" min="0" max="180" step="1" value="0">' +
           '<button type="button" class="xp-btn xp-solid xp-go">Let go</button></div>' +
-          '<p class="xp-fine">Drag along the curve or the slider to tilt the model. Let go shows which way it turns, not how ' +
-          'fast: the motion is not to time scale.</p>' +
+          '<p class="xp-at" aria-live="polite"></p>' +
         '</div>' +
         '<div class="xp-right">' +
+          '<div class="xp-now" aria-live="polite"><h3 class="xp-name"></h3><p class="xp-when"></p></div>' +
           '<div class="xp-verdict" role="status"><b></b><span></span></div>' +
           '<dl class="xp-stats"></dl>' +
           '<table class="xp-vs" hidden><caption>Side by side</caption><thead><tr><th scope="col"></th>' +
@@ -130,6 +129,14 @@
             '<label class="xp-ctl xp-ballast"><input type="checkbox" checked> <span></span></label>' +
           '</div>' +
           '<details class="xp-how"><summary>How this design was modelled</summary><p class="xp-note"></p><p class="xp-method"></p></details>' +
+        '</div>' +
+        '<div class="xp-curve">' +
+          '<div class="xp-curve-head"><h4>Push back upright, by tilt</h4>' +
+          '<button type="button" class="xp-tool xp-pin">Pin this curve to compare</button></div>' +
+          '<p class="xp-pin-key" hidden><span class="xp-key-now"></span><span class="xp-key-pin"></span></p>' +
+          '<svg class="xp-chart" role="img"></svg>' +
+          '<p class="xp-fine">Drag along the curve or the slider to tilt the model; drag the model to turn it. Let go shows ' +
+          'which way it turns, not how fast.</p>' +
         '</div>' +
       '</div>';
     var q = function (s) { return host.querySelector(s); };

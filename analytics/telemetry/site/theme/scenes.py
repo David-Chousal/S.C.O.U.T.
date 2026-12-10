@@ -63,14 +63,11 @@ CSS = """
   letter-spacing:var(--track-brand-title)}
 .countdown .lead{margin-inline:auto}
 /* ── Buoy (ADR-0021; after SpaceX's vehicle pages and Linear's product windows) ─────────── */
-/* Hero: Test Assembly 10, rendered from its CAD, on deep water with a soft light behind it. */
-.buoy-hero{align-items:center;background:linear-gradient(180deg,
-  color-mix(in srgb,var(--accent) 40%,var(--scrim-image)),var(--scrim-image) 74%)}
+/* Hero: Test Assembly 10, rendered from its CAD, on one flat dark ground (David found the
+   tinted gradient and the glow behind the render tacky). */
+.buoy-hero{align-items:center;background:var(--scrim-image)}
 .buoy-hero .scene-media{display:flex;justify-content:flex-end;align-items:center;
   padding:var(--space-16) var(--space-8) var(--space-8)}
-.buoy-hero .scene-media::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(closest-side at 74% 50%,
-    color-mix(in srgb,var(--accent) 55%,transparent),transparent)}
 .buoy-hero h1{font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 .buoy-hero .scene-text{max-width:min(var(--measure),36rem)}
 .buoy-render{position:relative;width:auto;height:auto;max-height:min(72%,38rem);max-width:44%}
@@ -146,10 +143,23 @@ CSS = """
   grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
 .metrics dt{color:var(--ink);font:var(--type-title)}
 .metrics dd{margin:var(--space-1) 0 0;color:var(--ink-muted);font:var(--type-small)}
+/* A phone-width window keeps its content wide: less padding, and the footer's figures as rows,
+   the number beside its line instead of over it. */
+.window{container:window/inline-size}
+@container window (max-width:36rem){
+  .window-body{padding:var(--space-4)}
+  .window-foot{padding:var(--space-4)}
+  .metrics{gap:var(--space-3)}
+  .metrics>div{display:grid;grid-template-columns:var(--space-16) minmax(0,1fr);gap:var(--space-3);align-items:baseline}
+  .metrics dd{margin:0}
+}
 /* The packet inspector: the selected field's name, value and bytes beside the hex dump, the
    proportional strip below. Each strip key names its field for assistive tech. */
 .inspector{display:grid;gap:var(--space-6) var(--space-8);
   grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+/* The hidden copy packet.js measures every field's detail in, to hold the pane at its tallest. */
+.pk-probe{position:absolute;visibility:hidden;pointer-events:none}
+.pk-detail{box-sizing:border-box}
 .pk-name{margin:0;color:var(--ink-muted);font:var(--type-label);letter-spacing:var(--track-caps);
   text-transform:uppercase}
 .pk-value{margin:var(--space-2) 0 var(--space-3);color:var(--ink);font:var(--type-brand-heading);

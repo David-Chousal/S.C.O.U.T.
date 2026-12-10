@@ -104,6 +104,14 @@ class Packet(unittest.TestCase):
         for event in ('"pointerenter"', '"focus"', '"click"', '"ArrowRight"', '"ArrowLeft"'):
             self.assertIn(event, js)
 
+    def test_the_detail_pane_holds_one_height_whatever_field_is_selected(self):
+        # David, 2026-12-10: the window grew and shrank as fields were selected. The script
+        # measures every field's detail and holds the pane at the tallest.
+        js = (_STATIC / "js" / "packet.js").read_text()
+        self.assertIn("detail.style.minHeight", js)
+        self.assertIn("ResizeObserver", js)
+        self.assertIn(".pk-probe{position:absolute;visibility:hidden", CSS)
+
     def test_every_width_class_has_a_rule(self):
         for size in {s for _, s, _, _ in buoy.PACKET_FIELDS} - {1}:
             with self.subTest(bytes=size):
@@ -148,6 +156,38 @@ class Hero(unittest.TestCase):
         narrow = re.search(r"@container buoy-hero \(max-width:40rem\)\{(.*?)\}\}", CSS, re.S)
         self.assertIsNotNone(narrow)
         self.assertIn(".buoy-hero .buoy-render{", narrow.group(1))
+
+
+    def test_the_hero_is_one_flat_ground(self):
+        # David found the tinted gradient and the glow behind the render tacky (2026-12-10).
+        rules = "".join(re.findall(r"\.buoy-hero[^{]*\{[^}]*\}", CSS))
+        self.assertIn(".buoy-hero{align-items:center;background:var(--scrim-image)}", CSS)
+        self.assertNotIn("gradient", rules)
+
+
+class Stability(unittest.TestCase):
+    """The explorer reads in one order (David, 2026-12-10, "a jumbled mess" on a phone)."""
+
+    SKELETON = (_STATIC / "explorer" / "explorer.js").read_text()
+
+    def test_the_tilt_sits_right_under_the_model_and_before_the_readout(self):
+        order = [self.SKELETON.index(s) for s in
+                 ('class="xp-stage"', 'class="xp-stagebar"', 'class="xp-tilt-row"',
+                  'class="xp-right"', 'class="xp-curve"')]
+        self.assertEqual(order, sorted(order))
+
+    def test_no_control_is_drawn_over_the_model(self):
+        stage = re.search(r'class="xp-stage".*?class="xp-stagebar"', self.SKELETON, re.S).group(0)
+        self.assertNotIn("<button", stage)
+
+    def test_the_layout_follows_the_explorers_own_width(self):
+        css = (_STATIC / "explorer" / "explorer.css").read_text()
+        self.assertIn("container:xp/inline-size", css)
+        self.assertIn("@container xp (min-width:52rem)", css)
+        self.assertNotIn("@media (min-width:900px)", css)
+
+    def test_a_phone_width_window_tightens_its_padding(self):
+        self.assertIn("@container window (max-width:36rem){", CSS)
 
 
 class Page(unittest.TestCase):

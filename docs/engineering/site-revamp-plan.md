@@ -291,6 +291,18 @@ Tests pin the inspector to the shore codec (field sizes, the encoded example, de
 so the page cannot drift from the packet. Not drawn, because not modelled: the antenna whip,
 cable glands, the line to the pod and the mooring. 798 words; images 164 KB in all (WebP).
 
+David's review of the third pass (same day) led to three fixes:
+
+- **Hero:** one flat dark ground; the tinted gradient and the glow behind the render read as tacky.
+- **The packet window holds one height.** `packet.js` measures every field's detail and keeps the
+  pane at the tallest, so the window no longer grows and shrinks as fields are selected.
+- **The stability explorer reads in one order** at every width: the designs, the model with a
+  toolbar under it (view tools and the G/B key, nothing drawn over the model), the tilt slider and
+  Let go right below, then the readout (name, verdict, six numbers, payload), then the curve. A
+  wide explorer puts the readout beside the model and runs the curve across the foot. Its layout
+  follows its own width (a container query), not the screen's, and a phone-width window tightens
+  its padding and sets the method figures as rows.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

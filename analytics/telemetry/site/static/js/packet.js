@@ -37,6 +37,32 @@
       });
     });
     current = root.querySelector(".pk.on");
+
+    // Hold the detail pane at the height of its tallest field, so the window never grows or
+    // shrinks as fields are selected (David, 2026-12-10). Measured in a hidden copy at the
+    // pane's own width, and again whenever that width changes.
+    var probe = detail.cloneNode(false);
+    probe.removeAttribute("aria-live");
+    probe.setAttribute("aria-hidden", "true");
+    probe.className += " pk-probe";
+    detail.parentNode.appendChild(probe);
+    var width = -1;
+    function fit() {
+      var w = detail.clientWidth;
+      if (w === width) return;
+      width = w;
+      probe.style.width = w + "px";
+      var tallest = 0;
+      keys.forEach(function (k) {
+        probe.innerHTML = k.getAttribute("data-detail");
+        tallest = Math.max(tallest, probe.offsetHeight);
+      });
+      probe.innerHTML = "";
+      detail.style.minHeight = tallest + "px";
+    }
+    fit();
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(detail.parentNode);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { width = -1; fit(); });
   }
 
   function boot() {
