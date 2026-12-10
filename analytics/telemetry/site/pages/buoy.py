@@ -81,7 +81,7 @@ def _hero(ctx: SiteContext) -> str:
            'fetchpriority="high" decoding="async">')
     return (
         # The sentinel marks a dark hero: the header floats clear over it, as on Home.
-        '<section class="scene scene-full buoy-hero" id="top">'
+        '<section class="scene scene-full scene-top buoy-hero" id="top">'
         '<span class="hero-sentinel" aria-hidden="true"></span>'
         f'<div class="scene-media buoy-hero-art">{art}</div>'
         '<div class="scene-inner wrap"><div class="scene-text reveal">'
@@ -178,7 +178,7 @@ def _day_dial(base: str) -> str:
                     for m in range(0, 1440, WAKE_EVERY_MIN))
     hours = "".join(text(*at(h * 60, 84), f"{h:02d}", ' fill-opacity=".55" dy="4"') for h in (0, 6, 12, 18))
     return (
-        f'<figure class="day-dial reveal" data-day-dial data-sends="{list(SEND_AT_MIN)}">'
+        f'<figure class="day-dial plot reveal" data-day-dial data-sends="{list(SEND_AT_MIN)}">'
         '<div aria-hidden="true">'
         '<svg viewBox="2 2 296 296" text-anchor="middle" fill="currentColor" stroke="currentColor" '
         'stroke-width="0">'
@@ -287,17 +287,6 @@ def _detail(i: int) -> str:
             f'<p class="pk-meaning">{meaning}</p>')
 
 
-def _window(title: str, body: str, *, dark: bool = False, data: str = "", foot: str = "") -> str:
-    """A product window (after Linear): a title bar over the thing itself and an optional footer."""
-    tone = " window-dark" if dark else ""
-    attr = f" {data}" if data else ""
-    foot_html = f'<div class="window-foot">{foot}</div>' if foot else ""
-    return (f'<figure class="window{tone} reveal"{attr}><div class="window-bar">'
-            f'<span class="window-dots" aria-hidden="true"></span>'
-            f'<span class="window-title">{title}</span></div>'
-            f'<div class="window-body">{body}</div>{foot_html}</figure>')
-
-
 def _packet(ctx: SiteContext) -> str:
     hexes = PACKET_EXAMPLE_HEX.split()
     owner = [i for i, (a, b) in enumerate(_field_ranges()) for _ in range(a, b + 1)]
@@ -326,7 +315,7 @@ def _packet(ctx: SiteContext) -> str:
                      "Raw audio never leaves the buoy. Each packet carries the latest reading "
                      "and a 14-byte summary of the reef's sound.")
         + '<div class="stack-7">'
-        + _window("packet · v5 · reference vector", body, dark=True, data="data-packet")
+        + c.window("packet · v5 · reference vector", body, dark=True, data="data-packet")
         + "</div>"
         '<p class="subtle stack-4">The reference packet the firmware and the shore decoder are '
         "both tested against, not a reading from the water.</p>"
@@ -361,7 +350,7 @@ def _stability(ctx: SiteContext) -> str:
         "floated in software before it is printed. Pick one, tilt it, and see whether it rights "
         "itself.</p></div>"
         f'<link rel="stylesheet" href="{base}explorer.css">'
-        + _window("stability explorer · every design, floated and tilted",
+        + c.window("stability explorer · every design, floated and tilted",
                   f'<div class="xp" data-explorer data-base="{base}"></div>',
                   foot=facts)
         + f'<script defer src="{base}explorer.js"></script>'

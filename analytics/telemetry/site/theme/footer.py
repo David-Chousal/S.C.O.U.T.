@@ -49,11 +49,5 @@ CSS = """/* ── Footer ──────────────────
   html.js-reveal .page-head .wrap>*:nth-child(n+4){animation-delay:calc(var(--dur-1) * 3)}
 }
 
-/* ── Figures / diagrams ───────────────────────────────────────────────────── */
-.flow{width:100%;height:auto;display:block;overflow:visible}
-.figure-card{background:var(--surface);border-radius:var(--radius-md);
-  padding:var(--space-6);border:1px solid var(--line)}
-.figure-card figcaption{color:var(--ink-muted);margin-top:var(--space-5);
-  text-align:center;max-width:52ch;margin-inline:auto;font:var(--type-small)}
 
 """

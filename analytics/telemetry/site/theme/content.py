@@ -7,35 +7,6 @@ CSS = """/* ── Grid / bento ────────────────
   .col-2{grid-column:span 2}.col-3{grid-column:span 3}.col-4{grid-column:span 4}
 }
 .card-glyph{width:34px;height:34px;color:var(--accent);margin-bottom:var(--space-4)}
-.feature-plain h3{margin-bottom:var(--space-2)}
-.feature-plain p{color:var(--ink-muted);margin-bottom:0}
-.feature-plain .card-glyph{margin-bottom:var(--space-4)}
-.feature-plain .kicker{
-  text-transform:uppercase;color:var(--ink-muted);margin-bottom:var(--space-2);font:var(--type-label);letter-spacing:var(--track-caps)}
-/* Sticky split - a heading column that holds still beside a column that scrolls past it.
-   Science "Listening to the reef".
-   The heading is only sticky on wide screens; below the breakpoint
-   the two columns collapse into one ordinary stack, heading first. Layout only, no motion:
-   nothing here is scroll-driven, so every entry is visible without JavaScript. */
-.sticky-split{display:grid;gap:var(--space-8)}
-/* The grid column sets the heading's width; .head-block's own 56ch cap would fight it, and a
-   `ch` cap here resolves against the block's 1rem font, not the h2's, so it lands far too narrow. */
-.sticky-split-head .head-block{max-width:none}
-.sticky-split-head .lead{max-width:30rem}
-.sticky-split-body>*+*{margin-top:var(--space-8);
-  padding-top:var(--space-8);border-top:1px solid var(--line)}
-.sticky-split-body p{max-width:54ch}
-.sticky-split-body .textlink{margin-top:var(--space-4)}
-@media(min-width:1024px){
-  .sticky-split{grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:var(--space-16);align-items:start}
-  /* Clears the sticky top bar, then the console's block gap. */
-  .sticky-split-head{position:sticky;top:calc(var(--topbar) + var(--space-8))}
-}
-
-/* ── Photograph overlay: the scrim under a figure's caption (Science) ── */
-.pill-scrim{position:absolute;inset:0;z-index:1;
-  background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--scrim-image) 62%,transparent))}
 /* ── Credits: each photograph as a card, its place on the site, photographer and licence ── */
 .credit-grid{display:grid;gap:var(--space-8) var(--space-6);
   grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}
@@ -103,7 +74,6 @@ CSS = """/* ── Grid / bento ────────────────
 /* ── Data table ───────────────────────────────────────────────────────────── */
 
 /* ── Quote / callout ──────────────────────────────────────────────────────── */
-.callout{border-left:2px solid var(--accent);padding:var(--space-1) 0 var(--space-1) var(--space-6);color:var(--ink-muted)}
 .quote{
   color:var(--ink);max-width:20ch;margin:0;font:var(--type-brand-heading);letter-spacing:var(--track-tight)}
 /* ── Team ─────────────────────────────────────────────────────────────────── */

@@ -55,6 +55,18 @@ def scene(*, eyebrow: str, title: str, media: str, line: str = "", action: str =
             f'<div class="scene-inner wrap">{inner}</div></section>')
 
 
+def window(title: str, body: str, *, dark: bool = False, data: str = "", foot: str = "") -> str:
+    """A product window (after Linear): a title bar over the thing itself and an optional footer."""
+    tone = " window-dark" if dark else ""
+    attr = f" {data}" if data else ""
+    foot_html = f'<div class="window-foot">{foot}</div>' if foot else ""
+    return (f'<figure class="window{tone} reveal"{attr}><div class="window-bar">'
+            f'<span class="window-dots" aria-hidden="true"></span>'
+            f'<span class="window-title">{title}</span></div>'
+            f'<div class="window-body">{body}</div>{foot_html}</figure>')
+
+
+
 def video_loop(name: str, *, base: str, label: str, width: int, height: int) -> str:
     """A muted, looping, self-hosted video (ADR-0021 §1), from ``scripts/encode_site_video.py``.
 
@@ -110,15 +122,6 @@ def feature_card(glyph_name: str, kicker: str, title: str, body: str, *, cls: st
     )
 
 
-def feature_plain(glyph_name: str, kicker: str, title: str, body: str, *, cls: str = "") -> str:
-    """A signal descriptor with no card chrome — glyph, kicker, title, body straight on the page."""
-    return (
-        f'<div class="feature-plain reveal {cls}">'
-        f"{assets.glyph(glyph_name)}"
-        f'<p class="kicker">{kicker}</p><h3>{title}</h3><p>{body}</p>'
-        "</div>"
-    )
-
 
 def steps(items: list[tuple[str, str]]) -> str:
     inner = "".join(
@@ -150,21 +153,6 @@ def member(name: str, role: str, disc: str, bio: str, initials: str, uid: int, h
         "</a>"
     )
 
-
-def data_table(caption: str, headers: list[str], rows: list[list[str]], *, num_cols: set[int] = frozenset()) -> str:
-    head = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
-    body_rows = []
-    for row in rows:
-        cells = "".join(
-            f'<td class="{"num" if i in num_cols else ""}">{html.escape(str(c))}</td>'
-            for i, c in enumerate(row)
-        )
-        body_rows.append(f"<tr>{cells}</tr>")
-    return (
-        '<div class="table-scroll reveal"><table class="data">'
-        f"<caption>{html.escape(caption)}</caption>"
-        f"<thead><tr>{head}</tr></thead><tbody>{''.join(body_rows)}</tbody></table></div>"
-    )
 
 
 def slot_divider(days: int = 7) -> str:

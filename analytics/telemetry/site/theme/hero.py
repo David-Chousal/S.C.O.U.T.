@@ -94,9 +94,6 @@ html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked))
   background:var(--surface-sunken)}
 .hero-figure img,.hero-figure .atmos{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover}
-.hero-figure figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;
-  padding:var(--space-6) var(--space-6);text-align:left;color:var(--on-image);
-  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--scrim-image) 50%,transparent));font:var(--type-small)}
 /* HERO ONLY: the figure stops being a banner and becomes the full-screen backdrop. */
 .hero .hero-figure{position:absolute;inset:0;height:auto;z-index:0;margin:0}
 .hero .hero-figure{bottom:auto;height:62%;background:none}

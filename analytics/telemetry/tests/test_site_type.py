@@ -31,7 +31,8 @@ class TypeTokens(unittest.TestCase):
         self.assertNotRegex(RULES, r"(?<![\w-])font(-size)?:[^;}]*clamp\(")
 
     def test_labels_are_the_mono_label_token_in_caps(self):
-        for selector in (".eyebrow", ".kicker", "thead th", ".footer-col h4"):
+        # Data-table headers left with the Science rebuild (2026-12-10): no page draws a table.
+        for selector in (".eyebrow", ".kicker", ".footer-col h4"):
             with self.subTest(selector=selector):
                 body = re.search(rf"{re.escape(selector)}\{{([^}}]*)\}}", CSS).group(1)
                 self.assertIn("font:var(--type-label)", body)

@@ -189,7 +189,8 @@ class Hero(unittest.TestCase):
     def test_the_hero_is_one_flat_ground(self):
         # David found the tinted gradient and the glow behind the render tacky (2026-12-10).
         rules = "".join(re.findall(r"\.buoy-hero[^{]*\{[^}]*\}", CSS))
-        self.assertIn(".buoy-hero{align-items:center;background:var(--scrim-image);", CSS)
+        self.assertIn(".buoy-hero{align-items:center;background:var(--scrim-image)}", CSS)
+        self.assertIn(".scene-top{margin-top:calc(var(--topbar) * -1);padding-top:var(--topbar)}", CSS)
         self.assertNotIn("gradient", rules)
 
 

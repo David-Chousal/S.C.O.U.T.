@@ -8,11 +8,9 @@ CSS = """
 .stack-3{margin-top:var(--space-3)}
 .stack-4{margin-top:var(--space-4)}.stack-5{margin-top:var(--space-6)}
 .stack-6{margin-top:var(--space-8)}.stack-7{margin-top:var(--space-12)}
-.stack-section{margin-top:var(--space-section)}
 .align-start{align-items:start}.align-center{align-items:center}
 .flush{margin:0}.flush-x{padding-inline:0}
 .refs{overflow-wrap:anywhere}
-.ratio-16-9{aspect-ratio:16/9}
 .cta-title{max-width:20ch;margin-inline:auto}
 .live-band{gap:var(--space-6) var(--space-8)}
 .live-note{margin:var(--space-2) 0 0}

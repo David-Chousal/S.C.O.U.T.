@@ -16,13 +16,4 @@ CSS = """
   color:var(--ink-muted);margin-bottom:var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
   gap:var(--space-4);margin:0 0 var(--space-8)}
-/* Value plates and tables sit flat on a hairline; cards from a set float (ADR-0020 §7). */
-.table-scroll{overflow-x:auto;border-radius:var(--radius-md);border:1px solid var(--line);
-  background:var(--surface);-webkit-overflow-scrolling:touch}
-table.data{border-collapse:collapse;width:100%;min-width:520px;font:var(--type-body)}
-table.data caption{text-align:left;padding:var(--space-4) var(--space-4) 0;color:var(--ink-muted);font:var(--type-small)}
-table.data th,table.data td{padding:var(--space-2) var(--space-4);text-align:left;border-bottom:1px solid var(--line)}
-table.data thead th{color:var(--ink-muted);text-transform:uppercase;font:var(--type-label);letter-spacing:var(--track-caps)}
-table.data tbody tr:last-child td{border-bottom:0}
-table.data .num{text-align:right;font-variant-numeric:tabular-nums}
 """
