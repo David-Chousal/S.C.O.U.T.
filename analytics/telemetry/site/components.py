@@ -7,6 +7,7 @@ the ``pages`` package.
 from __future__ import annotations
 
 import html
+import re
 
 from . import assets
 
@@ -17,6 +18,39 @@ def section(inner: str, *, cls: str = "", sid: str | None = None, wrap: str = "w
     body = f'<div class="{wrap}">{inner}</div>' if wrap else inner
     return f'<section class="{classes}"{idattr}>{body}</section>'
 
+
+
+SCENE_LINE_WORDS = 40   # ADR-0021 §3: one line of about 40 words, never a paragraph block
+_SCENE_LAYOUTS = ("split", "full")
+_SCENE_SIDES = ("start", "end")
+
+
+def scene(*, eyebrow: str, title: str, media: str, line: str = "", action: str = "",
+          layout: str = "split", side: str = "start", sid: str | None = None) -> str:
+    """One scene (ADR-0021 §3): a visual, an eyebrow, a headline, an optional line and an
+    optional key. ``layout`` is ``split`` (visual beside the text on white) or ``full`` (text
+    over a full-bleed visual, the dark image treatment); ``side`` puts the text at the start or
+    the end. Strings are trusted page copy, as everywhere in this module."""
+    if layout not in _SCENE_LAYOUTS:
+        raise ValueError(f"scene layout must be one of {_SCENE_LAYOUTS}, not {layout!r}")
+    if side not in _SCENE_SIDES:
+        raise ValueError(f"scene side must be one of {_SCENE_SIDES}, not {side!r}")
+    if not media:
+        raise ValueError("a scene needs a visual (ADR-0021 §3)")
+    words = len(re.sub(r"<[^>]+>", " ", line).split())
+    if words > SCENE_LINE_WORDS:
+        raise ValueError(f"a scene line is at most {SCENE_LINE_WORDS} words, not {words}")
+    idattr = f' id="{sid}"' if sid else ""
+    line_html = f'<p class="scene-line">{line}</p>' if line else ""
+    action_html = f'<div class="scene-action">{action}</div>' if action else ""
+    text = (f'<div class="scene-text reveal"><p class="eyebrow">{eyebrow}</p><h2>{title}</h2>'
+            f"{line_html}{action_html}</div>")
+    visual = f'<div class="scene-media">{media}</div>'
+    # Split: the visual is a grid track beside the text. Full: it sits behind the whole section.
+    inner = f"{visual}{text}" if layout == "split" else text
+    behind = visual if layout == "full" else ""
+    return (f'<section class="scene scene-{layout} scene-{side}"{idattr}>{behind}'
+            f'<div class="scene-inner wrap">{inner}</div></section>')
 
 def head_block(eyebrow: str, title: str, lead: str | None = None, *, cls: str = "reveal") -> str:
     lead_html = f'<p class="lead">{lead}</p>' if lead else ""

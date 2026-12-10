@@ -66,14 +66,16 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
    rather than a text screen stacked above a banner. The whole hero re-points the palette
    tokens to their dark-ground equivalents, so every child (buttons, eyebrow, signals) inverts
    through the cascade instead of needing its own override. */
-.hero{
+/* A dark scene (ADR-0021 §2) is the same image treatment, so it shares these re-points. */
+.hero,.scene-full{
   --ink:var(--on-image);     /* h1, .btn text, .textlink */
   --bg:var(--scrim-image);
   --ink-muted:var(--on-image-muted);  /* eyebrow, hero-expand: measured on the scrim */
   --line-strong:var(--on-image-muted);  /* .btn border */
   --surface-sunken:color-mix(in srgb,var(--on-image) 14%,transparent);  /* .btn hover */
   --line:color-mix(in srgb,var(--on-image) 24%,transparent);  /* .btn bevel on the photograph */
-  --focus:var(--on-image);  /* the console's night focus ring, visible on the scrim */
+  --focus:var(--on-image)}  /* the console's night focus ring, visible on the scrim */
+.hero{
   position:relative;isolation:isolate;padding-block:0;text-align:left;overflow:hidden;
   /* Pulled up under the sticky header so the photograph runs to the very top of the page and
      the first screen is a true full viewport, not a viewport minus the nav. `.hero-body`

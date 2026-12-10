@@ -20,7 +20,7 @@ from telemetry.site.theme import colour, tokens
 _JS = Path(__file__).resolve().parents[1] / "site" / "static" / "js"
 _DARK_GROUND = re.compile(
     r"\.hero|card-ink|\.chat|\.pill|at-top|::selection|\.skip|btn-primary|figcaption|"
-    r"carousel-arrow|\.drawing")
+    r"carousel-arrow|\.drawing|\.scene-full")
 _GROUNDS = (tokens.hex_of("color-canvas"), tokens.hex_of("color-surface"))
 
 
