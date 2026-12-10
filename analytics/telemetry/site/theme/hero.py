@@ -6,14 +6,14 @@ CSS = """/* ── Buttons ─────────────────�
 .btn{position:relative;display:inline-flex;align-items:center;gap:var(--space-2);height:var(--control);
   padding:0 var(--space-3) var(--space-0-5);border-radius:var(--radius-sm);
   white-space:nowrap;max-width:100%;box-shadow:var(--bevel);
-  border:1px solid var(--color-line-strong);color:var(--color-text);background:transparent;cursor:pointer;
+  border:1px solid var(--line-strong);color:var(--ink);background:transparent;cursor:pointer;
   transition:transform var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out);
   font:var(--type-body-medium)}
 /* Hover changes colour only, as the console's key (P2-29); press drops a pixel. */
-.btn:hover{background:var(--color-canvas-sunken);opacity:1}
+.btn:hover{background:var(--surface-sunken);opacity:1}
 .btn:active{transform:translateY(1px);box-shadow:var(--rule-under);transition-duration:var(--dur-1)}
-.btn-primary,.btn-primary:hover{background:var(--color-accent);box-shadow:var(--bevel-primary);
-  border-color:var(--color-accent);color:var(--color-on-accent)}
+.btn-primary,.btn-primary:hover{background:var(--accent);box-shadow:var(--bevel-primary);
+  border-color:var(--accent);color:var(--on-accent)}
 .btn-primary:hover{filter:brightness(.92)}
 .btn-primary:active{box-shadow:var(--bevel-pressed)}
 /* Calls to action (the hero, a section's closing call) are the large control (ADR-0020 §3). */
@@ -21,9 +21,9 @@ CSS = """/* ── Buttons ─────────────────�
 .btn svg{width:1.05em;height:1.05em}
 .btn-row{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center}
 .center .btn-row{justify-content:center}
-.textlink{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-text);font:var(--type-body-medium);min-height:var(--control-sm)}
+.textlink{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--ink);font:var(--type-body-medium);min-height:var(--control-sm)}
 .textlink svg{width:0.9em;height:0.9em;transition:transform var(--dur-3) var(--ease-out)}
-.textlink:hover{opacity:1;color:var(--color-accent)}
+.textlink:hover{opacity:1;color:var(--accent)}
 .textlink:hover svg{transform:translateX(3px)}
 
 /* Over the home hero the header floats on the photograph: no sand bar cutting the top of the
@@ -59,14 +59,13 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
    tokens to their dark-ground equivalents, so every child (buttons, eyebrow, signals) inverts
    through the cascade instead of needing its own override. */
 .hero{
-  --color-text:var(--on-image);     /* h1, .btn text, .textlink */
-  --color-canvas:var(--scrim-image);
-  --color-text-muted:var(--on-image-muted);
-  --color-text-subtle:var(--on-image-muted);  /* eyebrow, hero-expand: measured on the scrim */
-  --color-line-strong:var(--on-image-muted);  /* .btn border */
-  --color-canvas-sunken:color-mix(in srgb,var(--on-image) 14%,transparent);  /* .btn hover */
+  --ink:var(--on-image);     /* h1, .btn text, .textlink */
+  --bg:var(--scrim-image);
+  --ink-muted:var(--on-image-muted);  /* eyebrow, hero-expand: measured on the scrim */
+  --line-strong:var(--on-image-muted);  /* .btn border */
+  --surface-sunken:color-mix(in srgb,var(--on-image) 14%,transparent);  /* .btn hover */
   --line:color-mix(in srgb,var(--on-image) 24%,transparent);  /* .btn bevel on the photograph */
-  --color-focus:var(--p-lagoon-200);  /* the console's night focus ring, visible on the scrim */
+  --focus:var(--on-image);  /* the console's night focus ring, visible on the scrim */
   position:relative;isolation:isolate;padding-block:0;text-align:center;overflow:hidden;
   /* Pulled up under the sticky header so the photograph runs to the very top of the page and
      the first screen is a true full viewport, not a viewport minus the nav. `.hero-body`
@@ -81,7 +80,7 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
    to `.hero .hero-figure`. Scoping this wrong tears the Science figure out of the document
    flow, which is exactly what happened the first time. */
 .hero-figure{margin-top:0;overflow:hidden;position:relative;
-  background:var(--color-canvas-sunken)}
+  background:var(--surface-sunken)}
 .hero-figure img,.hero-figure .atmos{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover}
 .hero-figure figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;
@@ -107,10 +106,10 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
   padding-block:var(--space-section)}
 .hero .eyebrow{margin-bottom:var(--space-6)}
 .hero .btn-row{justify-content:center;margin-top:var(--space-8)}
-.hero-title{color:var(--color-text);
+.hero-title{color:var(--ink);
   margin:0;font:var(--type-brand-display);letter-spacing:var(--track-brand-display)}
 .hero-expand{
-  text-transform:uppercase;color:var(--color-text-subtle);margin:var(--space-4) 0 0;font:var(--type-label);letter-spacing:var(--track-caps)}
+  text-transform:uppercase;color:var(--ink-muted);margin:var(--space-4) 0 0;font:var(--type-label);letter-spacing:var(--track-caps)}
 
 /* ── Section heading block ────────────────────────────────────────────────── */
 .head-block{max-width:56ch}

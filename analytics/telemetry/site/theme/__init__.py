@@ -28,7 +28,7 @@ visible. Scroll-driven layers additionally sit behind `@supports (animation-time
 and degrade to a static composition. Only `transform` and `opacity` animate, so the work stays
 off the main thread.
 
-The CSS lives in one module per area (``shared``, ``tokens``, ``base``, ``navigation``, ``hero``,
+The CSS lives in one module per area (``shared``, ``base``, ``navigation``, ``hero``,
 ``content``, ``footer``, ``motion``, ``chat``, ``utilities``) and is joined in cascade order, so a later module still overrides an earlier one exactly as the single string did.
 """
 
@@ -37,7 +37,7 @@ from __future__ import annotations
 import re
 
 from . import (base, chat, content, fonts, footer, hero, motion, navigation, shared, surfaces,
-               tokens, utilities)
+               utilities)
 
 # ── Favicon — the S.C.O.U.T. buoy mark on sand (base64 so the page carries no literal "http";
 # the sand backdrop keeps it visible on dark browser tab bars) ────────────────────────────────
@@ -80,4 +80,4 @@ def _minify(css: str) -> str:
 
 
 # Cascade order — later sections override earlier ones.
-_MODULES = (shared, tokens, base, navigation, hero, surfaces, content, footer, motion, chat, utilities)
+_MODULES = (shared, base, navigation, hero, surfaces, content, footer, motion, chat, utilities)

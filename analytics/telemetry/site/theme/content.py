@@ -6,12 +6,12 @@ CSS = """/* ── Grid / bento ────────────────
 @media(min-width:640px){
   .col-2{grid-column:span 2}.col-3{grid-column:span 3}.col-4{grid-column:span 4}
 }
-.card-glyph{width:34px;height:34px;color:var(--color-accent);margin-bottom:var(--space-4)}
+.card-glyph{width:34px;height:34px;color:var(--accent);margin-bottom:var(--space-4)}
 .feature-plain h3{margin-bottom:var(--space-2)}
-.feature-plain p{color:var(--color-text-muted);margin-bottom:0}
+.feature-plain p{color:var(--ink-muted);margin-bottom:0}
 .feature-plain .card-glyph{margin-bottom:var(--space-4)}
 .feature-plain .kicker{
-  text-transform:uppercase;color:var(--color-text-subtle);margin-bottom:var(--space-2);font:var(--type-label);letter-spacing:var(--track-caps)}
+  text-transform:uppercase;color:var(--ink-muted);margin-bottom:var(--space-2);font:var(--type-label);letter-spacing:var(--track-caps)}
 /* Sticky split - a heading column that holds still beside a column that scrolls past it.
    Home "What it measures", Technology "The subsystems", Science "Listening to the reef".
    The heading is only sticky on wide screens; below the breakpoint
@@ -23,7 +23,7 @@ CSS = """/* ── Grid / bento ────────────────
 .sticky-split-head .head-block{max-width:none}
 .sticky-split-head .lead{max-width:30rem}
 .sticky-split-body>*+*{margin-top:var(--space-8);
-  padding-top:var(--space-8);border-top:1px solid var(--color-line)}
+  padding-top:var(--space-8);border-top:1px solid var(--line)}
 .sticky-split-body p{max-width:54ch}
 .sticky-split-body .textlink{margin-top:var(--space-4)}
 @media(min-width:1024px){
@@ -37,7 +37,7 @@ CSS = """/* ── Grid / bento ────────────────
 /* Four pills across, on the standard content width so the section lines up with the ones above
    and below. Explicit 4-up (not auto-fit, which spawned a phantom 5th column) with a tight gap. */
 .pill{position:relative;width:100%;border-radius:var(--radius-md);overflow:hidden;isolation:isolate;
-  aspect-ratio:6/8;background:var(--color-canvas-sunken);box-shadow:var(--shadow-float);
+  aspect-ratio:6/8;background:var(--surface-sunken);box-shadow:var(--shadow-float);
   transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
 .pill.wide{aspect-ratio:1/1}
 .pill:hover{border-color:var(--line-strong)}
@@ -63,8 +63,8 @@ CSS = """/* ── Grid / bento ────────────────
 @media(min-width:640px){.carousel-track>*{flex-basis:calc(50% - 6px)}}
 @media(min-width:1024px){.carousel-track>*{flex-basis:calc(33.333% - 8px)}}
 .carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;
-  width:44px;height:44px;border-radius:var(--radius-full);border:none;cursor:pointer;color:var(--color-text);
-  background:color-mix(in srgb,var(--color-surface) 86%,transparent);box-shadow:var(--shadow-1);
+  width:44px;height:44px;border-radius:var(--radius-full);border:none;cursor:pointer;color:var(--ink);
+  background:color-mix(in srgb,var(--surface) 86%,transparent);box-shadow:var(--shadow-1);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;
   transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out)}
 .carousel-prev{left:-10px}.carousel-next{right:-10px}
@@ -77,9 +77,9 @@ CSS = """/* ── Grid / bento ────────────────
 .carousel-dot{width:var(--control-sm);height:var(--control-sm);padding:0;border:none;background:none;cursor:pointer;
   display:grid;place-items:center}
 .carousel-dot::before{content:"";width:8px;height:8px;border-radius:var(--radius-full);
-  background:var(--color-line-strong);
+  background:var(--line-strong);
   transition:background var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out)}
-.carousel-dot[aria-current="true"]::before{background:var(--color-accent);transform:scale(1.3)}
+.carousel-dot[aria-current="true"]::before{background:var(--accent);transform:scale(1.3)}
 @media(prefers-reduced-motion:reduce){.carousel-track{scroll-behavior:auto}}
 /* Full-bleed variant: spans the page width; slides get edge padding, arrows inset. */
 .carousel-full{margin-block:var(--space-6) 0;max-width:var(--content-wide);margin-inline:auto}
@@ -91,7 +91,7 @@ CSS = """/* ── Grid / bento ────────────────
 .drawings{margin-top:var(--space-8)}
 .drawings-head{margin-bottom:var(--space-6)}
 .drawings-head h3{margin-top:var(--space-2)}
-.drawings-sub{color:var(--color-text-muted);margin:var(--space-2) 0 0;max-width:58ch;font:var(--type-body)}
+.drawings-sub{color:var(--ink-muted);margin:var(--space-2) 0 0;max-width:58ch;font:var(--type-body)}
 /* Only the Rev A electrical schematic still uses the grid (one large card); the printed parts are a carousel. */
 .drawings-grid{display:grid;gap:var(--space-5)}
 /* Printed-parts carousel: the CAD sheets as slides. */
@@ -102,32 +102,32 @@ CSS = """/* ── Grid / bento ────────────────
   box-shadow:var(--shadow-float);transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
 .drawing:hover{border-color:var(--line-strong)}
 .drawing img{width:100%;height:auto;display:block}
-.drawing figcaption{padding:var(--space-3) var(--space-4) var(--space-4);border-top:1px solid var(--color-line);
-  color:var(--color-text);font:var(--type-small-medium)}
+.drawing figcaption{padding:var(--space-3) var(--space-4) var(--space-4);border-top:1px solid var(--line);
+  color:var(--ink);font:var(--type-small-medium)}
 
 
 /* The slot rule as a divider: the schedule only, every tick hollow. */
 .slot-divider{display:grid;gap:var(--space-2);padding-block:var(--space-8) 0}
 .slot-divider svg{display:block;width:100%;height:24px}
-.slot-divider .base{stroke:var(--color-line-strong);stroke-width:1;vector-effect:non-scaling-stroke}
-.slot-divider .sched{fill:var(--color-canvas);stroke:var(--color-text-subtle);stroke-width:1.5;
+.slot-divider .base{stroke:var(--line-strong);stroke-width:1;vector-effect:non-scaling-stroke}
+.slot-divider .sched{fill:var(--bg);stroke:var(--ink-muted);stroke-width:1.5;
   vector-effect:non-scaling-stroke}
-.spec-block dd{color:var(--color-text);font:var(--type-body-medium);font-variant-numeric:tabular-nums}
+.spec-block dd{color:var(--ink);font:var(--type-body-medium);font-variant-numeric:tabular-nums}
 /* ── Steps ────────────────────────────────────────────────────────────────── */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
   gap:var(--space-8);counter-reset:step}
 .step{position:relative;padding-top:var(--space-8)}
-.step::before{counter-increment:step;content:"0" counter(step);position:absolute;top:0;left:0;color:var(--color-accent);
+.step::before{counter-increment:step;content:"0" counter(step);position:absolute;top:0;left:0;color:var(--accent);
   font:var(--type-label);letter-spacing:var(--track-caps);text-transform:uppercase;font-variant-numeric:tabular-nums}
 .step h3{margin-bottom:var(--space-2);font:var(--type-title)}
-.step p{color:var(--color-text-muted);margin:0}
+.step p{color:var(--ink-muted);margin:0}
 
 /* ── Spec / definition rows ───────────────────────────────────────────────── */
-.spec{border-top:1px solid var(--color-line);margin:0}
+.spec{border-top:1px solid var(--line);margin:0}
 .spec-row{display:grid;grid-template-columns:minmax(9rem,14rem) minmax(0,1fr);gap:var(--space-2) var(--space-8);
-  padding:var(--space-4) 0;border-bottom:1px solid var(--color-line);align-items:baseline}
-.spec-row dt{color:var(--color-text);font:var(--type-label);letter-spacing:var(--track-caps);text-transform:uppercase}
-.spec-row dd{margin:0;overflow-wrap:anywhere;color:var(--color-text-muted)}
+  padding:var(--space-4) 0;border-bottom:1px solid var(--line);align-items:baseline}
+.spec-row dt{color:var(--ink);font:var(--type-label);letter-spacing:var(--track-caps);text-transform:uppercase}
+.spec-row dd{margin:0;overflow-wrap:anywhere;color:var(--ink-muted)}
 /* A narrow bento column cannot hold the term column beside its value: stack them. */
 .col-2 .spec-row{grid-template-columns:1fr;gap:var(--space-1)}
 @media(max-width:639px){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}
@@ -139,14 +139,14 @@ CSS = """/* ── Grid / bento ────────────────
 /* ── Data table ───────────────────────────────────────────────────────────── */
 
 /* ── Quote / callout ──────────────────────────────────────────────────────── */
-.callout{border-left:2px solid var(--color-accent);padding:var(--space-1) 0 var(--space-1) var(--space-6);color:var(--color-text-muted)}
+.callout{border-left:2px solid var(--accent);padding:var(--space-1) 0 var(--space-1) var(--space-6);color:var(--ink-muted)}
 .quote{
-  color:var(--color-text);max-width:20ch;margin:0;font:var(--type-brand-heading);letter-spacing:var(--track-tight)}
+  color:var(--ink);max-width:20ch;margin:0;font:var(--type-brand-heading);letter-spacing:var(--track-tight)}
 /* ── Team ─────────────────────────────────────────────────────────────────── */
 .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--space-6)}
 /* Card is a link: a floating card from a set (ADR-0020 §7). Hover darkens its hairline; nothing
    lifts or rotates. */
-.member{display:block;color:inherit;text-decoration:none;background:var(--color-surface);
+.member{display:block;color:inherit;text-decoration:none;background:var(--surface);
   border-radius:var(--radius-md);position:relative;
   padding:var(--space-6);box-shadow:var(--shadow-float);
   transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
@@ -154,20 +154,20 @@ CSS = """/* ── Grid / bento ────────────────
 .member:hover{opacity:1;border-color:var(--line-strong)}
 .member-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-5)}
 .member .avatar{width:60px;height:60px;border-radius:var(--radius-full);margin:0;object-fit:cover;display:block}
-.member-linkedin{color:var(--color-text-subtle);display:inline-flex;margin-top:var(--space-1);
+.member-linkedin{color:var(--ink-muted);display:inline-flex;margin-top:var(--space-1);
   transition:color var(--dur-2) var(--ease-out)}
-.member:hover .member-linkedin,.member:focus-visible .member-linkedin{color:var(--color-accent)}
+.member:hover .member-linkedin,.member:focus-visible .member-linkedin{color:var(--accent)}
 .member-linkedin svg{width:19px;height:19px}
 .member h3{margin-bottom:var(--space-1);font:var(--type-title)}
-.member .role{color:var(--color-accent);margin-bottom:var(--space-4);font:var(--type-small-medium)}
+.member .role{color:var(--accent);margin-bottom:var(--space-4);font:var(--type-small-medium)}
 .member .disc{display:inline-block;
-  text-transform:uppercase;color:var(--color-text-subtle);border:1px solid var(--color-line);
+  text-transform:uppercase;color:var(--ink-muted);border:1px solid var(--line);
   border-radius:var(--radius-full);padding:var(--space-1) var(--space-3);margin-bottom:var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
-.member p{color:var(--color-text-muted);margin:0;font:var(--type-body)}
+.member p{color:var(--ink-muted);margin:0;font:var(--type-body)}
 /* Footer email icon */
 .footer-social{display:flex;gap:var(--space-4);margin-top:var(--space-6)}
-.footer-social a{color:var(--color-text-subtle);display:inline-flex;transition:color var(--dur-2) var(--ease-out);min-width:var(--control-sm);min-height:var(--control-sm);align-items:center;justify-content:center}
-.footer-social a:hover{color:var(--color-accent);opacity:1}
+.footer-social a{color:var(--ink-muted);display:inline-flex;transition:color var(--dur-2) var(--ease-out);min-width:var(--control-sm);min-height:var(--control-sm);align-items:center;justify-content:center}
+.footer-social a:hover{color:var(--accent);opacity:1}
 .footer-social svg{width:20px;height:20px}
 
 /* ── Badges: project phases on About, as the console's .sc-badge (not instrument status) ── */

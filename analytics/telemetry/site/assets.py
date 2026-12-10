@@ -196,29 +196,29 @@ def dhw_svg() -> str:
         'Degree Heating Weeks." fill="none">'
         "<defs>"
         '<linearGradient id="dh" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="var(--alert-warning-fill)" stop-opacity="0.34"/>'
-        '<stop offset="1" stop-color="var(--alert-warning-fill)" stop-opacity="0"/>'
+        '<stop offset="0" stop-color="var(--alert-warning)" stop-opacity="0.34"/>'
+        '<stop offset="1" stop-color="var(--alert-warning)" stop-opacity="0"/>'
         "</linearGradient></defs>"
         # axes
-        '<line x1="48" y1="20" x2="48" y2="222" stroke="var(--color-line)"/>'
-        '<line x1="48" y1="222" x2="600" y2="222" stroke="var(--color-line)"/>'
+        '<line x1="48" y1="20" x2="48" y2="222" stroke="var(--line)"/>'
+        '<line x1="48" y1="222" x2="600" y2="222" stroke="var(--line)"/>'
         # threshold + MMM lines
-        '<line x1="48" y1="96" x2="600" y2="96" stroke="var(--alert-alert1-fill)" stroke-dasharray="5 4"/>'
+        '<line x1="48" y1="96" x2="600" y2="96" stroke="var(--annotation)" stroke-dasharray="5 4"/>'
         '<text x="596" y="90" text-anchor="end" font-family="var(--font-sans)" font-size="10" '
-        'fill="var(--alert-alert1-text)">Bleaching threshold  (MMM + 1 °C)</text>'
-        '<line x1="48" y1="140" x2="600" y2="140" stroke="var(--color-text-subtle)" stroke-dasharray="3 4"/>'
+        'fill="var(--annotation)">Bleaching threshold  (MMM + 1 °C)</text>'
+        '<line x1="48" y1="140" x2="600" y2="140" stroke="var(--ink-muted)" stroke-dasharray="3 4"/>'
         '<text x="596" y="134" text-anchor="end" font-family="var(--font-sans)" font-size="10" '
-        'fill="var(--color-text-subtle)">MMM</text>'
+        'fill="var(--ink-muted)">MMM</text>'
         # accumulated hotspot area (above threshold, clipped conceptually)
         '<path d="M232 96 C 300 40 360 44 430 96 L430 96 C 360 78 300 74 232 96 Z" fill="url(#dh)"/>'
         '<path d="M232 96 C 300 40 360 44 430 96" stroke="none" fill="url(#dh)"/>'
         '<path d="M232 222 L232 96 C 300 40 360 44 430 96 L430 222 Z" fill="url(#dh)"/>'
         # SST curve
         '<path d="M48 176 C 130 168 180 150 232 96 C 300 40 360 44 430 96 C 500 150 540 168 600 172" '
-        'stroke="var(--data-temp)" stroke-width="2.4"/>'
-        '<text x="150" y="205" font-family="var(--font-sans)" font-size="10" fill="var(--color-text-subtle)">'
+        'stroke="var(--series-temp)" stroke-width="2.4"/>'
+        '<text x="150" y="205" font-family="var(--font-sans)" font-size="10" fill="var(--ink-muted)">'
         'daily SST</text>'
         '<text x="330" y="150" text-anchor="middle" font-family="var(--font-sans)" font-size="10" '
-        'fill="var(--color-text)">HotSpot accumulates → DHW</text>'
+        'fill="var(--ink)">HotSpot accumulates → DHW</text>'
         "</svg>"
     )

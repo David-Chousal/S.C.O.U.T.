@@ -12,7 +12,6 @@ import unittest
 from pathlib import Path
 
 from telemetry.site import theme
-from telemetry.site.theme import tokens
 
 _TOKENS = json.loads((Path(__file__).resolve().parents[3] / "console" / "web" / "design"
                       / "tokens.json").read_text())
@@ -80,35 +79,18 @@ class SharedNames(unittest.TestCase):
                 self.assertEqual(site[name].replace(" ", ""), console[name].replace(" ", ""))
 
 
-def _resolve(value: str, table: dict) -> str:
-    while value.startswith("var(--"):
-        value = table[value[6:-1]]
-    return value
+class OneVocabulary(unittest.TestCase):
+    def test_every_variable_a_rule_reads_is_declared(self):
+        css = theme.styles()
+        declared = set(re.findall(r"(?<![\w-])--([\w-]+):", css))
+        self.assertEqual(sorted(set(re.findall(r"var\(--([\w-]+)", css)) - declared), [])
 
-
-def _held_before(name: str) -> str:
-    """What an aliased site name held before it pointed at the console token."""
-    if name.startswith("color-"):
-        return tokens.hex_of(name)
-    if name.startswith("status-"):
-        return tokens.STATUS[name[len("status-"):]]
-    if name.startswith("alert-"):
-        return tokens.ALERTS[name[len("alert-"):-len("-fill")]][0]
-    return {"radius-xs": "4px"}[name]
-
-
-class Aliases(unittest.TestCase):
-    def test_every_alias_resolves_to_the_value_it_held_before(self):
-        console = console_values()
-        for name, target in tokens.ALIASES.items():
-            with self.subTest(name=name):
-                self.assertEqual(_resolve(console[target], console).lower(), _held_before(name).lower())
-
-    def test_the_site_declares_each_alias_as_the_console_token(self):
-        site = site_root()
-        for name, target in tokens.ALIASES.items():
-            with self.subTest(name=name):
-                self.assertEqual(site[name], f"var(--{target})")
+    def test_the_site_declares_no_name_outside_the_shared_file(self):
+        # Step 16: every site-only name is gone. A rule may re-point a shared name locally (the
+        # hero over its photograph); it may not invent one.
+        console = set(console_values()) | {"font-sans", "font-mono"}
+        declared = set(re.findall(r"(?<![\w-])--([\w-]+):", theme.styles()))
+        self.assertEqual(sorted(declared - console), [])
 
 
 if __name__ == "__main__":

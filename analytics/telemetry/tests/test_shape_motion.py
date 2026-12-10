@@ -149,9 +149,9 @@ class LayoutTokens(unittest.TestCase):
 
     def test_global_layers_use_the_z_index_scale(self):
         rules = dict(_rules(theme.styles()))
-        self.assertIn("z-index:var(--z-header)", rules[".site-header"])
-        self.assertIn("z-index:var(--z-skip)", rules[".skip"])
-        self.assertIn("z-index:var(--z-overlay)", rules[".chat"])
+        self.assertIn("z-index:var(--z-sticky)", rules[".site-header"])
+        self.assertIn("z-index:var(--z-tooltip)", rules[".skip"])
+        self.assertIn("z-index:var(--z-dialog)", rules[".chat"])
 
     def test_focused_targets_scroll_clear_of_the_mobile_chat_button(self):
         self.assertRegex(theme.styles(),

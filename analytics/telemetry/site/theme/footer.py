@@ -9,15 +9,15 @@ CSS = """/* ── Footer ──────────────────
 .footer-brand{grid-column:1/-1;max-width:38ch}
 @media(min-width:640px){.footer-brand{grid-column:auto}}
 .footer-brand .brand{margin-bottom:var(--space-4)}
-.footer-brand p{color:var(--color-text-muted);margin:0;font:var(--type-body)}
+.footer-brand p{color:var(--ink-muted);margin:0;font:var(--type-body)}
 .footer-col h4{text-transform:uppercase;
-  color:var(--color-text-subtle);margin:0 0 var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
+  color:var(--ink-muted);margin:0 0 var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
 .footer-col ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
-.footer-col a{color:var(--color-text-subtle);font:var(--type-small)}
-.footer-col a:hover{color:var(--color-text);opacity:1}
+.footer-col a{color:var(--ink-muted);font:var(--type-small)}
+.footer-col a:hover{color:var(--ink);opacity:1}
 .footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2);
-  margin-top:var(--space-12);padding-top:var(--space-6);border-top:1px solid var(--color-line);
-  color:var(--color-text-subtle);font:var(--type-small)}
+  margin-top:var(--space-12);padding-top:var(--space-6);border-top:1px solid var(--line);
+  color:var(--ink-muted);font:var(--type-small)}
 .footer-base a{display:inline-flex;align-items:center;min-height:var(--control-sm)}
 @media(max-width:639px){.footer-base{flex-direction:column;align-items:flex-start;gap:var(--space-1)}}
 
@@ -34,7 +34,7 @@ CSS = """/* ── Footer ──────────────────
 /* A hairline closing the header off from the body copy below it. */
 .page-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
   pointer-events:none;
-  background:linear-gradient(90deg,transparent,var(--color-line) 20%,var(--color-line) 80%,transparent)}
+  background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent)}
 .page-head h1{max-width:16ch;font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 .page-head .lead{max-width:56ch;margin-top:var(--space-5)}
 .page-head .dash-meta{margin-top:var(--space-6)}
@@ -52,9 +52,9 @@ CSS = """/* ── Footer ──────────────────
 
 /* ── Figures / diagrams ───────────────────────────────────────────────────── */
 .flow{width:100%;height:auto;display:block;overflow:visible}
-.figure-card{background:var(--color-surface);border-radius:var(--radius-md);
+.figure-card{background:var(--surface);border-radius:var(--radius-md);
   padding:var(--space-6);border:1px solid var(--line)}
-.figure-card figcaption{color:var(--color-text-muted);margin-top:var(--space-5);
+.figure-card figcaption{color:var(--ink-muted);margin-top:var(--space-5);
   text-align:center;max-width:52ch;margin-inline:auto;font:var(--type-small)}
 
 """

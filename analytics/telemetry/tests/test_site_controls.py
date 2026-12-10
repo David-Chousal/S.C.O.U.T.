@@ -51,7 +51,7 @@ class Targets(unittest.TestCase):
 
 class Focus(unittest.TestCase):
     def test_one_focus_ring(self):
-        self.assertIn(":focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}", CSS)
+        self.assertIn(":focus-visible{outline:2px solid var(--focus);outline-offset:2px}", CSS)
         self.assertNotIn(".member:focus-visible{outline", CSS)
 
     def test_no_outline_is_removed_without_a_ring_in_its_place(self):

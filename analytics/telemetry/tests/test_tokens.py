@@ -98,14 +98,12 @@ class EmittedCss(unittest.TestCase):
     def setUp(self):
         self.css = theme.styles()
 
-    def test_every_primitive_and_role_is_declared(self):
+    def test_no_tideline_primitive_or_role_name_reaches_the_css(self):
+        # Since 2026-12-10 the site declares tokens.json's names only (ADR-0020, step 16).
+        self.assertNotIn("oklch(", self.css)
         for name in list(tokens.PRIMITIVES) + list(tokens.SEMANTIC):
             with self.subTest(name=name):
-                self.assertRegex(self.css, rf"--{re.escape(name)}:")
-
-    def test_primitives_ship_as_hex_because_all_sit_inside_srgb(self):
-        self.assertNotIn("oklch(", self.css)
-        self.assertIn(f"--p-stone-100:{tokens.PRIMITIVES['p-stone-100'][1]}", self.css)
+                self.assertNotRegex(self.css, rf"--{re.escape(name)}:")
 
     def test_there_is_one_theme_and_no_night_ground(self):
         self.assertNotIn("data-ground", self.css)

@@ -2,8 +2,8 @@
 
 scripts/export_console_tokens.py writes that file from ``tokens.py``, so the site and the console
 read one vocabulary from one source: the console's own tokens and the ones the site adds
-(``tokens.SHARED``). The site has one theme, so colours and shadows take their day value.
-Font stacks stay in ``base.py``: the site self-hosts its faces under the same names.
+(``tokens.SHARED``). The site has one theme, so colours and shadows take their day value; the font stacks are the
+file's type families.
 """
 
 from __future__ import annotations
@@ -24,8 +24,11 @@ def _value(token: dict) -> str:
 
 
 def declarations(doc: dict) -> str:
-    return "".join(f"--{t['name']}:{_value(t)};" for family in _FAMILIES
-                   for t in doc[family]["tokens"])
+    tokens = "".join(f"--{t['name']}:{_value(t)};" for family in _FAMILIES
+                     for t in doc[family]["tokens"])
+    # The site self-hosts the faces under their own names, so the stacks are used as written.
+    fonts = "".join(f"--font-{key}:{stack};" for key, stack in doc["type"]["families"].items())
+    return tokens + fonts
 
 
 CSS = ("\n/* ── Shared tokens (console/web/design/tokens.json) ── */\n"

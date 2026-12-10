@@ -18,8 +18,8 @@ CSS = """
 .live-note{margin:var(--space-2) 0 0}
 /* The About timeline: phase tag, name, window, status chip on one row at every width. */
 .spec-row.spec-row-timeline{grid-template-columns:6rem minmax(0,1fr) auto auto;gap:var(--space-4)}
-.spec-row-timeline dt{color:var(--color-accent)}
-.spec-row-timeline dd:nth-of-type(1){color:var(--color-text)}
+.spec-row-timeline dt{color:var(--accent)}
+.spec-row-timeline dd:nth-of-type(1){color:var(--ink)}
 .spec-row-timeline dd:nth-of-type(2){text-align:right}
 /* Coarse pointers: every target reaches 44 px. Keys keep their drawn size and gain an invisible
    skirt, as the console's; calls to action grow to the touch control; icon links and the
