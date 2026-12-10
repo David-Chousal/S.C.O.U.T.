@@ -99,8 +99,9 @@ export function PrivacyPolicy() {
       <h2>Fred, the assistant</h2>
       <p>
         What you type to Fred is sent to Google&rsquo;s Gemini API, on its free tier, where Google may review it: don&rsquo;t
-        share personal information with Fred. Fred is told your role, never your name or email. When you ask about the activity
-        log, the answer can include the names of the team members who made changes; emails are never sent. If Gemini is busy,
+        share personal information with Fred. Fred is told your role, never your name or email. When you ask who changed
+        something (in the activity log or a buoy&rsquo;s settings), the answer can include the names of the team members who
+        made the changes; emails are never sent. If Gemini is busy,
         a smaller model on Cloudflare answers instead. The console doesn&rsquo;t store the conversation; it keeps only how many
         questions each person asked that day.
       </p>
