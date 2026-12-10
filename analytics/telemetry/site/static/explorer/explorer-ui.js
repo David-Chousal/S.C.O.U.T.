@@ -32,7 +32,7 @@
   }
 
   function mount(host) {
-    var base = host.dataset.base || './', solo = !!host.closest('.xp-solo');
+    var base = host.dataset.base || './';
     var ui = X.skeleton(host);
     var st = { data: null, i: 0, deg: 0, payload: 0, r: null, top: 0, stage: null, models: new Map(), anim: 0, token: 0, chart: null };
     var d = function () { return st.data.designs[st.i]; };
@@ -67,7 +67,6 @@
       ui.count.textContent = (i + 1) + ' of ' + st.chips.length;
       ui.name.textContent = x.name;
       ui.note.textContent = x.note; ui.method.textContent = x.hydro ? X.method(x) : '';
-      if (solo) try { history.replaceState(null, '', '#' + x.id); } catch (err) { /* file:// pages refuse it; harmless */ }
       setupControls(x);
       recompute();
       showModel();
@@ -249,6 +248,7 @@
     function applyTilt() {
       var deg = st.deg, r = st.r;
       ui.tilt.value = Math.round(deg); ui.tiltVal.textContent = Math.round(deg) + '°';
+      ui.tilt.style.setProperty('--p', deg / 180);
       if (!r) { if (st.stage) st.stage.tilt(deg, 0, null); return; }
       var g = X.gzAt(r.gz, deg);
       if (st.chart) {
@@ -366,8 +366,7 @@
     X.json(base + 'data.json').then(function (data) {
       st.data = data;
       buildChips();
-      var k = solo ? data.designs.findIndex(function (x) { return x.id === location.hash.slice(1); }) : -1;
-      pick(k >= 0 ? k : data.designs.length - 1, false);
+      pick(data.designs.length - 1, false);
       whenNear(ui.stage, load3d);
     }).catch(function (err) {
       host.textContent = 'The stability stage could not load its data (' + err.message + ').';

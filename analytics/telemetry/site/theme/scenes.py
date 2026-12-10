@@ -64,15 +64,15 @@ CSS = """
 .countdown .lead{margin-inline:auto}
 /* ── Buoy (ADR-0021; after SpaceX's vehicle pages and Linear's product windows) ─────────── */
 /* Hero: Test Assembly 10, rendered from its CAD, on one flat dark ground (David found the
-   tinted gradient and the glow behind the render tacky). */
-.buoy-hero{align-items:center;background:var(--scrim-image)}
+   tinted gradient and the glow behind the render tacky). Pulled up under the sticky header, as
+   Home's hero is, so the header floats clear over it (theme/hero.py). */
+.buoy-hero{align-items:center;background:var(--scrim-image);
+  margin-top:calc(var(--topbar) * -1);padding-top:var(--topbar)}
 .buoy-hero .scene-media{display:flex;justify-content:flex-end;align-items:center;
   padding:var(--space-16) var(--space-8) var(--space-8)}
 .buoy-hero h1{font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 .buoy-hero .scene-text{max-width:min(var(--measure),36rem)}
 .buoy-render{position:relative;width:auto;height:auto;max-height:min(72%,38rem);max-width:44%}
-.buoy-hero-credit{position:absolute;right:var(--space-6);bottom:var(--space-4);z-index:2;margin:0;
-  color:var(--ink-muted);font:var(--type-small)}
 /* Narrow heroes (a phone) put the render in the top half and the text at the foot. Measured on
    the hero itself; the rules are scoped to beat the base ones above at any order. */
 .buoy-hero{container:buoy-hero/inline-size}
@@ -80,7 +80,6 @@ CSS = """
   .buoy-hero .scene-inner{align-self:flex-end;padding-bottom:var(--space-8)}
   .buoy-hero .scene-media{justify-content:center;align-items:flex-start}
   .buoy-hero .buoy-render{max-height:42%;max-width:88%}
-  .buoy-hero .buoy-hero-credit{display:none}
 }
 /* The pinned sequence: the stage holds still while Test Assembly 10 comes apart one part at a
    time and its line in the list lights. The layers are renders of the real parts from one
@@ -94,7 +93,6 @@ CSS = """
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-block:var(--space-6)}
 .explode-text{display:contents}
 .explode-text .head-block{grid-column:1/-1}
-.explode-text .subtle{grid-column:1;margin:0}
 .explode-art{grid-column:2;grid-row:2/4;align-self:center;position:relative;width:100%;
   max-width:calc(68svh * 1100 / 2400);aspect-ratio:1100/2400;margin-inline:auto}
 .ex-layer{position:absolute;inset:0;width:100%;height:100%}
@@ -108,10 +106,9 @@ CSS = """
 @container explode (max-width:48rem){
   .explode-stage{grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--space-4);
     padding-block:var(--space-4)}
-  .explode-text .head-block,.explode-text .subtle,.explode-art,.ex-steps{grid-column:1}
+  .explode-text .head-block,.explode-art,.ex-steps{grid-column:1}
   .explode-art{grid-row:2;max-width:calc(55svh * 1100 / 2400)}
   .ex-steps{grid-row:3}
-  .explode-text .subtle{grid-row:4}
 }
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
@@ -159,7 +156,6 @@ CSS = """
   circle,var(--line-strong) 0 30%,transparent 36%) 0 50%/var(--space-3) var(--space-3) repeat-x}
 .window-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   color:var(--ink-muted);font:var(--type-mono)}
-.window-action{margin-left:auto;flex:none;font:var(--type-small-medium)}
 .window-body{padding:var(--space-6)}
 .window-foot{padding:var(--space-5) var(--space-6);background:var(--surface-sunken);
   border-top:1px solid var(--line)}

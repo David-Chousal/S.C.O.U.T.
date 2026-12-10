@@ -107,7 +107,7 @@
           '</div>' +
           '<div class="xp-tilt-row"><label for="xp-tilt-' + host.dataset.n + '">Tilt</label>' +
           '<input type="range" class="xp-tilt" id="xp-tilt-' + host.dataset.n + '" min="0" max="180" step="1" value="0">' +
-          '<button type="button" class="xp-btn xp-solid xp-go">Let go</button></div>' +
+          '<button type="button" class="xp-go">Let go</button></div>' +
           '<p class="xp-at" aria-live="polite"></p>' +
         '</div>' +
         '<div class="xp-right">' +

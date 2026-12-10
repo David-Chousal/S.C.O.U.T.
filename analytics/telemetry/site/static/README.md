@@ -10,7 +10,7 @@ static/
 │                 absent the pages fall back to the system sans and mono stacks.
 ├── explorer/     The stability stage on the Buoy page: pick a design, see it float in 3D, tilt it, read
 │                 whether it comes back. explorer.js, explorer-ui.js, stage3d.js and explorer.css are hand-written;
-│                 data.json, models/, vendor/ and index.html are generated, not hand-edited:
+│                 data.json, models/ and vendor/ are generated, not hand-edited:
 │                 python3 -m telemetry.site.design_explorer <stability-explorer.html> (from analytics/), from
 │                 mechanical/simulations/buoy-stability/ and mechanical/simulations/buoy-viewer/.
 └── img/          Curated reef photographs (optional). A photo appears on a pill card only

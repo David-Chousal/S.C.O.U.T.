@@ -1,7 +1,4 @@
-/* S.C.O.U.T. stability stage. Uses the site's tokens when it sits on a site page and the same values as fallbacks on
-   its own full-screen page. Light only, like the rest of scoutscu.com. */
-@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url('../fonts/dmsans-latin.woff2') format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url('../fonts/jetbrainsmono-latin.woff2') format('woff2')}
+/* S.C.O.U.T. stability stage. Uses the site's tokens, with the same values as fallbacks. Light only, like the rest of scoutscu.com. */
 .xp{--xp-canvas:var(--bg,#f8f3ef);--xp-sunken:var(--surface-sunken,#ede7e1);--xp-surface:var(--surface,#fdf9f7);
   --xp-text:var(--ink,#2b2520);--xp-muted:var(--ink-muted,#534c45);--xp-subtle:var(--ink-muted,#6f6760);
   --xp-line:var(--line,rgb(43 37 32 / .10));--xp-line-strong:var(--line-strong,#867f78);
@@ -71,19 +68,24 @@
 @container xp (max-width:30rem){.xp-tools{flex:1 1 100%}.xp-tool{flex:1;padding-inline:.4rem}}
 
 /* Tilt: the slider and Let go right under the model, and one line saying what the hull does at this tilt. */
-.xp-tilt-row{display:flex;align-items:center;gap:.8rem}
-.xp-tilt-row label{font-size:.875rem;color:var(--xp-muted)}
-.xp-tilt-row input{flex:1;min-width:0;accent-color:var(--xp-accent)}
-.xp-at{margin:0;font-size:.875rem;color:var(--xp-muted);min-height:2.8em}
-
-/* Console keys, like every button on the site (ADR-0009 addendum, 2026-11-13). */
-.xp-btn{--bed:color-mix(in srgb,var(--xp-text) 16%,transparent);font:inherit;font-size:.85rem;font-weight:500;color:var(--xp-text);
-  background:rgb(253 249 247 / .9);border:1px solid var(--xp-line-strong);border-radius:2px;padding:.4rem .95rem calc(.4rem + 2px);
-  cursor:pointer;white-space:nowrap;box-shadow:inset 0 -3px 0 var(--bed);
-  transition:transform 120ms ease-out,box-shadow 120ms ease-out,background 180ms,border-color 180ms,color 180ms}
-.xp-btn:hover{transform:translateY(-1px);box-shadow:inset 0 -3px 0 var(--bed),0 3px 6px rgb(0 0 0/.16)}
-.xp-btn:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 var(--bed)}
-.xp-btn[aria-pressed=true],.xp-solid{--bed:rgb(0 0 0/.28);background:var(--xp-accent);border-color:var(--xp-accent);color:var(--xp-on-accent)}
+/* One quiet control bar, the toolbar's frame: a mono label, a hairline track that fills to a ring thumb (--p is the
+   tilt, 0 to 1, set by explorer-ui.js), and Let go as a flat outlined key. */
+.xp-tilt-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;
+  padding:.4rem .4rem .4rem .9rem;border:1px solid var(--xp-line-strong);border-radius:2px;background:var(--xp-surface)}
+.xp-tilt-row label{font-family:var(--xp-mono);font-size:.7rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--xp-subtle)}
+.xp-tilt{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:1.75rem;margin:0;cursor:pointer;background:
+  linear-gradient(var(--xp-accent),var(--xp-accent)) 0 50%/calc(8px + var(--p,0) * (100% - 16px)) 2px no-repeat,
+  linear-gradient(var(--xp-line-strong),var(--xp-line-strong)) 0 50%/100% 1px no-repeat}
+.xp-tilt::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--xp-surface);
+  border:2px solid var(--xp-accent);box-shadow:0 1px 3px rgb(0 0 0 / .18);transition:transform 120ms ease-out}
+.xp-tilt::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--xp-surface);
+  border:2px solid var(--xp-accent);box-shadow:0 1px 3px rgb(0 0 0 / .18);transition:transform 120ms ease-out}
+.xp-tilt::-moz-range-track{background:transparent}
+.xp-tilt:active::-webkit-slider-thumb{transform:scale(1.15)}.xp-tilt:active::-moz-range-thumb{transform:scale(1.15)}
+.xp-go{font:inherit;font-size:.8rem;font-weight:500;color:var(--xp-accent);background:transparent;cursor:pointer;white-space:nowrap;
+  border:1px solid var(--xp-accent);border-radius:2px;padding:0 .9rem;min-height:2.25rem;transition:background 180ms,color 180ms}
+.xp-go:hover{color:var(--xp-on-accent);background:var(--xp-accent)}
+.xp-at{margin:0;font-size:.8rem;color:var(--xp-subtle);min-height:2.6em}
 
 /* The curve: drag along it to tilt the model. */
 .xp-curve-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:0 0 .5rem}
@@ -147,10 +149,4 @@
   color:var(--accent,#1f6763)}
 .xp-facts dd{margin:.35rem 0 0;font-size:.9rem;line-height:1.5;color:var(--ink-muted,#534c45)}
 
-/* Full-screen page. */
-.xp-page{margin:0;background:#f8f3ef;color:#2b2520;font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.xp-solo{max-width:1240px;margin:0 auto;padding:clamp(1rem,.6rem + 2vw,2.5rem)}
-.xp-solo h1{font-size:clamp(1.6rem,1.2rem + 1.5vw,2.3rem);font-weight:500;letter-spacing:-.02em;margin:.3rem 0 0}
-.xp-eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#6f6760;margin:0}
-
-@media (prefers-reduced-motion:reduce){.xp-chip,.xp-chip::before,.xp-btn,.xp-tool{transition:none}}
+@media (prefers-reduced-motion:reduce){.xp-chip,.xp-chip::before,.xp-tool,.xp-go,.xp-tilt::-webkit-slider-thumb{transition:none}}

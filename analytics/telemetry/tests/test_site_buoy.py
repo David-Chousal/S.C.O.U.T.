@@ -119,10 +119,13 @@ class Packet(unittest.TestCase):
 
 
 class Renders(unittest.TestCase):
-    def test_the_hero_shows_the_rendered_buoy_and_credits_the_cad(self):
+    def test_the_hero_shows_the_rendered_buoy_with_no_caption(self):
+        # David, 2026-12-10: no credit line on the hero, and no note under the exploded view
+        # (the render README and the decision log keep where the images come from).
         html = buoy.body(_CTX)
         self.assertIn('class="buoy-render" src="../assets/img/buoy/ta10-hero.webp"', html)
-        self.assertIn("rendered from John Ryan Myrdal's CAD", html)
+        self.assertNotIn("buoy-hero-credit", html)
+        self.assertNotIn("the pod's line is shortened", html)
         for name in ("ta10-hero.webp", "ta10-hero-1000.webp"):
             self.assertTrue((_STATIC / "img" / "buoy" / name).exists(), name)
 
@@ -186,8 +189,23 @@ class Hero(unittest.TestCase):
     def test_the_hero_is_one_flat_ground(self):
         # David found the tinted gradient and the glow behind the render tacky (2026-12-10).
         rules = "".join(re.findall(r"\.buoy-hero[^{]*\{[^}]*\}", CSS))
-        self.assertIn(".buoy-hero{align-items:center;background:var(--scrim-image)}", CSS)
+        self.assertIn(".buoy-hero{align-items:center;background:var(--scrim-image);", CSS)
         self.assertNotIn("gradient", rules)
+
+
+    def test_the_header_floats_clear_over_the_dark_hero_as_on_home(self):
+        html = buoy.body(_CTX)
+        self.assertIn('<span class="hero-sentinel" aria-hidden="true"></span>', html)
+        self.assertIn("html.at-top body:has(.hero-sentinel) .site-header{background:transparent", CSS)
+        self.assertNotIn(".page-home .site-header", CSS)
+
+
+class Header(unittest.TestCase):
+    def test_the_header_fades_away_scrolling_down_and_back_scrolling_up(self):
+        js = (_STATIC / "js" / "reveal.js").read_text()
+        self.assertIn('root.classList.toggle("nav-away", step > 0', js)
+        self.assertIn("{ passive: true }", js)
+        self.assertIn("html.nav-away .site-header:not(:focus-within){opacity:0", CSS)
 
 
 class Stability(unittest.TestCase):
@@ -217,6 +235,19 @@ class Stability(unittest.TestCase):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, self.SKELETON)
                 self.assertNotIn(gone, (_STATIC / "explorer" / "explorer-ui.js").read_text())
+
+    def test_there_is_no_full_screen_page(self):
+        # David, 2026-12-10: the "Open full screen" page is gone, with its link.
+        self.assertFalse((_STATIC / "explorer" / "index.html").exists())
+        self.assertNotIn("Open full screen", buoy.body(_CTX))
+        self.assertNotIn("index.html", (Path(buoy.__file__).parents[1] / "design_explorer.py").read_text())
+
+    def test_let_go_is_a_flat_outlined_key_beside_a_custom_track(self):
+        css = (_STATIC / "explorer" / "explorer.css").read_text()
+        self.assertIn('class="xp-go">Let go</button>', self.SKELETON)
+        self.assertNotIn("xp-btn", css)
+        self.assertIn(".xp-tilt::-webkit-slider-thumb{", css)
+        self.assertIn("ui.tilt.style.setProperty('--p'", (_STATIC / "explorer" / "explorer-ui.js").read_text())
 
     def test_a_phone_width_window_tightens_its_padding(self):
         self.assertIn("@container window (max-width:36rem){", CSS)

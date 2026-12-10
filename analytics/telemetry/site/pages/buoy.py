@@ -70,8 +70,6 @@ _PARTS = (
 _RENDERS = "assets/img/buoy"
 # The exploded view's render layers, in paint order (scripts/buoy-renders/shots.json).
 LAYERS = ("pod", "float-back", "stack", "cap", "float-front")
-_RENDER_CREDIT = ("Test Assembly 10, rendered from John Ryan Myrdal's CAD (float and cap exported "
-                  "2026-11-13).")
 
 
 def _hero(ctx: SiteContext) -> str:
@@ -82,9 +80,10 @@ def _hero(ctx: SiteContext) -> str:
            'S.C.O.U.T. lettered on its side, four lifting loops, eight fins and a bolted cap." '
            'fetchpriority="high" decoding="async">')
     return (
+        # The sentinel marks a dark hero: the header floats clear over it, as on Home.
         '<section class="scene scene-full buoy-hero" id="top">'
-        f'<div class="scene-media buoy-hero-art">{art}'
-        f'<p class="buoy-hero-credit">{_RENDER_CREDIT}</p></div>'
+        '<span class="hero-sentinel" aria-hidden="true"></span>'
+        f'<div class="scene-media buoy-hero-art">{art}</div>'
         '<div class="scene-inner wrap"><div class="scene-text reveal">'
         '<p class="eyebrow">S.C.O.U.T. · Buoy</p><h1>The buoy</h1>'
         '<p class="scene-line">A printed float that carries a sealed electronics bay, one sensor '
@@ -128,7 +127,7 @@ def _sequence(ctx: SiteContext) -> str:
         '<div class="explode-text">'
         + c.head_block("How it is built", "Four parts, sealed above, sensing below")
         + f'<ol class="ex-steps">{steps}</ol>'
-        '<p class="subtle">Rendered from the CAD, to scale; the pod\'s line is shortened.</p></div>'
+        '</div>'
         '<div class="explode-art" role="img" aria-label="Test Assembly 10 drawn apart: the cap, '
         'the electronics stack, the float and the sensor pod, top to bottom.">'
         f"{layers}</div></div></section>"
@@ -215,17 +214,14 @@ def _detail(i: int) -> str:
             f'<p class="pk-meaning">{meaning}</p>')
 
 
-def _window(title: str, body: str, *, dark: bool = False, data: str = "", action: str = "",
-            foot: str = "") -> str:
-    """A product window (after Linear): a title bar over the thing itself, an optional action at
-    the bar's right and an optional footer."""
+def _window(title: str, body: str, *, dark: bool = False, data: str = "", foot: str = "") -> str:
+    """A product window (after Linear): a title bar over the thing itself and an optional footer."""
     tone = " window-dark" if dark else ""
     attr = f" {data}" if data else ""
-    act = f'<span class="window-action">{action}</span>' if action else ""
     foot_html = f'<div class="window-foot">{foot}</div>' if foot else ""
     return (f'<figure class="window{tone} reveal"{attr}><div class="window-bar">'
             f'<span class="window-dots" aria-hidden="true"></span>'
-            f'<span class="window-title">{title}</span>{act}</div>'
+            f'<span class="window-title">{title}</span></div>'
             f'<div class="window-body">{body}</div>{foot_html}</figure>')
 
 
@@ -275,8 +271,7 @@ def _packet(ctx: SiteContext) -> str:
 
 def _stability(ctx: SiteContext) -> str:
     """The stability stage (static/explorer/): pick a design, see it float in 3D, tilt it, read
-    whether it comes back. Framed as a product window: the full-screen link in its bar, the
-    method's three numbers in its footer."""
+    whether it comes back. Framed as a product window, the method's three numbers in its footer."""
     base = f"{ctx.base}assets/explorer/"
     facts = (
         '<dl class="metrics">'
@@ -295,7 +290,6 @@ def _stability(ctx: SiteContext) -> str:
         f'<link rel="stylesheet" href="{base}explorer.css">'
         + _window("stability explorer · every design, floated and tilted",
                   f'<div class="xp" data-explorer data-base="{base}"></div>',
-                  action=f'<a href="{base}index.html">Open full screen&nbsp;\u2197</a>',
                   foot=facts)
         + f'<script defer src="{base}explorer.js"></script>'
         f'<script defer src="{base}explorer-ui.js"></script>'

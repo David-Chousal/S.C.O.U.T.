@@ -285,7 +285,7 @@ CAD changes are in [`scripts/buoy-renders/`](../../scripts/buoy-renders/README.m
 | Hero | A studio render of the TA10 float with the SMA-bulkhead cap, credited to John's CAD; above the title on a phone |
 | Pinned sequence | "Four parts, sealed above, sensing below": four real render layers (cap, electronics stack Option C, float, Ribbed pod v9) from one orthographic camera, to scale, sliding together on the scroll |
 | The packet | A packet inspector: the CI reference packet (the one `check_packet_contract.py` encodes) as a hex dump in 8-byte rows, a detail pane with each field's byte range, raw bytes and decoded value, arrow-key stepping; it says it is not a reading from the water |
-| Stability | The explorer in a window with an "Open full screen" action and a metrics footer |
+| Stability | The explorer in a window with a metrics footer (its full-screen page was removed later the same day) |
 
 Tests pin the inspector to the shore codec (field sizes, the encoded example, decoded values),
 so the page cannot drift from the packet. Not drawn, because not modelled: the antenna whip,
@@ -314,6 +314,19 @@ A second review the same day led to three more changes:
   that changes to the part that is moving. The 260vh pinned scroll (220vh on a phone) applies
   only where the animation runs; with reduced motion, or in a browser without scroll-driven
   animation, the stage is not pinned.
+
+A third review the same day:
+
+- **Less copy.** The hero's render credit and the note under the exploded view are gone (the
+  render README and the decision log still say where the images come from).
+- **No full-screen explorer.** The "Open full screen" link and its page are deleted; the
+  explorer lives only on the Buoy page.
+- **The tilt control** is one quiet bar: a mono label, a hairline track that fills to a ring
+  thumb, and Let go as a flat outlined key, with the status line smaller beneath.
+- **The header.** The wordmark and the phone menu button are a touch smaller. Scrolling down
+  fades the header away and any scroll up brings it back. Over a dark hero the header floats
+  clear as on Home: the rule now follows the hero (a page whose hero carries the sentinel),
+  not the Home page alone, so Buoy gets it too.
 
 ## 5. Decisions (David, 2026-12-10)
 
