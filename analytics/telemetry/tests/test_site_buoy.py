@@ -288,6 +288,11 @@ class Stability(unittest.TestCase):
         css = (_STATIC / "explorer" / "explorer.css").read_text()
         self.assertIn('class="xp-water-bar"', self.SKELETON)
         self.assertIn("function waterline(r)", (_STATIC / "explorer" / "explorer-ui.js").read_text())
+        # The split is set as an exact width: animating flex-grow left stale splits between designs.
+        ui = (_STATIC / "explorer" / "explorer-ui.js").read_text()
+        self.assertIn("ui.waterAbove.style.width", ui)
+        self.assertNotIn("flexGrow", ui)
+        self.assertNotIn("transition:flex-grow", css)
         self.assertIn("@container xp (min-width:52rem){.xp-stats{grid-auto-rows:1fr;flex:1 0 auto}}", css)
 
     def test_on_a_phone_the_live_readout_comes_right_after_the_tilt(self):

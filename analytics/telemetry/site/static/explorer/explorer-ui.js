@@ -134,7 +134,9 @@
     function waterline(r) {
       var above = Math.max(st.top - r.T, 0), below = r.T, mm = function (inch) { return Math.round(inch * X.MM) + ' mm'; };
       ui.water.hidden = false;
-      ui.waterAbove.style.flexGrow = above; ui.waterBelow.style.flexGrow = below;
+      // An exact share, set outright: animating flex-grow between designs left stale splits on screen.
+      var share = above + below > 0 ? above / (above + below) * 100 : 0;
+      ui.waterAbove.style.width = share.toFixed(1) + '%';
       ui.waterUp.textContent = mm(above) + ' above'; ui.waterDown.textContent = mm(below) + ' below';
       ui.waterBar.setAttribute('aria-label', 'It sits ' + mm(below) + ' deep with ' + mm(above) + ' above the water.');
     }
