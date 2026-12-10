@@ -38,7 +38,8 @@
    as the card's footer band. */
 .xp-right{display:flex;flex-direction:column;border:1px solid var(--xp-line);border-radius:var(--radius-md,6px);
   background:var(--xp-surface);overflow:hidden}
-.xp-sheet{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.25rem .9rem}
+/* The sheet takes any height the card is given beyond its contents (its numbers share it), never a gap. */
+.xp-sheet{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.25rem .9rem;flex:1 0 auto}
 @container xp (min-width:52rem){
   .xp-body{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"view right" "curve curve";gap:2rem 2.25rem}
   .xp-view{grid-area:view}.xp-right{grid-area:right}.xp-curve{grid-area:curve;padding-top:1.5rem;border-top:1px solid var(--xp-line)}}
@@ -93,7 +94,6 @@
 .xp input[type=range]::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--xp-surface);
   border:2px solid var(--xp-accent);box-shadow:0 1px 3px rgb(0 0 0 / .18);transition:transform 120ms ease-out}
 .xp input[type=range]::-moz-range-track{background:transparent}
-.xp input[type=range]:disabled{cursor:default;opacity:.4}
 .xp input[type=range]:active:not(:disabled)::-webkit-slider-thumb{transform:scale(1.15)}.xp input[type=range]:active:not(:disabled)::-moz-range-thumb{transform:scale(1.15)}
 .xp-go{font:inherit;font-size:.8rem;font-weight:500;color:var(--xp-accent);background:transparent;cursor:pointer;white-space:nowrap;
   border:1px solid var(--xp-accent);border-radius:var(--radius-sm,4px);padding:0 .9rem;min-height:2.25rem;transition:background 180ms,color 180ms}
@@ -156,6 +156,8 @@
 .xp-water-key{display:flex;justify-content:space-between;margin:0;font-family:var(--xp-mono);font-size:.72rem;color:var(--xp-subtle)}
 .xp-ctl{display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem;align-items:center;font-size:.875rem;padding:.7rem 0;border-top:1px solid var(--xp-line)}
 .xp-ctl[hidden]{display:none}
+/* A design with neither control leaves no empty box (and no gap) in the card. */
+.xp-controls:not(:has(.xp-ctl:not([hidden]))){display:none}
 .xp-ctl input[type=range]{grid-column:1/-1}
 .xp-ctl-note{grid-column:1/-1;margin:0;font-size:.75rem;color:var(--xp-subtle)}
 .xp-ctl output{font-family:var(--xp-mono);font-size:.8rem;color:var(--xp-subtle)}

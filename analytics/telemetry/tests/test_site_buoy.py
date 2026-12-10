@@ -295,15 +295,15 @@ class Stability(unittest.TestCase):
         self.assertNotIn("transition:flex-grow", css)
         self.assertIn("@container xp (min-width:52rem){.xp-stats{grid-auto-rows:1fr;flex:1 0 auto}}", css)
 
-    def test_every_design_has_the_payload_and_only_stem_designs_the_ballast(self):
-        # David, 2026-12-10: the payload slider on every design (off, with the reason, where the mass
-        # is fixed); the ballast switch only where there is a stem, with no white space either way.
+    def test_a_control_shows_only_where_it_does_something(self):
+        # David, 2026-12-10: no payload slider where the mass is fixed, no ballast switch where there
+        # is no stem, and no white space either way: the card's sheet takes up the height.
         ui = (_STATIC / "explorer" / "explorer-ui.js").read_text()
         css = (_STATIC / "explorer" / "explorer.css").read_text()
-        self.assertNotIn("ui.payload.hidden", ui)
-        self.assertIn("ui.pay.disabled = !!h.fixed", ui)
-        self.assertIn("ui.ballast.hidden = !stem", ui)
-        self.assertNotIn("No ballast stem on this design", ui)
+        self.assertIn("ui.payload.hidden = !h || !!h.fixed", ui)
+        self.assertIn("ui.ballast.hidden = !h || !!h.kind", ui)
+        self.assertIn(".xp-controls:not(:has(.xp-ctl:not([hidden]))){display:none}", css)
+        self.assertIn("flex:1 0 auto}", css[css.index(".xp-sheet{"):css.index(".xp-sheet{") + 200])
         self.assertIn("white-space:nowrap", css[css.index(".xp-name{"):css.index(".xp-name{") + 200])
 
     def test_every_slider_shares_the_tilt_sliders_style(self):

@@ -70,28 +70,21 @@
       recompute();
       showModel();
     }
-    // Every design shows the payload slider; it only moves where the simulator swept it (a fixed-mass design was solved
-    // at one mass, so its slider is off and says so). The ballast switch shows only on the designs with the stem
-    // (David, 2026-12-10); the card's numbers take up the space it leaves, so no white space opens.
+    // A control shows only where it does something (David, 2026-12-10): the payload slider where the simulator swept the
+    // payload (a fixed-mass design was solved at one mass), the ballast switch where the design has the stem. The card's
+    // numbers take up the space either leaves, so no white space opens.
     function setupControls(x) {
       var h = x.hydro;
-      if (!h) {
-        ui.pay.disabled = true; ui.ballast.hidden = true;
-        ui.payVal.textContent = '—'; ui.payNote.textContent = 'No stability result for this design.';
-        paint(ui.pay); return;
-      }
+      ui.payload.hidden = !h || !!h.fixed;
+      ui.ballast.hidden = !h || !!h.kind;
+      if (!h) return;
       var pr = X.payloadRange(st.data, x);
       ui.pay.max = pr.max;
       st.payload = Math.min(pr.start, pr.max);
       ui.pay.value = st.payload;
-      ui.pay.disabled = !!h.fixed;
-      ui.payNote.textContent = h.fixed
-        ? 'Fixed at ' + (h.fixed.mass_g / 1000).toFixed(2) + ' kg in all: the one mass it was simulated at.'
-        : 'Battery, boards and housing, solved up to ' + pr.max + ' g.';
-      var stem = !h.kind;
-      ui.ballast.hidden = !stem;
+      ui.payNote.textContent = 'Battery, boards and housing, solved up to ' + pr.max + ' g.';
       ui.bal.checked = st.ballast;
-      if (stem) ui.balText.textContent = '24 in ballast stem with ' + st.data.lead_kg[h.cap] + ' kg of lead';
+      if (!h.kind) ui.balText.textContent = '24 in ballast stem with ' + st.data.lead_kg[h.cap] + ' kg of lead';
       paint(ui.pay);
     }
     // A range's fill (the --p the shared slider style draws), 0 to 1 along its track.
@@ -107,7 +100,7 @@
       if (!x.hydro) { st.r = null; showNoResult(); compare(); return; }
       st.r = X.interp(X.seriesFor(st.data, x, ui.bal.checked), st.payload);
       st.top = X.topIn(st.data, x);
-      ui.payVal.textContent = x.hydro.fixed ? 'fixed' : Math.round(st.payload) + ' g';
+      ui.payVal.textContent = Math.round(st.payload) + ' g';
       ui.none.hidden = true;
       stats();
       compare();

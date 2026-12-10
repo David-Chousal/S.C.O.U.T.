@@ -357,9 +357,10 @@ A fifth review the same day:
 - **The card holds no blank space:** an "In the water" gauge (the hull's height split at the waterline,
   freeboard and draft to scale) sits above the live footer, and beside the model the six numbers
   share any spare height.
-- **Every design has the same card and controls.** The payload slider is on every design,
-  switched off with the reason where the mass is fixed (Test Assemblies 9 and 10 were simulated
-  at one mass); the ballast switch shows only on Assemblies v5 to v7, the designs with the stem. Every slider shares the tilt slider's style, the
+- **A control shows only where it does something.** The payload slider where the simulator
+  swept the payload (not Test Assemblies 9 and 10, simulated at one fixed mass), the ballast
+  switch only on Assemblies v5 to v7, the designs with the stem. Whatever the card holds, its
+  numbers take up the height, so it always ends level with the tilt control. Every slider shares the tilt slider's style, the
   name stays on one line, and beside the card the 3D view stretches, so no white space opens.
 - **On a phone the header is clear over a dark hero too**, as on desktop; an open menu brings
   the bar back so its links keep their dark type.
