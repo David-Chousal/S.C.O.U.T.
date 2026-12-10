@@ -1,4 +1,4 @@
-"""Build the data behind the Technology page's stability stage: every buoy design, floated and tilted in 3D.
+"""Build the data behind the Buoy page's stability stage: every buoy design, floated and tilted in 3D.
 
 The stage itself is hand-written (``static/explorer/explorer.js`` and ``explorer.css``). This writes what it reads,
 all under ``static/explorer/`` (copied to ``assets/explorer/`` at build time):

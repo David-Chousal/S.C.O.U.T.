@@ -213,7 +213,7 @@ def slot_divider(days: int = 7) -> str:
 
 
 def data_path() -> str:
-    """The buoy → shore → dashboard data path. Shared verbatim by Home and Technology so the two
+    """The buoy → shore → dashboard data path. Used by the Buoy page (Home has its own one-line path) so the two
     can never drift. Values track docs/hub/facts.md (Communications & data · Sensing)."""
     body = steps([
         ("Sense", "The buoy wakes about every 30 minutes, reads water temperature and battery "

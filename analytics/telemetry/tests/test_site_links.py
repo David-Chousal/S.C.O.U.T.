@@ -44,10 +44,10 @@ class Links(unittest.TestCase):
         self.assertIn("text-decoration:underline", body)
 
     def test_a_classed_text_link_inside_a_sentence_is_underlined_too(self):
-        # Technology's README link is a .textlink inside a paragraph (CodeRabbit, PR #405).
+        # The Buoy page's README link is a .textlink inside a paragraph (CodeRabbit, PR #405).
         from telemetry.site.context import SiteContext
-        from telemetry.site.pages import technology
-        html = technology.body(SiteContext(base="../", fonts_present=False, img_dir=None,
+        from telemetry.site.pages import buoy
+        html = buoy.body(SiteContext(base="../", fonts_present=False, img_dir=None,
                                            ribbon=None, banner=None))
         before = html[:html.index('<a class="textlink" href="https://github.com/David-Chousal/'
                                   'S.C.O.U.T./blob/main/mechanical/simulations/buoy-stability')]

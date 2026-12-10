@@ -27,7 +27,7 @@ The published site is a small, cohesive multi-page site emitted by the pipeline 
 | Page | Path | Content |
 |---|---|---|
 | Home | `index.html` | What S.C.O.U.T. is, the mission, reef imagery, a pointer to the console (no buoy data since 2026-12-10) |
-| Technology | `technology/` | Architecture, subsystems, the 46-byte packet, build platform |
+| Buoy | `buoy/` (was `technology/`, which forwards here since 2026-12-10) | The buoy as scenes: schematic, specs, the 46-byte packet, stability explorer |
 | Science | `science/` | NOAA CRW thermal-stress methodology (DHW), caveats, references |
 | Analytics | `analytics/` | **The live dashboard** — regenerated from the telemetry report |
 | Fleet | `fleet/` | **Network overview** — a tile per buoy, drilling into each buoy's dashboard |

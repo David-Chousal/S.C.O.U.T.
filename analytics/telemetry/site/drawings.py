@@ -1,4 +1,4 @@
-"""Engineering drawings shared between the home and technology pages.
+"""Engineering drawings for the Buoy page.
 
 John Ryan Myrdal's mechanical CAD drawings — PNGs live in ``static/img/mechanical/`` (rendered
 from ``mechanical/cad/*.pdf``, grayscale, 150 DPI, via PyMuPDF). Filenames keep the drawings' own

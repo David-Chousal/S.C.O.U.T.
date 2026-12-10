@@ -1,4 +1,4 @@
-"""Technology — how S.C.O.U.T. works, from sleeping buoy to public dashboard."""
+"""Buoy (was Technology, renamed by ADR-0021 §6): how the S.C.O.U.T. buoy works."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from .. import components as c, docnav, drawings
 from ..context import SiteContext
 from ..layout import CONSOLE_URL
 
-TITLE = "Technology · S.C.O.U.T."
+TITLE = "Buoy · S.C.O.U.T."
 DESCRIPTION = (
     "How the S.C.O.U.T. buoy works: battery power, a duty-cycled sensing state machine built to run "
     "unattended for a year, a 46-byte LoRa packet in three fixed slots a day to a shore station, and a "
@@ -362,7 +362,7 @@ def _refs() -> str:
 
 def body(ctx: SiteContext) -> str:
     content = (
-        c.page_header("Technology",
+        c.page_header("Buoy",
                       "How the buoy works",
                       "S.C.O.U.T. runs for a long time because it spends most of its time asleep. One "
                       "constraint shapes the whole design: a battery-powered buoy, deployed for a year "
@@ -381,4 +381,4 @@ def body(ctx: SiteContext) -> str:
                 '<a class="btn btn-primary" href="../science/">Read the science</a>'
                 f'<a class="btn" href="{CONSOLE_URL}">See live data</a>')
     )
-    return docnav.page(title="Technology", items=_NAV, content=content, base=ctx.base)
+    return docnav.page(title="Buoy", items=_NAV, content=content, base=ctx.base)

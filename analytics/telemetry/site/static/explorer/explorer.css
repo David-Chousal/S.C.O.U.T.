@@ -124,7 +124,7 @@
 .xp-how{margin:.2rem 0 0;padding:.7rem 0 0;border-top:1px solid var(--xp-line);font-size:.85rem;color:var(--xp-muted)}
 .xp-how summary{cursor:pointer;color:var(--xp-accent)}.xp-how p{margin:.5rem 0 0;max-width:62ch}
 
-/* "How we know": the method in three numbers, under the stage on the Technology page. */
+/* "How we know": the method in three numbers, under the stage on the Buoy page. */
 .xp-facts{margin:0 0 var(--space-6,1.25rem);padding:var(--space-6,1.25rem) 0 0;border-top:1px solid var(--line,rgb(43 37 32 / .10))}
 .xp-facts-head{margin:0 0 .8rem;font-family:var(--font-mono,'JetBrains Mono',ui-monospace,monospace);font-size:.75rem;font-weight:500;
   letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted,#6f6760)}

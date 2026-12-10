@@ -14,13 +14,13 @@ import unittest
 from pathlib import Path
 
 from telemetry.site.context import SiteContext
-from telemetry.site.pages import about, home, science, technology
+from telemetry.site.pages import about, buoy, home, science
 
 _IMG = Path(__file__).resolve().parents[1] / "site" / "static" / "img"
 _CTX = SiteContext(base="../", fonts_present=False, img_dir=_IMG, ribbon=None, banner=None)
-_PAGES = {"home": home, "buoy": technology, "science": science, "about": about}
+_PAGES = {"home": home, "buoy": buoy, "science": science, "about": about}
 
-# ADR-0021 §3. The Buoy page is today's Technology page until plan step 3 renames it.
+# ADR-0021 §3.
 BUDGET = {"home": 450, "buoy": 800, "science": 700, "about": 600}
 
 # Counted 2026-12-10, when the budgets were adopted. Lower a ceiling when a step cuts words;

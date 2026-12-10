@@ -69,7 +69,7 @@ library, so a teammate without `cadquery` can still rebuild from the committed `
 
 ## On the website
 
-The public Technology page does not embed this page. Its stability stage
+The public Buoy page does not embed this page. Its stability stage
 (`analytics/telemetry/site/static/explorer/`) reads the same `data/<id>.json` models, one per design, floats each
 at the waterline the stability simulator computes and tilts it. After changing a model, rebuild here, then run
 `python3 -m telemetry.site.design_explorer <stability-explorer.html>` from `analytics/` to refresh the site copy.

@@ -23,7 +23,7 @@ CSS = """/* ── Footer ──────────────────
 
 /* ── Page header (inner pages) ────────────────────────────────────────────── */
 /* Inner-page headers get their own arrival: a deep, tinted wash behind oversized display type,
-   so Technology/Science/About/Analytics/Fleet all open on a moment rather than straight into
+   so Buoy/Science/About/Analytics/Fleet all open on a moment rather than straight into
    body copy. Purely CSS, so the pages whose markup lives outside `pages/` (Analytics, Fleet)
    inherit it without changing. */
 /* Deliberately NOT `isolation:isolate`: the wash below is a `z-index:-1` child, and it has to

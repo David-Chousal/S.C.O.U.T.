@@ -1,4 +1,4 @@
-"""Left section navigation for the long content pages (technology, science).
+"""Left section navigation for the long content pages (science, about).
 
 A sticky sidebar listing the page's sections as dot-marked links, with a scroll-spy active
 state driven by ``assets/js/doc-nav.js`` (an IntersectionObserver). Without JavaScript it

@@ -97,7 +97,7 @@ class SelfContainedTest(unittest.TestCase):
                     "figure", {s.strip() for s in selector.split(",")},
                     "the figure margin reset must stay scoped to `main figure`, never a global "
                     "`figure{}` rule")
-        # 3. the carousel track gap (Technology's printed parts): 12 px, the console's --space-3.
+        # 3. the carousel track gap (the Buoy page's printed parts): 12 px, the console's --space-3.
         self.assertRegex(
             tight, r"\.carousel-track\{[^{}]*gap:var\(--space-3\)",
             ".carousel-track gap must stay 12px (--space-3)")
@@ -165,6 +165,20 @@ class ConsoleHandoverTests(unittest.TestCase):
                 self.assertIn('<meta name="robots" content="noindex">', page)
                 self.assertIn(f'location.replace("{CONSOLE_URL}{target}"+location.search+location.hash)',
                               page)
+
+
+    def test_the_technology_page_moved_to_buoy(self):
+        """ADR-0021 §6: the page is Buoy at /buoy/; the old address forwards there, same-origin,
+        keeping the hash, and the nav names Buoy."""
+        page = (self.out / "technology" / "index.html").read_text()
+        self.assertIn('location.replace("../buoy/"+location.search+location.hash)', page)
+        self.assertIn('url=../buoy/"', page)
+        self.assertIn('<meta name="robots" content="noindex">', page)
+        self.assertTrue((self.out / "buoy" / "index.html").exists())
+        home = (self.out / "index.html").read_text()
+        self.assertIn('href="buoy/"', home)
+        self.assertNotIn('href="technology/"', home)
+        self.assertNotIn(">Technology<", home)
 
 
 if __name__ == "__main__":

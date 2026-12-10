@@ -2,7 +2,7 @@
 
 The hero, the gap a buoy fills, four figures, what it measures, how a reading reaches shore,
 the water it is built for, the count to Hawaii, and where the data lives. Budget: 450 words
-(``test_site_word_budget``). Longer explanations live on the Technology and Science pages and
+(``test_site_word_budget``). Longer explanations live on the Buoy and Science pages and
 in the engineering docs.
 """
 
@@ -45,7 +45,7 @@ def _hero(ctx: SiteContext) -> str:
         '<h1 class="hero-title">S.C.O.U.T.</h1>'
         '<p class="hero-expand">Santa Clara Oceanic Utilities Transmitter</p>'
         '<div class="btn-row">'
-        f'<a class="btn btn-primary" href="technology/">See the buoy {_ARROW}</a>'
+        f'<a class="btn btn-primary" href="buoy/">See the buoy {_ARROW}</a>'
         f'<a class="btn" href="{CONSOLE_URL}">Open the console</a>'
         "</div></div></section>"
     )
@@ -103,7 +103,7 @@ def _signals() -> str:
     return c.section(
         c.head_block("What it measures", "Four signals, one buoy")
         + f'<ul class="signals fx-steps stack-7">{items}</ul>'
-        + f'<p class="stack-6"><a class="textlink" href="technology/">See the buoy {_ARROW}</a></p>',
+        + f'<p class="stack-6"><a class="textlink" href="buoy/">See the buoy {_ARROW}</a></p>',
         sid="senses",
     )
 

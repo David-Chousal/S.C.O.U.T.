@@ -13,7 +13,7 @@ CSS = """/* ── Grid / bento ────────────────
 .feature-plain .kicker{
   text-transform:uppercase;color:var(--ink-muted);margin-bottom:var(--space-2);font:var(--type-label);letter-spacing:var(--track-caps)}
 /* Sticky split - a heading column that holds still beside a column that scrolls past it.
-   Home "What it measures", Technology "The subsystems", Science "Listening to the reef".
+   Science "Listening to the reef".
    The heading is only sticky on wide screens; below the breakpoint
    the two columns collapse into one ordinary stack, heading first. Layout only, no motion:
    nothing here is scroll-driven, so every entry is visible without JavaScript. */
@@ -39,7 +39,7 @@ CSS = """/* ── Grid / bento ────────────────
 .pill-credit{position:absolute;top:0.8rem;right:1rem;z-index:2;
   color:var(--on-image);text-align:right;max-width:72%;font:var(--type-small);background:color-mix(in srgb,var(--scrim-image) 62%,transparent);padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm)}
 .pill-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-/* Carousel (Technology's printed parts) — native scroll-snap; each drawing is a slide.
+/* Carousel (the Buoy page's printed parts) — native scroll-snap; each drawing is a slide.
    Without JS the track is still a scrollable, snapping strip; carousel.js adds arrows + dots. */
 .carousel-viewport{position:relative}
 .carousel-track{display:flex;gap:var(--space-3);overflow-x:auto;scroll-snap-type:x mandatory;

@@ -34,12 +34,12 @@ CONSOLE_URL = "https://console.scoutscu.com"
 # Analytics or Fleet page; guests can sign in there to see it.
 _NAV = (
     ("", "Home", False, True),
-    ("technology/", "Technology", True, True),
+    ("buoy/", "Buoy", True, True),
     ("science/", "Science", True, True),
     ("about/", "About", True, True),
     (CONSOLE_URL, "Console", True, True),
 )
-_ACTIVE_SLUG = {"home": "", "technology": "technology/", "science": "science/",
+_ACTIVE_SLUG = {"home": "", "buoy": "buoy/", "science": "science/",
                 "analytics": "analytics/", "fleet": "fleet/", "about": "about/"}
 
 

@@ -1,4 +1,4 @@
-/* Section sidebar scroll-spy (technology / science pages).
+/* Section sidebar scroll-spy (science / about pages).
    Highlights the section nearest the top of the viewport and smooth-scrolls on click.
    Same-origin, no dependencies; no-ops if there is no .doc-nav on the page. */
 (function () {
