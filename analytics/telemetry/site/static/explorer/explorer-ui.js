@@ -70,14 +70,15 @@
       recompute();
       showModel();
     }
-    // Every design shows both controls. A payload only moves where the simulator swept it (a fixed-mass design was
-    // solved at one mass, so its slider is off and says so); the ballast switch only where the design has the stem.
+    // Every design shows the payload slider; it only moves where the simulator swept it (a fixed-mass design was solved
+    // at one mass, so its slider is off and says so). The ballast switch shows only on the designs with the stem
+    // (David, 2026-12-10); the card's numbers take up the space it leaves, so no white space opens.
     function setupControls(x) {
       var h = x.hydro;
       if (!h) {
-        ui.pay.disabled = ui.bal.disabled = true; ui.bal.checked = false;
+        ui.pay.disabled = true; ui.ballast.hidden = true;
         ui.payVal.textContent = '—'; ui.payNote.textContent = 'No stability result for this design.';
-        ui.balText.textContent = 'No ballast stem on this design'; paint(ui.pay); return;
+        paint(ui.pay); return;
       }
       var pr = X.payloadRange(st.data, x);
       ui.pay.max = pr.max;
@@ -88,9 +89,9 @@
         ? 'Fixed at ' + (h.fixed.mass_g / 1000).toFixed(2) + ' kg in all: the one mass it was simulated at.'
         : 'Battery, boards and housing, solved up to ' + pr.max + ' g.';
       var stem = !h.kind;
-      ui.bal.disabled = !stem; ui.bal.checked = stem && st.ballast;
-      ui.balText.textContent = stem ? '24 in ballast stem with ' + st.data.lead_kg[h.cap] + ' kg of lead'
-                                    : 'No ballast stem on this design';
+      ui.ballast.hidden = !stem;
+      ui.bal.checked = st.ballast;
+      if (stem) ui.balText.textContent = '24 in ballast stem with ' + st.data.lead_kg[h.cap] + ' kg of lead';
       paint(ui.pay);
     }
     // A range's fill (the --p the shared slider style draws), 0 to 1 along its track.

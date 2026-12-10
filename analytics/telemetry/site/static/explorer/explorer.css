@@ -160,7 +160,6 @@
 .xp-ctl-note{grid-column:1/-1;margin:0;font-size:.75rem;color:var(--xp-subtle)}
 .xp-ctl output{font-family:var(--xp-mono);font-size:.8rem;color:var(--xp-subtle)}
 .xp-ballast{display:flex;gap:.5rem}.xp-ballast input{accent-color:var(--xp-accent)}
-.xp-ballast:has(input:disabled){color:var(--xp-subtle)}
 /* At this tilt: the live readout, the readout card's footer band, level with the tilt control beside the model. Its lever and moment turn the site's positive green pushing back and negative red tipping over (text-safe shades). */
 .xp-live{margin-top:auto;padding:.75rem 1.25rem .8rem;border-top:1px solid var(--xp-line);background:var(--xp-sunken)}
 .xp-live-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.55rem 0 .45rem}

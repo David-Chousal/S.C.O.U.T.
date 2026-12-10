@@ -110,8 +110,8 @@
           '<p class="xp-water-key"><span class="xp-water-up"></span><span class="xp-water-down"></span></p></div>' +
           '<table class="xp-vs" hidden><caption>Side by side</caption><thead><tr><th scope="col"></th>' +
           '<th scope="col" class="xp-vs-now"></th><th scope="col" class="xp-vs-pin"></th></tr></thead><tbody></tbody></table>' +
-          // The same two controls for every design (David, 2026-12-10), so no design has a different card. Where one
-          // does not apply it stays in place, switched off, with the reason.
+          // The payload slider for every design (off, with the reason, where the mass is fixed); the ballast switch only
+          // for the designs with the stem.
           '<div class="xp-controls">' +
             '<div class="xp-ctl xp-payload"><label for="xp-pay-' + host.dataset.n + '">Electronics payload</label>' +
             '<output class="xp-pay-val"></output><input type="range" id="xp-pay-' + host.dataset.n + '" min="0" step="50">' +
