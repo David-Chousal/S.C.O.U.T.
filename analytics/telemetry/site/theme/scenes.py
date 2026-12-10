@@ -31,4 +31,16 @@ CSS = """
     transparent 64%)}
 .scene-full .scene-inner{position:relative;z-index:1;width:100%}
 .scene-full.scene-end .scene-text{margin-inline-start:auto}
+/* Looping video (ADR-0021 §1): the poster holds the frame until loop.js plays it. The pause key
+   sits in the corner as a round console key, on the scene's own tokens. */
+.loop{position:relative;margin:0;height:100%}
+.loop video{display:block;width:100%;height:100%;object-fit:cover}
+.loop-key{position:absolute;right:var(--space-4);bottom:var(--space-4);z-index:2;
+  min-width:var(--control-sm);min-height:var(--control-sm);padding:0 var(--space-3);
+  border:1px solid var(--line-strong);border-radius:var(--radius-full);cursor:pointer;
+  background:color-mix(in srgb,var(--scrim-image) 72%,transparent);color:var(--on-image);
+  font:var(--type-label);letter-spacing:var(--track-caps);text-transform:uppercase;
+  transition:border-color var(--dur-2) var(--ease-out)}
+.loop-key:hover{border-color:var(--on-image)}
+.loop-key:focus-visible{outline-color:var(--on-image)}
 """

@@ -54,6 +54,26 @@ def scene(*, eyebrow: str, title: str, media: str, line: str = "", action: str =
     return (f'<section class="scene scene-{layout} scene-{side}"{idattr}>{behind}'
             f'<div class="scene-inner wrap">{inner}</div></section>')
 
+
+def video_loop(name: str, *, base: str, label: str, width: int, height: int) -> str:
+    """A muted, looping, self-hosted video (ADR-0021 §1), from ``scripts/encode_site_video.py``.
+
+    It never autoplays from the markup: ``assets/js/loop.js`` plays it while it is on screen,
+    pauses it off screen, reveals the pause key, and leaves the poster alone under reduced
+    motion. Without JavaScript the reader sees the poster. ``label`` describes the scene for
+    assistive tech, as an image's alt text would."""
+    src = f"{base}assets/video/{html.escape(name)}"
+    return (
+        f'<figure class="loop" data-loop>'
+        f'<video muted loop playsinline preload="none" poster="{src}-poster.webp" '
+        f'width="{width}" height="{height}" aria-label="{html.escape(label)}">'
+        f'<source src="{src}.webm" type="video/webm; codecs=av01.0.08M.08">'
+        f'<source src="{src}.mp4" type="video/mp4"></video>'
+        '<button class="loop-key" type="button" aria-pressed="false" hidden>'
+        '<span class="loop-key-label">Pause video</span></button>'
+        f'<script defer src="{base}assets/js/loop.js"></script></figure>'
+    )
+
 def head_block(eyebrow: str, title: str, lead: str | None = None, *, cls: str = "reveal") -> str:
     lead_html = f'<p class="lead">{lead}</p>' if lead else ""
     return (
