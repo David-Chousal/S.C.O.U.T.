@@ -40,7 +40,7 @@ export function GuestSignIn({ onBack, firstFieldRef }: GuestSignInProps) {
     <form className="sc-auth-form" onSubmit={onSubmit}>
       <div className="sc-auth-form__head">
         <h1>Look round as a guest</h1>
-        <span className="sc-help">Every page and setting, view only, with no account. Team emails stay hidden.</span>
+        <span className="sc-help">Every page and setting, view only, with no account.</span>
       </div>
       {error && <Banner tone="failed">{error}</Banner>}
       <label className="sc-fieldset">
