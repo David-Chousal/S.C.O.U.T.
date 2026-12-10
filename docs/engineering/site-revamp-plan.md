@@ -1,0 +1,215 @@
+# Site Revamp Plan
+
+> **Summary** — The game plan for the public site's next pass, after the console-alignment PR
+> ([#405](https://github.com/David-Chousal/S.C.O.U.T./pull/405)): fewer words, real images of
+> the real buoy, motion that explains, and a few pages you can play with. It measures the site
+> against Linear, Cursor, Rogo, SpaceX and two ocean-hardware companies, records David's
+> decisions, and cuts the work into steps.
+>
+> **Status** — Accepted 2026-12-10: David answered section 5 the same day, recorded in
+> [ADR-0021](../decisions/0021-public-site-revamp.md). Built in one PR, step by step (section 4).
+
+---
+
+## 1. Where the site stands
+
+Counted on the built site (PR #405 branch, loopback data), text inside `<main>` only:
+
+| Page | Words | Photographs | Sections |
+|---|---|---|---|
+| Home | 630 | 11 (hero + 10 in the carousel) | 6 |
+| Technology | 1,885 | 5 (CAD sheets) | 11 |
+| Science | 1,353 | 1 | 9 |
+| About | 726 | 3 | 7 |
+
+Home is already in the references' range. **Technology and Science are the problem**: they
+read like the engineering docs they summarise. And every photograph on the site is stock reef
+photography (`assets/photos/`): the buoy itself appears only as CAD.
+
+## 2. What the references do
+
+Measured in Chrome on 2026-12-10, home pages unless noted (words are all visible text,
+navigation included, so they overstate the body a little):
+
+| Site | Words | Screens tall | Images / videos | What carries the page |
+|---|---|---|---|---|
+| spacex.com | 299 | 8 | 6 / 2 | One full-bleed photograph or video per screen, one headline, one sentence, one button. A live launch countdown in the header |
+| spacex.com/vehicles/starship | 918 | 8 | 18 / 20 | Video in almost every block; a three-row spec table (height, diameter, payload) instead of paragraphs |
+| linear.app | 617 | 12 | 20 / 0 (155 SVG) | The product's own UI drawn as the imagery, 34 CSS animations; two-tone headlines (statement in ink, the explanation in grey) |
+| cursor.com | 695 | 11 | 19 / 2 | The product in motion; a short changelog as proof of momentum |
+| rogo.com | 492 | 14 | 46 / 1 | A serif display headline; headings whose colour fills in as you scroll; product vignettes that assemble on arrival |
+| sofarocean.com | 570 | 7 | 40 / 3 | Big network numbers (1.5M, 2.5K+, 25M+) as the proof, real ocean-data maps |
+| saildrone.com | 547 | 9 | 22 / 1 | Video of the vehicle at sea; a mono bracketed eyebrow over a caps headline |
+
+What they share, and what S.C.O.U.T. should take:
+
+1. **300–700 words on a page, 7–14 screens tall.** The scroll is long; the reading is short.
+   Each screen makes one point.
+2. **The real thing is the image.** SpaceX shows rockets, Saildrone its drone at sea, Linear
+   its own UI. Stock imagery sets the mood but never makes the case.
+3. **Numbers instead of sentences.** A spec table or three large figures replaces a paragraph.
+4. **Motion explains.** Things assemble, draw or fill as you arrive; nothing moves to decorate.
+5. **One interactive thing per page,** never a page of them.
+6. **Proof of life.** A countdown, a changelog, a dated update: the site is visibly moving.
+
+Not to copy: SpaceX's black ground (ADR-0020 §4 keeps one white theme; dark is an image
+treatment), Cursor's and Rogo's sales furniture (demo forms, logo walls), and cookie banners
+(the site loads nothing third-party).
+
+## 3. The plan
+
+### 3.1 Principles
+
+- **A scene is the unit.** Every section is a *scene*: one visual (photo, video, diagram or
+  interactive), an eyebrow, a headline, at most one 40-word line, at most one button. A scene
+  with no visual is a spec table or a quote, never a paragraph block.
+- **Word budgets.** Home ≤ 450, Buoy ≤ 800, Science ≤ 700, About ≤ 600, an Updates entry ≤ 60. Anything cut moves
+  to the engineering docs on GitHub, linked as "The full method →", so nothing is lost.
+- **Show the buoy honestly.** There are no S.C.O.U.T. photographs yet, so the buoy is shown by
+  its CAD renders and drawings; image-bank photographs (Unsplash, Ocean Image Bank) carry the
+  place and the problem. A stock photograph never stands in for the buoy (ADR-0021 §5).
+- **One interactive per page,** built on data the repo already has, working without
+  JavaScript as a still image.
+- **Motion is CSS first.** Scroll-driven animations (`animation-timeline: view()`) behind
+  `@supports`, only `transform`, `opacity` and `clip-path`, all off under
+  `prefers-reduced-motion`. JavaScript only where an interaction needs it.
+
+### 3.2 Page by page
+
+**Home: "Watching the reef, from the surface" (8 scenes, ≤ 450 words).**
+
+1. Hero: full-bleed image-bank photograph of nearshore reef water (or a muted ocean loop), one
+   headline, one line, "See the buoy".
+2. The problem in three numbers (reefs lost to heat stress, how often the nearshore is
+   measured, what a commercial buoy costs), each counting up once on arrival. Sources cited.
+3. What it measures: four signals as icons with a one-line caption each, drawn on arrival.
+4. The data path, scroll-scrubbed: sensor → buoy → 46-byte LoRa packet → shore station →
+   console, one segment lighting per step (replaces today's static data-path diagram).
+5. The nearshore zone: today's carousel, fewer captions.
+6. Latest from Updates: the three newest entries as tiles, linking to `/updates/`.
+7. Countdown to Hawaii: days to the Phase 6 deployment, from the Linear-sourced timeline.
+8. The console band (as now) and the footer.
+
+**Buoy, at `/buoy/` (was Technology; 6 scenes, ≤ 800 words).** `/technology/` forwards here.
+
+1. Exploded view: the CAD parts (`static/img/mechanical/`) separate and settle as you scroll,
+   each labelled; a single still for no-JS and reduced motion.
+2. Spec table, SpaceX style: draft, mass, battery life target, packet size, range, cost.
+3. Stability explorer, promoted to a full-width scene (it exists in `static/explorer/`).
+4. **Interactive: the packet.** The 46 bytes as a strip of cells; tap or hover a group to see
+   its field, unit and an example value, built from the shore codec's field table so it cannot
+   drift.
+5. Electronics: one board diagram and four lines; the rest links to the hardware docs.
+6. Wave-tank simulation: the OpenFOAM run as a short looping clip (re-rendered at a usable
+   resolution; today's snapshots are 700 px).
+
+**Science (5 scenes, ≤ 700 words).**
+
+1. **Interactive: degree heating weeks.** A slider for "how much warmer than normal, for how
+   long"; the DHW total and NOAA's alert level update live, with the bleaching photograph
+   behind. Uses NOAA's method on illustrative numbers, labelled as such (no buoy data, §9).
+2. **Interactive: listen to a reef (if licensed).** A play button on Science plays 10 s of the
+   reef recordings the acoustic pipeline was validated on (Sesoko Island, Okinawa, Lin et al.).
+   A spectrogram scrolls, the three bands the buoy measures light up, and the 14-byte summary
+   the buoy would send fills in. It shows a visitor what S.C.O.U.T. "hears" and why it sends a
+   summary, not audio. The recordings are someone else's dataset, so it ships only if their
+   licence allows public playback (§5, question 5). Fallback: the same scene as a still
+   spectrogram with no audio.
+3. Validation: three figures from the Sesoko analysis, not paragraphs.
+4. What stays on the buoy (raw audio) and what is sent (the summary): one diagram.
+5. References, collapsed.
+
+**About (4 scenes, ≤ 600 words).** Team cards as today (portraits when they are taken),
+advisors in one row, the timeline as a horizontal phase strip with "you are here",
+the institution line.
+
+**New page: Updates, at `/updates/` (ADR-0021 §4).** About S.C.O.U.T. as a project and a
+platform, not one buoy's diary: dated milestones a visitor cares about (a design review, a field
+test, a deployment, a partnership), newest first, each a photograph, a headline and at most 60
+words. Calm and sparse: no feed widgets, no counters. It gives the site the "proof of life" the
+references have.
+
+### 3.3 Motion kit (built once, used everywhere)
+
+| Primitive | Where | How |
+|---|---|---|
+| Arrival reveal | Every scene | Exists (`.reveal`); keep |
+| Heading fill | Scene headlines | Ink sweeps across a muted headline as it enters, `background-clip:text` on a scroll timeline (Rogo) |
+| Count-up | Number scenes | Text swap on arrival, once; final value in the HTML for no-JS |
+| Line draw | Data path, icons | SVG `stroke-dashoffset` on a view timeline |
+| Image wipe | Photos | `clip-path: inset()` opening on arrival |
+| Scrubbed sequence | Exploded view, data path | Sticky stage plus a view timeline; reduced motion shows the end state |
+| Ambient video | Hero, wave tank | Muted, looping, `playsinline`, poster frame, a pause button, off under reduced motion |
+
+Ambient video and scrubbed sequences were outside ADR-0020 §8; ADR-0021 §1 allows them on these terms.
+
+### 3.4 Photos and video
+
+No S.C.O.U.T. bench or field photographs exist yet (David, 2026-12-10), so:
+
+- **Now: image banks.** Scenes use [Unsplash](https://unsplash.com/license) and
+  [Ocean Image Bank](https://oceanimagebank.theoceanagency.org) photographs and, where one
+  exists, a short ocean loop, credited on the image and logged in `research/sources.md` with
+  the licence. Picks are landscape, at least 2400 px wide, and chosen as a set (light, colour,
+  horizon) so the scenes read as one site.
+- **The buoy is drawn, not photographed:** CAD renders, the exploded view, the stability
+  explorer. A stock photograph is never presented as S.C.O.U.T.
+- **Later: S.C.O.U.T.'s own.** When the Phase 4 field deployment (Jan 18 – Feb 26, 2027) and
+  Hawaii produce photographs and footage, they replace stock in the Buoy and Updates scenes
+  first, then the Home hero.
+
+### 3.5 Budgets and checks
+
+| Measure | Budget |
+|---|---|
+| Bytes before scroll, any page, 375 px | ≤ 400 KB (Home is 173 KB today) |
+| Each video loop | ≤ 2.5 MB (AV1 or H.264), poster ≤ 60 KB |
+| JavaScript per interactive | ≤ 15 KB gzip, loaded with `defer`, only on its page |
+| Site CSS | 9 KB gzip ceiling today; raise only with a recorded reason |
+| LCP / CLS on a local server | ≤ 2.5 s / 0 at 375 and 1440 px |
+| Words per page | the budgets in §3.1, checked by a test like the design census |
+| Screens | every page at 320, 375, 640, 1024, 1440 px, both reduced and full motion |
+
+Image width variants (the open task from #405) land first, because every scene depends on them.
+
+## 4. Order of work
+
+All steps are built in one PR (David, 2026-12-10), one commit or more per step, with the tests
+kept green after each. Steps 2 to 5 can overlap once step 1 lands.
+
+| Step | PR | Depends on | Size |
+|---|---|---|---|
+| 0 | ADR-0021 and this plan (done in the PR's first commit) | — | S |
+| 1 | Foundations: image width variants and `srcset`, video pipeline (encode script, poster, pause control), the scene component, the motion kit, the word-budget test | 0 | L |
+| 2 | Home as eight scenes, latest Updates, Hawaii countdown | 1 | M |
+| 3 | Technology renamed Buoy at `/buoy/` with the forward page; exploded view, spec table, packet interactive, explorer promoted | 1 | L |
+| 4 | Science: DHW slider, reef listening (if licensed), figures | 1 | M |
+| 5 | About and the phase strip; the Updates page | 1 | M |
+| 6 | S.C.O.U.T.'s own photographs and footage after Phase 4; review against the bar at 1440 and 375 px | Phase 4 photographs | S |
+
+Target: steps 0–3 before the Phase 3 window closes (Jan 15, 2027), step 6 after the field
+prototype deployment. Each step gets a Linear issue in the Phase 3 project.
+
+## 5. Decisions (David, 2026-12-10)
+
+| # | Question | Answer | Recorded |
+|---|---|---|---|
+| 1 | Allow muted looping video and scroll-scrubbed sequences? | Yes, amend ADR-0020 | ADR-0021 §1 |
+| 2 | Allow full-bleed dark photo scenes inside the white site? | Yes | ADR-0021 §2 |
+| 3 | Word budgets, with cut text moving to the GitHub docs? | Yes | ADR-0021 §3 |
+| 4 | A dated log page? | Yes, but tasteful and general: about the project and platform, not one buoy | ADR-0021 §4 (named Updates †) |
+| 5 | Play a clip of the Sesoko reef recordings? | **Open.** David asked what the clip would be for; the scene is described in §3.2 (Science, scene 2). It also needs the dataset's licence, which is not in the repo | — |
+| 6 | Who takes bench photographs? | None exist yet; use image banks (Unsplash, Ocean Image Bank) for now | ADR-0021 §5 |
+| 7 | Rename Technology? | **Buoy**, and the URL changes to match (`/buoy/`) | ADR-0021 §6 |
+
+† Proposed while writing ADR-0021; confirmed in this PR's review.
+
+## 6. References
+
+Measured 2026-12-10 in Chrome at 1568 × 784: [spacex.com](https://www.spacex.com),
+[spacex.com Starship](https://www.spacex.com/vehicles/starship/),
+[linear.app](https://linear.app/homepage), [cursor.com](https://cursor.com),
+[rogo.com](https://rogo.com), [sofarocean.com](https://www.sofarocean.com),
+[saildrone.com](https://www.saildrone.com). Contract:
+[ADR-0020](../decisions/0020-public-site-design-contract.md). Previous pass:
+[site design audit](site-design-audit-2026-12-09.md).
