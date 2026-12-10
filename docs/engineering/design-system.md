@@ -154,6 +154,8 @@ are committed in PR 2 of the [migration plan](design-system-migration.md) and ru
 
 ### Semantic colour — day ground (default)
 
+> **Superseded (C-10, C-11, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): the day ground is the console's white `--bg`, with `--surface`, `--surface-sunken`, `--line`, `--ink` and `--ink-muted`; selection is `--accent-soft` under `--ink`. See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
+
 | Token | → Primitive | Use |
 |---|---|---|
 | `--color-canvas` | `stone-100` | Page background |
@@ -172,6 +174,8 @@ are committed in PR 2 of the [migration plan](design-system-migration.md) and ru
 | `--color-focus` | `lagoon-600` | 2px focus ring, 3px offset |
 
 ### Semantic colour — night ground (`data-ground="night"`)
+
+> **Superseded (C-10, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): the site has one theme and no night ground; light text over a photograph uses `--on-image`, `--on-image-muted` and `--scrim-image`. See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
 
 | Token | Value | Use |
 |---|---|---|
@@ -220,6 +224,8 @@ and text-links-with-arrow are recognisable by position and form and stay un-unde
 
 ### Instrument status
 
+> **Superseded (C-4, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): status words, glyphs and thresholds are the console's (`buoyHealth`): Live ●, Late ◐, Silent ■, Never heard ○. The public site shows no buoy status. See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
+
 Status describes the *instrument* (is the data fresh?), never the reef. It is deliberately
 **quiet** — low chroma — because the reef alert scale is the loud colour on any page. Status is
 never colour alone: each state has its own glyph.
@@ -262,6 +268,8 @@ Summarised here; rules, usage and CVD results live in the
 
 ### Families
 
+> **Superseded (C-5, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): measured values are sans `--type-value` (tabular), not mono. See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
+
 | Role | Family | Axes kept | Subset | Size (woff2) |
 |---|---|---|---|---|
 | Shore — everything a person wrote | **DM Sans** (kept) | `opsz` 9–40, `wght` 300–700 | Latin-1 + punctuation, arrows, `−` `≈` `≠` `≤` `≥` | 46.6 KB |
@@ -295,6 +303,8 @@ pages the same preload delayed first paint and pushed Science's LCP from 1.22 to
 
 ### Scale
 
+> **Superseded (C-6, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): type uses the console's fixed px tokens; only the three brand headline tokens and `--space-section` are fluid. See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
+
 Fluid between 360 px and 1440 px viewports. Rem-based, so it respects the reader's font size.
 
 | Token | Value | ≈ px at 360 → 1440 | Weight | Line height | Tracking |
@@ -322,6 +332,8 @@ in-between 520 and 560 are retired.
 
 ### The micro-label
 
+> **Superseded (C-3, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): labels are `--type-label`: mono 12/16, 500, +0.06 em caps. See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
+
 The signature eyebrow: `--text-micro`, weight 500, uppercase, 0.14em tracking,
 `--color-text-subtle`, 1.4 rem below. In the instrument layer the same label is set in
 JetBrains Mono with 0.08em tracking and may carry a bracketed index: `[02] DATA PATH`.
@@ -329,6 +341,8 @@ JetBrains Mono with 0.08em tracking and may carry a bracketed index: `[02] DATA 
 ---
 
 ## Space
+
+> **Superseded (C-8, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): space is the console's scale, `--space-0-5` (2 px) to `--space-12` (48 px), plus `--space-16`, `--space-24` and `--space-section`. See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
 
 A 4 px base, ten steps, plus four fluid layout tokens.
 
@@ -352,6 +366,8 @@ Rule: inline `style="margin-top:…"` in page builders is replaced by a stack ut
 
 ## Radii
 
+> **Superseded (C-7, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): corners are the console's `--radius-sm`, `--radius-md` and `--radius-full`, as `tokens.json` ships them. See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
+
 **Surfaces are square; controls are round.** One rule replaces today's `--radius` (16 px) vs
 `--radius-lg` (0) naming confusion.
 
@@ -363,6 +379,8 @@ Rule: inline `style="margin-top:…"` in page builders is replaced by a stack ut
 | (console key) | 2 px | Buttons, since 2026-11-13: square, with a 3 px keybed edge and a pixel of travel, primary in lagoon, matching the console's `sc-key` ([ADR-0009 addendum](../decisions/0009-tideline-design-system.md#consequences)) |
 
 ## Elevation and borders
+
+> **Superseded (C-9, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): elevation is `--bevel` for keys, `--shadow-1` for hover and cards, `--shadow-pop` for menus, and `--shadow-float` for floating marketing cards. See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
 
 **Shore surfaces float; instrument surfaces sit flat.** A marketing card lifts on a soft shadow;
 a data plate carries a hairline and no shadow, like an instrument face.
@@ -387,6 +405,8 @@ a data plate carries a hairline and no shadow, like an instrument face.
 | `--z-skip` | 100 | Skip link |
 
 ## Breakpoints and containers
+
+> **Superseded (C-1, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): breakpoints are 640 and 1024 px only; content is `--content` (1040 px), media `--content-wide` (1280 px). See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
 
 Five breakpoints replace today's nine (560/600/640/720/760/880/1000/1024/1439).
 
@@ -429,6 +449,8 @@ model is unchanged and is part of the system, not an implementation detail.
 6. Cross-document View Transitions need no JavaScript fallback.
 
 ### Durations and easing
+
+> **Superseded (C-2, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): interaction uses `--dur-1/2/3` (80, 160, 240 ms) on `--ease-out`/`--ease-in`; arrivals use `--dur-arrive` (480 ms). See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
 
 | Token | Value | Use |
 |---|---|---|

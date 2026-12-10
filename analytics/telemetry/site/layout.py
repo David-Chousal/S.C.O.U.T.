@@ -10,6 +10,10 @@ resources) are user navigations, not loaded resources.
 from __future__ import annotations
 
 from . import assets, imagery, theme
+from .theme.tokens import DAY_GROUND
+
+# The home-screen icon: the buoy mark on the console's white ground, 180 px (iOS's size).
+TOUCH_ICON = "assets/img/brand/touch-icon.png"
 
 REPO_URL = "https://github.com/David-Chousal/S.C.O.U.T."
 SCU_URL = "https://www.scu.edu/engineering/"
@@ -82,7 +86,8 @@ def _nav_social(base: str) -> str:
         f'<a href="{base}about/#team" aria-label="The team on LinkedIn">'
         f'{assets.social_icon("linkedin")}</a>'
         '<button class="chat-toggle nav-chat" type="button" aria-expanded="false" '
-        f'aria-controls="scout-chat-panel" aria-label="Ask about S.C.O.U.T.">{_CHAT_ICON}</button>'
+        f'aria-controls="scout-chat-panel" aria-label="Ask Fred about S.C.O.U.T.">{_CHAT_ICON}'
+        '<span class="nav-chat-label">Fred</span></button>'
         "</div>"
     )
 
@@ -193,10 +198,9 @@ def footer(base: str) -> str:
 
 
 def chat_widget(base: str) -> str:
-    """'Ask Fred' — a centred, frosted-glass chat that floats over the page (Fin-style): a
-    smoked-glass conversation card with a detached input pill below it. It never dims or blocks
-    the page — the rest of the site stays usable while chatting. Launched from the navbar icon
-    (desktop) or the floating button (mobile). chat.js POSTs only to CHAT_ENDPOINT."""
+    """Fred, drawn as the console's Fred panel (ADR-0020 §5): one card above the page's corner
+    that never dims or blocks the page. Launched from the header (labelled "Fred" from 1024 px)
+    or the floating button on phones. chat.js POSTs only to CHAT_ENDPOINT."""
     # Fred's avatar is the S.C.O.U.T. buoy mark on his accent-coloured disc (CSS whitens the
     # black artwork so it reads on the teal). Same-origin WebP-with-raster-fallback via picture().
     avatar = assets.picture(
@@ -269,8 +273,10 @@ def document(
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{title}</title>\n"
         f'<meta name="description" content="{description}">\n'
-        '<meta name="theme-color" content="#f5f1ec">\n'
+        f'<meta name="theme-color" content="{DAY_GROUND["bg"]}">\n'
         f'<link rel="icon" href="{theme.FAVICON}">\n'
+        f'<link rel="apple-touch-icon" href="{base}{TOUCH_ICON}">\n'
+        f'<link rel="manifest" href="{base}site.webmanifest">\n'
         f"{gen_meta}\n"
         f"{_font_preload(base) if fonts_present and active == 'home' else ''}"
         f"<style>{theme.styles(base=base, fonts_present=fonts_present)}"

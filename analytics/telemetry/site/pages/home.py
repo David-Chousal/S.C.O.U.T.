@@ -1,4 +1,4 @@
-"""Home — the hero: what S.C.O.U.T. is, the mission, live signal, and reef atmosphere."""
+"""Home — the hero: what S.C.O.U.T. is, the mission, the reef, and where the data lives."""
 
 from __future__ import annotations
 
@@ -18,7 +18,6 @@ _ARROW = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wid
           'stroke-linejoin="round"/></svg>')
 
 def _hero(ctx: SiteContext) -> str:
-    live = ctx.live
     # The credit is deliberately discarded here: the hero photograph's attribution moved to the
     # footer (``layout.footer``) so nothing overlays the frame. The Ocean Image Bank licence is
     # still satisfied — the credit is on the page, just not on the image.
@@ -41,7 +40,6 @@ def _hero(ctx: SiteContext) -> str:
         f'<a class="btn btn-primary" href="{CONSOLE_URL}">Explore the live data {_ARROW}</a>'
         '<a class="btn" href="technology/">How it works</a>'
         "</div>"
-        f"{_strip(live)}"
         "</div>"
         "</section>"
     )
@@ -119,7 +117,7 @@ _HABITAT_PHOTOS = (
 
 def _habitat(ctx: SiteContext) -> str:
     pills = "".join(
-        imagery.pill(key, ctx.base, uid=101 + i, img_dir=ctx.img_dir)
+        imagery.pill(key, ctx.base, uid=101 + i, img_dir=ctx.img_dir, defer=True)
         for i, key in enumerate(_HABITAT_PHOTOS)
     )
     # The carousel is full-bleed: the heading stays in the wrap, the carousel spans
@@ -137,38 +135,20 @@ def _habitat(ctx: SiteContext) -> str:
     )
 
 
-def _live_band(ctx: SiteContext) -> str:
-    live = ctx.live
-    note = ("Sample data, simulated until the buoy is deployed."
-            if live.is_sample else "Latest publish.")
-    stat = (lambda label, value, cls="": (
-        f'<div class="stat"><p class="stat-label">{label}</p>'
-        f'<p class="stat-value {cls}">{value}</p></div>'))
+def _console_band() -> str:
+    """Where the readings are. The site shows no buoy data or status, real or simulated
+    (ADR-0020 §9): the console is the one place that tells the buoy's story."""
     return c.section(
-        '<article class="card card-ink">'
         '<div class="bento align-center live-band">'
-        '<div class="col-3"><p class="kicker">From the buoy</p>'
-        '<h2>Current reef status</h2>'
-        f'<p class="live-note">{note} Span {live.span}.</p>'
-        '<div class="btn-row stack-5">'
+        '<div class="col-4"><p class="eyebrow">The data</p>'
+        '<h2>Every reading lives in the team console</h2>'
+        '<p class="live-note">Temperature, turbidity, the reef soundscape and the buoy\'s link, '
+        'as the buoy sends them. Guests can sign in to read them.</p></div>'
+        '<div class="col-2"><div class="btn-row">'
         f'<a class="btn btn-primary" href="{CONSOLE_URL}">Open the console {_ARROW}</a></div></div>'
-        '<div class="col-3"><div class="cards flush">'
-        + stat("Bleaching alert", live.current_alert, live.alert_class)
-        + stat("Latest temp", live.latest_temp)
-        + stat("Completeness", live.completeness)
-        + stat("Turbidity events", str(live.turbidity_events))
-        + "</div></div>"
-        "</div></article>",
+        "</div>",
         sid="live",
     )
-
-
-def _strip(live) -> str:
-    """The buoy's live status under the hero buttons, once real packets exist. Sample data gets
-    nothing: neither a simulated feed dressed up as live nor project-status copy on the hero."""
-    if live.is_sample or not live.status_html:
-        return ""
-    return f'<p class="hero-strip hero-strip-live">{live.status_html}</p>'
 
 
 def body(ctx: SiteContext) -> str:
@@ -180,6 +160,6 @@ def body(ctx: SiteContext) -> str:
         + _habitat(ctx)
         + c.slot_divider()
         + c.data_path()
-        + _live_band(ctx)
+        + _console_band()
         + f'<script defer src="{ctx.base}assets/js/carousel.js"></script>'
     )

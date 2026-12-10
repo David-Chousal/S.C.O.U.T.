@@ -1,10 +1,11 @@
-"""Tideline design tokens — primitive → semantic tiers, emitted as CSS custom properties.
+"""Tideline colour source — primitives, roles, status, alert and data colours, and the site's shared tokens.
 
 Spec: docs/engineering/design-system.md. Colours are authored in OKLCH; each primitive's hex is
-derived from it (and checked by ``test_tokens.py``) and is what ships. Every primitive sits inside
-sRGB, so an OKLCH layer would render identically and only add bytes. Components read semantic roles (``--color-*``,
-``--status-*``, ``--data-*``), never primitives. ``[data-ground="night"]`` re-points the roles,
-so anything inside a dark ground inverts through the cascade.
+derived from it (and checked by ``test_tokens.py``). Nothing here is emitted as CSS any more
+(ADR-0020, migration step 16): scripts/export_console_tokens.py writes these values into
+console/web/design/tokens.json, and the site declares that file's names (``shared.py``). The
+role names (``SEMANTIC``) remain for the Python consumers, the PNG dashboard and the contrast
+tests.
 """
 
 from __future__ import annotations
@@ -31,32 +32,27 @@ PRIMITIVES = {
     "p-foam-0": ((.982, .006, 75), oklch_to_hex(.982, .006, 75)),
 }
 
-# Day ground. A value is a primitive name or a literal CSS colour.
+# The console's day ground (David, 2026-11-06): white page and surfaces, a neutral grey well.
+# scripts/export_console_tokens.py reads these; the site moved onto them on 2026-12-10
+# (ADR-0020 §4), so the site and console grounds are one value.
+DAY_GROUND = {"bg": "#ffffff", "surface": "#ffffff", "surface-sunken": "#f1f1f0"}
+
+# The site's role names, now on the console's ground. A value is a primitive name or a hex.
 SEMANTIC = {
-    "color-canvas": "p-stone-100",
-    "color-canvas-sunken": "p-stone-200",
-    "color-surface": "p-stone-50",
-    "color-surface-raised": "p-stone-0",
+    "color-canvas": DAY_GROUND["bg"],
+    "color-canvas-sunken": DAY_GROUND["surface-sunken"],
+    "color-surface": DAY_GROUND["surface"],
+    "color-surface-raised": DAY_GROUND["surface"],
     "color-text": "p-stone-900",
-    "color-text-muted": "p-stone-700",
+    "color-text-muted": "p-stone-600",
     "color-text-subtle": "p-stone-600",
-    "color-line": "rgb(43 37 32 / 0.10)",
+    "color-line": "p-stone-300",
     "color-line-strong": "p-stone-500",
     "color-accent": "p-lagoon-600",
     "color-accent-hover": "p-lagoon-700",
     "color-accent-tint": "p-lagoon-100",
     "color-on-accent": "p-stone-0",
     "color-focus": "p-lagoon-600",
-}
-
-# Night ground: the same roles, re-pointed.
-NIGHT = {
-    "color-canvas": "p-abyss-900",
-    "color-text": "p-foam-0",
-    "color-text-muted": "rgb(252 249 245 / 0.80)",
-    "color-text-subtle": "rgb(252 249 245 / 0.74)",
-    "color-line-strong": "rgb(252 249 245 / 0.42)",
-    "color-focus": "p-lagoon-200",
 }
 
 # Text roles and the grounds each may sit on. text-subtle is deliberately absent from
@@ -128,56 +124,42 @@ DATA = {
 CATEGORICAL = [oklch_to_hex(*lch) for lch in (
     (.50, .13, 245), (.57, .17, 42), (.55, .11, 165), (.53, .13, 345), (.62, .10, 225))]
 
-_SPACE = (4, 8, 12, 16, 24, 32, 48, 64, 96, 128)
-_Z = {"header": 50, "overlay": 60, "skip": 100}
-_MOTION = {
-    "dur-quick": "180ms", "dur-base": "280ms", "dur-settle": "420ms",
-    "ease-settle": "cubic-bezier(0.22,1,0.36,1)", "ease-standard": "cubic-bezier(0.2,0,0,1)",
+# ── Shared tokens the public site adds (ADR-0020 §3) ─────────────────────────────────────
+# Written into console/web/design/tokens.json by scripts/export_console_tokens.py, alongside the
+# console's own tokens, and emitted on the site's :root from there (theme/shared.py), so the
+# console may use them and neither app can drift. Fluid values run between a 375 px and a
+# 1440 px viewport and end on existing token steps (ADR-0020 §2); nothing else may use clamp().
+_BRAND = "var(--font-sans)"
+SHARED = {
+    "typeScale": (
+        ("type-brand-display", f"500 clamp(48px, 31.1px + 4.51vw, 96px)/1.05 {_BRAND}"),
+        ("type-brand-title", f"500 clamp(40px, 31.5px + 2.25vw, 64px)/1.1 {_BRAND}"),
+        ("type-brand-heading", f"500 clamp(28px, 23.8px + 1.13vw, 40px)/1.2 {_BRAND}"),
+        ("type-lead", f"400 18px/28px {_BRAND}"),
+        ("type-prose", f"400 16px/24px {_BRAND}"),
+    ),
+    # The brand headlines' tracking from ADR-0020 §3; the heading's −0.02 em is --track-tight.
+    "track": (("track-brand-display", "-0.03em"), ("track-brand-title", "-0.025em")),
+    "spacing": (
+        ("space-16", "64px"), ("space-24", "96px"),
+        ("space-section", "clamp(var(--space-12), 31.1px + 4.51vw, var(--space-24))"),
+    ),
+    "size": (("content-wide", "1280px"), ("measure", "64ch"), ("control-lg", "40px")),
+    "shadow": (("shadow-float", "0 1px 2px rgba(43,37,32,.06), 0 8px 24px -12px rgba(43,37,32,.16)"),),
+    "motion": (("dur-arrive", "480ms"),),
 }
-
-# Chart series no page uses: the PNG export reads them from ``DATA``, the CSS leaves them out.
-_NOT_IN_CSS = {"data-turb", "data-instrument"}
+# Light over a photograph: an image treatment, the same in every theme (ADR-0020 §4). Muted text
+# is foam at 80 % over the abyss scrim, which is what the hero measured its contrast against.
+SHARED_COLOURS = {
+    "on-image": (PRIMITIVES["p-foam-0"][1], "Text and icons over a photograph, on --scrim-image."),
+    "on-image-muted": (mix(PRIMITIVES["p-foam-0"][1], .80, PRIMITIVES["p-abyss-950"][1]),
+                       "Secondary text over a photograph (eyebrows, credits)."),
+    "scrim-image": (PRIMITIVES["p-abyss-950"][1],
+                    "The shade laid over a photograph under text; mixed toward transparent."),
+}
 
 
 def hex_of(name: str) -> str:
-    """Resolve a primitive, a day role, or ``night-<role>`` to its opaque hex value."""
-    if name.startswith("night-"):
-        ref = NIGHT[f"color-{name[len('night-'):]}"]
-    else:
-        ref = SEMANTIC.get(name, name)
-    return PRIMITIVES[ref][1]
-
-
-def _value(ref: str) -> str:
-    return f"var(--{ref})" if ref.startswith("p-") else ref
-
-
-def _declarations(pairs) -> str:
-    return "".join(f"--{name}:{value};" for name, value in pairs)
-
-
-def _css() -> str:
-    root = _declarations([
-        *((name, hexval) for name, (_, hexval) in PRIMITIVES.items()),
-        *((name, _value(ref)) for name, ref in SEMANTIC.items()),
-        *((f"status-{name}", hexval) for name, hexval in STATUS.items()),
-        *((name, value) for name, value in DATA.items() if name not in _NOT_IN_CSS),
-        *((f"alert-{lvl}-{part}", val) for lvl, (fill, _) in ALERTS.items()
-          for part, val in (("fill", fill), ("text", ALERT_TEXT[lvl]))),
-        *((f"space-{i}", f"{px}px") for i, px in enumerate(_SPACE, 1)),
-        ("radius-none", "0"), ("radius-xs", "4px"),
-        ("shadow-0", "none"),
-        ("border-hairline", "1px solid var(--color-line)"),
-        ("border-control", "1px solid var(--color-line-strong)"),
-        *((f"z-{name}", str(z)) for name, z in _Z.items()),
-        *_MOTION.items(),
-    ])
-    night = _declarations((name, _value(ref)) for name, ref in NIGHT.items())
-    return (
-        "\n/* ── Tideline tokens (generated by theme/tokens.py) ── */\n"
-        f":root{{{root}}}\n"
-        f'[data-ground="night"]{{{night}}}\n'
-    )
-
-
-CSS = _css()
+    """Resolve a primitive or a role to its opaque hex value."""
+    ref = SEMANTIC.get(name, name)
+    return ref if ref.startswith("#") else PRIMITIVES[ref][1]

@@ -2,10 +2,38 @@
  * Uses native CSS scroll-snap; JS only adds arrows, dots, and end-disabling.
  * Without JS the track is still a horizontally scrollable, snapping strip. */
 (function () {
+  // Deferred photographs (picture[data-defer]): nothing loads until the carousel is within
+  // NEAR of the screen, then only the slides within one track width of the visible ones. The
+  // browser's own lazy-load margin is a screen or more, which loaded all ten on Home's first
+  // paint at 375 px once the sections got shorter (CodeRabbit, PR #405).
+  var NEAR = '300px 0px';
+  function load(slide) {
+    Array.prototype.forEach.call(slide.querySelectorAll('picture[data-defer] [data-srcset]'),
+      function (el) { el.srcset = el.getAttribute('data-srcset'); el.removeAttribute('data-srcset'); });
+    Array.prototype.forEach.call(slide.querySelectorAll('picture[data-defer] img[data-src]'),
+      function (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); });
+  }
+  function deferImages(root, track, slides) {
+    if (!root.querySelector('picture[data-defer]')) return;
+    if (!('IntersectionObserver' in window)) { slides.forEach(load); return; }
+    var near = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      near.disconnect();
+      var ahead = new IntersectionObserver(function (seen) {
+        seen.forEach(function (e) {
+          if (e.isIntersecting) { load(e.target); ahead.unobserve(e.target); }
+        });
+      }, { root: track, rootMargin: '0px 100%' });
+      slides.forEach(function (s) { ahead.observe(s); });
+    }, { rootMargin: NEAR });
+    near.observe(root);
+  }
+
   function init(root) {
     var track = root.querySelector('.carousel-track');
     if (!track) return;
     var slides = Array.prototype.slice.call(track.children);
+    deferImages(root, track, slides);
     if (slides.length < 2) return; // nothing to page through
 
     var prev = root.querySelector('.carousel-prev');

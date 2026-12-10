@@ -9,8 +9,14 @@
 > **Since 2026-10-30 the site no longer publishes the Analytics or Fleet pages.** The data is read
 > in the team console at <https://console.scoutscu.com> (guests can sign in), the site links there,
 > and `/analytics/` and `/fleet/` forward to it. Their renderers (`web.py`, `fleet_web.py`) were
-> deleted on 2026-10-31; Home's status line now comes from `site/components.py`. The rest of this
-> page describes the earlier design and how Home's status band is still built.
+> deleted on 2026-10-31. **Since 2026-12-10 the site shows no buoy data or status at all**
+> ([ADR-0020](../decisions/0020-public-site-design-contract.md) §9): Home's status band and status
+> line were removed, and the old addresses forward to the console. With JavaScript the forward
+> keeps the query, so `/fleet/?buoy=N` opens that buoy for a reader already signed in; the no-JS
+> fallback (a meta refresh) goes to the console page without the query. A signed-out reader is
+> sent to the console's login, which takes no return address, so after signing in they land on
+> the dashboard, not the buoy.
+> The rest of this page describes the earlier design.
 
 ---
 
@@ -20,7 +26,7 @@ The published site is a small, cohesive multi-page site emitted by the pipeline 
 
 | Page | Path | Content |
 |---|---|---|
-| Home | `index.html` | What S.C.O.U.T. is, the mission, reef imagery, a live status band |
+| Home | `index.html` | What S.C.O.U.T. is, the mission, reef imagery, a pointer to the console (no buoy data since 2026-12-10) |
 | Technology | `technology/` | Architecture, subsystems, the 46-byte packet, build platform |
 | Science | `science/` | NOAA CRW thermal-stress methodology (DHW), caveats, references |
 | Analytics | `analytics/` | **The live dashboard** — regenerated from the telemetry report |

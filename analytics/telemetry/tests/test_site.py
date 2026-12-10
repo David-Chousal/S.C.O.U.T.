@@ -1,4 +1,4 @@
-"""The static site build: self-contained, and honest about sample versus live data."""
+"""The static site build: self-contained, and showing no buoy data (ADR-0020 §9)."""
 
 import re
 import tempfile
@@ -104,39 +104,34 @@ class SelfContainedTest(unittest.TestCase):
         self.assertIn(
             "width:100%", pill.group(1).replace(" ", ""),
             ".pill must keep width:100% so it fills its grid track and stays centred")
-        # 4. the nearshore carousel track gap stays as set this session.
+        # 4. the nearshore carousel track gap: 12 px, now the console's --space-3.
         self.assertRegex(
-            tight, r"\.carousel-track\{[^{}]*gap:12px",
-            ".carousel-track gap must stay 12px")
+            tight, r"\.carousel-track\{[^{}]*gap:var\(--space-3\)",
+            ".carousel-track gap must stay 12px (--space-3)")
 
 
-class SampleVsLivePresentationTests(unittest.TestCase):
-    """The banner is not decoration — `build.py` sets `is_sample=bool(banner)`, and that flag
-    is what makes the home page say "Sample data, simulated until the buoy is deployed" rather
-    than "Latest publish."
-
-    That makes the banner load-bearing across the whole site, and it is chosen upstream by
-    ``shore/scout_shore/publish.py``. If a change there ever passed a banner alongside real
-    telemetry, a live reef deployment would present itself as a demo on every page. These pin
-    the coupling from both ends.
-    """
+class NoBuoyDataOnTheSiteTests(unittest.TestCase):
+    """ADR-0020 §9: the public site shows no buoy data and no buoy status, real or simulated.
+    Home used to show four sample tiles and "Sample data, simulated until the buoy is deployed"
+    while the console, one click away, said the buoy was silent (site audit S-35). Whatever the
+    publish passes in, Home now only points to the console."""
 
     def _home(self, banner):
-        records = _records(days=10)
-        report = analyze(records, mmm=28.0)
+        report = analyze(_records(days=10), mmm=28.0)
         with tempfile.TemporaryDirectory() as tmp:
             build_site(report, Path(tmp), banner=banner)
             return (Path(tmp) / "index.html").read_text()
 
-    def test_real_data_presents_as_a_live_publish(self):
-        home = self._home(None)
-        self.assertIn("Latest publish.", home)
-        self.assertNotIn("simulated until the buoy is deployed", home)
+    def test_home_shows_no_buoy_values_or_status_with_real_or_sample_data(self):
+        for banner in (None, "Sample data: simulated telemetry for demonstration."):
+            with self.subTest(banner=banner):
+                home = self._home(banner)
+                for absent in ("simulated until the buoy is deployed", "Latest publish.",
+                               'class="stat', "°C", "hero-strip", 'class="status'):
+                    self.assertNotIn(absent, home)
 
-    def test_sample_data_says_so_on_the_home_page(self):
-        home = self._home("Sample data: simulated telemetry for demonstration.")
-        self.assertIn("simulated until the buoy is deployed", home)
-        self.assertNotIn("Latest publish.", home)
+    def test_home_points_to_the_console_for_the_data(self):
+        self.assertIn(f'href="{CONSOLE_URL}"', self._home(None))
 
 
 class ConsoleHandoverTests(unittest.TestCase):
@@ -166,10 +161,17 @@ class ConsoleHandoverTests(unittest.TestCase):
             for anchor in re.findall(rf'<a [^>]*href="{re.escape(CONSOLE_URL)}"[^>]*>', body):
                 self.assertRegex(anchor, r'class="[^"]*\b(btn|nav-ext)\b', str(page))
 
-    def test_old_data_addresses_forward_to_the_console(self):
-        for old in ("analytics", "fleet"):
-            page = (self.out / old / "index.html").read_text()
-            self.assertIn(f'url={CONSOLE_URL}', page, old)
+    def test_old_data_addresses_forward_to_the_matching_console_page(self):
+        """ADR-0020 §10: Pages cannot send a 301, so a script carries the query (and so the
+        buoy) to the matching console page, with the meta refresh as the no-script fallback."""
+        for old, target in (("analytics", "/dashboard/"), ("fleet", "/fleet/")):
+            with self.subTest(old=old):
+                page = (self.out / old / "index.html").read_text()
+                self.assertIn(f'url={CONSOLE_URL}{target}"', page)
+                self.assertIn(f'<link rel="canonical" href="{CONSOLE_URL}{target}">', page)
+                self.assertIn('<meta name="robots" content="noindex">', page)
+                self.assertIn(f'location.replace("{CONSOLE_URL}{target}"+location.search+location.hash)',
+                              page)
 
 
 if __name__ == "__main__":

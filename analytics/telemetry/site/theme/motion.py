@@ -12,7 +12,7 @@ CSS = """/* ── Motion: scroll reveals and scroll-driven drama ────�
    reader — distance is what the eye tracks, and a stagger draws attention to the sequence. What
    is left is content arriving at full opacity a beat after it enters view, which reads as the
    page settling rather than as an effect. */
-html.js-reveal .reveal{opacity:0;transition:opacity 400ms var(--ease-settle);will-change:opacity}
+html.js-reveal .reveal{opacity:0;transition:opacity var(--dur-arrive) var(--ease-out);will-change:opacity}
 html.js-reveal .reveal.is-in{opacity:1;will-change:auto}
 @media (prefers-reduced-motion:reduce){
   html.js-reveal .reveal{opacity:1;transition:none}
@@ -38,12 +38,12 @@ html.js-reveal .reveal.is-in{opacity:1;will-change:auto}
   /* `both` fill means the resting state before the animation runs is `from` — opacity 0. That
      is a content trap if the animation never starts, so it is gated on the same flag as the
      reveals: no JavaScript, no hiding. */
-  html.js-reveal .hero-body>*{animation:hero-rise 420ms var(--ease-settle) both}
-  html.js-reveal .hero-body>*:nth-child(1){animation-delay:0ms}
-  html.js-reveal .hero-body>*:nth-child(2){animation-delay:70ms}
-  html.js-reveal .hero-body>*:nth-child(3){animation-delay:140ms}
-  html.js-reveal .hero-body>*:nth-child(n+4){animation-delay:210ms}
-  @keyframes hero-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  html.js-reveal .hero-body>*{animation:hero-rise var(--dur-arrive) var(--ease-out) both}
+  html.js-reveal .hero-body>*:nth-child(1){animation-delay:0s}
+  html.js-reveal .hero-body>*:nth-child(2){animation-delay:var(--dur-1)}
+  html.js-reveal .hero-body>*:nth-child(3){animation-delay:calc(var(--dur-1) * 2)}
+  html.js-reveal .hero-body>*:nth-child(n+4){animation-delay:calc(var(--dur-1) * 3)}
+  @keyframes hero-rise{from{opacity:0;transform:translate3d(0,var(--space-2),0)}to{opacity:1;transform:none}}
 }
 
 /* Scroll-driven layers. `animation-timeline` runs on the compositor and needs no JavaScript;
@@ -62,6 +62,13 @@ html.js-reveal .reveal.is-in{opacity:1;will-change:auto}
       animation-timeline:scroll(root);animation-range:10vh 78vh}
     @keyframes hero-depart{to{opacity:0;transform:translate3d(0,-40px,0)}}
   }
+}
+
+/* Reduced motion keeps colour changes and stops everything else, menus and keys included
+   (ADR-0020 §8). Content that arrives is simply there. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-property:color,background-color,border-color,fill,stroke!important;
+    animation:none!important}
 }
 
 @media print{.site-header,.site-footer{display:none}}

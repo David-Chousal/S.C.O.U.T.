@@ -172,6 +172,8 @@ drawn yet — the dashboard has only daily values — and wait for per-packet ch
 
 ## Freshness
 
+> **Superseded (C-4, 2026-12-10)** by [ADR-0019](../decisions/0019-console-design-contract.md) and [ADR-0020](../decisions/0020-public-site-design-contract.md): freshness follows the console's `buoyHealth`: Live, Late, Silent, Never heard, with the thresholds in [`facts.md`](../hub/facts.md) (Buoy link status). See the [site audit's conflict table](site-design-audit-2026-12-09.md#2-conflicts-between-the-console-and-the-older-docs).
+
 Freshness is judged against the **expected slot schedule**, not wall-clock seconds. It is
 computed at publish time and labelled with that time; an optional inline script may refresh the
 relative age in the reader's browser (no network request).

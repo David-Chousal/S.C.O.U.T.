@@ -22,7 +22,8 @@ _ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / "analytics"))
 
 from telemetry.site.theme.colour import mix, oklch_to_hex  # noqa: E402
-from telemetry.site.theme.tokens import ALERTS, CATEGORICAL, DATA, PRIMITIVES, STATUS  # noqa: E402
+from telemetry.site.theme.tokens import (  # noqa: E402
+    ALERTS, CATEGORICAL, DATA, DAY_GROUND, PRIMITIVES, SHARED, SHARED_COLOURS, STATUS)
 
 OUT = _ROOT / "console" / "web" / "design" / "tokens.json"
 
@@ -90,11 +91,11 @@ def colours() -> dict[str, dict]:
     return {
         # White by day (David, 2026-11-06), not the site's warm-stone canvas: the console reads as a tool,
         # and its bays, inputs and the sign-in art keep their contrast against it.
-        "bg": _pair("#ffffff", P["p-abyss-900"], "The page ground: white by day, the abyss by night."),
+        "bg": _pair(DAY_GROUND["bg"], P["p-abyss-900"], "The page ground: white by day, the abyss by night."),
         # White and a neutral grey by day too (David, 2026-11-06): the menu, top bar, Fred's panel and
         # cards match the white page, and inputs are no longer sand-coloured.
-        "surface": _pair("#ffffff", night_surface, "Floating layers (menus, dialogs, drawers), the menu, top bar and Fred's panel."),
-        "surface-sunken": _pair("#f1f1f0", P["p-abyss-950"], "Inputs, table header rows, empty-state wells: a neutral grey by day."),
+        "surface": _pair(DAY_GROUND["surface"], night_surface, "Floating layers (menus, dialogs, drawers), the menu, top bar and Fred's panel."),
+        "surface-sunken": _pair(DAY_GROUND["surface-sunken"], P["p-abyss-950"], "Inputs, table header rows, empty-state wells: a neutral grey by day."),
         "line": _pair(P["p-stone-300"], P["p-abyss-700"], "1px hairlines: table rules, gridlines, range tracks."),
         "line-strong": _pair(P["p-stone-500"], mix(P["p-foam-0"], .42, P["p-abyss-900"]), "Input and control borders (3:1 on surface)."),
         "rail": _pair("{ink}", mix(P["p-foam-0"], .60, P["p-abyss-900"]), "The 2px rule across the top of every bay. The only heavy line; softer than ink by night so the rails do not glare."),
@@ -119,7 +120,7 @@ def colours() -> dict[str, dict]:
         "series-other": _pair("{ink-muted}", "{ink-muted}", "Anything past the categorical set, grouped as Other."),
         # Paper: the report page preview is always printed light, whatever the theme (audit 2, P2-14).
         **{f"paper-{name}": _pair(light, light, f"Report page preview: the day theme's {name}, in both themes.")
-           for name, light in (("bg", "#ffffff"), ("surface-sunken", "#f1f1f0"), ("ink", P["p-stone-900"]),
+           for name, light in (("bg", DAY_GROUND["bg"]), ("surface-sunken", DAY_GROUND["surface-sunken"]), ("ink", P["p-stone-900"]),
                                ("ink-muted", P["p-stone-600"]), ("line", P["p-stone-300"]),
                                ("line-strong", P["p-stone-500"]))},
         # NOAA Coral Reef Watch's alert hues, the same fills the public site's Science page uses (SCO-314).
@@ -129,6 +130,8 @@ def colours() -> dict[str, dict]:
         **{f"on-alert-{level}": _pair(on, on, f"Label on the {level} swatch (≥ 4.5:1).") for level, (_, on) in ALERTS.items()},
         **{f"seq-{i}": _pair(P[f"p-lagoon-{day}"], P[f"p-lagoon-{night}"], "Sequential scale: lagoon stepping in lightness, never a rainbow.")
            for i, (day, night) in enumerate(((50, 800), (200, 700), (400, 500), (600, 400), (800, 200)))},
+        # The public site's image treatment (ADR-0020 §3, §4): the same in both themes.
+        **{name: _pair(value, value, usage) for name, (value, usage) in SHARED_COLOURS.items()},
     }
 
 
@@ -172,8 +175,16 @@ def tokens() -> dict:
     }
 
 
+def _with_shared(doc: dict) -> dict:
+    """Append the tokens the public site adds (ADR-0020 §3) after each family's own, so every
+    console token keeps its place and value."""
+    for family, extra in SHARED.items():
+        doc[family]["tokens"] = [*doc[family]["tokens"], *({"name": n, "value": v} for n, v in extra)]
+    return doc
+
+
 def render() -> str:
-    return json.dumps(tokens(), indent=2, ensure_ascii=False) + "\n"
+    return json.dumps(_with_shared(tokens()), indent=2, ensure_ascii=False) + "\n"
 
 
 if __name__ == "__main__":

@@ -81,14 +81,15 @@ class TextContrastOnTheLightGround(unittest.TestCase):
 class Edges(unittest.TestCase):
     def test_buttons_and_inputs_are_edged_at_three_to_one(self):
         css = theme.styles()
-        self.assertRegex(css, r"\.btn\{[^}]*border:1px solid var\(--color-line-strong\)")
-        self.assertRegex(css, r"\.chat-field\{[^}]*border:1px solid var\(--color-line-strong\)")
+        self.assertRegex(css, r"\.btn\{[^}]*border:1px solid var\(--line-strong\)")
+        self.assertRegex(css, r"\.chat-field\{[^}]*border:1px solid var\(--(color-)?line-strong\)")
 
 
 class Links(unittest.TestCase):
     def test_links_in_running_text_are_underlined(self):
         self.assertRegex(theme.styles(),
-                         r"main :where\(p,li,dd,td\) a:not\(\[class\]\)\{text-decoration:underline")
+                         r"main :where\(p,li,dd,td\) a:is\(:not\(\[class\]\),\.textlink\)\{"
+                         r"text-decoration:underline")
 
 
 class MinimumTextSize(unittest.TestCase):
@@ -109,14 +110,16 @@ class MinimumTextSize(unittest.TestCase):
 class HeaderOverHero(unittest.TestCase):
     def test_scrim_top_stop_and_nav_text_carry_the_measured_values(self):
         css = theme.styles()
-        self.assertIn("linear-gradient(180deg,rgba(8,16,21,0.62) 0%", css)
-        self.assertIn("color:rgba(251,248,244,0.92)", css)
+        # Measured as rgba(8,16,21,.62) under foam at .92; since 2026-12-10 the same stop on the
+        # shared abyss scrim, and the nav at full --on-image, which only raises the contrast.
+        self.assertIn("linear-gradient(180deg,color-mix(in srgb,var(--scrim-image) 62%,transparent) 0%", css)
+        self.assertRegex(css, r"\.nav-chat\{color:var\(--on-image\)\}")
 
     def test_header_floats_over_the_hero_only_on_wide_screens(self):
         # On a phone the header stays the default sand bar over the hero, so the open menu's
         # links keep their dark type instead of inheriting the over-photo white.
         css = theme.styles()
-        start = css.index("@media(min-width:721px){.page-home .site-header{")
+        start = css.index("@media(min-width:640px){.page-home .site-header{")
         depth, end = 0, start
         for i in range(css.index("{", start), len(css)):
             depth += {"{": 1, "}": -1}.get(css[i], 0)
@@ -127,11 +130,12 @@ class HeaderOverHero(unittest.TestCase):
         self.assertNotIn("html.at-top", outside)
         self.assertIn("html.at-top .page-home .site-header{background:transparent", css[start:end])
 
-    def test_phone_header_height_is_the_token_the_hero_pulls_up_by(self):
-        # A 56 px header with a 68 px pull-up left a 12 px band of sand under the hero.
+    def test_the_header_is_the_console_top_bar_the_hero_pulls_up_by(self):
+        # One height at every width (ADR-0020 §5): the hero pulls up by exactly --topbar.
         css = theme.styles()
-        self.assertIn("@media(max-width:720px){:root{--nav-h:56px}", css)
-        self.assertIn("min-height:var(--nav-h)", css)
+        self.assertIn("min-height:var(--topbar)", css)
+        self.assertIn("margin-top:calc(var(--topbar) * -1)", css)
+        self.assertNotIn("--nav-h", css)
 
     def test_mobile_menu_toggle_is_named_and_points_at_the_menu(self):
         nav = header("", "home")
@@ -152,7 +156,7 @@ class Carousel(unittest.TestCase):
         self.assertIn("' of '", js)
 
     def test_dot_targets_are_twenty_four_pixels(self):
-        self.assertRegex(theme.styles(), r"\.carousel-dot\{[^}]*width:24px;height:24px")
+        self.assertRegex(theme.styles(), r"\.carousel-dot\{[^}]*width:var\(--control-sm\);height:var\(--control-sm\)")
 
 
 class DocNav(unittest.TestCase):

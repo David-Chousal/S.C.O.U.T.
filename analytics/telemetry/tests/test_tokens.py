@@ -42,12 +42,16 @@ class TextContrast(unittest.TestCase):
                 ratio = colour.wcag(tokens.hex_of("color-line-strong"), tokens.hex_of(ground))
                 self.assertGreaterEqual(ratio, 3.0)
 
-    def test_night_text_passes_aa_on_the_night_ground(self):
-        night = tokens.hex_of("night-canvas")
-        for alpha in (1.0, 0.80, 0.74):
-            with self.subTest(alpha=alpha):
-                text = colour.mix(tokens.hex_of("night-text"), alpha, night)
-                self.assertGreaterEqual(colour.wcag(text, night), 4.5)
+    def test_the_day_ground_is_the_consoles_white(self):
+        # ADR-0020 §4: one theme, on the console's ground.
+        self.assertEqual(tokens.hex_of("color-canvas"), "#ffffff")
+        self.assertEqual(tokens.hex_of("color-surface"), "#ffffff")
+
+    def test_text_over_a_photograph_passes_aa_on_the_image_scrim(self):
+        scrim = tokens.SHARED_COLOURS["scrim-image"][0]
+        for name in ("on-image", "on-image-muted"):
+            with self.subTest(name=name):
+                self.assertGreaterEqual(colour.wcag(tokens.SHARED_COLOURS[name][0], scrim), 4.5)
 
 
 class StatusAndAlerts(unittest.TestCase):
@@ -94,19 +98,16 @@ class EmittedCss(unittest.TestCase):
     def setUp(self):
         self.css = theme.styles()
 
-    def test_every_primitive_and_role_is_declared(self):
+    def test_no_tideline_primitive_or_role_name_reaches_the_css(self):
+        # Since 2026-12-10 the site declares tokens.json's names only (ADR-0020, step 16).
+        self.assertNotIn("oklch(", self.css)
         for name in list(tokens.PRIMITIVES) + list(tokens.SEMANTIC):
             with self.subTest(name=name):
-                self.assertRegex(self.css, rf"--{re.escape(name)}:")
+                self.assertNotRegex(self.css, rf"--{re.escape(name)}:")
 
-    def test_primitives_ship_as_hex_because_all_sit_inside_srgb(self):
-        self.assertNotIn("oklch(", self.css)
-        self.assertIn(f"--p-stone-100:{tokens.PRIMITIVES['p-stone-100'][1]}", self.css)
-
-    def test_the_night_ground_re_points_roles_not_primitives(self):
-        block = self.css.split('[data-ground="night"]{', 1)[1].split("}", 1)[0]
-        self.assertIn("--color-text:", block)
-        self.assertNotIn("--p-", block.split(":", 1)[0])
+    def test_there_is_one_theme_and_no_night_ground(self):
+        self.assertNotIn("data-ground", self.css)
+        self.assertNotIn("card-ink", self.css)
 
 
 if __name__ == "__main__":

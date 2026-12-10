@@ -15,9 +15,10 @@ _TELEMETRY = Path(__file__).resolve().parents[1]
 _BUILDERS = [*sorted((_TELEMETRY / "site").glob("*.py")),
              *sorted((_TELEMETRY / "site" / "pages").glob("*.py"))]
 
-# Retired in step 5; the chart and alert colours followed in step 6.
-_LEGACY = ("sand", "bg", "bg-2", "surface", "surface-2", "ink", "text", "muted", "line", "line-2",
-           "accent", "accent-soft", "on-accent", "ring", "radius", "radius-lg", "track", "ease",
+# Retired in step 5; the chart and alert colours followed in step 6. bg, surface, ink, line,
+# accent, accent-soft, on-accent and ring came back on 2026-12-10 as the console's own tokens,
+# which the site now declares (ADR-0020 §1, §4), so they are no longer listed.
+_LEGACY = ("sand", "bg-2", "surface-2", "text", "muted", "line-2", "radius", "radius-lg", "track", "ease",
            "dur", "font", "gutter", "section", "coral", "c-temp", "c-dhw", "c-turb", "c-batt",
            "a-nostress", "a-watch", "a-warning", "a-alert1", "a-alert2")
 # Inline styles a builder may still write: data-driven positions on a chart and measured
@@ -39,8 +40,8 @@ def _ms(value: str) -> float | None:
     m = re.fullmatch(r"([\d.]+)(ms|s)", value)
     if m:
         return float(m.group(1)) * (1 if m.group(2) == "ms" else 1000)
-    return {"var(--dur-instant)": 100, "var(--dur-quick)": 180, "var(--dur-base)": 280,
-            "var(--dur-settle)": 420}.get(value)
+    return {"var(--dur-1)": 80, "var(--dur-2)": 160, "var(--dur-3)": 240,
+            "var(--dur-arrive)": 480}.get(value)
 
 
 class OneVocabulary(unittest.TestCase):
@@ -75,26 +76,22 @@ class Shape(unittest.TestCase):
     def test_buttons_are_console_keys_whose_labels_never_wrap(self):
         # Since 2026-11-13 every button is drawn like the console's keys (ADR-0009 addendum).
         body = self.rules[".btn"]
-        self.assertIn("border-radius:2px", body)
-        self.assertIn("box-shadow:inset 0 -3px 0 var(--bed)", body)
+        self.assertIn("border-radius:var(--radius-sm)", body)
+        self.assertIn("box-shadow:var(--bevel)", body)
         self.assertIn("white-space:nowrap", body)
 
-    def test_surfaces_are_square(self):
-        for sel in (".card", ".stat", ".drawing", ".banner", ".table-scroll", ".member",
-                    ".pill", ".figure-card"):
+    def test_surfaces_take_the_consoles_large_corner(self):
+        # Superseded 2026-12-10 (C-7): "surfaces square" gave way to the console's corner,
+        # --radius-md for every surface (ADR-0020 §1.3, as tokens.json ships it).
+        for sel in (".card", ".drawing", ".table-scroll", ".member", ".pill", ".figure-card"):
             with self.subTest(selector=sel):
-                radius = re.search(r"border-radius:([^;]+)", self.rules[sel])
-                if radius:
-                    self.assertIn(radius.group(1), ("var(--radius-none)", "0"))
+                self.assertIn("border-radius:var(--radius-md)", self.rules[sel])
 
-    def test_instrument_plates_sit_flat_on_a_hairline(self):
-        for sel in (".stat", ".table-scroll"):
+    def test_tables_and_figures_sit_flat_on_a_hairline(self):
+        for sel in (".table-scroll", ".figure-card"):
             with self.subTest(selector=sel):
-                self.assertIn("border:var(--border-hairline)", self.rules[sel])
-                self.assertIn("box-shadow:var(--shadow-0)", self.rules[sel])
-
-    def test_plates_respond_to_their_container(self):
-        self.assertIn("container-type:inline-size", self.rules[".stat"])
+                self.assertNotIn("box-shadow", self.rules[sel])
+                self.assertRegex(self.rules[sel], r"border:(var\(--border-hairline\)|1px solid var\(--line\))")
 
 
 class TypeTokens(unittest.TestCase):
@@ -106,49 +103,59 @@ class TypeTokens(unittest.TestCase):
                 with self.subTest(selector=sel, weight=weight):
                     self.assertIn(weight, ("400", "500", "600"))
 
-    def test_micro_label_tracking_and_small_size_follow_the_scale(self):
+    def test_labels_and_small_text_use_the_console_tokens(self):
+        # Superseded 2026-12-10 (C-3, C-6): the 0.14 em micro-label and the rem scale gave way
+        # to the console's --type-label (+0.06 em) and fixed px type (test_site_type.py).
         css = theme.styles()
-        self.assertIn("--track-micro:0.14em", css)
-        self.assertIn("--text-small:0.875rem", css)
+        self.assertIn("--track-caps:0.06em", css)
+        self.assertIn("--type-small:400 13px/20px var(--font-sans)", css)
 
 
 class Motion(unittest.TestCase):
-    def test_colour_changes_are_quick_and_movement_settles(self):
+    def test_interaction_uses_the_console_durations(self):
+        # ADR-0020 §8: interaction on --dur-1/2/3; only an arrival may take --dur-arrive.
         for sel, body in _rules(theme.styles()):
             for decl in re.findall(r"transition:([^;}]+)", body):
                 for part in decl.split(","):
                     bits = part.split()
-                    if len(bits) < 2 or _ms(bits[1]) is None:
+                    if len(bits) < 2 or bits[1] == "0s":
                         continue
                     with self.subTest(selector=sel, transition=part.strip()):
-                        limit = 180 if bits[0] in _QUICK_PROPS else 420
-                        self.assertLessEqual(_ms(bits[1]), limit)
+                        self.assertIn(bits[1], ("var(--dur-1)", "var(--dur-2)", "var(--dur-3)")
+                                      if bits[0] in _QUICK_PROPS or sel != "html.js-reveal .reveal"
+                                      else ("var(--dur-arrive)",))
 
-    def test_inner_page_header_arrival_finishes_inside_the_page_transition(self):
+    def test_reduced_motion_keeps_only_colour_changes(self):
         css = theme.styles()
-        self.assertIn("html.js-reveal .page-head .wrap>*{animation:hero-rise var(--dur-settle)", css)
-        delays = [float(d) for d in re.findall(
-            r"\.page-head \.wrap>\*:nth-child\([^)]*\)\{animation-delay:(\d+)ms", css)]
-        self.assertTrue(delays)
-        self.assertLessEqual(max(delays), 210)
+        self.assertRegex(css, r"@media \(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{"
+                              r"transition-property:color,background-color,border-color,fill,stroke!important;"
+                              r"animation:none!important\}")
+
+    def test_arrivals_run_on_dur_arrive_and_stagger_by_dur_1(self):
+        css = theme.styles()
+        self.assertIn("html.js-reveal .page-head .wrap>*{animation:hero-rise var(--dur-arrive)", css)
+        self.assertIn("html.js-reveal .hero-body>*{animation:hero-rise var(--dur-arrive)", css)
+        self.assertIn("animation-delay:calc(var(--dur-1) * 3)", css)
+        self.assertNotIn("* 4)", css)
 
 
 class LayoutTokens(unittest.TestCase):
-    def test_media_queries_use_only_the_four_breakpoints(self):
-        allowed = {"560", "561", "720", "721", "1000", "1439", "1440"}
+    def test_media_queries_use_only_the_consoles_breakpoints(self):
+        # Superseded 2026-12-10 (C-1): compact under 640, medium 640-1023, expanded from 1024.
+        allowed = {"639", "640", "1024"}
         for width in re.findall(r"@media\s*\((?:min|max)-width:(\d+)px\)", theme.styles()):
             with self.subTest(width=width):
                 self.assertIn(width, allowed)
 
     def test_global_layers_use_the_z_index_scale(self):
         rules = dict(_rules(theme.styles()))
-        self.assertIn("z-index:var(--z-header)", rules[".site-header"])
-        self.assertIn("z-index:var(--z-skip)", rules[".skip"])
-        self.assertIn("z-index:var(--z-overlay)", rules[".chat"])
+        self.assertIn("z-index:var(--z-sticky)", rules[".site-header"])
+        self.assertIn("z-index:var(--z-tooltip)", rules[".skip"])
+        self.assertIn("z-index:var(--z-dialog)", rules[".chat"])
 
     def test_focused_targets_scroll_clear_of_the_mobile_chat_button(self):
         self.assertRegex(theme.styles(),
-                         r"@media\(max-width:720px\)\{html\{scroll-padding-bottom:")
+                         r"@media\(max-width:639px\)\{html\{scroll-padding-bottom:")
 
 
 if __name__ == "__main__":
