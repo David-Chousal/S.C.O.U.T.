@@ -360,10 +360,21 @@ class Overview(unittest.TestCase):
         for m in buoy.SEND_AT_MIN:
             self.assertIn(f"{m // 60:02d}:{m % 60:02d}", transmit)
         dial = re.search(r'<figure class="day-dial.*?</figure>', buoy.body(_CTX), re.S).group(0)
-        self.assertEqual(dial.count("<line"), 1440 // buoy.WAKE_EVERY_MIN + len(buoy.SEND_AT_MIN))
+        wakes = re.search(r"<g data-wakes>(.*?)</g>", dial).group(1)
+        self.assertEqual(wakes.count("<circle"), 1440 // buoy.WAKE_EVERY_MIN)
+        self.assertEqual(f'data-sends="{list(buoy.SEND_AT_MIN)}"' in dial, True)
         self.assertIn(">48</text>", dial)
         self.assertIn('aria-hidden="true"', dial)
         self.assertIn("<figcaption", dial)
+
+    def test_the_dial_keeps_time_and_sweeps_once_but_not_under_reduced_motion(self):
+        html = buoy.body(_CTX)
+        self.assertIn('assets/js/dial.js"', html)
+        self.assertIn("data-now", html)
+        js = (_STATIC / "js" / "dial.js").read_text()
+        for part in ("getUTCHours", "next send", "prefers-reduced-motion: reduce", "IntersectionObserver"):
+            with self.subTest(part=part):
+                self.assertIn(part, js)
 
     def test_every_spec_sits_in_exactly_one_group(self):
         used = [label for _, labels in buoy._SPEC_GROUPS for label in labels]
