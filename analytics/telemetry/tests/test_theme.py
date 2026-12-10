@@ -19,7 +19,7 @@ printed-parts carousel (one slide rule for every carousel; the two-column drawin
 and again the same day when the stability explorer stopped being an iframe (the ``.sim-frame`` rule went;
 its stage ships its own ``assets/explorer/explorer.css``). Re-pinned 2026-11-13 for drawing every button as a
 console key with the console's focus ring. Re-pinned 2026-12-03 for the colour-blind-safe status
-colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4).
+colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4). Re-pinned 2026-12-10 for setting every size from the console's and ADR-0020's type tokens (migration step 8).
 """
 
 import hashlib
@@ -36,19 +36,19 @@ class ThemeOutputIsUnchanged(unittest.TestCase):
     def test_styles_without_fonts_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles()),
-            "69b8e7031d0f21c05085e3e983adc834abd4611c89e9e0bc9cbd6fcfcc9e2aa3",
+            "a050e4a7ced4782bd0ef904bb22a7141649c2c9986629789efea748ea4ed84dc",
         )
 
     def test_styles_with_fonts_at_the_site_root_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="", fonts_present=True)),
-            "0b14b556c141417c86de876a2e1f2f1178788d8a8165b3822ff02733952d71b2",
+            "cd43262044bec917697afb613907575f7ad04a3e91b9948b975e8b1362b428d5",
         )
 
     def test_styles_with_fonts_one_level_deep_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="../", fonts_present=True)),
-            "6c3ccd868977faf945f36c4f54202632c667527e8e1052663976b366ff2fdd97",
+            "f28e8561a9bad52221213a2fc55ef76d66142718b192277138056b59637f84ee",
         )
 
     def test_favicon_is_unchanged(self):

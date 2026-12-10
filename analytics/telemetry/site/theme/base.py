@@ -3,24 +3,13 @@
 CSS = """
 :root{
   color-scheme:light only;
-  /* The site is deliberately light-only: one sandy canvas regardless of the OS colour scheme.
-     Colours, space, z-index and motion live in theme/tokens.py; this block holds the type
-     scale, layout measures and the two shadows. */
+  /* The site is deliberately light-only: one white ground regardless of the OS colour scheme.
+     Colours, space, z-index and motion live in theme/tokens.py; this block holds the font stacks,
+     layout measures and the two legacy shadows. */
   --legacy-shadow-1:0 12px 32px -22px rgba(42,37,32,0.18);
   --legacy-shadow-2:0 22px 52px -30px rgba(42,37,32,0.26);
   --font-sans:'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
   --font-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
-
-  --text-hero:clamp(3rem,1.6rem + 6vw,6.4rem);
-  --text-display:clamp(2.4rem,1.4rem + 4.2vw,4.6rem);
-  --text-h2:clamp(1.6rem,1.2rem + 1.5vw,2.3rem);
-  --text-h3:clamp(1.15rem,1rem + 0.6vw,1.4rem);
-  --text-lead:clamp(1.125rem,1.02rem + 0.5vw,1.375rem);
-  --text-body:clamp(1rem,0.97rem + 0.16vw,1.0625rem);
-  --text-small:0.875rem;
-  --text-micro:0.75rem;
-  --track-micro:0.14em;
-
   --space-gutter:clamp(1.4rem,0.8rem + 3vw,4rem);
   --space-stack:clamp(2.2rem,1.5rem + 2.2vw,3.8rem);
   --legacy-space-section:clamp(5rem,3.4rem + 8vw,11rem);
@@ -32,11 +21,9 @@ html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{
   margin:0;background:var(--color-canvas);color:var(--color-text);
-  font-family:var(--font-sans);font-size:var(--text-body);line-height:1.7;font-weight:400;
   font-optical-sizing:auto;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
-  font-feature-settings:"ss01";
-}
+  font-feature-settings:"ss01";font:var(--type-prose)}
 /* Page-to-page transitions: the main content slides left-to-right with a fade while the header
    holds fixed, and the active-nav underline slides from the old item to the new one. Pure CSS,
    script-free, same-origin only. Naming the header pulls it out of the animated root snapshot so
@@ -54,11 +41,10 @@ body{
   @keyframes page-out{to{opacity:0;transform:translateX(-4%)}}
   @keyframes page-in{from{opacity:0;transform:translateX(4%)}}
 }
-h1,h2,h3,h4{font-family:var(--font-sans);font-weight:500;line-height:1.1;
-  letter-spacing:-0.02em;color:var(--color-text);margin:0}
-h1{font-weight:500}
-h2{font-size:var(--text-h2)}
-h3{font-size:var(--text-h3);letter-spacing:-0.01em;font-weight:500}
+h1,h2,h3,h4{color:var(--color-text);margin:0;font:var(--type-title)}
+h1{font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
+h2{font:var(--type-brand-heading);letter-spacing:var(--track-tight)}
+h3{font:var(--type-title)}
 p{margin:0 0 1.15em}
 a{color:var(--color-accent);text-decoration:none;transition:color var(--dur-quick) var(--ease-standard),
   opacity var(--dur-quick) var(--ease-standard)}
@@ -71,8 +57,8 @@ main :where(p,li,dd,td) a:not([class]){text-decoration:underline;text-decoration
 main :where(p,li,dd,td) a:not([class]):hover{opacity:1;text-decoration-thickness:2px}
 strong{font-weight:600;color:var(--color-text)}
 em{font-style:italic}
-code{font-family:var(--font-mono);font-size:0.9em;background:var(--color-canvas-sunken);
-  padding:0.1em 0.4em;border-radius:var(--radius-xs)}
+code{background:var(--color-canvas-sunken);
+  padding:0.1em 0.4em;border-radius:var(--radius-xs);font:var(--type-mono)}
 :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px;border-radius:4px}
 img{max-width:100%;height:auto;display:block}
 /* Reset the browser default figure margin (margin:1em 40px), scoped to page content only —
@@ -91,13 +77,13 @@ main figure{margin:0}
 
 /* The instrument face: anything the buoy measured or specifies. */
 .mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-.micro-mono{font-family:var(--font-mono);font-size:var(--text-micro);letter-spacing:0.08em;
-  text-transform:uppercase;color:var(--color-text-subtle)}
-.subtle{color:var(--color-text-subtle);font-size:var(--text-small)}
+.micro-mono{
+  text-transform:uppercase;color:var(--color-text-subtle);font:var(--type-label);letter-spacing:var(--track-caps)}
+.subtle{color:var(--color-text-subtle);font:var(--type-small)}
 /* The signature micro-label */
-.eyebrow{font-size:var(--text-micro);font-weight:500;letter-spacing:var(--track-micro);
-  text-transform:uppercase;color:var(--color-text-subtle);margin:0 0 1.4rem}
-.lead{font-size:var(--text-lead);line-height:1.55;color:var(--color-text-muted);font-weight:400}
+.eyebrow{
+  text-transform:uppercase;color:var(--color-text-subtle);margin:0 0 1.4rem;font:var(--type-label);letter-spacing:var(--track-caps)}
+.lead{color:var(--color-text-muted);font:var(--type-lead)}
 .section{padding-block:var(--legacy-space-section)}
 .section-sm{padding-block:clamp(3.4rem,2.4rem + 4vw,6rem)}
 .divider{height:1px;background:var(--color-line)}

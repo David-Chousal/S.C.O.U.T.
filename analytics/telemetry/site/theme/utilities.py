@@ -11,7 +11,7 @@ CSS = """
 .stack-section{margin-top:var(--legacy-space-section)}
 .align-start{align-items:start}.align-center{align-items:center}
 .flush{margin:0}.flush-x{padding-inline:0}
-.refs{line-height:1.6;overflow-wrap:anywhere}
+.refs{overflow-wrap:anywhere}
 .ratio-16-9{aspect-ratio:16/9}
 .cta-title{max-width:20ch;margin-inline:auto}
 .live-band{gap:1.4rem 1.8rem}

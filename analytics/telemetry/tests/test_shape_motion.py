@@ -107,10 +107,12 @@ class TypeTokens(unittest.TestCase):
                 with self.subTest(selector=sel, weight=weight):
                     self.assertIn(weight, ("400", "500", "600"))
 
-    def test_micro_label_tracking_and_small_size_follow_the_scale(self):
+    def test_labels_and_small_text_use_the_console_tokens(self):
+        # Superseded 2026-12-10 (C-3, C-6): the 0.14 em micro-label and the rem scale gave way
+        # to the console's --type-label (+0.06 em) and fixed px type (test_site_type.py).
         css = theme.styles()
-        self.assertIn("--track-micro:0.14em", css)
-        self.assertIn("--text-small:0.875rem", css)
+        self.assertIn("--track-caps:0.06em", css)
+        self.assertIn("--type-small:400 13px/20px var(--font-sans)", css)
 
 
 class Motion(unittest.TestCase):

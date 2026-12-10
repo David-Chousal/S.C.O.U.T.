@@ -9,20 +9,20 @@ CSS = """/* ── Footer ──────────────────
 .footer-brand{grid-column:1/-1;max-width:38ch}
 @media(min-width:561px){.footer-brand{grid-column:auto}}
 .footer-brand .brand{margin-bottom:1.1rem}
-.footer-brand p{color:var(--color-text-muted);font-size:0.94rem;margin:0}
-.footer-col h4{font-size:var(--text-micro);letter-spacing:var(--track-micro);text-transform:uppercase;
-  color:var(--color-text-subtle);font-weight:500;margin:0 0 1.1rem}
+.footer-brand p{color:var(--color-text-muted);margin:0;font:var(--type-body)}
+.footer-col h4{text-transform:uppercase;
+  color:var(--color-text-subtle);margin:0 0 1.1rem;font:var(--type-label);letter-spacing:var(--track-caps)}
 .footer-col ul{list-style:none;margin:0;padding:0;display:grid;gap:0.6rem}
-.footer-col a{color:var(--color-text-subtle);font-size:0.94rem}
+.footer-col a{color:var(--color-text-subtle);font:var(--type-small)}
 .footer-col a:hover{color:var(--color-text);opacity:1}
 .footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.6rem;
   margin-top:2.8rem;padding-top:1.6rem;border-top:1px solid var(--color-line);
-  color:var(--color-text-subtle);font-size:var(--text-small)}
+  color:var(--color-text-subtle);font:var(--type-small)}
 @media(max-width:560px){.footer-base{flex-direction:column;align-items:flex-start;gap:0.35rem}}
 
 /* ── Sample-data banner (Analytics) ───────────────────────────────────────── */
 .banner{max-width:1140px;margin:1.6rem auto 0;padding:0.9rem 1.3rem;border-radius:var(--radius-none);
-  background:var(--color-surface);box-shadow:var(--legacy-shadow-1);color:var(--color-text-subtle);font-size:var(--text-small)}
+  background:var(--color-surface);box-shadow:var(--legacy-shadow-1);color:var(--color-text-subtle);font:var(--type-small)}
 .banner b{color:var(--status-warning)}
 
 /* ── Page header (inner pages) ────────────────────────────────────────────── */
@@ -39,8 +39,7 @@ CSS = """/* ── Footer ──────────────────
 .page-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
   pointer-events:none;
   background:linear-gradient(90deg,transparent,var(--color-line) 20%,var(--color-line) 80%,transparent)}
-.page-head h1{font-size:var(--text-display);max-width:16ch;
-  letter-spacing:-0.035em;line-height:1.02}
+.page-head h1{max-width:16ch;font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 .page-head .lead{max-width:56ch;margin-top:1.2rem}
 .page-head .dash-meta{margin-top:1.6rem}
 /* Above-the-fold content animates on load, never on scroll: an IntersectionObserver would
@@ -59,7 +58,7 @@ CSS = """/* ── Footer ──────────────────
 .flow{width:100%;height:auto;display:block;overflow:visible}
 .figure-card{background:var(--color-surface);border-radius:var(--radius-none);
   padding:clamp(1.4rem,1rem + 1.4vw,2.4rem);box-shadow:var(--legacy-shadow-1)}
-.figure-card figcaption{color:var(--color-text-muted);font-size:var(--text-small);margin-top:1.2rem;
-  text-align:center;max-width:52ch;margin-inline:auto}
+.figure-card figcaption{color:var(--color-text-muted);margin-top:1.2rem;
+  text-align:center;max-width:52ch;margin-inline:auto;font:var(--type-small)}
 
 """

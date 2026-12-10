@@ -9,16 +9,15 @@ CSS = """/* ── Header / nav ────────────────
 .brand{display:inline-flex;align-items:center;gap:0.7rem;color:var(--color-text);justify-self:start}
 .brand:hover{opacity:1}
 .brand .mark{width:26px;height:26px;flex:none}
-.brand-txt{display:flex;flex-direction:column;line-height:1.1}
-.brand-txt b{font-weight:700;letter-spacing:0.02em;font-size:0.85rem}
-.brand-txt span{font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--color-text-subtle);
-  margin-top:2px}
+.brand-txt{display:flex;flex-direction:column}
+.brand-txt b{font:var(--type-wordmark);letter-spacing:var(--track-tight)}
+.brand-txt span{text-transform:uppercase;color:var(--color-text-subtle);
+  margin-top:2px;font:var(--type-label);letter-spacing:var(--track-caps)}
 /* Centred by the header grid's `1fr auto 1fr` columns — no justify-self needed (and it would
    wrongly shrink-to-fit the absolutely-positioned mobile dropdown). */
 .nav-links{display:flex;align-items:center;gap:clamp(1rem,0.4rem + 1.6vw,2.2rem);
   list-style:none;margin:0;padding:0}
-.nav-links a{color:var(--color-text-subtle);font-size:0.75rem;font-weight:500;
-  letter-spacing:var(--track-micro);text-transform:uppercase;padding:0.4rem 0;position:relative}
+.nav-links a{color:var(--color-text-subtle);padding:0.4rem 0;position:relative;font:var(--type-small-medium)}
 .nav-links a:hover{color:var(--color-text);opacity:1}
 .nav-links a[aria-current=page]{color:var(--color-text)}
 .nav-links .nav-mark{position:absolute;left:0;right:0;bottom:-4px;height:1.5px;border-radius:2px;
@@ -59,7 +58,7 @@ CSS = """/* ── Header / nav ────────────────
   .nav-toggle:checked ~ .nav-links{opacity:1;visibility:visible;transform:translateY(0)}
   .nav-links li{width:100%}
   .nav-links .opt{display:block}
-  .nav-links a{display:block;text-align:center;padding:0.9rem 1rem;font-size:0.8rem}
+  .nav-links a{display:block;text-align:center;padding:0.9rem 1rem;font:var(--type-small-medium)}
   .nav-links a[aria-current=page]{background:var(--color-canvas-sunken)}
   .nav-links .nav-mark{display:none}
   .nav-links a.nav-ext{display:flex;justify-content:center}
@@ -86,14 +85,13 @@ CSS = """/* ── Header / nav ────────────────
      left edge, since they sit at the container's far-left. The section lists are short. */
   .doc-nav{display:block;position:sticky;top:84px;align-self:start}
 }
-.doc-nav-title{font-family:var(--font-mono);font-size:var(--text-micro);letter-spacing:var(--track-micro);
-  text-transform:uppercase;color:var(--color-text-subtle);margin:0 0 1rem}
+.doc-nav-title{
+  text-transform:uppercase;color:var(--color-text-subtle);margin:0 0 1rem;font:var(--type-label);letter-spacing:var(--track-caps)}
 .doc-nav-list{list-style:none;margin:0;padding:0;position:relative}
 .doc-nav-list::before{content:"";position:absolute;left:3px;top:0.9rem;bottom:0.9rem;width:1px;
   background:var(--color-line)}
 .doc-nav-link{display:flex;align-items:center;gap:0.8rem;padding:0.42rem 0;
-  font-family:var(--font-mono);font-size:var(--text-micro);letter-spacing:0.02em;
-  color:var(--color-text-subtle);transition:color var(--dur-quick) var(--ease-standard)}
+  color:var(--color-text-subtle);transition:color var(--dur-quick) var(--ease-standard);font:var(--type-small)}
 .doc-nav-link:hover{color:var(--color-text-subtle);opacity:1}
 .doc-nav-dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--color-canvas);
   box-shadow:0 0 0 1px var(--color-line);position:relative;z-index:1;

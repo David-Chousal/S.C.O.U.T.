@@ -80,8 +80,8 @@ FAMILIES = ("spacing", "colour", "duration", "font-weight", "font-size", "letter
 
 # The ceiling for each family. Lower a number when a step removes values; never raise one.
 CEILING = {
-    "spacing": 219, "colour": 28, "duration": 31, "font-weight": 28, "font-size": 33,
-    "letter-spacing": 18, "radius": 20, "breakpoint": 14, "line-height": 11, "shadow": 10,
+    "spacing": 219, "colour": 28, "duration": 31, "font-weight": 2, "font-size": 0,
+    "letter-spacing": 0, "radius": 20, "breakpoint": 14, "line-height": 0, "shadow": 10,
 }
 
 

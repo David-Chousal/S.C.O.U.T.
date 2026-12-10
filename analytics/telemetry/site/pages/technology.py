@@ -54,7 +54,7 @@ SPEC = (
 
 
 def _glance() -> str:
-    rows = "".join(f'<div class="spec-row"><dt>{label}</dt><dd class="mono">{value}</dd></div>'
+    rows = "".join(f'<div class="spec-row"><dt>{label}</dt><dd>{value}</dd></div>'
                    for label, value, _, _ in SPEC)
     return c.section(
         c.head_block("At a glance", "The buoy in numbers")

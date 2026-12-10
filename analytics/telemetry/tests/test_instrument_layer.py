@@ -9,7 +9,7 @@ import re
 import unittest
 from pathlib import Path
 
-from telemetry.site import context
+from telemetry.site import context, theme
 from telemetry.site.pages import home, technology
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -52,9 +52,11 @@ class SpecBlock(unittest.TestCase):
                 for token in evidence:
                     self.assertIn(token, row)
 
-    def test_values_are_set_in_the_instrument_face(self):
+    def test_values_are_set_in_tabular_sans(self):
+        # Values are sans and tabular, as the console sets them (C-5), not the mono face.
         block = re.search(r'<dl class="spec-block.*?</dl>', technology.body(_ctx()), re.S).group(0)
-        self.assertEqual(block.count('<dd class="mono">'), len(technology.SPEC))
+        self.assertEqual(block.count("<dd>"), len(technology.SPEC))
+        self.assertRegex(theme.styles(), r"\.spec-block dd\{[^}]*font-variant-numeric:tabular-nums")
 
 
 class Cadence(unittest.TestCase):
