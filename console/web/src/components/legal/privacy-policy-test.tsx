@@ -27,6 +27,17 @@ describe("PrivacyPolicy", () => {
     }
   });
 
+  test("has the Google user data section Google's review looks for", () => {
+    render(<PrivacyPolicy />);
+    expect(screen.getByRole("heading", { level: 2, name: "Google user data" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Google API Services User Data Policy" }).getAttribute("href"))
+      .toBe("https://developers.google.com/terms/api-services-user-data-policy");
+    expect(screen.getByText(/including the Limited Use requirements/)).toBeDefined();
+    expect(screen.getByRole("link", { name: "Third-party apps and services" }).getAttribute("href"))
+      .toBe("https://myaccount.google.com/connections");
+    expect(screen.getByText(/not used to develop or train AI models/)).toBeDefined();
+  });
+
   test("leads back to sign-in", () => {
     render(<PrivacyPolicy />);
     expect(screen.getByRole("link", { name: /Back to sign in/ }).getAttribute("href")).toBe("/login/");

@@ -172,6 +172,9 @@ def footer(base: str) -> str:
         f'<li><a href="{REPO_URL}">GitHub repository</a></li>'
         f'<li><a href="{base}assets/credits.html">Image credits</a></li>'
         f'<li><a href="{SCU_URL}">SCU Engineering</a></li>'
+        # The console's policies: Google checks that the homepage links to the privacy policy.
+        f'<li><a href="{CONSOLE_URL}/privacy/">Privacy</a></li>'
+        f'<li><a href="{CONSOLE_URL}/terms/">Terms</a></li>'
         "</ul></div>"
     )
     # The Home hero photograph's attribution lives here rather than on the image itself, so the
