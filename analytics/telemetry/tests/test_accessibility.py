@@ -137,6 +137,17 @@ class HeaderOverHero(unittest.TestCase):
         self.assertRegex(nav, r'<input[^>]*aria-controls="primary-menu"')
         self.assertIn('<ul class="nav-links" id="primary-menu">', nav)
 
+    def test_the_phone_menu_is_a_full_screen_sheet_over_a_still_page(self):
+        # David, 2026-12-10, after Apple, Linear, Cursor and SpaceX: the sheet fills the screen
+        # under the bar, the page behind cannot scroll, and the header drops its blur while open
+        # (a backdrop-filter would make the header the sheet's containing block and trap it).
+        css = theme.styles()
+        phone = css[css.index("@media(max-width:639px){.wrap{padding-inline"):]
+        self.assertIn(".nav-links{position:fixed;inset:var(--topbar) 0 0;", phone)
+        self.assertIn("html:has(.nav-toggle:checked){overflow:hidden}", phone)
+        self.assertIn(".site-header:has(.nav-toggle:checked){background:var(--bg);backdrop-filter:none", phone)
+        self.assertIn(".nav-links a[aria-current=page]{color:var(--accent)}", phone)
+
 
 if __name__ == "__main__":
     unittest.main()

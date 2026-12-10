@@ -466,6 +466,14 @@ move together", since the summary is a trend indicator (ADR-0010).
 CSS ends at 9.98 KB gzip, about 260 bytes under the budget: the retired About parts paid for the
 Updates styles and the tiles.
 
+**The phone menu, the same day** (David: the drop-down was outgrown; after SpaceX, Apple, Linear
+and Cursor): a full-screen sheet on the page's ground under the bar, the links in the brand heading
+type, left-aligned and ruled apart, arriving in a short stagger, the current page in the accent,
+and the page behind held still. It is still the checkbox, with no JavaScript. The header drops its
+blur while the sheet is open, because a `backdrop-filter` makes the header the containing block of
+a fixed child and would trap the sheet inside the bar. Reduced motion leaves no movement. CSS
+is 10.06 KB gzip after it.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

@@ -53,21 +53,30 @@ html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40
   .nav-toggle:checked ~ .nav-burger span{background:transparent}
   .nav-toggle:checked ~ .nav-burger span::before{top:0;transform:rotate(45deg)}
   .nav-toggle:checked ~ .nav-burger span::after{top:0;transform:rotate(-45deg)}
-  /* Full-width panel with every link (opt items included), anchored to the sticky header.
-     It fades and slides (no max-height animation, which bumped at the end against short
-     content). Absolute, so it never pushes the page. */
-  .nav-links{position:absolute;left:0;right:0;top:100%;z-index:1;flex-direction:column;
-    align-items:stretch;gap:0;padding:var(--space-1) 0 var(--space-2);background:var(--bg);
-    border-bottom:1px solid var(--line);box-shadow:var(--shadow-pop);
-    opacity:0;visibility:hidden;transform:translateY(-8px);
-    transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out),visibility var(--dur-3)}
-  .nav-toggle:checked ~ .nav-links{opacity:1;visibility:visible;transform:translateY(0)}
-  .nav-links li{width:100%}
+  /* The menu is a full-screen sheet on the page's own ground (Apple, Linear, Cursor, SpaceX;
+     David, 2026-12-10): large left-aligned links ruled apart, arriving one after another, the
+     page in accent, the page behind held still. The header drops its blur while open: a
+     backdrop-filter makes the header the containing block of a fixed child, which would trap
+     the sheet inside the bar. Under reduced motion the global rule leaves no movement. */
+  .site-header:has(.nav-toggle:checked){background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+  html:has(.nav-toggle:checked){overflow:hidden}
+  .nav-links{position:fixed;inset:var(--topbar) 0 0;z-index:1;flex-direction:column;align-items:stretch;gap:0;
+    padding:var(--space-4) var(--space-4) var(--space-16);overflow-y:auto;background:var(--bg);
+    opacity:0;visibility:hidden;transition:opacity var(--dur-3) var(--ease-out),visibility var(--dur-3)}
+  .nav-toggle:checked ~ .nav-links{opacity:1;visibility:visible}
+  .nav-links li{opacity:0;transform:translateY(-8px);
+    transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out)}
+  .nav-links li+li{border-top:1px solid var(--line)}
+  .nav-toggle:checked ~ .nav-links li{opacity:1;transform:none}
+  .nav-links li:nth-child(n+2){transition-delay:calc(var(--dur-1) * .5)}.nav-links li:nth-child(n+3){transition-delay:var(--dur-1)}
+  .nav-links li:nth-child(n+4){transition-delay:calc(var(--dur-1) * 1.5)}.nav-links li:nth-child(n+5){transition-delay:var(--dur-2)}
+  .nav-links li:nth-child(n+6){transition-delay:calc(var(--dur-1) * 2.5)}
   .nav-links .opt{display:block}
-  .nav-links a{display:block;text-align:center;padding:var(--space-4) var(--space-4);font:var(--type-small-medium)}
-  .nav-links a[aria-current=page]{background:var(--surface-sunken)}
+  .nav-links a{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) 0;color:var(--ink);
+    font:var(--type-brand-heading);letter-spacing:var(--track-tight)}
+  .nav-links a[aria-current=page]{color:var(--accent)}
   .nav-links .nav-mark{display:none}
-  .nav-links a.nav-ext{display:flex;justify-content:center}
+  .nav-links .nav-ext svg{width:var(--space-4);height:var(--space-4);color:var(--ink-muted)}
   .nav-social{display:none}
 }
 
