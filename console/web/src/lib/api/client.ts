@@ -139,7 +139,9 @@ export const api = {
   },
   providers: () => call<Providers>("GET", "/api/providers"),
   signIn: (email: string, password: string) => call<{ ok: true }>("POST", "/api/login", { email, password }),
-  guestSignIn: (name: string, email: string) => call<{ ok: true }>("POST", "/api/guest", { name, email }),
+  /** Email a 6-digit code to the address a guest typed; guestSignIn then proves it. */
+  guestCode: (name: string, email: string) => call<{ ok: true }>("POST", "/api/guest/code", { name, email }),
+  guestSignIn: (name: string, email: string, code: string) => call<{ ok: true }>("POST", "/api/guest", { name, email, code }),
   signOut: () => call<{ ok: true }>("POST", "/api/logout"),
   signOutEverywhere: () => call<{ ok: true }>("POST", "/api/account/sign-out-everywhere"),
 

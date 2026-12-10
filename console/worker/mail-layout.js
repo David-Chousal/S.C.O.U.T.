@@ -51,6 +51,12 @@ function secretBox(href) {
     `font:400 13px/18px ${MONO};color:${T.ink};word-break:break-all">${href}</div>`;
 }
 
+/** A one-time code, large and spaced so it reads at a glance and copies cleanly. */
+function codeBox(code) {
+  return `<div style="margin:0 0 20px;padding:16px;border:1px dashed ${T.lineStrong};background:${T.sunken};text-align:center;` +
+    `font:700 28px/32px ${MONO};letter-spacing:.3em;color:${T.ink}">${escapeHtml(code)}</div>`;
+}
+
 const subtitle = (text) => `<h2 style="margin:0 0 4px;font:700 15px/20px ${SANS};color:${T.ink}">${escapeHtml(text)}</h2>`;
 
 const mutedLink = (href, label) =>
@@ -65,11 +71,12 @@ function group({ title, facts: rows, link }) {
 /**
  * @param {{ title: string, intro: string[], facts?: [string, string][],
  *   groups?: { title?: string, facts: [string, string][], link?: { label: string, href: string } }[],
- *   action: { label: string, href: string }, notes: string[] }} content
+ *   action?: { label: string, href: string }, code?: string, notes: string[] }} content
+ *   A link email has an action (the key and the address box); a code email has a code instead.
  * @returns {string}
  */
-export function emailHtml({ title, intro, facts: rows = [], groups = [], action, notes }) {
-  const href = escapeHtml(action.href);
+export function emailHtml({ title, intro, facts: rows = [], groups = [], action, code, notes }) {
+  const href = action ? escapeHtml(action.href) : "";
   const card =
     `<td style="background:${T.surface};border:1px solid ${T.line};border-top:2px solid ${T.ink};border-radius:0 0 4px 4px;padding:16px 24px 24px">` +
     `<div style="margin:0 0 4px">${tag("S.C.O.U.T. Console")}</div>` +
@@ -77,8 +84,8 @@ export function emailHtml({ title, intro, facts: rows = [], groups = [], action,
     intro.map(paragraph).join("") +
     groups.map(group).join("") +
     (rows.length ? facts(rows) : "") +
-    primaryKey(href, action.label) +
-    secretBox(href) +
+    (code ? codeBox(code) : "") +
+    (action ? primaryKey(href, action.label) + secretBox(href) : "") +
     notes.map((note) => `<p style="margin:0 0 8px;font:400 13px/18px ${SANS};color:${T.muted}">${escapeHtml(note)}</p>`).join("") +
     "</td>";
   const footer = `<td style="padding:12px 4px 0;font:400 12px/16px ${SANS};color:${T.muted}">` +

@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
-import { applyTheme, DEFAULT_PREFERENCES, parsePreferences, THEME_BOOT_SCRIPT } from "./preferences";
+import { afterEach, describe, expect, test } from "vitest";
+import { applyTheme, DEFAULT_PREFERENCES, isSignedOutPath, parsePreferences, THEME_BOOT_SCRIPT } from "./preferences";
 
 describe("preferences", () => {
   test("the console defaults to the light theme, UTC times and shortcuts off", () => {
@@ -25,5 +25,38 @@ describe("preferences", () => {
   test("the boot script leaves light alone and only switches for a saved dark or system choice", () => {
     expect(THEME_BOOT_SCRIPT).toContain('p.theme==="dark"');
     expect(THEME_BOOT_SCRIPT).not.toContain('"light"');
+  });
+
+  describe("on the signed-out pages", () => {
+    afterEach(() => {
+      window.localStorage.clear();
+      window.history.replaceState(null, "", "/");
+      document.documentElement.setAttribute("data-theme", "light");
+    });
+
+    /** Run the boot script as the browser would, at this path, with a saved dark theme. */
+    function bootAt(path: string) {
+      window.localStorage.setItem("scout-console-preferences", JSON.stringify({ theme: "dark" }));
+      window.history.replaceState(null, "", path);
+      document.documentElement.setAttribute("data-theme", "light");
+      new Function(THEME_BOOT_SCRIPT)();
+      return document.documentElement.getAttribute("data-theme");
+    }
+
+    test("the boot script keeps sign-in, invite, reset and alert links light, whatever theme is saved", () => {
+      for (const path of ["/login/", "/login", "/invite/?token=x", "/reset/", "/alerts/off/?t=1"]) {
+        expect(bootAt(path), path).toBe("light");
+      }
+    });
+
+    test("every other page still gets the saved theme", () => {
+      expect(bootAt("/dashboard/")).toBe("dark");
+      expect(bootAt("/logins/")).toBe("dark");
+    });
+
+    test("isSignedOutPath names exactly those pages", () => {
+      expect(["/login/", "/invite/", "/reset/", "/alerts/off/"].every(isSignedOutPath)).toBe(true);
+      expect(["/", "/dashboard/", "/alerts/", "/logins/"].some(isSignedOutPath)).toBe(false);
+    });
   });
 });
