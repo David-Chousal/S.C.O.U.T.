@@ -93,5 +93,33 @@ class OneVocabulary(unittest.TestCase):
         self.assertEqual(sorted(declared - console), [])
 
 
+
+class Exporter(unittest.TestCase):
+    def test_the_exporter_runs_when_tokens_json_cannot_be_read(self):
+        """The exporter writes tokens.json, so importing the theme must not read it first
+        (CodeRabbit, PR #405). Run in a fresh interpreter where reading the file fails."""
+        import subprocess
+        import sys
+        repo = Path(__file__).resolve().parents[3]
+        probe = (
+            "import pathlib, runpy\n"
+            "real = pathlib.Path.read_text\n"
+            "def guarded(self, *a, **k):\n"
+            "    if self.name == 'tokens.json':\n"
+            "        raise FileNotFoundError(self)\n"
+            "    return real(self, *a, **k)\n"
+            "pathlib.Path.read_text = guarded\n"
+            "mod = runpy.run_path('scripts/export_console_tokens.py')\n"
+            "assert '\"tokens\"' in mod['render']()\n"
+        )
+        run = subprocess.run([sys.executable, "-c", probe], cwd=repo, capture_output=True,
+                             text=True, check=False)
+        self.assertEqual(run.returncode, 0, run.stderr)
+
+    def test_the_site_css_still_reads_the_shared_file(self):
+        from telemetry.site.theme import shared
+        self.assertIn(theme._minify(shared.declarations(_TOKENS)).rstrip(";"), theme.styles())
+
+
 if __name__ == "__main__":
     unittest.main()

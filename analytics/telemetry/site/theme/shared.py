@@ -31,5 +31,16 @@ def declarations(doc: dict) -> str:
     return tokens + fonts
 
 
-CSS = ("\n/* ── Shared tokens (console/web/design/tokens.json) ── */\n"
-       f":root{{{declarations(json.loads(TOKENS_JSON.read_text()))}}}\n")
+def css() -> str:
+    """The shared :root block, read from tokens.json when the CSS is rendered."""
+    return ("\n/* ── Shared tokens (console/web/design/tokens.json) ── */\n"
+            f":root{{{declarations(json.loads(TOKENS_JSON.read_text()))}}}\n")
+
+
+def __getattr__(name: str) -> str:
+    # ``CSS`` is computed on access (PEP 562), not at import: scripts/export_console_tokens.py
+    # imports this package to write tokens.json, so reading the file here at import time would
+    # stop the exporter from recreating it when it is missing or invalid.
+    if name == "CSS":
+        return css()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
