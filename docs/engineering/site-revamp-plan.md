@@ -248,6 +248,30 @@ against facts.md's three slots. CSS: 43.3 KB raw, 9.0 KB gzip (about 200 bytes u
 **Surfaced, not changed here:** `shore/scout_shore/packet.py`'s module docstring still says the
 buoy transmits "once per day"; facts.md has said three slots a day since 2026-10-16.
 
+### 4.4 Buoy, second pass (2026-12-10)
+
+David found the first rebuild barebones next to the references: it opened on a heading on white,
+its one visual was a small line drawing, and every section sat on the same white ground. The
+second pass follows SpaceX's vehicle pages and Linear's product windows:
+
+| Scene | What it is |
+|---|---|
+| Hero | Full-screen dark, the buoy drawn large in light lines beside the title (above it on a phone, by a container query) |
+| Figures | 2–8 m, 1+ yr (target), 46 B, ~2 km, from facts.md |
+| Pinned sequence | The stage holds still while the buoy comes apart one part at a time and its line in the list lights; rests exploded and lit |
+| Overview | A short paragraph beside the facts.md spec table, values right-aligned |
+| Where it goes | Full-screen photograph: a turtle just under a shallow reef's surface (Jordan Robins, Ocean Image Bank, 200 KB AVIF at 2400 px) |
+| The packet | A dark product window; the 46-byte strip with a 0 to 46 B ruler; the 15-field table for phones |
+| Stability | The explorer in a light product window |
+| The printed parts | John's sheets inverted into blueprints on a dark band |
+
+796 words. Budgets moved, with the reason in `test_performance.py`: CSS 46.3 KB raw and 9.6 KB
+gzip, ceilings now 48 KB and 10 KB. They should fall as Science and About drop the sticky-split,
+bento and doc-sidebar rules their scenes replace.
+
+Caught in the browser: the narrow-hero rule sat before the base `.blueprint` rule at equal
+specificity and lost, so on a phone the drawing ran through the title. Fixed and tested.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

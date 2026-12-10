@@ -33,6 +33,11 @@ ffmpeg (`scale=2400:-2`, JPEG `-q:v 5`), AVIF with SVT-AV1 at CRF 44 and WebP wi
 then `scripts/encode_site_images.py --variants`. Chosen over the reef-flat master because its
 open water compresses to 93 KB as AVIF where the reef flat needed 252 KB at a visibly worse CRF.
 
+`static/img/green-turtle-wide.jpg` is a 2400 px landscape crop of
+`green-turtle-source-jordan-robins.jpg` (Jordan Robins, Ocean Image Bank) for the Buoy page's
+"Where it goes" scene. Made the same way, harder for its scrim: JPEG `-q:v 6`, AVIF at CRF 50
+(200 KB), WebP at q62.
+
 ## Nearshore reef cards
 
 The photographs of the former Home "The nearshore zone" carousel, all from the
