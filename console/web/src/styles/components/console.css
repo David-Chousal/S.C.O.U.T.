@@ -38,13 +38,17 @@
 .sc-auth-card[data-view="guest"] [data-pane="team"] { transform: translateX(calc(-1 * var(--space-6))); }
 .sc-auth-card[data-view="team"] [data-pane="guest"] { transform: translateX(var(--space-6)); }
 .sc-auth-form__back { justify-content: center; }
-.sc-auth-guest__divider { display: flex; align-items: center; gap: var(--space-3); }
-.sc-auth-guest__divider::before, .sc-auth-guest__divider::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+/* A ruled divider with a few words in it: "or continue with email", "Not on the team?". */
+.sc-auth-divider { display: flex; align-items: center; gap: var(--space-3); }
+.sc-auth-divider::before, .sc-auth-divider::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .sc-auth-guest__open { justify-content: center; }
 .sc-login__lede { display: grid; gap: var(--space-4); max-width: 460px; position: relative; z-index: 1; }
-.sc-providers { display: grid; gap: var(--space-2); }
-.sc-providers .sc-key { justify-content: center; text-decoration: none; }
-.sc-providers__or { text-align: center; padding-top: var(--space-2); }
+/* Sign in with Google or GitHub: two keys side by side (one spans the card), each with its mark,
+   as tall as the Sign in key, then the ruled "or continue with email". */
+.sc-providers { display: grid; gap: var(--space-4); }
+.sc-providers__keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--space-2); }
+.sc-providers__key { justify-content: center; gap: var(--space-2); text-decoration: none; }
+.sc-providers__mark { width: var(--icon); height: var(--icon); flex: none; }
 /* No leading icon (the password field): text starts where every other input's does, and room is
    kept on the right for the show/hide key. Beats .sc-input-wrap > .sc-input's icon padding. */
 .sc-input-wrap > .sc-input--plain { padding-left: var(--space-3); padding-right: var(--space-10); }
