@@ -182,7 +182,7 @@ kept green after each. Steps 2 to 5 can overlap once step 1 lands.
 | 0 | ADR-0021 and this plan (done in the PR's first commit) | — | S |
 | 1 | Foundations: image width variants and `srcset`, video pipeline (encode script, poster, pause control), the scene component, the motion kit, the word-budget test. **Built 2026-12-10** (below) | 0 | L |
 | 2 | Home as eight scenes, latest Updates, Hawaii countdown. **Built 2026-12-10** (§4.2); the Updates tiles wait for step 5 | 1 | M |
-| 3 | Technology renamed Buoy at `/buoy/` with the forward page; exploded view, spec table, packet interactive, explorer promoted | 1 | L |
+| 3 | Technology renamed Buoy at `/buoy/` with the forward page; exploded view, spec table, packet interactive, explorer promoted. **Built 2026-12-10** (§4.3) | 1 | L |
 | 4 | Science: DHW slider, reef listening (if licensed), figures | 1 | M |
 | 5 | About and the phase strip; the Updates page | 1 | M |
 | 6 | S.C.O.U.T.'s own photographs and footage after Phase 4; review against the bar at 1440 and 375 px | Phase 4 photographs | S |
@@ -221,6 +221,32 @@ Checked at 375 and 1440 px: no sideways scroll; figures and signals two by two o
 the hero photograph loads eagerly. **CSS is 43.0 KB raw and 8.9 KB gzip, about 300 bytes under
 the gzip ceiling**: steps 3 to 5 must delete at least as much CSS as they add. The Updates tiles
 on Home come with the Updates page in step 5.
+
+### 4.3 Step 3, as built (2026-12-10)
+
+**Rename.** The page is Buoy at `/buoy/` in the nav, title, build, links, tests and current
+docs; `/technology/` forwards there on the ADR-0020 §10 pattern, keeping the query and hash
+(checked: `/technology/#packet` lands on `/buoy/#packet`). Historical journal and decision rows
+keep the old name.
+
+**Rebuild, 683 words (was 1,885; budget 800).**
+- *Exploded schematic.* The CAD files are dimensioned drawing sheets, not renders, so the
+  exploded view is a drawn schematic (antenna, lid, housing, float, sensor pod, mooring), labelled
+  "Schematic, not to scale". Parts separate on a view timeline and rest exploded.
+- *Spec table* from facts.md, unchanged.
+- *The packet.* 46 bytes as a strip, each of 15 fields as wide as its bytes and named on hover or
+  focus; the groups are tested against the shore codec's struct format. A 1-byte field is 7 px on
+  a phone, so a table of all 15 fields is the equivalent control.
+- *Stability explorer* with tighter copy; *John's five drawings* in a grid; *further reading*.
+- Not built: the wave-tank loop (plan §3.2 scene 6). The OpenFOAM snapshots are 700 px; it needs
+  a re-render before it can be a scene.
+
+**Removed:** the carousel, everywhere (component, `carousel.js`, styles, two breakpoints:
+census ceiling 14 → 12), and the old operating-cycle row that said "1 packet / day", stale
+against facts.md's three slots. CSS: 43.3 KB raw, 9.0 KB gzip (about 200 bytes under).
+
+**Surfaced, not changed here:** `shore/scout_shore/packet.py`'s module docstring still says the
+buoy transmits "once per day"; facts.md has said three slots a day since 2026-10-16.
 
 ## 5. Decisions (David, 2026-12-10)
 
