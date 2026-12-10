@@ -80,7 +80,8 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 .sc-spark__tip { position: absolute; right: 0; bottom: calc(100% + 4px); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font: var(--type-label); white-space: nowrap; pointer-events: none; }
 
 /* Sparkline layers: IQR band, reference levels, count bars, QC flags (QARTOD: suspect ring, fail fill) */
-.sc-spark__band { fill: var(--surface-sunken); }
+/* A wash of the ink, not --surface-sunken: that is darker than the card in dark mode and read as a black box. */
+.sc-spark__band { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
 .sc-spark__ref { stroke: var(--line-strong); stroke-width: 1px; stroke-dasharray: 3 3; }
 .sc-spark__bar { stroke-width: 2px; stroke-linecap: round; }
 .sc-spark__flag { position: absolute; width: 10px; height: 10px; translate: -50% -50%; border-radius: var(--radius-full); pointer-events: none; }

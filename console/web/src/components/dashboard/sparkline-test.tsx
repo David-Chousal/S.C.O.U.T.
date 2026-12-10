@@ -36,4 +36,14 @@ describe("Sparkline", () => {
     const chart = screen.getByRole("img", { name: "Water temperature, last 7 days" });
     expect(chart.hasAttribute("tabindex")).toBe(false);
   });
+
+  test("an IQR band outside the tile's scale stays inside the chart", () => {
+    const { container } = render(<Sparkline points={POINTS} from={T0} to={T0 + 24 * HOUR} color="red" unit="°C" digits={1} label="Water temperature"
+      domain={[26, 27]} form="line" phrase="last 7 days" band={[20, 40]} />);
+    const band = container.querySelector(".sc-spark__band") as SVGRectElement;
+    const [, , , height] = (container.querySelector("svg")?.getAttribute("viewBox") ?? "").split(" ").map(Number);
+    const top = Number(band.getAttribute("y"));
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(top + Number(band.getAttribute("height"))).toBeLessThanOrEqual(height);
+  });
 });

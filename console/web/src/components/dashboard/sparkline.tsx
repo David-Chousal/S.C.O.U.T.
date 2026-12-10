@@ -77,7 +77,7 @@ export function Sparkline({ points, from, to, color, unit, digits, label, domain
         aria-label={focusable ? `${label}, ${phrase}. Use the left and right arrow keys to read each value.` : `${label}, ${phrase}`}
         onPointerMove={onMove} onPointerLeave={() => setHover(null)}
         onFocus={focusable ? () => setHover(points.length - 1) : undefined} onBlur={() => setHover(null)} onKeyDown={focusable ? onKey : undefined}>
-        {band && form !== "bars" && <rect className="sc-spark__band" x={PAD} width={W - 2 * PAD} y={y(band[1])} height={Math.max(1, y(band[0]) - y(band[1]))} />}
+        {band && form !== "bars" && <rect className="sc-spark__band" x={PAD} width={W - 2 * PAD} y={y(clamp(band[1]))} height={Math.max(1, y(clamp(band[0])) - y(clamp(band[1])))} />}
         {references.filter((r) => r.value >= lo && r.value <= hi).map((r) => (
           <line key={r.label} className="sc-spark__ref" x1={PAD} x2={W - PAD} y1={y(r.value)} y2={y(r.value)} vectorEffect="non-scaling-stroke" />
         ))}
