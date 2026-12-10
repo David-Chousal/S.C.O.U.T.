@@ -459,6 +459,12 @@ status and series tokens.
 | `linear-command-menu` | Linear changelog. *New command menu* (2019-12-18). [link](https://linear.app/changelog/2019-12-18-new-command-menu), read 2026-12-03 | 🔓 | — | ⌘K command palette and keyboard-first navigation |
 | `android-adaptive-navigation` | Android Developers. *Build adaptive navigation*. [link](https://developer.android.com/develop/adaptive-apps/guides/build-adaptive-navigation), read 2026-12-03 | 🔓 | — | Bottom bar, rail and drawer by window size class; phone and tablet navigation |
 
+## Console sign-in (2026-12-10)
+
+| Key | Work | Access | Local | Relevance / used in |
+|---|---|---|---|---|
+| `pixabay-ocean-71122` | Pixabay. *Ocean surface at dusk* (video 71122, 2560 × 1440, 18.75 s), Pixabay Content License. Downloaded by David as `71122-537102350_medium.mp4`; the ID and source are read from Pixabay's file naming, page not yet confirmed | ❓ | `console/web/public/login/ocean.*` (810 × 1440 crop, H.264 12 MB, 140 KB still) | The sign-in page's video panel since 2026-12-10 |
+
 ## Public site design alignment (2026-12-10)
 
 Read as the bar for [ADR-0020](../../decisions/0020-public-site-design-contract.md) §11 (SpaceX added 2026-12-10): whole pages

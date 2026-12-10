@@ -18,6 +18,8 @@ export function pageCsp(nonce) {
     // React style props render as style="" attributes; nonces cannot cover attributes.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
+    // The sign-in page's looping ocean video (web/public/login/), from this origin only.
+    "media-src 'self'",
     "font-src 'self'",
     "connect-src 'self'",
     "form-action 'self' https://github.com https://accounts.google.com",
