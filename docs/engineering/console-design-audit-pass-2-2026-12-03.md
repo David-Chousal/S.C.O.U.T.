@@ -291,8 +291,8 @@ Units are 0.6 em, `--ink-muted`, with a thin space before them.
 |---|---|---|
 | Space | `--space-0-5` … `--space-12` | 2, 4, 8, 12, 16, 20, 24, 32, 40, 48 px. Nothing else in padding, margin or gap |
 | Control | `--control`, `--control-sm`, `--control-touch` | 32, 24, 44 px |
-| Row | `--row` | 40 px (44 px on `pointer: coarse`) |
-| Radius | `--radius-sm`, `--radius-md`, `--radius-full` | 2, 4, 999 px |
+| Row | `--row` | 36 px, as shipped in `tokens.json` (44 px on `pointer: coarse`). Corrected 2026-12-10 from 40 px ([ADR-0020](../decisions/0020-public-site-design-contract.md) §1.3) |
+| Radius | `--radius-sm`, `--radius-md`, `--radius-full` | 4, 6, 999 px, as shipped in `tokens.json` since 2026-12-09. Corrected 2026-12-10 from 2, 4 ([ADR-0020](../decisions/0020-public-site-design-contract.md) §1.3) |
 | Elevation | `--bevel`, `--shadow-1`, `--shadow-pop` | Keys only; hover and cards; menus and dialogs |
 | Motion | `--dur-1/2/3`, `--ease-out`, `--ease-in` | 80, 160, 240 ms |
 | Breakpoints | compact, medium, expanded | under 640, 640–1023, 1024 and up |
