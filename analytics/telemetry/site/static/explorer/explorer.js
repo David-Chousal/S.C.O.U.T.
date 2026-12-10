@@ -110,9 +110,12 @@
           '<p class="xp-water-key"><span class="xp-water-up"></span><span class="xp-water-down"></span></p></div>' +
           '<table class="xp-vs" hidden><caption>Side by side</caption><thead><tr><th scope="col"></th>' +
           '<th scope="col" class="xp-vs-now"></th><th scope="col" class="xp-vs-pin"></th></tr></thead><tbody></tbody></table>' +
+          // The same two controls for every design (David, 2026-12-10), so no design has a different card. Where one
+          // does not apply it stays in place, switched off, with the reason.
           '<div class="xp-controls">' +
             '<div class="xp-ctl xp-payload"><label for="xp-pay-' + host.dataset.n + '">Electronics payload</label>' +
-            '<output class="xp-pay-val"></output><input type="range" id="xp-pay-' + host.dataset.n + '" min="0" step="50"></div>' +
+            '<output class="xp-pay-val"></output><input type="range" id="xp-pay-' + host.dataset.n + '" min="0" step="50">' +
+            '<p class="xp-ctl-note"></p></div>' +
             '<label class="xp-ctl xp-ballast"><input type="checkbox" checked> <span></span></label>' +
           '</div></div>' +
           // The live readout: what the hull does at the tilt being shown, updated as it moves.
@@ -136,7 +139,7 @@
              stage: q('.xp-stage'), status: q('.xp-status'), tiltVal: q('.xp-tilt-val'), cut: q('.xp-cut'),
              reset: q('.xp-reset'), chart: q('.xp-chart'), at: q('.xp-at'), tilt: q('.xp-tilt'), go: q('.xp-go'),
              none: q('.xp-none'), stats: q('.xp-stats'), payload: q('.xp-payload'), pay: q('.xp-payload input'),
-             payVal: q('.xp-pay-val'), ballast: q('.xp-ballast'), bal: q('.xp-ballast input'), balText: q('.xp-ballast span'),
+             payVal: q('.xp-pay-val'), payNote: q('.xp-payload .xp-ctl-note'), ballast: q('.xp-ballast'), bal: q('.xp-ballast input'), balText: q('.xp-ballast span'),
              water: q('.xp-water'), waterBar: q('.xp-water-bar'), waterAbove: q('.xp-water-above'),
              waterBelow: q('.xp-water-below'), waterUp: q('.xp-water-up'), waterDown: q('.xp-water-down'),
              liveDeg: q('.xp-live-deg'), liveGz: q('.xp-live-gz'), liveM: q('.xp-live-m'), live: q('.xp-live'),

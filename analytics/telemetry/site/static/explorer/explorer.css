@@ -30,7 +30,10 @@
 /* Body. A phone reads top to bottom: the model, its toolbar and the tilt; the design's name and numbers; the
    curve; the payload. A wide stage (52rem and up) puts the readout beside the model and runs the curve across the foot. */
 .xp-body{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;margin:1rem 0 0}
-.xp-view{display:grid;gap:.75rem;align-content:start}
+/* Beside the readout card the view stretches to the card's height and the stage takes up the difference, so no
+   white space opens under the tilt control whatever the card holds (David, 2026-12-10). */
+.xp-view{display:flex;flex-direction:column;gap:.75rem}
+.xp-view>.xp-stage{flex:1 0 auto}
 /* The readout is one card (David, 2026-12-10): the design's name, its six numbers, the payload, and the live readout
    as the card's footer band. */
 .xp-right{display:flex;flex-direction:column;border:1px solid var(--xp-line);border-radius:var(--radius-md,6px);
@@ -43,7 +46,9 @@
 @container xp (max-width:51.99rem){.xp-view{order:0}.xp-right{display:contents}.xp-live{order:1}.xp-sheet{order:2}.xp-curve{order:3}
   .xp-live,.xp-sheet{border:1px solid var(--xp-line);border-radius:var(--radius-md,6px)}.xp-sheet{background:var(--xp-surface)}}
 .xp-now{margin:0}
-.xp-name{font-size:clamp(1.15rem,1.05rem + .4vw,1.35rem);font-weight:500;letter-spacing:-.015em;line-height:1.25;margin:0}
+/* One line for every design, so switching designs never moves the card: a long name ends in an ellipsis, in full on hover. */
+.xp-name{font-size:clamp(1.15rem,1.05rem + .4vw,1.35rem);font-weight:500;letter-spacing:-.015em;line-height:1.25;margin:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* The stage: the model alone, with only its tilt in the corner; every control sits in the toolbar under it. The
    site's corner (ADR-0020), and the scene's own sky and sea drawn by stage3d.js; the gradient shows only until then. */
@@ -79,15 +84,17 @@
 .xp-tilt-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;
   padding:.4rem .4rem .4rem .9rem;border:1px solid var(--xp-line-strong);border-radius:var(--radius-sm,4px);background:var(--xp-surface)}
 .xp-tilt-row label{font-family:var(--xp-mono);font-size:.7rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--xp-subtle)}
-.xp-tilt{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:1.75rem;margin:0;cursor:pointer;background:
+/* Every slider in the explorer (tilt and payload) is this one: a hairline track filling to a ring thumb. */
+.xp input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:1.75rem;margin:0;cursor:pointer;background:
   linear-gradient(var(--xp-accent),var(--xp-accent)) 0 50%/calc(8px + var(--p,0) * (100% - 16px)) 2px no-repeat,
   linear-gradient(var(--xp-line-strong),var(--xp-line-strong)) 0 50%/100% 1px no-repeat}
-.xp-tilt::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--xp-surface);
+.xp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--xp-surface);
   border:2px solid var(--xp-accent);box-shadow:0 1px 3px rgb(0 0 0 / .18);transition:transform 120ms ease-out}
-.xp-tilt::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--xp-surface);
+.xp input[type=range]::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--xp-surface);
   border:2px solid var(--xp-accent);box-shadow:0 1px 3px rgb(0 0 0 / .18);transition:transform 120ms ease-out}
-.xp-tilt::-moz-range-track{background:transparent}
-.xp-tilt:active::-webkit-slider-thumb{transform:scale(1.15)}.xp-tilt:active::-moz-range-thumb{transform:scale(1.15)}
+.xp input[type=range]::-moz-range-track{background:transparent}
+.xp input[type=range]:disabled{cursor:default;opacity:.4}
+.xp input[type=range]:active:not(:disabled)::-webkit-slider-thumb{transform:scale(1.15)}.xp input[type=range]:active:not(:disabled)::-moz-range-thumb{transform:scale(1.15)}
 .xp-go{font:inherit;font-size:.8rem;font-weight:500;color:var(--xp-accent);background:transparent;cursor:pointer;white-space:nowrap;
   border:1px solid var(--xp-accent);border-radius:var(--radius-sm,4px);padding:0 .9rem;min-height:2.25rem;transition:background 180ms,color 180ms}
 .xp-go:hover{color:var(--xp-on-accent);background:var(--xp-accent)}
@@ -147,12 +154,13 @@
 /* The waterline: a tick standing proud of the bar where the hull meets the water. */
 .xp-water-below::before{content:"";position:absolute;margin:-4px 0 0 -1px;width:2px;height:16px;background:var(--xp-text)}
 .xp-water-key{display:flex;justify-content:space-between;margin:0;font-family:var(--xp-mono);font-size:.72rem;color:var(--xp-subtle)}
-.xp-controls:not(:has(.xp-ctl:not([hidden]))){display:none}
 .xp-ctl{display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem;align-items:center;font-size:.875rem;padding:.7rem 0;border-top:1px solid var(--xp-line)}
 .xp-ctl[hidden]{display:none}
-.xp-ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--xp-accent)}
+.xp-ctl input[type=range]{grid-column:1/-1}
+.xp-ctl-note{grid-column:1/-1;margin:0;font-size:.75rem;color:var(--xp-subtle)}
 .xp-ctl output{font-family:var(--xp-mono);font-size:.8rem;color:var(--xp-subtle)}
 .xp-ballast{display:flex;gap:.5rem}.xp-ballast input{accent-color:var(--xp-accent)}
+.xp-ballast:has(input:disabled){color:var(--xp-subtle)}
 /* At this tilt: the live readout, the readout card's footer band, level with the tilt control beside the model. Its lever and moment turn the site's positive green pushing back and negative red tipping over (text-safe shades). */
 .xp-live{margin-top:auto;padding:.75rem 1.25rem .8rem;border-top:1px solid var(--xp-line);background:var(--xp-sunken)}
 .xp-live-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.55rem 0 .45rem}
@@ -173,4 +181,4 @@
   color:var(--accent,#1f6763)}
 .xp-facts dd{margin:.35rem 0 0;font-size:.9rem;line-height:1.5;color:var(--ink-muted,#534c45)}
 
-@media (prefers-reduced-motion:reduce){.xp-chip,.xp-chip::before,.xp-tool,.xp-go,.xp-tilt::-webkit-slider-thumb{transition:none}}
+@media (prefers-reduced-motion:reduce){.xp-chip,.xp-chip::before,.xp-tool,.xp-go,.xp input[type=range]::-webkit-slider-thumb{transition:none}}

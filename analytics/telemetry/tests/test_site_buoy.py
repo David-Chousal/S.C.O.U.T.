@@ -295,6 +295,27 @@ class Stability(unittest.TestCase):
         self.assertNotIn("transition:flex-grow", css)
         self.assertIn("@container xp (min-width:52rem){.xp-stats{grid-auto-rows:1fr;flex:1 0 auto}}", css)
 
+    def test_every_design_has_the_same_controls_and_the_same_card(self):
+        # David, 2026-12-10: every buoy gets the same sliders and switches and the same spacing.
+        # A control that does not apply stays in place, switched off, with the reason.
+        ui = (_STATIC / "explorer" / "explorer-ui.js").read_text()
+        css = (_STATIC / "explorer" / "explorer.css").read_text()
+        self.assertNotIn("ui.payload.hidden", ui)
+        self.assertNotIn("ui.ballast.hidden", ui)
+        self.assertIn("ui.pay.disabled = !!h.fixed", ui)
+        self.assertIn("No ballast stem on this design", ui)
+        self.assertIn("white-space:nowrap", css[css.index(".xp-name{"):css.index(".xp-name{") + 200])
+
+    def test_every_slider_shares_the_tilt_sliders_style(self):
+        css = (_STATIC / "explorer" / "explorer.css").read_text()
+        self.assertIn(".xp input[type=range]{-webkit-appearance:none", css)
+        self.assertNotRegex(css, r"input\[type=range\]\{[^}]*accent-color")
+
+    def test_the_view_stretches_so_no_white_space_opens_under_the_tilt(self):
+        css = (_STATIC / "explorer" / "explorer.css").read_text()
+        self.assertIn(".xp-view{display:flex;flex-direction:column;gap:.75rem}", css)
+        self.assertIn(".xp-view>.xp-stage{flex:1 0 auto}", css)
+
     def test_on_a_phone_the_live_readout_comes_right_after_the_tilt(self):
         css = (_STATIC / "explorer" / "explorer.css").read_text()
         self.assertIn(".xp-view{order:0}.xp-right{display:contents}.xp-live{order:1}.xp-sheet{order:2}", css)
@@ -323,7 +344,7 @@ class Stability(unittest.TestCase):
         css = (_STATIC / "explorer" / "explorer.css").read_text()
         self.assertIn('class="xp-go">Let go</button>', self.SKELETON)
         self.assertNotIn("xp-btn", css)
-        self.assertIn(".xp-tilt::-webkit-slider-thumb{", css)
+        self.assertIn(".xp input[type=range]::-webkit-slider-thumb{", css)
         self.assertIn("ui.tilt.style.setProperty('--p'", (_STATIC / "explorer" / "explorer-ui.js").read_text())
 
     def test_a_phone_width_window_tightens_its_padding(self):

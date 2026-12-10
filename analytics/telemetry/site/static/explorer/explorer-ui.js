@@ -34,7 +34,7 @@
   function mount(host) {
     var base = host.dataset.base || './';
     var ui = X.skeleton(host);
-    var st = { data: null, i: 0, deg: 0, payload: 0, r: null, top: 0, stage: null, models: new Map(), anim: 0, token: 0, chart: null };
+    var st = { data: null, i: 0, deg: 0, payload: 0, ballast: true, r: null, top: 0, stage: null, models: new Map(), anim: 0, token: 0, chart: null };
     var d = function () { return st.data.designs[st.i]; };
 
     /* -- picker ------------------------------------------------------------------------------------------- */
@@ -65,21 +65,38 @@
                           behavior: byUser && !X.still.matches ? 'smooth' : 'auto' });
       if (byUser) c.focus({ preventScroll: true });
       ui.count.textContent = (i + 1) + ' of ' + st.chips.length;
-      ui.name.textContent = x.name;
+      ui.name.textContent = x.name; ui.name.title = x.name;
       setupControls(x);
       recompute();
       showModel();
     }
+    // Every design shows both controls. A payload only moves where the simulator swept it (a fixed-mass design was
+    // solved at one mass, so its slider is off and says so); the ballast switch only where the design has the stem.
     function setupControls(x) {
       var h = x.hydro;
-      ui.payload.hidden = !h || !!h.fixed;
-      ui.ballast.hidden = !h || !!h.kind;
-      if (!h) return;
+      if (!h) {
+        ui.pay.disabled = ui.bal.disabled = true; ui.bal.checked = false;
+        ui.payVal.textContent = '—'; ui.payNote.textContent = 'No stability result for this design.';
+        ui.balText.textContent = 'No ballast stem on this design'; paint(ui.pay); return;
+      }
       var pr = X.payloadRange(st.data, x);
       ui.pay.max = pr.max;
       st.payload = Math.min(pr.start, pr.max);
       ui.pay.value = st.payload;
-      if (!h.kind) ui.balText.textContent = '24 in ballast stem with ' + st.data.lead_kg[h.cap] + ' kg of lead';
+      ui.pay.disabled = !!h.fixed;
+      ui.payNote.textContent = h.fixed
+        ? 'Fixed at ' + (h.fixed.mass_g / 1000).toFixed(2) + ' kg in all: the one mass it was simulated at.'
+        : 'Battery, boards and housing, solved up to ' + pr.max + ' g.';
+      var stem = !h.kind;
+      ui.bal.disabled = !stem; ui.bal.checked = stem && st.ballast;
+      ui.balText.textContent = stem ? '24 in ballast stem with ' + st.data.lead_kg[h.cap] + ' kg of lead'
+                                    : 'No ballast stem on this design';
+      paint(ui.pay);
+    }
+    // A range's fill (the --p the shared slider style draws), 0 to 1 along its track.
+    function paint(input) {
+      var lo = +input.min || 0, hi = +input.max || 1;
+      input.style.setProperty('--p', hi > lo ? (input.value - lo) / (hi - lo) : 0);
     }
 
     /* -- numbers ------------------------------------------------------------------------------------------ */
@@ -89,7 +106,7 @@
       if (!x.hydro) { st.r = null; showNoResult(); compare(); return; }
       st.r = X.interp(X.seriesFor(st.data, x, ui.bal.checked), st.payload);
       st.top = X.topIn(st.data, x);
-      ui.payVal.textContent = Math.round(st.payload) + ' g';
+      ui.payVal.textContent = x.hydro.fixed ? 'fixed' : Math.round(st.payload) + ' g';
       ui.none.hidden = true;
       stats();
       compare();
@@ -368,8 +385,8 @@
       if (st.stage) st.stage.spread(on ? 1 : 0, X.still.matches ? 0 : 700);
     });
     // A new payload or ballast is a new curve: a running "Let go" would settle on the old one.
-    ui.pay.addEventListener('input', function () { stopAnim(); st.payload = +ui.pay.value; recompute(); });
-    ui.bal.addEventListener('change', function () { stopAnim(); recompute(); });
+    ui.pay.addEventListener('input', function () { stopAnim(); st.payload = +ui.pay.value; paint(ui.pay); recompute(); });
+    ui.bal.addEventListener('change', function () { stopAnim(); st.ballast = ui.bal.checked; recompute(); });
     ui.cut.addEventListener('click', function () {
       var on = ui.cut.getAttribute('aria-pressed') !== 'true';
       ui.cut.setAttribute('aria-pressed', on);
