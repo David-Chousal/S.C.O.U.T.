@@ -53,6 +53,9 @@ the goal; a page is judged by whether it holds up next to theirs as a whole (dec
    `--radius-sm` and `--radius-md` are both **2 px** (commit `1c2d7648`, 2026-12-08, "one 2 px
    corner for every card, dialog, menu, toast and control") and `--row` is what `tokens.json`
    says, not §6.2's 4 px and 40 px.
+   *Note 2026-12-10:* the console then moved to `--radius-sm` **4 px** and `--radius-md` **6 px**
+   (commit `086e2d66`, 2026-12-09). The rule stands: the site reads the tokens, so its corners
+   are 4 and 6 px, and every "2 px corner" below means the console's current corner.
 4. [design-system.md](../engineering/design-system.md) and
    [design-system-migration.md](../engineering/design-system-migration.md) give way to both
    ADRs on every point in the site audit's conflict table (C-1 to C-11).

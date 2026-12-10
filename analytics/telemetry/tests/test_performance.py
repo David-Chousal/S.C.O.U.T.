@@ -43,7 +43,7 @@ class InlineCss(unittest.TestCase):
         # from 9 KB, and the raw ceiling from 40 KB, on 2026-11-13 for the console keys. The raw
         # ceiling only catches regressions; raw size is parse cost, which is negligible here.
         # Lowered to 9 KB gzip and 40 KB raw on 2026-12-10, once the site declared the console's
-        # tokens and nothing else (ADR-0020 migration, step 16: 39.0 KB raw, 8.0 KB gzip).
+        # tokens and nothing else (ADR-0020 migration, step 16: 38.1 KB raw, 8.0 KB gzip).
         css = self.css.encode()
         self.assertLessEqual(len(zlib.compress(css, 9)), 9 * 1024)
         self.assertLessEqual(len(css), 40 * 1024)

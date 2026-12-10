@@ -1,5 +1,9 @@
 # S.C.O.U.T. public site design audit against the console contract (2026-12-09)
 
+> **Update 2026-12-10** — Built in one PR (branch `site/console-design-alignment`), every step of
+> section 5 but step 14. Results, measurements and the remaining gaps are in
+> [section 7](#7-measurements-during-the-migration).
+>
 > **Update 2026-12-09** — David answered the 19 questions the same day. The answers are in
 > [section 4](#4-gaps-and-questions-the-contract-does-not-answer), codified in
 > [ADR-0020](../decisions/0020-public-site-design-contract.md), and the transition plan in
@@ -349,6 +353,27 @@ fall with each step and may never rise.
 About at 375 px also scrolls sideways (399 px), which section 3 did not record: the timeline's
 four fixed columns (`.spec-row-timeline`). It is added to S-30's fix.
 
+**Final, against `origin/main` built and served in the same session (2026-12-10).** Scrolled
+bytes turned out to depend on scroll timing, so the before and after rows below compare bytes
+loaded before any scroll, with the page in a visible frame of the stated size. LCP is from a
+local server, so only its order of magnitude means anything; it moved by no more than ±100 ms.
+
+| Page | `main` 375: LCP / CLS / KB | Branch 375 | `main` 1440 | Branch 1440 |
+|---|---|---|---|---|
+| Home | 80 ms / 0 / 259 | 100 ms / 0 / **1149** | 56 ms / 0 / 259 | 68 ms / 0 / **1288** |
+| Technology | 484 ms / 0 / 281 | 56 ms / 0 / 280 | 480 ms / 0 / 281 | 556 ms / 0 / 280 |
+| Science | 472 ms / 0 / 143 | 580 ms / 0 / **334** | 476 ms / 0 / 143 | 548 ms / 0 / **334** |
+| About | 472 ms / 0 / 134 | 540 ms / 0 / 133 | 468 ms / 0 / 170 | 540 ms / 0 / 169 |
+
+Home and Science load more on first paint. The pages are shorter (section spacing 48 to 96 px
+instead of 80 to 176, fixed type), so the carousel photographs on Home and the bleaching
+photograph on Science now fall inside the browser's lazy-load margin from the first screen.
+When a reader reaches the carousel, both builds load the same six of ten photographs. The fix is
+the image width variants the earlier migration did not ship
+([design-system-migration.md](design-system-migration.md)); this PR does not add new image
+assets. HTML is 1 KB smaller per page; the CSS is 38.1 KB raw and 8.0 KB gzip, from 39.2 KB and
+8.8 KB.
+
 ### 7.3 Contrast, site text pairs
 
 | Text | Ground | Baseline |
@@ -371,3 +396,78 @@ After step 7 the site's grounds are the console's (white `--bg` and `--surface`,
 | `on-accent` | accent | 6.47 |
 | `on-image` · `on-image-muted` | scrim-image | 18.44 · 11.82 |
 | Link inside prose (accent against ink) | — | 2.29 |
+
+### 7.4 The bar: Linear and Cursor, as whole pages (ADR-0020 §11)
+
+Studied at 1440 and 375 px on 2026-12-10 before building, then compared side by side with the
+finished pages. What makes the two references feel the way they do:
+
+- **One left edge.** Every headline in a section starts on the same vertical line (Linear: x = 85
+  at 1440 for the H1 and every H2). Centring is kept for the hero and the closing call.
+- **Few sizes, hierarchy by weight and tone.** Linear uses one H1, one H2 size reused all the way
+  down and 15 px body; a muted second sentence carries the subtitle.
+- **One even gap.** Sections are separated by the same space (Linear 128 px, Cursor about 64),
+  not by rules or boxes.
+- **Restraint.** One accent, monochrome grounds, two small keys at most, product imagery doing
+  the work.
+- **Media wider than text.** Screens and framed panels run wider than the copy column.
+- **Quick motion.** Interaction at 100 to 300 ms; arrivals fade, nothing bounces.
+- **Phones stack the same composition** on a 16 to 27 px gutter with fixed, smaller headlines.
+
+**Judgement, from the side-by-side sheets in the PR.** The inner pages now hold up next to
+both: one left edge from page title to footer, the section rhythm is even, keys and type are
+small, and the only colour is the accent. Home's hero stays centred, as Cursor's does. Two
+things still separate the site from the references, and neither needs a token: the inner pages
+open on text alone (Linear reaches its product within the first screen; the site has
+photographs and CAD it could lead with), and the doc sidebar and the hairline under each page
+title add chrome the references do not carry. No token change is proposed. David also named
+[spacex.com](https://www.spacex.com/) during the build: full-bleed photographs with one
+headline and one key on a left edge. It fits the hero better than either reference; whether to
+add it to ADR-0020 §11 is his call.
+
+### 7.5 Choices made while building, for review
+
+Values all come from tokens; these are judgements about which token or which behaviour.
+
+- **Corners are 4 and 6 px, not 2.** The console moved to `--radius-sm` 4 px and `--radius-md`
+  6 px on 2026-12-09 (`086e2d66`), after ADR-0020 §1.3 was written. The site reads the tokens,
+  so it follows. ADR-0020 carries a dated note.
+- **Spec values are tabular sans `--type-body-medium`, not `--type-value`.** Values like
+  "1+ year unattended (target)" are mixed text; at 24 px bold they read as readouts.
+- **GitHub and LinkedIn join the top bar from 1024 px.** Between 640 and 1023 they pushed the
+  bar 29 px past the edge; the footer carries both, and the chat launcher stays.
+- **The header launcher reads "Fred" from 1024 px**, the icon alone below.
+- **Fred's panel sits in the corner** as one card (the console docks Fred at the right), not
+  the centred glass card and pill.
+- **On touch, carousel dots share the row at 24 to 44 px wide, 44 px tall**: ten 44 px dots
+  do not fit a 375 px phone.
+- **The Science sketch's bleaching threshold uses `--annotation`**, the console's dashed violet
+  for thresholds (ADR-0019), not the Alert 1 red.
+- **`--track-brand-display` and `--track-brand-title`** name ADR-0020 §3's −0.03 and −0.025 em;
+  the brand heading's −0.02 em is the console's `--track-tight`.
+- **`tokens.css` was not regenerated.** `main`'s copy carries hand edits that `tokens.json`
+  does not produce (the charcoal dark theme, `--dur-reveal`); `npm run tokens` would undo them.
+  `tokens.json` gained only the ADR-0020 tokens, every existing value unchanged.
+
+### 7.6 Definition of done, per page
+
+Against section 6. ✅ meets, ⚠️ partly, ❌ does not, — does not apply.
+
+| # | Point | Home | Technology | Science | About |
+|---|---|---|---|---|---|
+| 1 | Answers its question above the fold, 1440 and 375 | ✅ | ✅ | ✅ | ✅ |
+| 2 | No horizontal scroll at 320 px | ✅ | ✅ | ✅ | ✅ |
+| 3 | Units, zones, tabular numbers | ✅ | ✅ | ✅ | ✅ |
+| 4 | Empty, loading, error states | ⚠️ Fred's states are the existing ones, restyled, not redesigned | ⚠️ same | ⚠️ same | ⚠️ same |
+| 5 | Keyboard, ring, 24 × 24 (44 on touch) | ✅ | ⚠️ the stability explorer's own controls (tilt slider 16 px, its summary) are outside this PR | ✅ | ✅ |
+| 6 | AA on the one theme; text on photographs on `--scrim-image` | ✅ | ✅ | ✅ | ✅ |
+| 7 | Only tokens | ⚠️ one weight and the two breakpoints are literals (CSS cannot use a variable in a media query) | ⚠️ same, and the explorer keeps its own `--xp-*` palette | ⚠️ same | ⚠️ same |
+| 8 | Copy follows audit 2 §5 | ✅ | ✅ | ✅ | ✅ |
+| 9 | Reduced motion and forced colours | ✅ by CSS rule and test; the built-in browser cannot emulate either, so not seen live | same | same | same |
+| 10 | CLS under 0.05 | ✅ 0 | ✅ 0 | ✅ 0 | ✅ 0 |
+| 11 | Guest sees member's layout | — | — | — | — |
+| 12 | Holds up next to the references | ⚠️ see 7.4 | ✅ | ✅ | ✅ |
+
+Plan step 14 (console-style links) is not built: a link inside a paragraph would differ from
+the text by colour alone at 2.29:1 (ADR-0020, Consequences). Until David rules, links inside
+running text keep their underline.
