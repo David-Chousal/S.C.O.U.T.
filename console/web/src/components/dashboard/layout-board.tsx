@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, typ
 import { EmptyState } from "@/components/feedback/empty-state";
 import { useToast } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
-import { addBay, BAY_KINDS, DEFAULT_VIEW_ID, moveBay, placeBay, removeBay, setSpan, systemDefault, type BayConfig, type BayKind, type SavedView, type Span } from "@/lib/dashboard/layout";
+import { addBay, BAY_KINDS, DEFAULT_VIEW_ID, moveBay, placeBay, removeBay, setBayOptions, setSpan, systemDefault, type BayConfig, type BayKind, type SavedView, type Span } from "@/lib/dashboard/layout";
 import { BayContent, bayName, type BoardData } from "./bay-content";
+import { BayChoices } from "./bay-choices";
 import { BayFrame } from "./bay-frame";
 import { BayLibrary } from "./bay-library";
 import { BaySketch, SKETCH_ROWS } from "./bay-sketch";
@@ -44,6 +45,7 @@ export function LayoutBoard({ views, data, canEdit, onChanged, filters }: Layout
   const [picked, setPicked] = useState<{ id: string; origin: number } | null>(null);
   const [dialog, setDialog] = useState<LayoutDialog>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [revealed, setRevealed] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const { drag, start } = useBoardDrag(gridRef, onDrop);
   const { resizing, startWidth } = useBayResize(gridRef, {
@@ -158,6 +160,13 @@ export function LayoutBoard({ views, data, canEdit, onChanged, filters }: Layout
     setAnnouncement("Added a bay at the top.");
   };
 
+  /** The palette's ✓ tile: scroll to the bay already on the board and flash it. */
+  function reveal(id: string) {
+    gridRef.current?.querySelector(`[data-bay-id="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setRevealed(id);
+    window.setTimeout(() => setRevealed((current) => (current === id ? null : current)), 1200);
+  }
+
   // A drop lands at an index among the bays still showing (the moving one is lifted out while dragged).
   function onDrop(source: DragSource, at: number) {
     if (source.type === "bay") {
@@ -185,6 +194,8 @@ export function LayoutBoard({ views, data, canEdit, onChanged, filters }: Layout
   );
   const slots = shown.map((bay) => (
     <BayFrame key={bay.id} bay={bay} name={bayName(bay, data)} editing={editing} sketch={sketching} picked={picked?.id === bay.id} resizing={resizing?.id === bay.id ? resizing.axis : null}
+      revealed={revealed === bay.id}
+      choices={editing && (BAY_KINDS[bay.kind].buoy || BAY_KINDS[bay.kind].variable) && <BayChoices bay={bay} bays={draft} name={bayName(bay, data)} buoys={data.buoys} onChange={(options) => setDraft((current) => setBayOptions(current, bay.id, options))} />}
       onGripKeyDown={(event) => onGripKey(bay, event)} onDragStart={(event) => startBay(bay, event)}
       onRemove={() => setDraft((current) => removeBay(current, bay.id))}
       onWidth={(span: Span) => setDraft((current) => setSpan(current, bay.id, span))} onWidthStart={(event) => startWidth(bay, event)}>
@@ -211,7 +222,7 @@ export function LayoutBoard({ views, data, canEdit, onChanged, filters }: Layout
           )}
           {items}
         </div>
-        {editing && <BayLibrary bays={draft} buoys={data.buoys} onAdd={add} onDragStart={startNew} />}
+        {editing && <BayLibrary bays={draft} buoys={data.buoys} onAdd={add} onDragStart={startNew} onReveal={reveal} />}
       </div>
       {drag && (
         <div className="sc-drag-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">

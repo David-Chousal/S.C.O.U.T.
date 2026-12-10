@@ -10,7 +10,7 @@ export const SKETCH_ROWS: Record<BayKind, number> = { readout: 1, trace: 2, flee
 const line = (d: string) => <path key={d} d={d} />;
 
 /** A small wireframe of what each kind shows: a figure, a line, a table, tiles. */
-const GLYPHS: Record<BayKind, ReactNode> = {
+export const GLYPHS: Record<BayKind, ReactNode> = {
   readout: <>{line("M6 22h20")}<rect x="6" y="8" width="26" height="9" rx="1" /></>,
   trace: <>{line("M4 26 L16 18 L26 22 L38 10 L50 14 L60 6")}{line("M4 28 L16 24 L28 26 L40 18 L60 16")}</>,
   fleet: <>{[6, 14, 22].map((y) => <g key={y}>{line(`M4 ${y}h34`)}{line(`M46 ${y}h4M52 ${y}h4M58 ${y}h2`)}</g>)}</>,

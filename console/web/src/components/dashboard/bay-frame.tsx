@@ -11,6 +11,10 @@ interface BayFrameProps {
   /** Layout view: the body is a sketch, and the whole card is a drag handle. */
   sketch?: boolean;
   picked: boolean;
+  /** Flashed after the palette brings it into view. */
+  revealed?: boolean;
+  /** The bay's own buoy and metric pickers, beside its name. */
+  choices?: ReactNode;
   /** Which edge is being dragged, if any. */
   resizing: "width" | null;
   children: ReactNode;
@@ -59,8 +63,8 @@ function WidthHandle({ bay, name, resizing, onWidth, onWidthStart }: Pick<BayFra
  * handle), the name and remove, over a sketch (layout view) or the real bay (content view). Hold
  * anywhere on the card, or its header in content view, to move it; drag its right edge to resize
  * its width and, in content view, its bottom edge to set its height. */
-export function BayFrame({ bay, name, editing, sketch = false, picked, resizing, children, onGripKeyDown, onDragStart, onRemove, ...resize }: BayFrameProps) {
-  const classes = ["sc-bay-slot", `span-${bay.span}`, editing && "sc-bay-slot--edit", picked && "is-picked", resizing && `is-resizing is-resizing-${resizing}`].filter(Boolean).join(" ");
+export function BayFrame({ bay, name, editing, sketch = false, picked, revealed = false, choices, resizing, children, onGripKeyDown, onDragStart, onRemove, ...resize }: BayFrameProps) {
+  const classes = ["sc-bay-slot", `span-${bay.span}`, editing && "sc-bay-slot--edit", picked && "is-picked", revealed && "is-revealed", resizing && `is-resizing is-resizing-${resizing}`].filter(Boolean).join(" ");
   if (!editing) {
     return (
       <div className={classes} data-bay-id={bay.id} data-testid={`slot-${bay.id}`}>
@@ -78,7 +82,8 @@ export function BayFrame({ bay, name, editing, sketch = false, picked, resizing,
             onPointerDown={onDragStart}>
             <Icon name="drag" />
           </button>
-          <span className="sc-edit-card__name" title={name}>{name}</span>
+          <span className="sc-edit-card__name" title={name}>{choices ? BAY_KINDS[bay.kind].name : name}</span>
+          {choices}
           {sketch && bay.height !== undefined && <span className="sc-help">at least {bay.height} px</span>}
           <button type="button" className="sc-key sc-key--sm sc-key--icon" aria-label={`Remove ${name}`} onClick={onRemove}><Icon name="close" /></button>
         </div>
