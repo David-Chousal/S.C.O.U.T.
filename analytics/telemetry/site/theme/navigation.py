@@ -32,6 +32,8 @@ CSS = """/* ── Header / nav ────────────────
 .nav-social svg{width:15px;height:15px}
 /* Mobile nav toggle — hidden on desktop, where the links show inline. */
 .nav-toggle,.nav-burger{display:none}
+/* The doc layout's default gutter (ADR-0020 §6), before the phone query below that narrows it. */
+.doc{max-width:var(--content);margin-inline:auto;padding-inline:var(--space-6)}
 @media(max-width:639px){
   /* The console's compact gutter (ADR-0020 §6). */
   .wrap,.doc{padding-inline:var(--space-4)}
@@ -67,8 +69,8 @@ CSS = """/* ── Header / nav ────────────────
 }
 
 /* ── Doc layout: a sticky left section sidebar for the long content pages ─────── */
-/* Below the two-column breakpoint the doc is a normal centred page. */
-.doc{max-width:var(--content);margin-inline:auto;padding-inline:var(--space-6)}
+/* Below the two-column breakpoint the doc is a normal centred page. Its 24 px default gutter is
+   declared above the phone query, so the 16 px phone gutter there wins below 640 px. */
 /* The per-section .wrap is neutralised inside .doc so the grid (not a second centred column)
    controls width; the .doc container supplies the gutter. */
 .doc-body .wrap{max-width:none;margin-inline:0;padding-inline:0}

@@ -19,6 +19,38 @@ def _rules(selector: str) -> list[str]:
             if selector in sel.split(",")]
 
 
+def _rule_body(selector: str) -> str:
+    return "".join(_rules(selector))
+
+
+def _media_matches(query: str, width: int) -> bool:
+    """True if a width-only media query holds at ``width`` px; any other feature is skipped."""
+    bounds = re.findall(r"\((min|max)-width:([0-9]+)px\)", query)
+    if not bounds or re.sub(r"\((?:min|max)-width:[0-9]+px\)|and|\s", "", query):
+        return False
+    return all(width >= int(v) if k == "min" else width <= int(v) for k, v in bounds)
+
+
+def _effective(selector: str, prop: str, width: int) -> str | None:
+    """The value of ``prop`` for rules written with exactly ``selector`` (so equal specificity)
+    that apply at ``width`` px: the last one in source order, as the cascade picks it."""
+    winner, active, depth = None, [], 0
+    for token in re.finditer(r"@[a-z]+\s*([^{]*)\{|([^{}]+)\{([^{}]*)\}|\}", CSS):
+        if token.group(0).startswith("@"):
+            depth += 1
+            active.append(token.group(0).startswith("@media") and
+                          _media_matches(token.group(1), width))
+        elif token.group(2) is not None:
+            if all(active) and selector in token.group(2).split(","):
+                for decl in token.group(3).split(";"):
+                    name, _, value = decl.partition(":")
+                    if name.strip() == prop:
+                        winner = value.strip()
+        else:
+            active.pop()
+    return winner
+
+
 class Overflow(unittest.TestCase):
     def test_a_figure_outside_the_hero_has_no_fixed_height(self):
         """A fixed height plus an aspect ratio derives the figure's width from its height,
@@ -36,6 +68,11 @@ class Overflow(unittest.TestCase):
         self.assertIsNotNone(phone)
         self.assertEqual(len(phone.group(1).split()), 2)
 
+    def test_the_doc_gutter_is_the_compact_one_on_a_phone(self):
+        # ADR-0020 §6: 16 px below 640 px, 24 px from 640 px.
+        self.assertEqual(_effective(".doc", "padding-inline", 375), "var(--space-4)")
+        self.assertEqual(_effective(".doc", "padding-inline", 800), "var(--space-6)")
+        self.assertEqual(_effective(".doc", "padding-inline", 1280), "var(--space-6)")
 
 class Rhythm(unittest.TestCase):
     """ADR-0020 §6 and §7: the console scale and rhythm, cards that never lift."""
