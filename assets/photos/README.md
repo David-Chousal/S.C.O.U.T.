@@ -69,3 +69,18 @@ the counterpoint to the bleaching photograph further down. Made like the turtle:
 with SVT-AV1 at CRF 50 (181 KB), WebP at q62, then `scripts/encode_site_images.py --variants`.
 Credited on the Credits page (`credits/`).
 
+## About and Updates
+
+`static/img/reef-flat-wide.jpg` is a 2400 px copy of `reef-flat-source-alex-mustard.jpg` (Alex
+Mustard, Ocean Image Bank, Misool) for About's opening scene: the surface above, a shallow reef flat
+below, the nearshore water the buoy is built for. JPEG `-q:v 6`, AVIF with SVT-AV1 at CRF 50
+(184 KB), WebP at q62, then `scripts/encode_site_images.py --variants`.
+
+Two Updates entries use a 1200 × 800 crop of an image-bank master until S.C.O.U.T. has its own
+photographs (ADR-0021 §5); neither shows the buoy. `static/img/update-ocean-surface.jpg` is the
+middle of `open-water-source-kurt-arrigo.jpg` (Kurt Arrigo) for the radio test, and
+`static/img/update-reef.jpg` the top of `anemonefish-source-dani-escayola.jpg` (Dani Escayola) for
+the project's start. Both JPEG `-q:v 5`, AVIF at CRF 48, WebP at q62. The other two entries use
+S.C.O.U.T.'s own figures at 3:2: `update-ta10.jpg` (the Test Assembly 10 render on the Buoy hero's
+ground) and `update-spectrogram.jpg` (a slice of the Science spectrogram). All are credited on the
+Credits page (`credits/`).

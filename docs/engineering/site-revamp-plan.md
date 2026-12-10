@@ -184,7 +184,7 @@ kept green after each. Steps 2 to 5 can overlap once step 1 lands.
 | 2 | Home as eight scenes, latest Updates, Hawaii countdown. **Built 2026-12-10** (§4.2); the Updates tiles wait for step 5 | 1 | M |
 | 3 | Technology renamed Buoy at `/buoy/` with the forward page; exploded view, spec table, packet interactive, explorer promoted. **Built 2026-12-10** (§4.3) | 1 | L |
 | 4 | Science: DHW slider, reef listening (if licensed), figures. **Built 2026-12-10** (§4.6); the audio waits on the licence | 1 | M |
-| 5 | About and the phase strip; the Updates page | 1 | M |
+| 5 | About and the phase strip; the Updates page. **Built 2026-12-10** (§4.7), with Home's Updates tiles | 1 | M |
 | 6 | S.C.O.U.T.'s own photographs and footage after Phase 4; review against the bar at 1440 and 375 px | Phase 4 photographs | S |
 
 Target: steps 0–3 before the Phase 3 window closes (Jan 15, 2027), step 6 after the field
@@ -422,6 +422,49 @@ utilities. That keeps the stylesheet inside its 10 KB gzip budget, which it now 
 the next step has to retire CSS before it adds any. The raw ceiling rises from
 48 to 50 KB (the gzip budget, the one that costs the visitor, is unchanged). The window frame
 moves to the shared components, so Buoy and Science draw it the same way.
+
+### 4.7 Step 5, as built: About and Updates (2026-12-10)
+
+**About** is four scenes in 302 words (budget 600), on the same parts as the other pages:
+
+1. **Opening photograph.** A split shot at Misool, the surface above and a shallow reef flat
+   below (Alex Mustard, Ocean Image Bank): "Built by three students, for the reef".
+2. **Why.** The question the team took to three NOAA reef researchers, set as a quote, their
+   answer in one line, and a short spec sheet (first mission, target cost, autonomy, depth, shore
+   link, licence).
+3. **The team.** The three cards, then the **three** faculty advisors in one row and the
+   institution line. The old page named two advisors; the decision log has recorded Dr. Shoba
+   Krishnan as the ECEN advisor since 2026-10-09 (replacing Dr. Hoeseok Yang), so the site was
+   out of date, not in dispute.
+4. **Roadmap.** The phase strip is drawn as a timeline on one time axis, in `currentColor` like
+   the Buoy dial: done phases solid, the phase in progress in the accent, planned ones as
+   outlines, and a "Today" mark across the bars, computed when the site is built. The windows
+   are Linear's (they overlap where Linear's do) and a test holds them to
+   `docs/planning/team-timeline.md`. Phase 2 is still in progress past its 6 December end,
+   because its Linear project is; the timeline shows that rather than hiding it.
+
+The side navigation About used (`docnav`, `doc-nav.js`) and the CSS only it, the old timeline rows
+and the phase badges used are retired.
+
+**Updates** (`/updates/`, ADR-0021 §4) is a calm list, newest first: each entry an image beside
+its date, headline and at most 60 words, at most one a week, ruled apart. Four entries to start,
+each a fact recorded in the Hub (the source is kept beside the entry in `pages/updates.py`):
+108 of 108 readings received in the bench loss test (5 December), the buoy righting itself and the
+housing moving to epoxy (6 November), the 14-byte sound summary (25 October), and the project's
+start (14 August). Two use the project's own figures (the Test Assembly 10 render, a slice of the
+spectrogram); two use image-bank photographs that do not show the buoy, credited on the Credits
+page. Updates joins the header between Science and About.
+
+**Home** gains the plan's scene 6: the three newest entries as tiles, each linking to its place on
+the Updates page, between "Built for the nearshore" and the count to Hawaii.
+
+**Science, corrected the same day:** the validation figure was Pearson r = 0.999, which the
+validation doc notes is lifted by one boat-noise clip; the page now reports 0.993 with that clip
+set aside (the scatter still shows it, and its caption names it), and "They agree" became "They
+move together", since the summary is a trend indicator (ADR-0010).
+
+CSS ends at 9.98 KB gzip, about 260 bytes under the budget: the retired About parts paid for the
+Updates styles and the tiles.
 
 ## 5. Decisions (David, 2026-12-10)
 
