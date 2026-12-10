@@ -58,6 +58,8 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase, scale =
       buoys={buoys.map((b) => ({ clock_lost: b.clock_lost ?? 0, reported_at: b.reported_at ?? null, last_seen_at: b.last_seen_at ?? null }))} />;
   }
   const values = series.flatMap((s) => s.points.map((p) => p.v));
+  /* Readings are floats, so 21.62 can arrive as 21.619999999999997: show at most 3 decimals (2 averaged). */
+  const shown = (v: number) => Number(v.toFixed(scale === "raw" ? 3 : 2));
   const nearest = (s: Series, t: number) => s.points.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
 
   return (
@@ -73,7 +75,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase, scale =
         overlay={({ x, width }) => hover !== null && (
           <div className="sc-trace__tip" style={{ left: Math.min(x(hover) + 12, width - 180) }}>
             <b>{hoverTime(hover)}</b>
-            {series.map((s) => { const p = nearest(s, hover); return <div key={s.buoy.buoy_id}>{s.buoy.label}: {scale === "raw" ? p.v : Number(p.v.toFixed(2))} {unit}</div>; })}
+            {series.map((s) => { const p = nearest(s, hover); return <div key={s.buoy.buoy_id}>{s.buoy.label}: {shown(p.v)} {unit}</div>; })}
           </div>
         )}>
         {({ x, y, top, bottom }) => (
@@ -95,7 +97,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase, scale =
               <thead><tr><th scope="col">Buoy</th><th scope="col">Taken (UTC)</th><th scope="col" className="n">{variableLabel(variable)} ({unit})</th></tr></thead>
               <tbody>
                 {page.map(({ s, p }) => (
-                  <tr key={`${s.buoy.buoy_id}-${p.t}`}><th scope="row">{s.buoy.label}</th><td className="sc-audit-table__when">{tableTime(p.t)}</td><td className="n">{p.v}</td></tr>
+                  <tr key={`${s.buoy.buoy_id}-${p.t}`}><th scope="row">{s.buoy.label}</th><td className="sc-audit-table__when">{tableTime(p.t)}</td><td className="n">{shown(p.v)}</td></tr>
                 ))}
               </tbody>
             </table>

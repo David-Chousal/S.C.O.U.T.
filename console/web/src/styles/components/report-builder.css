@@ -119,7 +119,7 @@
 .sc-rb-tile__caption { color: var(--ink-muted); font: var(--type-print-9-mono); text-transform: uppercase; }
 .sc-rb-stack--tight { gap: var(--space-2); }
 .sc-rb-chart { margin: 0; display: grid; gap: var(--space-1); }
-.sc-rb-chart svg { display: block; height: auto; overflow: visible; }
+.sc-rb-chart svg:not(.sc-ico) { display: block; height: auto; overflow: visible; }
 .sc-rb-chart__axis { fill: var(--ink-muted); font: var(--type-print-8-mono); }
 .sc-rb-chart__ref { font: var(--type-print-8-mono); }
 .sc-rb-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); color: var(--ink-muted); font: var(--type-print-10); }

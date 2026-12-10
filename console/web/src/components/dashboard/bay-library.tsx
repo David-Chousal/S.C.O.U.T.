@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type PointerEvent } from "react";
+import { useId, useState, type PointerEvent } from "react";
 import { Icon } from "@/components/ui/icon";
 import type { Buoy } from "@/lib/api/types";
 import { BAY_KINDS, DASHBOARD_VARIABLES, isOnBoard, type BayConfig, type BayKind } from "@/lib/dashboard/layout";
@@ -17,6 +17,7 @@ interface BayLibraryProps {
 
 function LibraryItem({ kind, bays, buoys, onAdd, onDragStart }: BayLibraryProps & { kind: BayKind }) {
   const info = BAY_KINDS[kind];
+  const tipId = useId();
   const [buoy, setBuoy] = useState(buoys[0]?.buoy_id);
   const [variable, setVariable] = useState<string>(DASHBOARD_VARIABLES[0]);
   const options = { buoy: info.buoy ? buoy : undefined, variable: info.variable ? variable : undefined };
@@ -24,14 +25,15 @@ function LibraryItem({ kind, bays, buoys, onAdd, onDragStart }: BayLibraryProps 
   const canAdd = !onBoard && !(info.buoy && buoy === undefined);
   return (
     <div className={canAdd ? "sc-lib__item sc-lib__item--pick sc-lib__item--drag" : "sc-lib__item sc-lib__item--pick"}>
-      <span className="sc-lib__text" onPointerDown={canAdd ? (event) => { if (event.pointerType !== "touch") onDragStart(kind, options, event); } : undefined}
-        title={canAdd ? "Drag onto the board, or choose +" : undefined}>
+      {/* The description is a hover tip (the console's standard delay), so the list reads as names. */}
+      <span className="sc-lib__text sc-tip-host" onPointerDown={canAdd ? (event) => { if (event.pointerType !== "touch") onDragStart(kind, options, event); } : undefined}
+        aria-describedby={tipId}>
         <strong>{info.name}</strong>
-        <span className="sc-lib__desc">{info.description}</span>
+        <span id={tipId} className="sc-tip sc-tip--hover">{info.description}</span>
       </span>
       {/* Said in words, not only by a disabled key: a bay with this choice is already showing. */}
       {onBoard ? <span className="sc-badge sc-badge--muted sc-lib__state">On the board</span> : (
-        <button type="button" className="sc-key sc-key--sm sc-key--icon" aria-label={`Add ${info.name}`} disabled={!canAdd}
+        <button type="button" className="sc-key sc-key--sm sc-key--icon" aria-label={`Add ${info.name}`} aria-describedby={tipId} disabled={!canAdd}
           onClick={() => onAdd(kind, options)}>
           <Icon name="plus" />
         </button>
