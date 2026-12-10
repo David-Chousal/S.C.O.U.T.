@@ -126,8 +126,13 @@ CSS = """/* ── Grid / bento ────────────────
   padding:var(--space-4) 0;border-bottom:1px solid var(--line);align-items:baseline}
 .spec-row dt{color:var(--ink);font:var(--type-label);letter-spacing:var(--track-caps);text-transform:uppercase}
 .spec-row dd{margin:0;overflow-wrap:anywhere;color:var(--ink-muted)}
-/* A narrow bento column cannot hold the term column beside its value: stack them. */
-.col-2 .spec-row{grid-template-columns:1fr;gap:var(--space-1)}
+/* A list too narrow for the term track beside its value stacks them. Measured on the list's own
+   width, not the viewport: About's institution spec is a .col-3, 284 px wide at 640 px (its values
+   wrapped to 28 px), 368 px at 1024 px and 496 px at 1280 px. The term track fills to its 14rem
+   maximum before the value gets any space, so two tracks need 14rem, the 2rem gap and a 12rem
+   value: 28rem. Below that (every .col-2, 181 to 323 px) the rows stack. */
+.spec{container:spec/inline-size}
+@container spec (max-width:28rem){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}}
 @media(max-width:639px){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}
   /* The timeline's four columns ran past a 375 px screen: window and phase wrap under the name. */
   .spec-row.spec-row-timeline{grid-template-columns:6rem minmax(0,1fr)}

@@ -74,6 +74,12 @@ class Overflow(unittest.TestCase):
         self.assertEqual(_effective(".doc", "padding-inline", 800), "var(--space-6)")
         self.assertEqual(_effective(".doc", "padding-inline", 1280), "var(--space-6)")
 
+    def test_a_narrow_spec_list_stacks_by_its_own_width(self):
+        self.assertRegex(_rule_body(".spec"), r"container:spec/inline-size")
+        self.assertRegex(CSS, r"@container spec \(max-width:[0-9.]+rem\)\{\.spec-row\{"
+                              r"grid-template-columns:1fr")
+
+
 class Rhythm(unittest.TestCase):
     """ADR-0020 §6 and §7: the console scale and rhythm, cards that never lift."""
 

@@ -19,7 +19,7 @@ printed-parts carousel (one slide rule for every carousel; the two-column drawin
 and again the same day when the stability explorer stopped being an iframe (the ``.sim-frame`` rule went;
 its stage ships its own ``assets/explorer/explorer.css``). Re-pinned 2026-11-13 for drawing every button as a
 console key with the console's focus ring. Re-pinned 2026-12-03 for the colour-blind-safe status
-colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4). Re-pinned 2026-12-10 for setting every size from the console's and ADR-0020's type tokens (migration step 8). Re-pinned 2026-12-10 for laying the site out on the console's space scale and rhythm, with floating and flat cards per ADR-0020 §7 (migration step 9). Re-pinned 2026-12-10 for moving site motion onto the console's durations and --dur-arrive, with colour-only key hover (migration step 10). Re-pinned 2026-12-10 for the console's 640 and 1024 px breakpoints and its 52 px top bar (migration step 11). Re-pinned 2026-12-10 for sizing keys, targets and focus to the console's controls (migration step 12). Re-pinned 2026-12-10 for drawing the chat as the console's Fred panel and About's phases as console badges (migration step 13). Re-pinned 2026-12-10 for deleting every site-only token name once no rule read it; the site declares tokens.json's names only (migration step 16). Re-pinned 2026-12-10 for the console's link (accent, underline on hover), keeping the underline on links inside running text (David; migration step 14). Re-pinned 2026-12-10 for removing the Rev A schematic card and its grid rule (David). Re-pinned 2026-12-10 for the coral hero with left-set type on the wide column (David). Re-pinned 2026-12-10 for underlining a .textlink inside running text (CodeRabbit, PR #405). Re-pinned 2026-12-10 for declaring the doc gutter before the phone query, so phones get 16 px (ADR-0020 §6; CodeRabbit, PR #405).
+colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4). Re-pinned 2026-12-10 for setting every size from the console's and ADR-0020's type tokens (migration step 8). Re-pinned 2026-12-10 for laying the site out on the console's space scale and rhythm, with floating and flat cards per ADR-0020 §7 (migration step 9). Re-pinned 2026-12-10 for moving site motion onto the console's durations and --dur-arrive, with colour-only key hover (migration step 10). Re-pinned 2026-12-10 for the console's 640 and 1024 px breakpoints and its 52 px top bar (migration step 11). Re-pinned 2026-12-10 for sizing keys, targets and focus to the console's controls (migration step 12). Re-pinned 2026-12-10 for drawing the chat as the console's Fred panel and About's phases as console badges (migration step 13). Re-pinned 2026-12-10 for deleting every site-only token name once no rule read it; the site declares tokens.json's names only (migration step 16). Re-pinned 2026-12-10 for the console's link (accent, underline on hover), keeping the underline on links inside running text (David; migration step 14). Re-pinned 2026-12-10 for removing the Rev A schematic card and its grid rule (David). Re-pinned 2026-12-10 for the coral hero with left-set type on the wide column (David). Re-pinned 2026-12-10 for underlining a .textlink inside running text (CodeRabbit, PR #405). Re-pinned 2026-12-10 for declaring the doc gutter before the phone query, so phones get 16 px (ADR-0020 §6; CodeRabbit, PR #405). Re-pinned 2026-12-10 for stacking a spec list by its own width (a 28rem container query), so About's half-width institution spec stacks at 640 px (CodeRabbit, PR #405).
 """
 
 import hashlib
@@ -36,19 +36,19 @@ class ThemeOutputIsUnchanged(unittest.TestCase):
     def test_styles_without_fonts_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles()),
-            "4784bc5aba65354b801abeb458c84af1bb64abe03c465e641cb043ed4449b602",
+            "03abbd0f46ae2889a0d86eb219f3f624d74b7d9d0f32c414d6e2fae02469aa98",
         )
 
     def test_styles_with_fonts_at_the_site_root_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="", fonts_present=True)),
-            "4aca67c484f307c0338682bf6e061464f5fabb7044978281fbb45d9ec0414206",
+            "cc706ac8486abea55062ca233f5ae1c5ae8a1dfb64fca5a84196573cf6c1a157",
         )
 
     def test_styles_with_fonts_one_level_deep_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="../", fonts_present=True)),
-            "63ab9e860106cff9f880bc2975739c23599858e27887149618624811c7ea9787",
+            "7cf23905cae48907448327778721f9fbb85ff43b3940a08b68c2019895797982",
         )
 
     def test_favicon_is_unchanged(self):
