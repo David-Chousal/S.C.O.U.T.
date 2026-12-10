@@ -247,3 +247,11 @@ test("validQuestion trims history and keeps context to safe words", () => {
   assert.equal(got.history[0].role, "user");
   assert.deepEqual(got.context, { page: "fleet", tab: undefined, buoy: 2 });
 });
+
+test("Fred's prompt names the asker's role, never their name or email (a Google name is Google user data)", async () => {
+  const { systemInstruction } = await import("../worker/assistant/prompt.js");
+  const prompt = systemInstruction({ name: "Vera Visitor", email: "vera@example.org", role: "member" });
+  assert.ok(!prompt.includes("Vera Visitor"));
+  assert.ok(!prompt.includes("vera@example.org"));
+  assert.match(prompt, /The person asking: /);
+});

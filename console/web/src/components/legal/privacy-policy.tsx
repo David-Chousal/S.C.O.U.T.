@@ -43,6 +43,51 @@ export function PrivacyPolicy() {
         </li>
       </ul>
 
+      <h2>Why it keeps it</h2>
+      <p>
+        Only to run the console: to sign you in and keep you signed in, to show who you are and what you may do, to email you
+        what you ask for (an invite, a reset link, a guest code, an alert), to record who changed what, and to stop repeated
+        sign-in attempts. It is never used for advertising, never sold, and never used to build a profile of you.
+      </p>
+
+      <h2>Google user data</h2>
+      <p>If you choose <strong>Sign in with Google</strong>, the console handles your Google data like this:</p>
+      <ul>
+        <li>
+          <strong>What it receives:</strong> through Google&rsquo;s sign-in, with the <code>openid</code>, <code>email</code> and{" "}
+          <code>profile</code> scopes only, your Google account ID, your email address (and that Google has verified it) and your
+          name. Nothing else: no Gmail, Drive, Calendar or contacts, and no photo is kept.
+        </li>
+        <li>
+          <strong>How it uses it:</strong> the account ID and email sign you in and match you to your invite or guest account;
+          the name and email are shown in the console as yours; the email receives the console&rsquo;s emails you ask for. It is
+          not used for anything else.
+        </li>
+        <li>
+          <strong>How it stores it:</strong> with your account, in the console&rsquo;s database on Cloudflare, until your account
+          is deleted. The access token Google returns is used once, to read those details during sign-in, and is not stored.
+        </li>
+        <li>
+          <strong>Who it is shared with:</strong> no one outside the S.C.O.U.T. team. Team members see each other&rsquo;s names and
+          emails; guests see emails hidden. It is not sold, not used for advertising, and not used to develop or train AI models.
+        </li>
+        <li>
+          <strong>Deleting it:</strong> email <Contact /> and your account and the Google data with it are deleted, leaving the
+          backups within 35 days. You can also remove the console&rsquo;s access at any time in your Google Account, under{" "}
+          <a className="sc-link" href="https://myaccount.google.com/connections">Third-party apps and services</a>.
+        </li>
+      </ul>
+      <p>
+        The console&rsquo;s use of information received from Google APIs adheres to the{" "}
+        <a className="sc-link" href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+        including the Limited Use requirements.
+      </p>
+      <p>
+        <strong>GitHub sign-in</strong> works the same way with the <code>read:user</code> and <code>user:email</code> scopes: your
+        GitHub account ID, verified primary email and name, used and kept as above. You can revoke it in GitHub under Settings →
+        Applications.
+      </p>
+
       <h2>Cookies and your browser</h2>
       <p>
         The console sets only the cookies it needs to sign you in: your session (up to 7 days, or until you sign out), a
@@ -54,7 +99,10 @@ export function PrivacyPolicy() {
       <h2>Fred, the assistant</h2>
       <p>
         What you type to Fred is sent to Google&rsquo;s Gemini API, on its free tier, where Google may review it: don&rsquo;t
-        share personal information with Fred. The console doesn&rsquo;t store the conversation; it keeps only how many
+        share personal information with Fred. Fred is told your role, never your name or email. When you ask who changed
+        something (in the activity log or a buoy&rsquo;s settings), the answer can include the names of the team members who
+        made the changes; emails are never sent. If Gemini is busy,
+        a smaller model on Cloudflare answers instead. The console doesn&rsquo;t store the conversation; it keeps only how many
         questions each person asked that day.
       </p>
 
@@ -65,6 +113,13 @@ export function PrivacyPolicy() {
         <li><strong>Google and GitHub</strong> handle sign-in, only if you choose them; <strong>Google</strong> also answers Fred.</li>
       </ul>
       <p>Nothing is sold or shared with anyone else. The data stays with the S.C.O.U.T. team.</p>
+
+      <h2>How it is protected</h2>
+      <p>
+        Everything travels over HTTPS. Passwords, guest codes, sign-in links and API tokens are stored only as hashes, and the
+        console&rsquo;s own keys are held by Cloudflare, not in its code. Each person sees and changes only what their role
+        allows, and every change is logged.
+      </p>
 
       <h2>Backups</h2>
       <p>
