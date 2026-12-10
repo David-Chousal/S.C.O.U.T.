@@ -1,17 +1,14 @@
-"""Reef imagery catalog + pill-card rendering.
+"""The site's photographs and their credits.
 
 Two tiers, by design:
 
-1. **Authored atmospheres** — self-contained inline-SVG oceanic scenes (:mod:`assets`). These
-   always render, need no network and carry no attribution burden. They are the reliable
-   baseline the site ships with.
-2. **Real photographs** — when a curated image is placed at ``assets/img/<key>.<ext>`` *and*
-   the catalog entry carries a verified ``credit``, the pill uses the photo and shows the
-   required credit. The Ocean Image Bank licence requires crediting each photographer; we never
-   fabricate a credit, so a photo appears only once its exact attribution is recorded here.
-
-Drop a file + fill in ``credit`` to promote any card from authored to photographic — no other
-change needed.
+1. **Authored atmospheres**: self-contained inline-SVG oceanic scenes (:mod:`assets`). These
+   always render, need no network and carry no attribution burden, so a scene or the hero
+   falls back to one when its photograph is not placed.
+2. **Real photographs**: shown only when the file is placed under ``assets/img/`` *and* its
+   ``Photo`` records the photographer. The Ocean Image Bank licence requires crediting each
+   photographer; we never fabricate a credit, so a photo appears only once its exact
+   attribution is recorded here, and every one is listed on ``assets/credits.html``.
 """
 
 from __future__ import annotations
@@ -45,36 +42,11 @@ class Reef:
 # The curated set. Titles/captions describe the mood so the authored atmospheres read as
 # intentional; when a photo is placed, its alt text + credit take over.
 CATALOG: tuple[Reef, ...] = (
-    Reef("shallow-reef", "sunlit", "Shallow reef", "Sunlit nearshore water, S.C.O.U.T.'s habitat",
-         "A sunlit shallow coral reef, Raja Ampat, Indonesia.",
-         Photo(photographer="Noemi Merz", file="shallow-reef.jpg")),
+    # Home's "The gap" scene. The other nine card photographs left the site with the Home
+    # carousel (ADR-0021, 2026-12-10); their masters stay in assets/photos/.
     Reef("coral-detail", "reef", "Coral colony", "Where thermal stress is measured",
          "A vivid soft-coral colony on a tropical reef.",
          Photo(photographer="Cinzia Osele Bismarck", file="coral-detail.jpg")),
-    Reef("kelp-column", "kelp", "Water column", "Turbidity and light through the column",
-         "A kelp forest on the Great Southern Reef, Australia.",
-         Photo(photographer="Stefan Andrews", file="kelp-column.jpg")),
-    Reef("open-water", "abyss", "Open water", "The open ocean beyond the shelf",
-         "The open ocean surface from below.",
-         Photo(photographer="Kurt Arrigo", file="open-water.jpg")),
-    Reef("reef-flat", "sunlit", "Shallow reef flat", "Corals just beneath the surface",
-         "A shallow coral reef flat just below the surface, Misool, Indonesia.",
-         Photo(photographer="Alex Mustard", file="reef-flat.jpg")),
-    Reef("green-turtle", "sunlit", "Green turtle", "A grazer over the shallow reef",
-         "A green sea turtle gliding over a shallow reef, Great Barrier Reef, Australia.",
-         Photo(photographer="Jordan Robins", file="green-turtle.jpg")),
-    Reef("sponge-garden", "reef", "Sponge garden", "Elephant-ear sponges, Solomon Islands",
-         "Magenta elephant-ear sponges on a reef, Solomon Islands.",
-         Photo(photographer="Tracey Jennings", file="sponge-garden.jpg")),
-    Reef("coral-bommie", "reef", "Coral bommie", "A reef outcrop alive with fish",
-         "A coral bommie swarming with reef fish, Mayotte.",
-         Photo(photographer="Gabriel Barathieu", file="coral-bommie.jpg")),
-    Reef("anthias-swarm", "reef", "Anthias swarm", "Reef fish over the coral, Red Sea",
-         "A cloud of orange anthias over a coral outcrop, Red Sea.",
-         Photo(photographer="Renata Romeo", file="anthias-swarm.jpg")),
-    Reef("anemonefish", "reef", "Anemonefish", "A clownfish in its host anemone",
-         "A clownfish in its host anemone on a reef, Raja Ampat, Indonesia.",
-         Photo(photographer="Dani Escayola", file="anemonefish.jpg")),
 )
 _BY_KEY = {r.key: r for r in CATALOG}
 CATALOG_BY_KEY = _BY_KEY
@@ -117,35 +89,6 @@ def scene_photo(photo: Photo, alt: str, base: str, img_dir: Path | None, *, size
 def _photo_available(reef: Reef, img_dir: Path | None) -> bool:
     return bool(
         reef.photo.file and reef.photo.photographer and img_dir and (img_dir / reef.photo.file).exists()
-    )
-
-
-def pill(key: str, base: str, *, uid: int, img_dir: Path | None = None, wide: bool = False,
-         defer: bool = False) -> str:
-    """Render one pill card — a real photo when placed + credited, else the authored scene.
-    ``defer`` holds the photograph back until carousel.js loads it (carousel slides only)."""
-    reef = _BY_KEY[key]
-    wide_cls = " wide" if wide else ""
-    from . import assets  # local import avoids a cycle at module load
-    if _photo_available(reef, img_dir):
-        wrap = assets.deferred_picture if defer else assets.picture
-        media = wrap(
-            f'<img src="{base}assets/img/{html.escape(reef.photo.file)}" '
-            f'alt="{html.escape(reef.alt)}" loading="lazy" decoding="async" '
-            'width="600" height="800">',
-            assets.SIZES_SLIDE,
-        )
-        credit = (
-            f'<p class="pill-credit">{html.escape(reef.photo.photographer)} / '
-            f'<a href="{reef.photo.source_url}">{html.escape(reef.photo.source)}</a></p>'
-        )
-    else:
-        media = assets.reef_atmosphere(reef.variant, uid)
-        credit = ""
-    return (
-        f'<figure class="pill{wide_cls} reveal">{media}<div class="pill-scrim"></div>{credit}'
-        f'<figcaption class="pill-cap"><b>{html.escape(reef.title)}</b>'
-        f'<span>{html.escape(reef.caption)}</span></figcaption></figure>'
     )
 
 

@@ -40,7 +40,7 @@ _ATMOS = {
 
 
 def reef_atmosphere(variant: str, uid: int) -> str:
-    """A self-contained oceanic gradient scene for a pill card (imagery fallback)."""
+    """A self-contained oceanic gradient scene, the fallback when a photograph is not placed."""
     (top, mid, bot), motif = _ATMOS.get(variant, _ATMOS["sunlit"])
     gid, cid = f"a{uid}", f"c{uid}"
     parts = [
@@ -157,22 +157,6 @@ def picture(img_html: str, sizes: str = SIZES_FULL) -> str:
     return (f'<picture>{avif}<source srcset="{srcset_webp}"{sized} type="image/webp">'
             f"{img_html}</picture>")
 
-
-# A 1 × 1 transparent GIF: the deferred <img> needs a src, or some browsers draw its alt text
-# over the slide until the real photograph arrives.
-_BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-
-
-def deferred_picture(img_html: str, sizes: str = SIZES_FULL) -> str:
-    """``picture()``, but nothing is fetched until ``assets/js/carousel.js`` copies each
-    ``data-src`` / ``data-srcset`` back as the slide nears the screen (CodeRabbit, PR #405:
-    native lazy loading's margin is a screen or more, so Home's carousel loaded on first paint).
-    A ``<noscript>`` copy keeps the photograph for readers without JavaScript."""
-    real = picture(img_html, sizes)
-    lazy = (real.replace(' srcset="', ' data-srcset="')
-                .replace(' src="', f' src="{_BLANK}" data-src="', 1)
-                .replace("<picture>", "<picture data-defer>", 1))
-    return f"{lazy}<noscript>{real}</noscript>"
 
 def avatar_photo(src: str, name: str) -> str:
     """A real portrait avatar — same 60px circular footprint as the monogram, used when a

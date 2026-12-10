@@ -63,7 +63,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 @media (forced-colors:active){
   :focus-visible{outline-color:Highlight}
   [aria-current="page"]{outline:2px solid Highlight;outline-offset:-2px}
-  .btn,.card,.member,.pill,.drawing{border-color:CanvasText}
+  .btn,.card,.member,.drawing{border-color:CanvasText}
 }
 .skip{position:absolute;left:-999px;top:0;z-index:var(--z-tooltip);padding:var(--space-2) var(--space-4);background:var(--ink);
   color:var(--bg);border-radius:0 0 var(--radius-sm) 0;font:var(--type-body-medium)}

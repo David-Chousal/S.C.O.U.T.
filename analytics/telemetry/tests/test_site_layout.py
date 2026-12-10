@@ -100,13 +100,12 @@ class Rhythm(unittest.TestCase):
         self.assertIn("max-width:var(--content)", "".join(_rules(".wrap")))
 
     def test_no_card_lifts_or_zooms_on_hover(self):
-        for selector in (".card.hoverable:hover", ".pill:hover", ".drawing:hover", ".member:hover",
-                         ".pill:hover img"):
+        for selector in (".card.hoverable:hover", ".drawing:hover", ".member:hover"):
             with self.subTest(selector=selector):
                 self.assertNotIn("transform", "".join(_rules(selector)))
 
     def test_floating_cards_carry_a_hairline_and_the_float_shadow(self):
-        for selector in (".card", ".pill", ".drawing", ".member"):
+        for selector in (".card", ".drawing", ".member"):
             with self.subTest(selector=selector):
                 body = "".join(_rules(selector))
                 self.assertIn("box-shadow:var(--shadow-float)", body)

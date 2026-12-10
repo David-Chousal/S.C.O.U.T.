@@ -1,26 +1,10 @@
 {
-  "anemonefish": [
-    640,
-    900
-  ],
-  "anthias-swarm": [
-    640,
-    900
-  ],
   "bleaching": [
     640,
     1024,
     1600
   ],
-  "coral-bommie": [
-    640,
-    900
-  ],
   "coral-detail": [
-    640,
-    900
-  ],
-  "green-turtle": [
     640,
     900
   ],
@@ -29,30 +13,10 @@
     1024,
     2400
   ],
-  "kelp-column": [
-    640,
-    900
-  ],
-  "open-water": [
-    640,
-    900
-  ],
-  "reef-flat": [
-    640,
-    900
-  ],
-  "shallow-reef": [
-    640,
-    900
-  ],
   "shallow-reef-wide": [
     640,
     1024,
     1600,
     2400
-  ],
-  "sponge-garden": [
-    640,
-    900
   ]
 }

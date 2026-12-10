@@ -83,7 +83,7 @@ class Shape(unittest.TestCase):
     def test_surfaces_take_the_consoles_large_corner(self):
         # Superseded 2026-12-10 (C-7): "surfaces square" gave way to the console's corner,
         # --radius-md for every surface (ADR-0020 §1.3, as tokens.json ships it).
-        for sel in (".card", ".drawing", ".table-scroll", ".member", ".pill", ".figure-card"):
+        for sel in (".card", ".drawing", ".table-scroll", ".member", ".figure-card"):
             with self.subTest(selector=sel):
                 self.assertIn("border-radius:var(--radius-md)", self.rules[sel])
 

@@ -1,4 +1,4 @@
-"""Content components: bento grid, cards, pills, carousel, drawings, steps, spec rows, tables, callouts, team, chips."""
+"""Content components: bento grid, cards, photo overlays, carousel, drawings, steps, spec rows, tables, callouts, team, chips."""
 
 CSS = """/* ── Grid / bento ─────────────────────────────────────────────────────────── */
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-6)}
@@ -33,32 +33,19 @@ CSS = """/* ── Grid / bento ────────────────
   .sticky-split-head{position:sticky;top:calc(var(--topbar) + var(--space-8))}
 }
 
-/* ── Pill image cards ─────────────────────────────────────────────────────── */
-/* Four pills across, on the standard content width so the section lines up with the ones above
-   and below. Explicit 4-up (not auto-fit, which spawned a phantom 5th column) with a tight gap. */
-.pill{position:relative;width:100%;border-radius:var(--radius-md);overflow:hidden;isolation:isolate;
-  aspect-ratio:6/8;background:var(--surface-sunken);box-shadow:var(--shadow-float);
-  transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
-.pill.wide{aspect-ratio:1/1}
-.pill:hover{border-color:var(--line-strong)}
-.pill img,.pill svg.atmos{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  z-index:0}
+/* ── Photograph overlays: the scrim and credit tag over a photograph (Science, scenes) ── */
 .pill-scrim{position:absolute;inset:0;z-index:1;
   background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--scrim-image) 62%,transparent))}
-.pill-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:var(--space-5) var(--space-5);color:var(--on-image)}
-.pill-cap b{display:block;font:var(--type-title)}
-.pill-cap span{display:block;color:var(--on-image-muted);
-  margin-top:var(--space-1);font:var(--type-small)}
 .pill-credit{position:absolute;top:0.8rem;right:1rem;z-index:2;
   color:var(--on-image);text-align:right;max-width:72%;font:var(--type-small);background:color-mix(in srgb,var(--scrim-image) 62%,transparent);padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm)}
 .pill-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-/* Carousel (Home "The nearshore zone") — native scroll-snap; each .pill is a slide.
+/* Carousel (Technology's printed parts) — native scroll-snap; each drawing is a slide.
    Without JS the track is still a scrollable, snapping strip; carousel.js adds arrows + dots. */
 .carousel-viewport{position:relative}
 .carousel-track{display:flex;gap:var(--space-3);overflow-x:auto;scroll-snap-type:x mandatory;
   scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;padding:var(--space-1) var(--space-0-5) var(--space-2)}
 .carousel-track::-webkit-scrollbar{display:none}
-/* Every slide (photo pill or CAD sheet) shares the breakpoints: one, two, then three across. */
+/* Slides step one, two, then three across. */
 .carousel-track>*{flex:0 0 82%;scroll-snap-align:center}
 @media(min-width:640px){.carousel-track>*{flex-basis:calc(50% - 6px)}}
 @media(min-width:1024px){.carousel-track>*{flex-basis:calc(33.333% - 8px)}}
@@ -81,12 +68,6 @@ CSS = """/* ── Grid / bento ────────────────
   transition:background var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out)}
 .carousel-dot[aria-current="true"]::before{background:var(--accent);transform:scale(1.3)}
 @media(prefers-reduced-motion:reduce){.carousel-track{scroll-behavior:auto}}
-/* Full-bleed variant: spans the page width; slides get edge padding, arrows inset. */
-.carousel-full{margin-block:var(--space-6) 0;max-width:var(--content-wide);margin-inline:auto}
-.carousel-full .carousel-track{padding-inline:var(--space-6)}
-.carousel-full .carousel-prev{left:clamp(10px,2.5vw,32px)}
-.carousel-full .carousel-next{right:clamp(10px,2.5vw,32px)}
-
 /* ── Mechanical drawings gallery (home) — John's CAD prints, framed on the sand ─── */
 .drawings{margin-top:var(--space-8)}
 .drawings-head{margin-bottom:var(--space-6)}

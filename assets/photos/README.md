@@ -35,11 +35,13 @@ open water compresses to 93 KB as AVIF where the reef flat needed 252 KB at a vi
 
 ## Nearshore reef cards
 
-The pill photographs in the Home "The nearshore zone" carousel, all from the
-**[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** under its licence (each
-photographer credited on the card and in `assets/credits.html`). Masters here are 2400 px
-long-edge exports of the full-resolution originals; the site ships 900×1200 (3:4) WebP + JPEG
-crops. The untouched originals can be re-fetched from the Ocean Image Bank by the filenames below.
+The photographs of the former Home "The nearshore zone" carousel, all from the
+**[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** under its licence. **Since
+2026-12-10 only `coral-detail` is on the site** (Home's "The gap" scene, a 900×1200 crop) and
+`shallow-reef` feeds the "Where it works" scene's landscape crop; the carousel and the other
+crops were removed when Home became scenes (ADR-0021). The masters stay here for future scenes.
+Masters are 2400 px long-edge exports of the full-resolution originals, which can be re-fetched
+from the Ocean Image Bank by the filenames below.
 
 | Master | Photographer | Ocean Image Bank original | Original size |
 |---|---|---|---|
