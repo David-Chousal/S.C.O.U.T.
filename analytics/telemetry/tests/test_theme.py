@@ -19,7 +19,7 @@ printed-parts carousel (one slide rule for every carousel; the two-column drawin
 and again the same day when the stability explorer stopped being an iframe (the ``.sim-frame`` rule went;
 its stage ships its own ``assets/explorer/explorer.css``). Re-pinned 2026-11-13 for drawing every button as a
 console key with the console's focus ring. Re-pinned 2026-12-03 for the colour-blind-safe status
-colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4). Re-pinned 2026-12-10 for setting every size from the console's and ADR-0020's type tokens (migration step 8). Re-pinned 2026-12-10 for laying the site out on the console's space scale and rhythm, with floating and flat cards per ADR-0020 §7 (migration step 9). Re-pinned 2026-12-10 for moving site motion onto the console's durations and --dur-arrive, with colour-only key hover (migration step 10). Re-pinned 2026-12-10 for the console's 640 and 1024 px breakpoints and its 52 px top bar (migration step 11). Re-pinned 2026-12-10 for sizing keys, targets and focus to the console's controls (migration step 12). Re-pinned 2026-12-10 for drawing the chat as the console's Fred panel and About's phases as console badges (migration step 13). Re-pinned 2026-12-10 for deleting every site-only token name once no rule read it; the site declares tokens.json's names only (migration step 16). Re-pinned 2026-12-10 for the console's link (accent, underline on hover), keeping the underline on links inside running text (David; migration step 14).
+colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4). Re-pinned 2026-12-10 for setting every size from the console's and ADR-0020's type tokens (migration step 8). Re-pinned 2026-12-10 for laying the site out on the console's space scale and rhythm, with floating and flat cards per ADR-0020 §7 (migration step 9). Re-pinned 2026-12-10 for moving site motion onto the console's durations and --dur-arrive, with colour-only key hover (migration step 10). Re-pinned 2026-12-10 for the console's 640 and 1024 px breakpoints and its 52 px top bar (migration step 11). Re-pinned 2026-12-10 for sizing keys, targets and focus to the console's controls (migration step 12). Re-pinned 2026-12-10 for drawing the chat as the console's Fred panel and About's phases as console badges (migration step 13). Re-pinned 2026-12-10 for deleting every site-only token name once no rule read it; the site declares tokens.json's names only (migration step 16). Re-pinned 2026-12-10 for the console's link (accent, underline on hover), keeping the underline on links inside running text (David; migration step 14). Re-pinned 2026-12-10 for removing the Rev A schematic card and its grid rule (David).
 """
 
 import hashlib
@@ -36,19 +36,19 @@ class ThemeOutputIsUnchanged(unittest.TestCase):
     def test_styles_without_fonts_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles()),
-            "8302c92cdabe572b641ec8f2bd78585c67be05219cc1a9b2657304c250b016da",
+            "f5abf35afa26b3271815209fa0895d5550082b673d3e636665a507af8c01605f",
         )
 
     def test_styles_with_fonts_at_the_site_root_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="", fonts_present=True)),
-            "439c6266f000fad011122ebb6ef38e1bd3af951dfec72bcf7abeae5042563aa0",
+            "6fe778efdece45575d8f9b9a44f66e315c12752cd1b38ff6c3cacfd142ac1a6e",
         )
 
     def test_styles_with_fonts_one_level_deep_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="../", fonts_present=True)),
-            "9782351aa5b649c70090083152961638477b12320fd7f01ddb81bb09a4b7075c",
+            "c110f54956fdca9a7ee3f80a8f624a69c5a86ae46c3d88734c36435486c93791",
         )
 
     def test_favicon_is_unchanged(self):

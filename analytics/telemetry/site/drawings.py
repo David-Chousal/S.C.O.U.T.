@@ -1,13 +1,9 @@
 """Engineering drawings shared between the home and technology pages.
 
-Two sources, kept visually consistent but structurally separate so attribution never blurs:
-
-- John Ryan Myrdal's mechanical CAD drawings — PNGs live in ``static/img/mechanical/``
-  (rendered from ``mechanical/cad/*.pdf``, grayscale, 150 DPI, via PyMuPDF). Filenames keep the
-  drawings' own ``floatation`` spelling; the captions use the correct ``Flotation``.
-- The Rev A electrical schematic — PNG lives in ``static/img/electrical/`` (rendered from the
-  authoritative ``hardware/schematics/scout-reva-schematic.pdf`` export of
-  ``scout-reva.kicad_sch``, unedited).
+John Ryan Myrdal's mechanical CAD drawings — PNGs live in ``static/img/mechanical/`` (rendered
+from ``mechanical/cad/*.pdf``, grayscale, 150 DPI, via PyMuPDF). Filenames keep the drawings' own
+``floatation`` spelling; the captions use the correct ``Flotation``. The Rev A electrical
+schematic card was removed on 2026-12-10 (David); the schematic stays in ``hardware/schematics/``.
 
 **Updated 2026-10-28.** The gallery now shows John's DFM Assembly 3/4 drawings of the printed
 floats (Float A, Float B), the electronics housing and its cap, copied from
@@ -54,35 +50,4 @@ def gallery(base: str, *, eyebrow: str, heading: str, sub: str) -> str:
         f'<p class="drawings-sub">{sub}</p></div>'
         + c.carousel(figs, label="Printed part drawings", cls="carousel-drawings")
         + "</div>"
-    )
-
-
-# The Rev A electrical schematic — one image, so it gets the single-column variant of the
-# same card treatment rather than the two-up CAD grid. Update width/height if the PDF export
-# is ever re-rendered at a different resolution.
-SCHEMATIC_FILE = "rev-a-schematic.png"
-SCHEMATIC_SIZE = (4500, 3181)
-SCHEMATIC_ALT = (
-    "SCOUT Rev A electrical schematic: Feather M0 + RFM95 controller/radio, PID 6106 "
-    "charger/boost power path, DS18B20 temperature, SEN0189 turbidity divider, and the "
-    "Adalogger RTC/microSD logging stack."
-)
-
-
-def schematic(base: str, *, eyebrow: str, heading: str, sub: str, caption: str) -> str:
-    """A single full-width engineering schematic card, styled like the CAD gallery above."""
-    w, h = SCHEMATIC_SIZE
-    return (
-        '<div class="drawings">'
-        f'<div class="drawings-head reveal"><p class="eyebrow">{eyebrow}</p>'
-        f"<h3>{heading}</h3>"
-        f'<p class="drawings-sub">{sub}</p></div>'
-        '<div class="drawings-grid single">'
-        '<figure class="drawing reveal">'
-        f'<a href="{base}assets/img/electrical/{SCHEMATIC_FILE}" '
-        f'aria-label="{caption}, full-resolution schematic">'
-        f'<img src="{base}assets/img/electrical/{SCHEMATIC_FILE}" width="{w}" height="{h}" '
-        f'loading="lazy" decoding="async" alt="{SCHEMATIC_ALT}"></a>'
-        f"<figcaption>{caption}</figcaption></figure>"
-        "</div></div>"
     )

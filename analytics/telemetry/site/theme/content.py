@@ -92,8 +92,6 @@ CSS = """/* ── Grid / bento ────────────────
 .drawings-head{margin-bottom:var(--space-6)}
 .drawings-head h3{margin-top:var(--space-2)}
 .drawings-sub{color:var(--ink-muted);margin:var(--space-2) 0 0;max-width:58ch;font:var(--type-body)}
-/* Only the Rev A electrical schematic still uses the grid (one large card); the printed parts are a carousel. */
-.drawings-grid{display:grid;gap:var(--space-5)}
 /* Printed-parts carousel: the CAD sheets as slides. */
 /* The turbidity sheet is a shorter page; letterbox it so every caption lines up. */
 .carousel-track>.drawing img{aspect-ratio:1650/2550;object-fit:contain}

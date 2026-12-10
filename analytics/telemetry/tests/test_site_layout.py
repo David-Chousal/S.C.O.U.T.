@@ -62,5 +62,16 @@ class Rhythm(unittest.TestCase):
                 self.assertIn("border:1px solid var(--line)", body)
 
 
+class Technology(unittest.TestCase):
+    def test_the_rev_a_schematic_section_is_gone(self):
+        # Removed 2026-12-10 (David): the Platform section ends with its spec rows.
+        from telemetry.site.context import SiteContext
+        from telemetry.site.pages import technology
+        html = technology.body(SiteContext(base="../", fonts_present=False, img_dir=None,
+                                           ribbon=None, banner=None))
+        self.assertNotIn("Electrical design", html)
+        self.assertNotIn("rev-a-schematic", html)
+
+
 if __name__ == "__main__":
     unittest.main()

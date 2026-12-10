@@ -432,6 +432,11 @@ restraint (two keys, one line of type), but centres its block where SpaceX sets 
 the hero's text to the left edge is a composition change inside the existing tokens; it is
 proposed to David, not made here.
 
+David's answer (2026-12-10): a left-set hero only works because SpaceX's photograph is black on
+the left and carries its subject on the right, so the hero stays centred unless a photograph
+with that kind of empty side is found. None of the site's Ocean Image Bank photographs has one
+(the darkest, `open-water.jpg`, is a 900 × 1200 portrait, too small for a full-width hero).
+
 ### 7.5 Choices made while building, for review
 
 Values all come from tokens; these are judgements about which token or which behaviour.
