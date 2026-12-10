@@ -183,7 +183,7 @@ kept green after each. Steps 2 to 5 can overlap once step 1 lands.
 | 1 | Foundations: image width variants and `srcset`, video pipeline (encode script, poster, pause control), the scene component, the motion kit, the word-budget test. **Built 2026-12-10** (below) | 0 | L |
 | 2 | Home as eight scenes, latest Updates, Hawaii countdown. **Built 2026-12-10** (§4.2); the Updates tiles wait for step 5 | 1 | M |
 | 3 | Technology renamed Buoy at `/buoy/` with the forward page; exploded view, spec table, packet interactive, explorer promoted. **Built 2026-12-10** (§4.3) | 1 | L |
-| 4 | Science: DHW slider, reef listening (if licensed), figures | 1 | M |
+| 4 | Science: DHW slider, reef listening (if licensed), figures. **Built 2026-12-10** (§4.6); the audio waits on the licence | 1 | M |
 | 5 | About and the phase strip; the Updates page | 1 | M |
 | 6 | S.C.O.U.T.'s own photographs and footage after Phase 4; review against the bar at 1440 and 375 px | Phase 4 photographs | S |
 
@@ -374,6 +374,44 @@ A fifth review the same day:
   midnight to the time now in UTC (a pointer and then a hand read badly), every half minute); the dots light
   once round the clock on first view, never under reduced motion. No new CSS: it is drawn in
   currentColor with SVG attributes.
+
+### 4.6 Step 4, as built: Science (2026-12-10)
+
+Science is rebuilt as seven scenes in 643 words (budget 700), on the same parts as Buoy: dark
+windows, figures drawn in `currentColor`, photographs as full scenes. It shows no buoy data
+(ADR-0020 §9): every number is NOAA's method on illustrative values, or a published recording.
+
+1. **Opening photograph.** A reef crowded with fish (Gabriel Barathieu, Ocean Image Bank) under
+   the clear header, "Reading a reef from the surface", and one line naming the two signals.
+2. **How heat becomes bleaching.** A window with two sliders (how far above the warmest normal
+   month, for how many weeks) and the result beside them: degree heating weeks, NOAA's alert
+   level as a coloured dot and its meaning, and a marker on a strip of the six alert tiers in
+   NOAA's colours. The page renders the starting state (1.5 °C for 6 weeks, 9 °C-weeks, Alert
+   Level 2), so it reads without JavaScript; `dhw.js` mirrors the builder's rules, and a test
+   holds the two to one table. Below it: "Illustrative numbers on NOAA's method, not a reading
+   from the water", and all six levels in a collapsed list.
+3. **Bleached, not yet dead.** The bleaching photograph as a full scene, its scrim deepened
+   because the white coral sits right under the type.
+4. **A reef, in 14 bytes.** A still spectrogram of 20 seconds of the Sesoko reef, drawn from the
+   committed recording by `scripts/render_site_spectrogram.py` in the site's colours, with the
+   three bands the buoy measures marked over it, and the 14-byte summary in the window's footer.
+   The audio does not play: the dataset's licence for public playback is still not in the repo
+   (§5, question 5), so this is the plan's fallback. On a phone the image keeps a minimum height
+   and crops time, never frequency, so the labels stay legible.
+5. **The summary keeps the signal.** Three figures counted up from the committed validation
+   results (38 one-minute recordings, 8 monthly sessions, r = 0.999) beside a scatter of the
+   buoy's 14-byte NDSI against the full analysis, with the line where they would agree.
+6. **What the data can't tell you yet.** Five limitations, one line each.
+7. **References**, collapsed, then the links to the full methods and the console.
+
+Scene 4 of the plan ("what stays on the buoy and what is sent") is folded into scene 4 here:
+the window shows the sound, its footer what is sent. The old Science page's alert table, the
+DHW figure and the feature rows are gone, and the CSS that only they (and other retired parts)
+used was removed: feature rows, data tables, the sticky split, callouts, figure cards and a few
+utilities. That keeps the stylesheet inside its 10 KB gzip budget, which it now meets exactly, so
+the next step has to retire CSS before it adds any. The raw ceiling rises from
+48 to 50 KB (the gzip budget, the one that costs the visitor, is unchanged). The window frame
+moves to the shared components, so Buoy and Science draw it the same way.
 
 ## 5. Decisions (David, 2026-12-10)
 
