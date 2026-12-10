@@ -77,6 +77,7 @@ CATALOG: tuple[Reef, ...] = (
          Photo(photographer="Dani Escayola", file="anemonefish.jpg")),
 )
 _BY_KEY = {r.key: r for r in CATALOG}
+CATALOG_BY_KEY = _BY_KEY
 
 # The Home hero photograph (wide 2:1). Falls back to the authored atmosphere if absent.
 # Since 2026-12-10 (David): a coral branch on empty dark water, so the type sits on the left as
@@ -90,6 +91,27 @@ HERO_ALT = "A branch of pale coral against dark open water."
 # if the file is absent the section simply shows the table with no figure.
 BLEACHING = Photo(photographer="The Ocean Agency", file="bleaching.jpg")
 BLEACHING_ALT = "A field of stark-white bleached staghorn coral on the Great Barrier Reef, 2017."
+
+
+# Home's full-screen "Where it works" scene (ADR-0021): sunlight through shallow water over
+# coral, a 2400 px landscape crop of the same Noemi Merz master as the "Shallow reef" card.
+NEARSHORE = Photo(photographer="Noemi Merz", file="shallow-reef-wide.jpg")
+NEARSHORE_ALT = "Sunlight through shallow water over a coral reef, with a school of fish above."
+
+
+def scene_photo(photo: Photo, alt: str, base: str, img_dir: Path | None, *, sizes: str,
+                width: int, height: int) -> tuple[str, str]:
+    """``(media_html, credit_html)`` for a scene photograph, or two empty strings when the file
+    is not placed (a scene then falls back to the authored atmosphere)."""
+    if not (photo.file and photo.photographer and img_dir and (img_dir / photo.file).exists()):
+        return "", ""
+    from . import assets  # local import avoids a cycle at module load
+    media = assets.picture(
+        f'<img src="{base}assets/img/{html.escape(photo.file)}" alt="{html.escape(alt)}" '
+        f'loading="lazy" decoding="async" width="{width}" height="{height}">', sizes)
+    credit = (f'<p class="pill-credit">{html.escape(photo.photographer)} / '
+              f'<a href="{photo.source_url}">{html.escape(photo.source)}</a></p>')
+    return media, credit
 
 
 def _photo_available(reef: Reef, img_dir: Path | None) -> bool:
@@ -182,6 +204,8 @@ def credits_page_body(img_dir: Path | None) -> str:
         entries.append(("Home hero, coral branch", HERO))
     if _bleaching_available(img_dir):
         entries.append(("Science, bleached staghorn coral", BLEACHING))
+    if img_dir and (img_dir / NEARSHORE.file).exists():
+        entries.append(("Home, sunlight over a shallow reef", NEARSHORE))
     entries += [(r.title, r.photo) for r in CATALOG if _photo_available(r, img_dir)]
     rows = ""
     if entries:

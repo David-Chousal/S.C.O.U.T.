@@ -30,6 +30,7 @@
       revealAll();
       return;               // counts keep the final value already in the HTML
     }
+    countdown();
     countUp();
 
     var io = new IntersectionObserver(function (entries) {
@@ -50,6 +51,18 @@
     for (var i = 0; i < nodes.length; i++) io.observe(nodes[i]);
 
     headerOverHero();
+  }
+
+  /* Days to a date (Home's count to Hawaii). The build writes the count on the day it ran;
+   * this corrects it to today before the count-up reads it. Past the date it leaves the
+   * build's text alone. */
+  function countdown() {
+    var nodes = document.querySelectorAll("[data-countdown]");
+    for (var i = 0; i < nodes.length; i++) {
+      var target = Date.parse(nodes[i].getAttribute("data-countdown") + "T00:00:00");
+      var days = Math.ceil((target - Date.now()) / 86400000);
+      if (days > 0) nodes[i].textContent = days.toLocaleString("en-US");
+    }
   }
 
   /* Count-up (motion kit, ADR-0021): a `.fx-count` number climbs from 0 to the value already

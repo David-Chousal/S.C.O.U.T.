@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from .. import components as c, docnav
 from ..context import SiteContext
 from ..layout import CONSOLE_URL, REPO_URL
@@ -38,6 +40,10 @@ _TEAM = [
      "end, all of which have to run for a year in salt water on battery power.",
      "https://www.linkedin.com/in/isabellarodriguez17/", "team/isabella.jpg"),
 ]
+
+# The first day of Phase 6, Hawaii live deployment (Linear, mirrored in
+# docs/planning/team-timeline.md). Home counts down to it; change it with the Linear date.
+HAWAII_START = date(2027, 3, 22)
 
 # Each phase's state mirrors its Linear project: "done", "active" or "planned".
 _PHASES = [

@@ -43,4 +43,23 @@ CSS = """
   transition:border-color var(--dur-2) var(--ease-out)}
 .loop-key:hover{border-color:var(--on-image)}
 .loop-key:focus-visible{outline-color:var(--on-image)}
+/* Figures (Home): large numbers with their labels under them, as SpaceX's spec rows. Wrap by
+   their own width (9rem tracks: two by two on a 375 px phone, four across from about 640 px),
+   so no breakpoint is added. */
+.figures{display:grid;gap:var(--space-8) var(--space-6);margin:0;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+.figure-cell{display:flex;flex-direction:column;border-top:1px solid var(--line);
+  padding-top:var(--space-4)}
+.figures dd{order:1;margin:0;color:var(--ink);font:var(--type-brand-heading);
+  letter-spacing:var(--track-tight);font-variant-numeric:tabular-nums}
+.figures dt{order:2;margin-top:var(--space-2);color:var(--ink-muted);font:var(--type-small)}
+/* Signals (Home): one icon, a name and a line each. */
+.signals{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-8) var(--space-6);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+.signal h3{margin-bottom:var(--space-1)}
+.signal p{margin:0;color:var(--ink-muted);font:var(--type-small)}
+/* The count to Hawaii (Home). */
+.countdown-figure{margin:0 0 var(--space-4);color:var(--ink);font:var(--type-brand-title);
+  letter-spacing:var(--track-brand-title)}
+.countdown .lead{margin-inline:auto}
 """

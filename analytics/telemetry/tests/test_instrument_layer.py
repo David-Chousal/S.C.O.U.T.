@@ -28,14 +28,17 @@ def _facts_row(label: str) -> str:
 
 
 class SlotDivider(unittest.TestCase):
-    def test_home_and_technology_carry_the_schedule_rule(self):
-        for html in (home.body(_ctx()), technology.body(_ctx())):
-            with self.subTest():
-                self.assertIn('class="slot-divider"', html)
-                self.assertIn("00:10 · 08:10 · 16:10 UTC", html)
+    def test_technology_carries_the_schedule_rule(self):
+        # Home dropped its slot rule when it became scenes (ADR-0021); its data path says
+        # "three times a day" instead.
+        html = technology.body(_ctx())
+        self.assertIn('class="slot-divider"', html)
+        self.assertIn("00:10 · 08:10 · 16:10 UTC", html)
+        self.assertIn("Three times a day", home.body(_ctx()))
 
     def test_the_marketing_rule_never_claims_a_packet_arrived(self):
-        divider = re.search(r'<div class="slot-divider".*?</div>', home.body(_ctx()), re.S).group(0)
+        divider = re.search(r'<div class="slot-divider".*?</div>', technology.body(_ctx()),
+                            re.S).group(0)
         self.assertNotIn("got", divider)
 
 

@@ -67,45 +67,21 @@ class Images(unittest.TestCase):
 
 
 
-class DeferredCarousel(unittest.TestCase):
-    """Home's carousel photographs wait for carousel.js, not the browser's lazy-load margin,
-    which reached them on first paint once the sections got shorter (CodeRabbit, PR #405).
-    Measured 2026-12-10 on the built site: no carousel photograph before scrolling at 375 or
-    1440 px; the visible slides and their neighbours on reaching it."""
+class HomeFirstPaint(unittest.TestCase):
+    """Home is scenes since ADR-0021: no carousel, so no photograph rides along on first paint
+    except the hero. Every scene photograph below the hero is lazy."""
 
-    def setUp(self):
+    def test_only_the_hero_photograph_loads_eagerly(self):
         import re
         from telemetry.site.context import SiteContext
         from telemetry.site.pages import home
         html = home.body(SiteContext(base="", fonts_present=False, img_dir=_STATIC / "img",
                                      ribbon=None, banner=None))
-        self.track = re.search(r'<div class="carousel-track".*?</div></div>', html, re.S).group(0)
-
-    def test_no_carousel_photograph_has_a_real_source_outside_noscript(self):
-        import re
-        live = re.sub(r"<noscript>.*?</noscript>", "", self.track, flags=re.S)
-        self.assertEqual(live.count("<picture data-defer>"), 10)
-        self.assertNotRegex(live, r' (src|srcset)="assets/img/')
-        self.assertEqual(live.count('data-src="assets/img/'), 10)
-
-    def test_readers_without_javascript_still_get_every_photograph(self):
-        import re
-        kept = re.findall(r"<noscript><picture>.*?<img src=\"assets/img/[^\"]+\.jpg\"", self.track,
-                          re.S)
-        self.assertEqual(len(kept), 10)
-
-    def test_the_carousel_script_loads_them_near_the_screen(self):
-        js = (_STATIC / "js" / "carousel.js").read_text()
-        self.assertIn("IntersectionObserver", js)
-        self.assertIn("picture[data-defer]", js)
-        # Without IntersectionObserver every photograph loads at once rather than never.
-        self.assertIn("slides.forEach(load)", js)
-
-    def test_other_photographs_are_not_deferred(self):
-        from telemetry.site import imagery
-        pill = imagery.pill("shallow-reef", "", uid=1, img_dir=_STATIC / "img")
-        self.assertNotIn("data-defer", pill)
-        self.assertNotIn("<noscript>", pill)
+        imgs = re.findall(r"<img [^>]*>", html)
+        eager = [i for i in imgs if 'loading="lazy"' not in i]
+        self.assertEqual(len(eager), 1, eager)
+        self.assertIn("hero", eager[0])
+        self.assertNotIn("data-carousel", html)
 
 
 class WidthVariants(unittest.TestCase):

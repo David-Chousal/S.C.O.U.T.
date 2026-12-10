@@ -25,7 +25,7 @@ BUDGET = {"home": 450, "buoy": 800, "science": 700, "about": 600}
 
 # Counted 2026-12-10, when the budgets were adopted. Lower a ceiling when a step cuts words;
 # set it to BUDGET when that page's step lands; never raise one.
-CEILING = {"home": 630, "buoy": 1885, "science": 1353, "about": 726}
+CEILING = {"home": 450, "buoy": 1885, "science": 1353, "about": 726}
 
 _HIDDEN = re.compile(r"<noscript>.*?</noscript>|<script.*?</script>|<style.*?</style>|<svg.*?</svg>",
                      re.S)

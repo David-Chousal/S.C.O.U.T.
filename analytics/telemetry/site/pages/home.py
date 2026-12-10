@@ -1,10 +1,19 @@
-"""Home — the hero: what S.C.O.U.T. is, the mission, the reef, and where the data lives."""
+"""Home: what S.C.O.U.T. is, told as scenes (ADR-0021, revamp plan §3.2).
+
+The hero, the gap a buoy fills, four figures, what it measures, how a reading reaches shore,
+the water it is built for, the count to Hawaii, and where the data lives. Budget: 450 words
+(``test_site_word_budget``). Longer explanations live on the Technology and Science pages and
+in the engineering docs.
+"""
 
 from __future__ import annotations
 
-from .. import components as c, imagery
+from datetime import date
+
+from .. import assets, components as c, imagery
 from ..context import SiteContext
 from ..layout import CONSOLE_URL
+from .about import HAWAII_START
 
 TITLE = "S.C.O.U.T. · Nearshore Ocean Monitoring Buoy"
 DESCRIPTION = (
@@ -17,19 +26,18 @@ _ARROW = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wid
           'aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" '
           'stroke-linejoin="round"/></svg>')
 
+# Beside the text in a split scene: half the content width on wide screens.
+_SIZES_HALF = "(min-width:1088px) 520px, 100vw"
+
+
 def _hero(ctx: SiteContext) -> str:
-    # The credit is deliberately discarded here: the hero photograph's attribution moved to the
-    # footer (``layout.footer``) so nothing overlays the frame. The Ocean Image Bank licence is
-    # still satisfied — the credit is on the page, just not on the image.
+    # The credit is deliberately discarded here: the hero photograph's attribution is on the
+    # credits page and in the footer, so nothing overlays the frame.
     hero_media, _ = imagery.hero(ctx.base, ctx.img_dir)
-    # The photograph is the stage, not a banner under it: `.hero-figure` is absolutely
-    # positioned across the whole first screen and the type sits over it. `.hero-scrim` replaces
-    # the generic `.pill-scrim` because this one has to carry text contrast through the middle
-    # of the frame, not just darken a card's lower edge. Nothing else sits on the photograph.
     return (
         '<section class="hero">'
         # Watched by reveal.js: while this marker is on screen the header is over the
-        # photograph and goes transparent. An observer, not a scroll handler — no per-frame work.
+        # photograph and goes transparent. An observer, not a scroll handler.
         '<span class="hero-sentinel" aria-hidden="true"></span>'
         f'<figure class="hero-figure">{hero_media}<div class="hero-scrim"></div></figure>'
         '<div class="wrap hero-body">'
@@ -37,101 +45,116 @@ def _hero(ctx: SiteContext) -> str:
         '<h1 class="hero-title">S.C.O.U.T.</h1>'
         '<p class="hero-expand">Santa Clara Oceanic Utilities Transmitter</p>'
         '<div class="btn-row">'
-        f'<a class="btn btn-primary" href="{CONSOLE_URL}">Explore the live data {_ARROW}</a>'
-        '<a class="btn" href="technology/">How it works</a>'
-        "</div>"
-        "</div>"
-        "</section>"
+        f'<a class="btn btn-primary" href="technology/">See the buoy {_ARROW}</a>'
+        f'<a class="btn" href="{CONSOLE_URL}">Open the console</a>'
+        "</div></div></section>"
     )
 
 
-def _mission() -> str:
+def _gap(ctx: SiteContext) -> str:
+    reef = imagery.CATALOG_BY_KEY["coral-detail"]
+    media = assets.picture(
+        f'<img src="{ctx.base}assets/img/{reef.photo.file}" alt="{reef.alt}" loading="lazy" '
+        'decoding="async" width="900" height="1200">', _SIZES_HALF)
+    return c.scene(
+        eyebrow="The gap",
+        title="Reefs are changing in water few instruments watch",
+        line="Reef instruments cost tens of thousands of dollars and are serviced every few "
+             "years, and satellites lose accuracy in the shallows. Reef scientists asked us for "
+             "affordable data from nearshore water.",
+        media=f'<div class="fx-wipe">{media}</div>',
+        side="end",
+        sid="gap",
+    )
+
+
+# Values from docs/hub/facts.md. The cost is an engineering target, not a price claim.
+# Only the large numbers count up; a single digit climbing from 0 reads as a glitch.
+_FIGURES = (
+    ("&lt;&#8202;$", "5,000", "", "Target system cost", True),
+    ("", "46", "&#8202;B", "Per reading sent to shore", True),
+    ("", "3", "", "Transmissions a day", False),
+    ("~", "2", "&#8202;km", "Radio range, line of sight (datasheet)", False),
+)
+
+
+def _figures() -> str:
+    cells = "".join(
+        f'<div class="figure-cell"><dt>{label}</dt><dd>{pre}'
+        + (f'<span class="fx-count">{value}</span>' if counts else value)
+        + f"{post}</dd></div>"
+        for pre, value, post, label, counts in _FIGURES)
+    return c.section(f'<dl class="figures reveal">{cells}</dl>', cls="section-sm",
+                     sid="figures")
+
+
+_SIGNALS = (
+    ("temp", "Water temperature", "For NOAA's coral heat-stress metrics."),
+    ("turbidity", "Turbidity", "Sediment and runoff clouding the water."),
+    ("sound", "Reef soundscape", "Recorded on board, summarised for shore."),
+    ("battery", "Battery &amp; health", "Whether the buoy will last the deployment."),
+)
+
+
+def _signals() -> str:
+    items = "".join(
+        f'<li class="signal">{assets.glyph(g)}<h3>{t}</h3><p>{b}</p></li>'
+        for g, t, b in _SIGNALS)
     return c.section(
-        '<div class="bento align-start">'
-        '<div class="col-2"><p class="eyebrow">Background</p>'
-        '<p class="quote">The gap is affordable data from shallow, nearshore water.</p></div>'
-        '<div class="col-4 prose">'
-        "<p>Coral reefs are among the most threatened ecosystems on Earth, but the instruments "
-        "used to monitor them cost tens of thousands of dollars and are often serviced only "
-        "every few years. When we interviewed reef scientists, they pointed to the same gap: "
-        "<strong>affordable measurements in the shallow nearshore water where satellite products "
-        "lose accuracy</strong>.</p>"
-        "<p>S.C.O.U.T. is designed to run unattended, on battery power, low maintenance, and a modular "
-        "sensor payload. The target system cost is under $5,000, the figure researchers gave as "
-        "a practical ceiling.</p>"
-        "</div></div>",
-        sid="mission",
-    )
-
-
-def _senses() -> str:
-    # Numbered rather than four repeats of "Signal": in the old 4-up grid the kicker read as a
-    # type label, but stacked in a single column it needs to read as a sequence.
-    signals = [
-        ("temp", "Signal 01", "Water temperature",
-         "A digital thermometer provides the temperature record used to compute NOAA Coral Reef "
-         "Watch thermal-stress metrics."),
-        ("turbidity", "Signal 02", "Turbidity",
-         "An optical sensor detects runoff, resuspension, and sediment plumes as changes "
-         "relative to the site's baseline."),
-        ("sound", "Signal 03", "Reef soundscape",
-         "A hydrophone records the reef's acoustics on board. The audio is stored locally and "
-         "retrieved by hand — never sent over the radio — then analysed for bioacoustic "
-         "signs of reef health."),
-        ("battery", "Signal 04", "Battery &amp; health",
-         "Battery state-of-health and daily minimum voltage track whether the battery power budget "
-         "is holding up over a long deployment."),
-    ]
-    entries = "".join(c.feature_plain(g, k, t, b) for g, k, t, b in signals)
-    # The modular-payload note closes the scrolling column as a peer of the four signals rather
-    # than sitting in its own band below the section.
-    platform = (
-        '<div class="feature-plain reveal">'
-        '<p class="kicker">A platform</p>'
-        '<h3>One buoy, several possible signals</h3>'
-        "<p>The sensor payload is modular. Dissolved oxygen, light, chlorophyll, and reef "
-        "soundscapes are on the roadmap. Coral-reef health is the first application, with others "
-        "planned.</p>"
-        '<a class="textlink" href="technology/">See the architecture ' + _ARROW + "</a>"
-        "</div>"
-    )
-    return c.section(
-        '<div class="sticky-split">'
-        '<div class="sticky-split-head">'
-        + c.head_block("What it measures", "The signals S.C.O.U.T. records",
-                       "One sensor per measurement sits below the buoy. The electronics stay "
-                       "sealed above the waterline, and readings are logged on board before "
-                       "transmission.")
-        + "</div>"
-        + f'<div class="sticky-split-body">{entries}{platform}</div>'
-        + "</div>",
+        c.head_block("What it measures", "Four signals, one buoy")
+        + f'<ul class="signals fx-steps stack-7">{items}</ul>'
+        + f'<p class="stack-6"><a class="textlink" href="technology/">See the buoy {_ARROW}</a></p>',
         sid="senses",
     )
 
 
-_HABITAT_PHOTOS = (
-    "shallow-reef", "reef-flat", "green-turtle", "coral-detail", "coral-bommie",
-    "anemonefish", "sponge-garden", "anthias-swarm", "kelp-column", "open-water",
-)
-
-
-def _habitat(ctx: SiteContext) -> str:
-    pills = "".join(
-        imagery.pill(key, ctx.base, uid=101 + i, img_dir=ctx.img_dir, defer=True)
-        for i, key in enumerate(_HABITAT_PHOTOS)
-    )
-    # The carousel is full-bleed: the heading stays in the wrap, the carousel spans
-    # the page (section is emitted with wrap="" so the carousel is a direct, full-width child).
+def _path() -> str:
     return c.section(
-        '<div class="wrap">'
-        + c.head_block("The environment", "The nearshore zone",
-                       "S.C.O.U.T. is built for shallow nearshore water. It is biodiverse and "
-                       "productive, and it is also where remote sensing is least accurate.")
-        + "</div>"
-        + c.carousel(pills, label="Nearshore zone photographs", cls="carousel-full"),
+        c.head_block("How it works", "From the reef to the console")
+        + '<div class="stack-7 fx-steps-host">'
+        + c.steps([
+            ("Sense", "Wakes every 30 minutes to read its sensors."),
+            ("Store", "Logs every reading on board. Audio never leaves the buoy."),
+            ("Send", "Three times a day, a 46-byte LoRa packet goes to shore."),
+            ("Publish", "A shore station forwards it to the team console."),
+        ]).replace('class="steps"', 'class="steps fx-steps"', 1)
+        + "</div>",
         cls="section-sm",
-        sid="habitat",
-        wrap="",
+        sid="how",
+    )
+
+
+def _nearshore(ctx: SiteContext) -> str:
+    media, credit = imagery.scene_photo(imagery.NEARSHORE, imagery.NEARSHORE_ALT, ctx.base,
+                                        ctx.img_dir, sizes=assets.SIZES_FULL, width=2400,
+                                        height=1600)
+    if not media:
+        media = assets.reef_atmosphere("sunlit", 120)
+    return c.scene(
+        eyebrow="Where it works",
+        title="Built for the nearshore",
+        line="Shallow, productive water between the beach and the reef crest, where reef life "
+             "is richest and satellites see least.",
+        media=media + credit,
+        layout="full",
+        sid="nearshore",
+    )
+
+
+def _countdown(today: date | None = None) -> str:
+    days = (HAWAII_START - (today or date.today())).days
+    if days > 0:
+        figure = (f'<span class="fx-count" data-countdown="{HAWAII_START.isoformat()}">'
+                  f"{days:,}</span> days to Hawaii")
+        note = "The live deployment begins in March 2027."
+    else:
+        figure, note = "On the water in Hawaii", "The live deployment began in March 2027."
+    return c.section(
+        '<div class="countdown center reveal"><p class="eyebrow">Next</p>'
+        f'<p class="countdown-figure">{figure}</p><p class="lead">{note} '
+        '<a href="about/#roadmap">See the roadmap</a></p></div>',
+        cls="section-sm",
+        sid="hawaii",
     )
 
 
@@ -142,8 +165,7 @@ def _console_band() -> str:
         '<div class="bento align-center live-band">'
         '<div class="col-4"><p class="eyebrow">The data</p>'
         '<h2>Every reading lives in the team console</h2>'
-        '<p class="live-note">Temperature, turbidity, the reef soundscape and the buoy\'s link, '
-        'as the buoy sends them. Guests can sign in to read them.</p></div>'
+        '<p class="live-note">Guests can sign in to read them.</p></div>'
         '<div class="col-2"><div class="btn-row">'
         f'<a class="btn btn-primary" href="{CONSOLE_URL}">Open the console {_ARROW}</a></div></div>'
         "</div>",
@@ -154,12 +176,11 @@ def _console_band() -> str:
 def body(ctx: SiteContext) -> str:
     return (
         _hero(ctx)
-        + _mission()
-        + '<div class="wrap"><div class="divider"></div></div>'
-        + _senses()
-        + _habitat(ctx)
-        + c.slot_divider()
-        + c.data_path()
+        + _gap(ctx)
+        + _figures()
+        + _signals()
+        + _path()
+        + _nearshore(ctx)
+        + _countdown()
         + _console_band()
-        + f'<script defer src="{ctx.base}assets/js/carousel.js"></script>'
     )

@@ -25,6 +25,14 @@ Credited **The Ocean Agency**, from the
 requires crediting each photographer. The site ships 1600 px-wide optimized WebP + JPEG
 derivatives and shows the credit; see `assets/credits.html` in the built site.
 
+## Home scenes
+
+`static/img/shallow-reef-wide.jpg` is a 2400 px landscape crop of `shallow-reef-source-noemi-merz.jpg`
+(Noemi Merz, Ocean Image Bank) for Home's full-screen "Where it works" scene (ADR-0021). Made with
+ffmpeg (`scale=2400:-2`, JPEG `-q:v 5`), AVIF with SVT-AV1 at CRF 44 and WebP with cwebp at q70,
+then `scripts/encode_site_images.py --variants`. Chosen over the reef-flat master because its
+open water compresses to 93 KB as AVIF where the reef flat needed 252 KB at a visibly worse CRF.
+
 ## Nearshore reef cards
 
 The pill photographs in the Home "The nearshore zone" carousel, all from the
