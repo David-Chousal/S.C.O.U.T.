@@ -272,6 +272,25 @@ bento and doc-sidebar rules their scenes replace.
 Caught in the browser: the narrow-hero rule sat before the base `.blueprint` rule at equal
 specificity and lost, so on a phone the drawing ran through the title. Fixed and tested.
 
+### 4.5 Buoy, third pass: the real buoy, from the CAD (2026-12-10)
+
+David kept the packet and stability work but rejected the drawn hero and the six-part schematic:
+the page should show the most recent buoy, from the CAD in the repo. Everything drawn is now
+rendered from John's STEP files (Test Assembly 10, exported 2026-11-13), meshed with cadquery and
+lit in the browser with the site's own three.js. The tooling and the steps to re-run it when the
+CAD changes are in [`scripts/buoy-renders/`](../../scripts/buoy-renders/README.md).
+
+| Scene | What changed |
+|---|---|
+| Hero | A studio render of the TA10 float with the SMA-bulkhead cap, credited to John's CAD; above the title on a phone |
+| Pinned sequence | "Four parts, sealed above, sensing below": four real render layers (cap, electronics stack Option C, float, Ribbed pod v9) from one orthographic camera, to scale, sliding together on the scroll |
+| The packet | A packet inspector: the CI reference packet (the one `check_packet_contract.py` encodes) as a hex dump in 8-byte rows, a detail pane with each field's byte range, raw bytes and decoded value, arrow-key stepping; it says it is not a reading from the water |
+| Stability | The explorer in a window with an "Open full screen" action and a metrics footer |
+
+Tests pin the inspector to the shore codec (field sizes, the encoded example, decoded values),
+so the page cannot drift from the packet. Not drawn, because not modelled: the antenna whip,
+cable glands, the line to the pod and the mooring. 798 words; images 164 KB in all (WebP).
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |
