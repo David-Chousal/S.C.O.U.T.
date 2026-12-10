@@ -55,12 +55,20 @@ strong{font-weight:600;color:var(--color-text)}
 em{font-style:italic}
 code{background:var(--color-canvas-sunken);
   padding:var(--space-0-5) var(--space-2);border-radius:var(--radius-sm);font:var(--type-mono)}
-:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px;border-radius:4px}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 img{max-width:100%;height:auto;display:block}
 /* Reset the browser default figure margin (margin:1em 40px), scoped to page content only —
    never the header or footer, so their layout is untouched. */
 main figure{margin:0}
-::selection{background:var(--color-accent);color:var(--color-on-accent)}
+::selection{background:var(--accent-soft);color:var(--ink)}
+html{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+/* Windows High Contrast drops backgrounds and shadows: focus, the current page and card edges
+   need system colours there (the console's rule, audit 2 P2-17). */
+@media (forced-colors:active){
+  :focus-visible{outline-color:Highlight}
+  [aria-current="page"]{outline:2px solid Highlight;outline-offset:-2px}
+  .btn,.card,.member,.pill,.drawing{border-color:CanvasText}
+}
 .skip{position:absolute;left:-999px;top:0;z-index:var(--z-skip);padding:var(--space-2) var(--space-4);background:var(--color-text);
   color:var(--color-canvas);border-radius:0 0 var(--radius-sm) 0;font-weight:500}
 .skip:focus{left:0}

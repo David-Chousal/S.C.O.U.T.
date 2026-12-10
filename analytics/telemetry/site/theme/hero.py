@@ -1,25 +1,27 @@
 """Buttons, text links, the photographic hero, and section heading blocks."""
 
 CSS = """/* ── Buttons ──────────────────────────────────────────────────────────────── */
-/* Every button is a console key (console/web key.css): square corners, a keybed edge, a pixel
-   of travel, and a lagoon primary, so the site and the console press the same way. */
-.btn{--bed:color-mix(in srgb,var(--color-text) 16%,transparent);
-  display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-6) var(--space-4);
-  border-radius:2px;
-  white-space:nowrap;max-width:100%;box-shadow:inset 0 -3px 0 var(--bed);
+/* Every button is a console key (console/web key.css): the console's corner, height and bevel, a
+   pixel of travel, and a lagoon primary, so the site and the console press the same way. */
+.btn{position:relative;display:inline-flex;align-items:center;gap:var(--space-2);height:var(--control);
+  padding:0 var(--space-3) var(--space-0-5);border-radius:var(--radius-sm);
+  white-space:nowrap;max-width:100%;box-shadow:var(--bevel);
   border:1px solid var(--color-line-strong);color:var(--color-text);background:transparent;cursor:pointer;
   transition:transform var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out);
   font:var(--type-body-medium)}
 /* Hover changes colour only, as the console's key (P2-29); press drops a pixel. */
 .btn:hover{background:var(--color-canvas-sunken);opacity:1}
-.btn:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 var(--bed);transition-duration:var(--dur-1)}
-.btn-primary,.btn-primary:hover{--bed:rgb(0 0 0/.28);background:var(--color-accent);
+.btn:active{transform:translateY(1px);box-shadow:var(--rule-under);transition-duration:var(--dur-1)}
+.btn-primary,.btn-primary:hover{background:var(--color-accent);box-shadow:var(--bevel-primary);
   border-color:var(--color-accent);color:var(--color-on-accent)}
 .btn-primary:hover{filter:brightness(.92)}
+.btn-primary:active{box-shadow:var(--bevel-pressed)}
+/* Calls to action (the hero, a section's closing call) are the large control (ADR-0020 §3). */
+.hero .btn,.cta .btn,.live-band .btn{height:var(--control-lg);padding:0 var(--space-4) var(--space-0-5)}
 .btn svg{width:1.05em;height:1.05em}
 .btn-row{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center}
 .center .btn-row{justify-content:center}
-.textlink{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-text);font:var(--type-body-medium)}
+.textlink{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-text);font:var(--type-body-medium);min-height:var(--control-sm)}
 .textlink svg{width:0.9em;height:0.9em;transition:transform var(--dur-3) var(--ease-out)}
 .textlink:hover{opacity:1;color:var(--color-accent)}
 .textlink:hover svg{transform:translateX(3px)}
@@ -63,6 +65,7 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
   --color-text-subtle:var(--on-image-muted);  /* eyebrow, hero-expand: measured on the scrim */
   --color-line-strong:var(--on-image-muted);  /* .btn border */
   --color-canvas-sunken:color-mix(in srgb,var(--on-image) 14%,transparent);  /* .btn hover */
+  --line:color-mix(in srgb,var(--on-image) 24%,transparent);  /* .btn bevel on the photograph */
   --color-focus:var(--p-lagoon-200);  /* the console's night focus ring, visible on the scrim */
   position:relative;isolation:isolate;padding-block:0;text-align:center;overflow:hidden;
   /* Pulled up under the sticky header so the photograph runs to the very top of the page and

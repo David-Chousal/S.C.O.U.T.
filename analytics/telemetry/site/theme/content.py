@@ -74,7 +74,7 @@ CSS = """/* ── Grid / bento ────────────────
 /* Each dot is a 24 × 24 target (WCAG 2.5.8) drawing an 8 px dot, edged at 3:1 so an unselected
    dot is still visible against the sand. */
 .carousel-dots{display:flex;justify-content:center;gap:0;margin-top:var(--space-5)}
-.carousel-dot{width:24px;height:24px;padding:0;border:none;background:none;cursor:pointer;
+.carousel-dot{width:var(--control-sm);height:var(--control-sm);padding:0;border:none;background:none;cursor:pointer;
   display:grid;place-items:center}
 .carousel-dot::before{content:"";width:8px;height:8px;border-radius:var(--radius-full);
   background:var(--color-line-strong);
@@ -152,7 +152,6 @@ CSS = """/* ── Grid / bento ────────────────
   transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
 
 .member:hover{opacity:1;border-color:var(--line-strong)}
-.member:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 .member-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-5)}
 .member .avatar{width:60px;height:60px;border-radius:var(--radius-full);margin:0;object-fit:cover;display:block}
 .member-linkedin{color:var(--color-text-subtle);display:inline-flex;margin-top:var(--space-1);
@@ -167,7 +166,7 @@ CSS = """/* ── Grid / bento ────────────────
 .member p{color:var(--color-text-muted);margin:0;font:var(--type-body)}
 /* Footer email icon */
 .footer-social{display:flex;gap:var(--space-4);margin-top:var(--space-6)}
-.footer-social a{color:var(--color-text-subtle);display:inline-flex;transition:color var(--dur-2) var(--ease-out)}
+.footer-social a{color:var(--color-text-subtle);display:inline-flex;transition:color var(--dur-2) var(--ease-out);min-width:var(--control-sm);min-height:var(--control-sm);align-items:center;justify-content:center}
 .footer-social a:hover{color:var(--color-accent);opacity:1}
 .footer-social svg{width:20px;height:20px}
 

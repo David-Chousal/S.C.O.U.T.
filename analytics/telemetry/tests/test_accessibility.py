@@ -155,7 +155,7 @@ class Carousel(unittest.TestCase):
         self.assertIn("' of '", js)
 
     def test_dot_targets_are_twenty_four_pixels(self):
-        self.assertRegex(theme.styles(), r"\.carousel-dot\{[^}]*width:24px;height:24px")
+        self.assertRegex(theme.styles(), r"\.carousel-dot\{[^}]*width:var\(--control-sm\);height:var\(--control-sm\)")
 
 
 class DocNav(unittest.TestCase):

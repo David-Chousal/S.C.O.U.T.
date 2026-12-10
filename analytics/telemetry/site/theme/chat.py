@@ -7,7 +7,7 @@ CSS = """/* ── Ask Fred — centred frosted-glass chat (Fin-style) ───
 @media(max-width:639px){html{scroll-padding-bottom:5.5rem}}
 .chat-toggle{border:none;background:none;cursor:pointer;color:inherit;padding:0;font:inherit}
 /* Navbar launcher (desktop) — matches the GitHub/LinkedIn icons in .nav-social. */
-.nav-chat{display:inline-flex;color:var(--color-text-subtle);transition:color var(--dur-2) var(--ease-out)}
+.nav-chat{display:inline-flex;color:var(--color-text-subtle);transition:color var(--dur-2) var(--ease-out);min-width:var(--control-sm);min-height:var(--control-sm);align-items:center;justify-content:center}
 .nav-chat:hover,.chat.chat-open .nav-chat{color:var(--color-accent)}
 .nav-chat svg{width:15px;height:15px}
 /* Floating launcher — shown only on mobile, where .nav-social is hidden. */
@@ -79,7 +79,7 @@ CSS = """/* ── Ask Fred — centred frosted-glass chat (Fin-style) ───
 .chat-field{display:flex;align-items:center;gap:var(--space-2);background:var(--color-surface);
   border:1px solid var(--color-line-strong);border-radius:999px;padding:var(--space-1) var(--space-1) var(--space-1) var(--space-5);
   box-shadow:0 18px 44px -22px rgba(8,22,26,.5);transition:border-color var(--dur-2) var(--ease-out)}
-.chat-field:focus-within{border-color:var(--color-accent)}
+.chat-field:focus-within{border-color:var(--color-accent);box-shadow:var(--ring)}
 .chat-input{flex:1;min-width:0;border:none;background:none;padding:var(--space-2) 0;color:var(--color-text);font:var(--type-body)}
 .chat-input::placeholder{color:var(--color-text-subtle)}
 .chat-input:focus{outline:none}

@@ -28,7 +28,7 @@ CSS = """/* ── Header / nav ────────────────
 .nav-social{display:flex;align-items:center;justify-self:end;gap:var(--space-4)}
 /* GitHub and LinkedIn join the bar from 1024 px; between 640 and 1023 they would push it past
    the edge, and the footer carries both. The chat launcher stays at every width. */
-.nav-social a{color:var(--color-text-subtle);display:none;transition:color var(--dur-2) var(--ease-out)}
+.nav-social a{color:var(--color-text-subtle);display:none;transition:color var(--dur-2) var(--ease-out);min-width:var(--control-sm);min-height:var(--control-sm);align-items:center;justify-content:center}
 .nav-social a:hover{color:var(--color-accent);opacity:1}
 .nav-social svg{width:15px;height:15px}
 /* Mobile nav toggle — hidden on desktop, where the links show inline. */
@@ -38,7 +38,7 @@ CSS = """/* ── Header / nav ────────────────
   .wrap,.doc{padding-inline:var(--space-4)}
   .nav{display:flex;justify-content:space-between;gap:var(--space-3);min-height:var(--topbar)}
   /* Hamburger button (a <label> driving the hidden checkbox). */
-  .nav-burger{display:inline-flex;position:relative;width:30px;height:30px;cursor:pointer;z-index:2}
+  .nav-burger{display:inline-flex;position:relative;width:var(--control-touch);height:var(--control-touch);cursor:pointer;z-index:2}
   .nav-burger span{position:absolute;left:5px;right:5px;top:50%;height:2px;margin-top:calc(var(--space-0-5) * -1);
     background:var(--color-text);border-radius:var(--radius-full);transition:background var(--dur-2) var(--ease-out)}
   .nav-burger span::before,.nav-burger span::after{content:"";position:absolute;left:0;right:0;

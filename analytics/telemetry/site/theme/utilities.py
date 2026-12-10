@@ -21,4 +21,13 @@ CSS = """
 .spec-row-timeline dt{color:var(--color-accent)}
 .spec-row-timeline dd:nth-of-type(1){color:var(--color-text)}
 .spec-row-timeline dd:nth-of-type(2){text-align:right}
+/* Coarse pointers: every target reaches 44 px. Keys keep their drawn size and gain an invisible
+   skirt, as the console's; calls to action grow to the touch control; icon links and the
+   carousel dots grow too. */
+@media (pointer:coarse){
+  .btn::after{content:"";position:absolute;inset:calc((var(--control) - var(--control-touch)) / 2)}
+  .hero .btn,.cta .btn,.live-band .btn{height:var(--control-touch)}
+  .nav-social a,.nav-chat,.footer-social a,.carousel-dot{min-width:var(--control-touch);min-height:var(--control-touch)}
+  .carousel-dot{width:var(--control-touch);height:var(--control-touch)}
+}
 """

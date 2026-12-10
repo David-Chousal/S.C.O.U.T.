@@ -18,6 +18,7 @@ CSS = """/* ── Footer ──────────────────
 .footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2);
   margin-top:var(--space-12);padding-top:var(--space-6);border-top:1px solid var(--color-line);
   color:var(--color-text-subtle);font:var(--type-small)}
+.footer-base a{display:inline-flex;align-items:center;min-height:var(--control-sm)}
 @media(max-width:639px){.footer-base{flex-direction:column;align-items:flex-start;gap:var(--space-1)}}
 
 /* ── Page header (inner pages) ────────────────────────────────────────────── */
