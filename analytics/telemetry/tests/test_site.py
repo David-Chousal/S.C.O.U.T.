@@ -166,10 +166,17 @@ class ConsoleHandoverTests(unittest.TestCase):
             for anchor in re.findall(rf'<a [^>]*href="{re.escape(CONSOLE_URL)}"[^>]*>', body):
                 self.assertRegex(anchor, r'class="[^"]*\b(btn|nav-ext)\b', str(page))
 
-    def test_old_data_addresses_forward_to_the_console(self):
-        for old in ("analytics", "fleet"):
-            page = (self.out / old / "index.html").read_text()
-            self.assertIn(f'url={CONSOLE_URL}', page, old)
+    def test_old_data_addresses_forward_to_the_matching_console_page(self):
+        """ADR-0020 §10: Pages cannot send a 301, so a script carries the query (and so the
+        buoy) to the matching console page, with the meta refresh as the no-script fallback."""
+        for old, target in (("analytics", "/dashboard/"), ("fleet", "/fleet/")):
+            with self.subTest(old=old):
+                page = (self.out / old / "index.html").read_text()
+                self.assertIn(f'url={CONSOLE_URL}{target}"', page)
+                self.assertIn(f'<link rel="canonical" href="{CONSOLE_URL}{target}">', page)
+                self.assertIn('<meta name="robots" content="noindex">', page)
+                self.assertIn(f'location.replace("{CONSOLE_URL}{target}"+location.search+location.hash)',
+                              page)
 
 
 if __name__ == "__main__":

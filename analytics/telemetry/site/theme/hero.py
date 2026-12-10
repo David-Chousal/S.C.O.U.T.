@@ -70,10 +70,11 @@ html.at-top .page-home .site-header .nav-chat:hover{color:#fff}}
   justify-content:center;background:#0d171d}
 /* GENERIC media figure. `.hero-figure` is NOT hero-only — Science's "Bleaching alert levels"
    section reuses the class for its bleaching photograph, so this block must keep describing a
-   normal-flow, fixed-height, cover-cropped figure. Every hero-specific change below is scoped
+   normal-flow, cover-cropped figure whose height comes from its ratio class (a fixed height as
+   well derived the width from it and pushed the figure past a phone's edge, S-30). Every hero-specific change below is scoped
    to `.hero .hero-figure`. Scoping this wrong tears the Science figure out of the document
    flow, which is exactly what happened the first time. */
-.hero-figure{margin-top:0;overflow:hidden;height:clamp(420px,66vh,820px);position:relative;
+.hero-figure{margin-top:0;overflow:hidden;position:relative;
   background:var(--color-canvas-sunken)}
 .hero-figure img,.hero-figure .atmos{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover}

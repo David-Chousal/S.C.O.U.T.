@@ -19,7 +19,7 @@ printed-parts carousel (one slide rule for every carousel; the two-column drawin
 and again the same day when the stability explorer stopped being an iframe (the ``.sim-frame`` rule went;
 its stage ships its own ``assets/explorer/explorer.css``). Re-pinned 2026-11-13 for drawing every button as a
 console key with the console's focus ring. Re-pinned 2026-12-03 for the colour-blind-safe status
-colours (stale is a saturated amber, warning a darker red; ADR-0019).
+colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30).
 """
 
 import hashlib
@@ -36,19 +36,19 @@ class ThemeOutputIsUnchanged(unittest.TestCase):
     def test_styles_without_fonts_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles()),
-            "d493641e0eebe643b2cee0181c6faa054ebdde73bd9435e825d4add5eb6377fc",
+            "7a7612a16438bfa7699c0c24f87ca5240bdad22063558d38a41f3ac9b8853faa",
         )
 
     def test_styles_with_fonts_at_the_site_root_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="", fonts_present=True)),
-            "ff65f213a0eed5ae66d2afcdcefb933c15d12339165b6ae0007b18faa49767ab",
+            "362caadf48b131d6dee9a05e3375a85e44e23edfed0a1b1a4dc835cf84425d6d",
         )
 
     def test_styles_with_fonts_one_level_deep_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="../", fonts_present=True)),
-            "003cf8f3a366cd2bcc290b4cde7fc8ac7d145b1f031405108973d15fd08987b5",
+            "4be129a793d2aafaf59d6c2dea410f1c5bff3a550d99b7ecc7937e0fc99d321e",
         )
 
     def test_favicon_is_unchanged(self):

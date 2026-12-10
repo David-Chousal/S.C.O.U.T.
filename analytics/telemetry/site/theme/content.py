@@ -145,7 +145,11 @@ CSS = """/* ── Grid / bento ────────────────
   padding:1.1rem 0;border-bottom:1px solid var(--color-line);align-items:baseline}
 .spec-row dt{font-weight:500;color:var(--color-text)}
 .spec-row dd{margin:0;color:var(--color-text-muted)}
-@media(max-width:560px){.spec-row{grid-template-columns:1fr;gap:0.2rem}}
+@media(max-width:560px){.spec-row{grid-template-columns:1fr;gap:0.2rem}
+  /* The timeline's four columns ran past a 375 px screen: window and phase wrap under the name. */
+  .spec-row.spec-row-timeline{grid-template-columns:6rem minmax(0,1fr)}
+  .spec-row-timeline dd:nth-of-type(2){grid-column:2;text-align:left}
+  .spec-row-timeline dd:nth-of-type(3){grid-column:2}}
 
 /* ── Data table ───────────────────────────────────────────────────────────── */
 

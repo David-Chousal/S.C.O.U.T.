@@ -38,6 +38,9 @@ _ALERT_CLASS = {
 
 _STATIC = Path(__file__).parent / "static"
 
+# Retired page → the console page that replaced it (ADR-0020 §10).
+_FORWARDS = {"analytics": "/dashboard/", "fleet": "/fleet/"}
+
 # Docs bundled into the chat assistant's knowledge, in priority order: the plain-language
 # overview and the Hub (the current source of truth) first, then core sensor/schema/decision
 # reference, then deep methodology docs last. Relative to the repo root; missing files skipped.
@@ -193,8 +196,8 @@ def build_site(
     _write(out / "about" / "index.html", page("../", "about", about, about.body(ctx_deep)))
 
     # The Analytics and Fleet pages moved to the console; links people already shared land here.
-    for old in ("analytics", "fleet"):
-        _write(out / old / "index.html", _forward_page(CONSOLE_URL))
+    for old, target in _FORWARDS.items():
+        _write(out / old / "index.html", _forward_page(f"{CONSOLE_URL}{target}"))
 
     # Image-credits page (required by the Ocean Image Bank licence when photos are placed).
     _write(assets_out / "credits.html", layout.document(
@@ -209,9 +212,13 @@ def build_site(
 
 
 def _forward_page(url: str) -> str:
+    """GitHub Pages cannot send a 301 (ADR-0020 §10): the script keeps the query, so
+    ``/fleet/?buoy=N`` lands on that buoy's console page; the meta refresh is the fallback."""
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f'<script>location.replace("{url}"+location.search+location.hash)</script>'
         f'<meta http-equiv="refresh" content="0; url={url}">'
+        f'<link rel="canonical" href="{url}">'
         '<meta name="robots" content="noindex"><title>Moved to the console · S.C.O.U.T.</title>'
         f'</head><body><p>The live data is now in the <a href="{url}">S.C.O.U.T. console</a>.</p>'
         "</body></html>"

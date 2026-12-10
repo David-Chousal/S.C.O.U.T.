@@ -333,6 +333,7 @@ fall with each step and may never rise.
 | Baseline | Technology | — / 0 / 2477 / 1440 | 496 ms / 0 / 159 / 375 |
 | Baseline | Science | — / 0 / 263 / 1440 | 472 ms / 0 / 261 / **977** |
 | Baseline | About | — / 0 / 95 / 1440 | 464 ms / 0 / 59 / **399** |
+| Step 3 | Science, About | width 1440 | width 375 at 375, 320 at 320 (DOI links in the references also ran to 338 px at 320; they now wrap) |
 
 About at 375 px also scrolls sideways (399 px), which section 3 did not record: the timeline's
 four fixed columns (`.spec-row-timeline`). It is added to S-30's fix.
