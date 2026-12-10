@@ -1,8 +1,35 @@
 /* ───── Login ───── */
-.sc-login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); min-height: 100%; }
-.sc-login__art { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-8); padding: var(--space-8); overflow: hidden; background: var(--ink); color: var(--bg); }
-.sc-login__art .sc-wordmark { color: var(--bg); padding: 0; }
-/* The form card sits in the middle of its side, so on a phone it never hugs the left edge. */
-/* Top-aligned at a fifth of the height, so the guest form opening below does not fall under the fold (audit 1, AU2). */
-.sc-login__form { display: grid; align-content: start; justify-items: center; gap: var(--space-4); padding: 20vh var(--space-8) var(--space-8); background: var(--bg); }
-@media (max-width: 639px) { .sc-login { grid-template-columns: 1fr; } .sc-login__art { display: none; } .sc-login__form { padding: var(--space-8) var(--space-4); } }
+/* The form side takes what is left; the ocean panel takes about two fifths, within a readable range. */
+.sc-login { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 38vw, 600px); min-height: 100%; }
+.sc-login__side { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; background: var(--bg); }
+.sc-login__bar { display: flex; align-items: center; padding: var(--space-6) var(--space-8); }
+.sc-login__bar .sc-wordmark { padding: 0; }
+/* The card sits a little above the middle of its side, as the reference login does; the card never
+   changes height when it turns to the guest form, so nothing below it moves. */
+.sc-login__form { display: grid; align-content: center; justify-items: center; padding: var(--space-8) var(--space-8) 12vh; }
+
+/* The ocean panel is dark in both themes, so it uses the paper tokens, which do not flip at night.
+   Its still is a background, not the video's poster, so a phone (panel hidden) never fetches it; the
+   video covers it once playing, and it shows while loading and under reduced motion. */
+.sc-login__art { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: var(--space-12) var(--space-10); overflow: hidden;
+  background: var(--paper-ink) url("/login/ocean-poster.jpg") center / cover no-repeat; color: var(--paper-bg); }
+.sc-login__video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-reveal) var(--ease-out); }
+/* Shown only once frames are playing, so the still (the same first frame) hands over without a flash. */
+.sc-login__video.is-playing { opacity: 1; }
+/* A shade at the top keeps the copy over the brightest water above 4.5:1. */
+.sc-login__art::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper-ink) 78%, transparent), color-mix(in srgb, var(--paper-ink) 24%, transparent) 55%, transparent); }
+
+@media (max-width: 1023px) {
+  .sc-login__art { padding: var(--space-8); }
+  .sc-login__art .sc-login__slogan { font: var(--type-value); }
+}
+/* Phones: no video panel (its still and video are never fetched), only the sign-in, centred both ways
+   on the screen. The wordmark rides above the card, so it does not push the card off centre. */
+@media (max-width: 639px) {
+  .sc-login { grid-template-columns: 1fr; min-height: 100dvh; }
+  .sc-login__art { display: none; }
+  .sc-login__side { position: relative; grid-template-rows: minmax(0, 1fr); }
+  .sc-login__bar { position: absolute; inset: 0 0 auto; padding: var(--space-4); }
+  .sc-login__form { align-content: center; padding: calc(var(--space-12) + var(--space-4)) var(--space-4); }
+}

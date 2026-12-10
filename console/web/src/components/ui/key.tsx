@@ -1,6 +1,6 @@
 "use client";
 
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { useOptionalToast } from "@/components/feedback/toaster";
 import { usePreferences } from "@/lib/preferences-context";
 import { Icon } from "./icon";
@@ -18,6 +18,8 @@ interface KeyProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * this instead of acting when pressed. */
   locked?: string;
   children?: ReactNode;
+  /** React 19 passes ref as a prop; it lands on the button (the sign-in card focuses its guest key). */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function Key({ variant = "default", size = "md", icon, shortcut, iconOnly = false, type = "button", className, children, locked, onClick, ...rest }: KeyProps) {
