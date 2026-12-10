@@ -11,7 +11,11 @@
 > and `/analytics/` and `/fleet/` forward to it. Their renderers (`web.py`, `fleet_web.py`) were
 > deleted on 2026-10-31. **Since 2026-12-10 the site shows no buoy data or status at all**
 > ([ADR-0020](../decisions/0020-public-site-design-contract.md) §9): Home's status band and status
-> line were removed, and the old addresses keep their query (`/fleet/?buoy=N` opens that buoy).
+> line were removed, and the old addresses forward to the console. With JavaScript the forward
+> keeps the query, so `/fleet/?buoy=N` opens that buoy for a reader already signed in; the no-JS
+> fallback (a meta refresh) goes to the console page without the query. A signed-out reader is
+> sent to the console's login, which takes no return address, so after signing in they land on
+> the dashboard, not the buoy.
 > The rest of this page describes the earlier design.
 
 ---

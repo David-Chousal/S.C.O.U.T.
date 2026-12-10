@@ -182,7 +182,9 @@ def _manifest() -> str:
 
 def _forward_page(url: str) -> str:
     """GitHub Pages cannot send a 301 (ADR-0020 §10): the script keeps the query, so
-    ``/fleet/?buoy=N`` lands on that buoy's console page; the meta refresh is the fallback."""
+    ``/fleet/?buoy=N`` lands on that buoy's console page for a signed-in reader. The meta
+    refresh is the no-JS fallback and drops the query (its URL is fixed at build time). The
+    console's login takes no return address, so a signed-out reader ends on the dashboard."""
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         f'<script>location.replace("{url}"+location.search+location.hash)</script>'
