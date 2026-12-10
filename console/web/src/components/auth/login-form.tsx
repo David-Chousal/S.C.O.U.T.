@@ -85,7 +85,7 @@ export function LoginForm() {
           </button>
           <span className="sc-help">Forgot it? Ask an admin for a reset link.</span>
         </form>
-        <div className="sc-auth-guest__divider"><span className="sc-help">Not on the team?</span></div>
+        <div className="sc-auth-divider"><span className="sc-help">Not on the team?</span></div>
         <Key ref={guestKey} className="sc-auth-guest__open" icon="eye" onClick={() => turn("guest")}>Sign in as guest</Key>
       </div>
       <div className="sc-auth-card__face" data-pane="guest" inert={view !== "guest"} aria-hidden={view !== "guest"}>
