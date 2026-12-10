@@ -40,8 +40,8 @@ def _ms(value: str) -> float | None:
     m = re.fullmatch(r"([\d.]+)(ms|s)", value)
     if m:
         return float(m.group(1)) * (1 if m.group(2) == "ms" else 1000)
-    return {"var(--dur-instant)": 100, "var(--dur-quick)": 180, "var(--dur-base)": 280,
-            "var(--dur-settle)": 420}.get(value)
+    return {"var(--dur-1)": 80, "var(--dur-2)": 160, "var(--dur-3)": 240,
+            "var(--dur-arrive)": 480}.get(value)
 
 
 class OneVocabulary(unittest.TestCase):
@@ -112,24 +112,31 @@ class TypeTokens(unittest.TestCase):
 
 
 class Motion(unittest.TestCase):
-    def test_colour_changes_are_quick_and_movement_settles(self):
+    def test_interaction_uses_the_console_durations(self):
+        # ADR-0020 §8: interaction on --dur-1/2/3; only an arrival may take --dur-arrive.
         for sel, body in _rules(theme.styles()):
             for decl in re.findall(r"transition:([^;}]+)", body):
                 for part in decl.split(","):
                     bits = part.split()
-                    if len(bits) < 2 or _ms(bits[1]) is None:
+                    if len(bits) < 2 or bits[1] == "0s":
                         continue
                     with self.subTest(selector=sel, transition=part.strip()):
-                        limit = 180 if bits[0] in _QUICK_PROPS else 420
-                        self.assertLessEqual(_ms(bits[1]), limit)
+                        self.assertIn(bits[1], ("var(--dur-1)", "var(--dur-2)", "var(--dur-3)")
+                                      if bits[0] in _QUICK_PROPS or sel != "html.js-reveal .reveal"
+                                      else ("var(--dur-arrive)",))
 
-    def test_inner_page_header_arrival_finishes_inside_the_page_transition(self):
+    def test_reduced_motion_keeps_only_colour_changes(self):
         css = theme.styles()
-        self.assertIn("html.js-reveal .page-head .wrap>*{animation:hero-rise var(--dur-settle)", css)
-        delays = [float(d) for d in re.findall(
-            r"\.page-head \.wrap>\*:nth-child\([^)]*\)\{animation-delay:(\d+)ms", css)]
-        self.assertTrue(delays)
-        self.assertLessEqual(max(delays), 210)
+        self.assertRegex(css, r"@media \(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{"
+                              r"transition-property:color,background-color,border-color,fill,stroke!important;"
+                              r"animation:none!important\}")
+
+    def test_arrivals_run_on_dur_arrive_and_stagger_by_dur_1(self):
+        css = theme.styles()
+        self.assertIn("html.js-reveal .page-head .wrap>*{animation:hero-rise var(--dur-arrive)", css)
+        self.assertIn("html.js-reveal .hero-body>*{animation:hero-rise var(--dur-arrive)", css)
+        self.assertIn("animation-delay:calc(var(--dur-1) * 3)", css)
+        self.assertNotIn("* 4)", css)
 
 
 class LayoutTokens(unittest.TestCase):

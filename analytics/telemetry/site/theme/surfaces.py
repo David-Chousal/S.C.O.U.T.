@@ -8,7 +8,7 @@ CSS = """
 /* ── Shared surfaces ── */
 .card{height:100%;background:var(--color-surface);border-radius:var(--radius-md);
   padding:var(--space-6);box-shadow:var(--shadow-float);
-  transition:border-color var(--dur-quick) var(--ease-standard);border:1px solid var(--line)}
+  transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
 .card.hoverable:hover{border-color:var(--line-strong)}
 .card h3{margin-bottom:var(--space-2)}
 .card p{color:var(--color-text-muted);margin-bottom:0}

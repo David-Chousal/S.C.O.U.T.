@@ -16,7 +16,8 @@ import unittest
 
 from telemetry.site import theme
 
-# A length or a bare number with its unit, not inside a var() name. 0 is never a design value.
+# A length or a bare number with its unit, not inside a var() name. 0 (a length or a duration)
+# is never a design value.
 _LENGTH = re.compile(r"(?<![\w-])-?(?:\d*\.)?\d+(?:px|rem|em|vw|vh|svh|dvh|ch|%)(?![\w-])")
 _NUMBER = re.compile(r"(?<![\w.#-])-?(?:\d*\.)?\d+(?![\w.%-])")
 _COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
@@ -59,7 +60,8 @@ def census(css: str) -> dict[str, int]:
         if _SPACING.match(prop):
             counts["spacing"] += len(_nonzero_lengths(value))
         elif prop in ("transition", "animation") or prop.startswith(("transition-", "animation-")):
-            counts["duration"] += len(_DURATION.findall(value))
+            counts["duration"] += len([d for d in _DURATION.findall(value)
+                                       if float(d.rstrip("ms")) != 0])
         elif prop == "font-weight":
             counts["font-weight"] += len(_WEIGHT.findall(value))
         elif prop == "font-size":
@@ -80,8 +82,8 @@ FAMILIES = ("spacing", "colour", "duration", "font-weight", "font-size", "letter
 
 # The ceiling for each family. Lower a number when a step removes values; never raise one.
 CEILING = {
-    "spacing": 0, "colour": 24, "duration": 31, "font-weight": 2, "font-size": 0,
-    "letter-spacing": 0, "radius": 11, "breakpoint": 14, "line-height": 0, "shadow": 5,
+    "spacing": 0, "colour": 23, "duration": 0, "font-weight": 2, "font-size": 0,
+    "letter-spacing": 0, "radius": 11, "breakpoint": 14, "line-height": 0, "shadow": 4,
 }
 
 

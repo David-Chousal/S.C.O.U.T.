@@ -26,7 +26,7 @@ CSS = """/* ── Header / nav ────────────────
 .nav-links a.nav-ext{display:inline-flex;align-items:center;gap:var(--space-2)}
 .nav-ext svg{width:9px;height:9px}
 .nav-social{display:flex;align-items:center;justify-self:end;gap:var(--space-4)}
-.nav-social a{color:var(--color-text-subtle);display:inline-flex;transition:color var(--dur-quick) var(--ease-standard)}
+.nav-social a{color:var(--color-text-subtle);display:inline-flex;transition:color var(--dur-2) var(--ease-out)}
 .nav-social a:hover{color:var(--color-accent);opacity:1}
 .nav-social svg{width:15px;height:15px}
 /* Mobile nav toggle — hidden on desktop, where the links show inline. */
@@ -40,10 +40,10 @@ CSS = """/* ── Header / nav ────────────────
   /* Hamburger button (a <label> driving the hidden checkbox). */
   .nav-burger{display:inline-flex;position:relative;width:30px;height:30px;cursor:pointer;z-index:2}
   .nav-burger span{position:absolute;left:5px;right:5px;top:50%;height:2px;margin-top:calc(var(--space-0-5) * -1);
-    background:var(--color-text);border-radius:var(--radius-full);transition:background 0.15s var(--ease-settle)}
+    background:var(--color-text);border-radius:var(--radius-full);transition:background var(--dur-2) var(--ease-out)}
   .nav-burger span::before,.nav-burger span::after{content:"";position:absolute;left:0;right:0;
     height:2px;background:var(--color-text);border-radius:var(--radius-full);
-    transition:transform var(--dur-settle) var(--ease-settle),top var(--dur-settle) var(--ease-settle)}
+    transition:transform var(--dur-3) var(--ease-out),top var(--dur-3) var(--ease-out)}
   .nav-burger span::before{top:-7px}
   .nav-burger span::after{top:7px}
   .nav-toggle:checked ~ .nav-burger span{background:transparent}
@@ -56,7 +56,7 @@ CSS = """/* ── Header / nav ────────────────
     align-items:stretch;gap:0;padding:var(--space-1) 0 var(--space-2);background:var(--color-canvas);
     border-bottom:1px solid var(--color-line);box-shadow:var(--shadow-pop);
     opacity:0;visibility:hidden;transform:translateY(-8px);
-    transition:opacity 0.24s var(--ease-settle),transform 0.24s var(--ease-settle),visibility 0.24s}
+    transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out),visibility var(--dur-3)}
   .nav-toggle:checked ~ .nav-links{opacity:1;visibility:visible;transform:translateY(0)}
   .nav-links li{width:100%}
   .nav-links .opt{display:block}
@@ -93,10 +93,10 @@ CSS = """/* ── Header / nav ────────────────
 .doc-nav-list::before{content:"";position:absolute;left:3px;top:0.9rem;bottom:0.9rem;width:1px;
   background:var(--color-line)}
 .doc-nav-link{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) 0;
-  color:var(--color-text-subtle);transition:color var(--dur-quick) var(--ease-standard);font:var(--type-small)}
+  color:var(--color-text-subtle);transition:color var(--dur-2) var(--ease-out);font:var(--type-small)}
 .doc-nav-link:hover{color:var(--color-text-subtle);opacity:1}
 .doc-nav-dot{flex:none;width:7px;height:7px;border-radius:var(--radius-full);background:var(--color-canvas);position:relative;z-index:1;
-  transition:background var(--dur-quick) var(--ease-standard),box-shadow var(--dur-quick) var(--ease-standard);border:1px solid var(--color-line)}
+  transition:background var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out);border:1px solid var(--color-line)}
 .doc-nav-link.is-active{color:var(--color-text)}
 .doc-nav-link.is-active .doc-nav-dot{background:var(--color-accent);border-color:var(--color-accent)}
 

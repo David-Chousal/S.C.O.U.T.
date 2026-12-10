@@ -31,10 +31,10 @@ body{
 @media (prefers-reduced-motion:no-preference){
   .nav-links .nav-mark{view-transition-name:nav-underline}
   ::view-transition-group(site-header){animation-duration:0s}
-  ::view-transition-group(nav-underline){animation-duration:400ms;
-    animation-timing-function:var(--ease-settle)}
-  ::view-transition-old(root){animation:page-out 280ms var(--ease-settle) both}
-  ::view-transition-new(root){animation:page-in 400ms var(--ease-settle) both}
+  ::view-transition-group(nav-underline){animation-duration:var(--dur-arrive);
+    animation-timing-function:var(--ease-out)}
+  ::view-transition-old(root){animation:page-out var(--dur-3) var(--ease-in) both}
+  ::view-transition-new(root){animation:page-in var(--dur-arrive) var(--ease-out) both}
   @keyframes page-out{to{opacity:0;transform:translateX(-4%)}}
   @keyframes page-in{from{opacity:0;transform:translateX(4%)}}
 }
@@ -43,8 +43,8 @@ h1{font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 h2{font:var(--type-brand-heading);letter-spacing:var(--track-tight)}
 h3{font:var(--type-title)}
 p{margin:0 0 var(--space-4)}
-a{color:var(--color-accent);text-decoration:none;transition:color var(--dur-quick) var(--ease-standard),
-  opacity var(--dur-quick) var(--ease-standard)}
+a{color:var(--color-accent);text-decoration:none;transition:color var(--dur-2) var(--ease-out),
+  opacity var(--dur-2) var(--ease-out)}
 a:hover{opacity:0.7}
 /* Links inside running text carry an underline: their colour alone is only 2.3:1 against the
    body text around them (WCAG 1.4.1). Classed links — buttons, nav, cards — are recognisable

@@ -38,7 +38,7 @@ CSS = """/* ── Grid / bento ────────────────
    and below. Explicit 4-up (not auto-fit, which spawned a phantom 5th column) with a tight gap. */
 .pill{position:relative;width:100%;border-radius:var(--radius-md);overflow:hidden;isolation:isolate;
   aspect-ratio:6/8;background:var(--color-canvas-sunken);box-shadow:var(--shadow-float);
-  transition:border-color var(--dur-quick) var(--ease-standard);border:1px solid var(--line)}
+  transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
 .pill.wide{aspect-ratio:1/1}
 .pill:hover{border-color:var(--line-strong)}
 .pill img,.pill svg.atmos{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
@@ -66,7 +66,7 @@ CSS = """/* ── Grid / bento ────────────────
   width:44px;height:44px;border-radius:var(--radius-full);border:none;cursor:pointer;color:var(--color-text);
   background:color-mix(in srgb,var(--color-surface) 86%,transparent);box-shadow:var(--shadow-1);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;
-  transition:opacity var(--dur-quick) var(--ease-standard),transform var(--dur-settle) var(--ease-settle)}
+  transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out)}
 .carousel-prev{left:-10px}.carousel-next{right:-10px}
 .carousel-arrow:hover{transform:translateY(-50%) scale(1.06)}
 .carousel-arrow svg{width:20px;height:20px}
@@ -78,7 +78,7 @@ CSS = """/* ── Grid / bento ────────────────
   display:grid;place-items:center}
 .carousel-dot::before{content:"";width:8px;height:8px;border-radius:var(--radius-full);
   background:var(--color-line-strong);
-  transition:background var(--dur-quick) var(--ease-standard),transform var(--dur-settle) var(--ease-settle)}
+  transition:background var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out)}
 .carousel-dot[aria-current="true"]::before{background:var(--color-accent);transform:scale(1.3)}
 @media(prefers-reduced-motion:reduce){.carousel-track{scroll-behavior:auto}}
 /* Full-bleed variant: spans the page width; slides get edge padding, arrows inset. */
@@ -99,7 +99,7 @@ CSS = """/* ── Grid / bento ────────────────
 .carousel-track>.drawing img{aspect-ratio:1650/2550;object-fit:contain}
 /* .drawing is a <figure>; its UA margin is handled by the scoped `main figure{margin:0}` reset. */
 .drawing{background:var(--surface);border-radius:var(--radius-md);overflow:hidden;
-  box-shadow:var(--shadow-float);transition:border-color var(--dur-quick) var(--ease-standard);border:1px solid var(--line)}
+  box-shadow:var(--shadow-float);transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
 .drawing:hover{border-color:var(--line-strong)}
 .drawing img{width:100%;height:auto;display:block}
 .drawing figcaption{padding:var(--space-3) var(--space-4) var(--space-4);border-top:1px solid var(--color-line);
@@ -147,14 +147,14 @@ CSS = """/* ── Grid / bento ────────────────
 .member{display:block;color:inherit;text-decoration:none;background:var(--color-surface);
   border-radius:var(--radius-md);position:relative;
   padding:var(--space-6);box-shadow:var(--shadow-float);
-  transition:border-color var(--dur-quick) var(--ease-standard);border:1px solid var(--line)}
+  transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}
 
 .member:hover{opacity:1;border-color:var(--line-strong)}
 .member:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 .member-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-5)}
 .member .avatar{width:60px;height:60px;border-radius:var(--radius-full);margin:0;object-fit:cover;display:block}
 .member-linkedin{color:var(--color-text-subtle);display:inline-flex;margin-top:var(--space-1);
-  transition:color var(--dur-quick) var(--ease-standard)}
+  transition:color var(--dur-2) var(--ease-out)}
 .member:hover .member-linkedin,.member:focus-visible .member-linkedin{color:var(--color-accent)}
 .member-linkedin svg{width:19px;height:19px}
 .member h3{margin-bottom:var(--space-1);font:var(--type-title)}
@@ -165,7 +165,7 @@ CSS = """/* ── Grid / bento ────────────────
 .member p{color:var(--color-text-muted);margin:0;font:var(--type-body)}
 /* Footer email icon */
 .footer-social{display:flex;gap:var(--space-4);margin-top:var(--space-6)}
-.footer-social a{color:var(--color-text-subtle);display:inline-flex;transition:color var(--dur-quick) var(--ease-standard)}
+.footer-social a{color:var(--color-text-subtle);display:inline-flex;transition:color var(--dur-2) var(--ease-out)}
 .footer-social a:hover{color:var(--color-accent);opacity:1}
 .footer-social svg{width:20px;height:20px}
 

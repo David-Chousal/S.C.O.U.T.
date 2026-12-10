@@ -42,11 +42,11 @@ CSS = """/* ── Footer ──────────────────
 @media (prefers-reduced-motion:no-preference){
   /* Same arrival as the hero: it must finish inside the 400 ms page transition, or the
      transition's frozen snapshot hands over to a page that is still moving. */
-  html.js-reveal .page-head .wrap>*{animation:hero-rise var(--dur-settle) var(--ease-settle) both}
-  html.js-reveal .page-head .wrap>*:nth-child(1){animation-delay:0ms}
-  html.js-reveal .page-head .wrap>*:nth-child(2){animation-delay:70ms}
-  html.js-reveal .page-head .wrap>*:nth-child(3){animation-delay:140ms}
-  html.js-reveal .page-head .wrap>*:nth-child(n+4){animation-delay:210ms}
+  html.js-reveal .page-head .wrap>*{animation:hero-rise var(--dur-arrive) var(--ease-out) both}
+  html.js-reveal .page-head .wrap>*:nth-child(1){animation-delay:0s}
+  html.js-reveal .page-head .wrap>*:nth-child(2){animation-delay:var(--dur-1)}
+  html.js-reveal .page-head .wrap>*:nth-child(3){animation-delay:calc(var(--dur-1) * 2)}
+  html.js-reveal .page-head .wrap>*:nth-child(n+4){animation-delay:calc(var(--dur-1) * 3)}
 }
 
 /* ── Figures / diagrams ───────────────────────────────────────────────────── */

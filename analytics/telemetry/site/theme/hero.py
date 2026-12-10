@@ -8,17 +8,19 @@ CSS = """/* ── Buttons ─────────────────�
   border-radius:2px;
   white-space:nowrap;max-width:100%;box-shadow:inset 0 -3px 0 var(--bed);
   border:1px solid var(--color-line-strong);color:var(--color-text);background:transparent;cursor:pointer;
-  transition:transform 120ms ease-out,box-shadow 120ms ease-out,background var(--dur-quick) var(--ease-standard),
-    border-color var(--dur-quick) var(--ease-standard),color var(--dur-quick) var(--ease-standard);font:var(--type-body-medium)}
-.btn:hover{transform:translateY(-1px);box-shadow:inset 0 -3px 0 var(--bed),0 3px 6px rgb(0 0 0/.16);opacity:1}
-.btn:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 var(--bed);transition-duration:60ms}
+  transition:transform var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out);
+  font:var(--type-body-medium)}
+/* Hover changes colour only, as the console's key (P2-29); press drops a pixel. */
+.btn:hover{background:var(--color-canvas-sunken);opacity:1}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 var(--bed);transition-duration:var(--dur-1)}
 .btn-primary,.btn-primary:hover{--bed:rgb(0 0 0/.28);background:var(--color-accent);
   border-color:var(--color-accent);color:var(--color-on-accent)}
+.btn-primary:hover{filter:brightness(.92)}
 .btn svg{width:1.05em;height:1.05em}
 .btn-row{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center}
 .center .btn-row{justify-content:center}
 .textlink{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-text);font:var(--type-body-medium)}
-.textlink svg{width:0.9em;height:0.9em;transition:transform var(--dur-settle) var(--ease-settle)}
+.textlink svg{width:0.9em;height:0.9em;transition:transform var(--dur-3) var(--ease-out)}
 .textlink:hover{opacity:1;color:var(--color-accent)}
 .textlink:hover svg{transform:translateX(3px)}
 
@@ -28,8 +30,8 @@ CSS = """/* ── Buttons ─────────────────�
    its normal sand only once it has scrolled past the photograph. Wide screens only: on a phone
    the header stays the sand bar, so its drop-down menu keeps dark type. Scoped to `.page-home` — every other page has a light ground under
    the header and must keep its dark type. */
-@media(min-width:721px){.page-home .site-header{transition:background var(--dur-quick) var(--ease-standard),
-  backdrop-filter var(--dur-settle) var(--ease-settle)}
+@media(min-width:721px){.page-home .site-header{transition:background var(--dur-2) var(--ease-out),
+  backdrop-filter var(--dur-3) var(--ease-out)}
 html.at-top .page-home .site-header{background:transparent;backdrop-filter:none;
   -webkit-backdrop-filter:none}
 html.at-top .page-home .site-header .brand,
@@ -37,7 +39,7 @@ html.at-top .page-home .site-header .nav-links a[aria-current=page]{color:var(--
 /* The brand mark is black raster artwork, so `color` cannot reach it — it stayed dark against
    the photograph while every other header element inverted. Same whitening filter the chat
    avatar uses on the same asset. Transitioned so it changes with the header, not after it. */
-.brand .mark{transition:filter var(--dur-quick) var(--ease-standard)}
+.brand .mark{transition:filter var(--dur-2) var(--ease-out)}
 html.at-top .page-home .site-header .brand .mark{filter:brightness(0) invert(1)}
 html.at-top .page-home .site-header .nav-links a,
 html.at-top .page-home .site-header .nav-social a,
@@ -60,6 +62,7 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
   --color-text-muted:var(--on-image-muted);
   --color-text-subtle:var(--on-image-muted);  /* eyebrow, hero-expand: measured on the scrim */
   --color-line-strong:var(--on-image-muted);  /* .btn border */
+  --color-canvas-sunken:color-mix(in srgb,var(--on-image) 14%,transparent);  /* .btn hover */
   --color-focus:var(--p-lagoon-200);  /* the console's night focus ring, visible on the scrim */
   position:relative;isolation:isolate;padding-block:0;text-align:center;overflow:hidden;
   /* Pulled up under the sticky header so the photograph runs to the very top of the page and
