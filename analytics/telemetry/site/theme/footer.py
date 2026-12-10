@@ -2,7 +2,7 @@
 
 CSS = """/* ── Footer ───────────────────────────────────────────────────────────────── */
 .site-footer{position:relative;isolation:isolate;overflow:hidden;
-  border-top:1px solid var(--color-line);margin-top:var(--space-section);
+  border-top:1px solid var(--color-line);margin-top:var(--legacy-space-section);
   padding-top:clamp(3.4rem,2.4rem + 3vw,5rem);padding-bottom:clamp(1.5rem,1rem + 1vw,2.25rem)}
 .footer-grid{position:relative;z-index:1;display:grid;grid-template-columns:2fr 1fr 1fr;gap:2.4rem}
 @media(max-width:560px){.footer-grid{grid-template-columns:1fr 1fr}}

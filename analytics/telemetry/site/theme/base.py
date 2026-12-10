@@ -21,11 +21,10 @@ CSS = """
   --text-micro:0.75rem;
   --track-micro:0.14em;
 
-  --measure:64ch;
   --space-gutter:clamp(1.4rem,0.8rem + 3vw,4rem);
   --space-stack:clamp(2.2rem,1.5rem + 2.2vw,3.8rem);
-  --space-section:clamp(5rem,3.4rem + 8vw,11rem);
-  --radius-pill:999px;
+  --legacy-space-section:clamp(5rem,3.4rem + 8vw,11rem);
+  --radius-pill:var(--radius-full);
   --nav-h:68px;       /* .nav min-height; the hero pulls up by exactly this */
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -99,7 +98,7 @@ main figure{margin:0}
 .eyebrow{font-size:var(--text-micro);font-weight:500;letter-spacing:var(--track-micro);
   text-transform:uppercase;color:var(--color-text-subtle);margin:0 0 1.4rem}
 .lead{font-size:var(--text-lead);line-height:1.55;color:var(--color-text-muted);font-weight:400}
-.section{padding-block:var(--space-section)}
+.section{padding-block:var(--legacy-space-section)}
 .section-sm{padding-block:clamp(3.4rem,2.4rem + 4vw,6rem)}
 .divider{height:1px;background:var(--color-line)}
 .center{text-align:center}

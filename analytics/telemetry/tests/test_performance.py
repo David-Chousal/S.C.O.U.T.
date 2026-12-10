@@ -42,9 +42,12 @@ class InlineCss(unittest.TestCase):
         # The budget that crosses the network: ≤ 9.5 KB gzip (GitHub Pages serves gzip), raised
         # from 9 KB, and the raw ceiling from 40 KB, on 2026-11-13 for the console keys. The raw
         # ceiling only catches regressions; raw size is parse cost, which is negligible here.
+        # Raised to 10.5 KB gzip and 46 KB raw on 2026-12-10 while the site carries both the
+        # console's tokens and its legacy names (ADR-0020 migration step 6); the step that
+        # deletes the legacy names (step 16) brings both back down.
         css = self.css.encode()
-        self.assertLessEqual(len(zlib.compress(css, 9)), 9.5 * 1024)
-        self.assertLessEqual(len(css), 42 * 1024)
+        self.assertLessEqual(len(zlib.compress(css, 9)), 10.5 * 1024)
+        self.assertLessEqual(len(css), 46 * 1024)
 
 
 class Images(unittest.TestCase):

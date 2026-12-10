@@ -22,7 +22,8 @@ _ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / "analytics"))
 
 from telemetry.site.theme.colour import mix, oklch_to_hex  # noqa: E402
-from telemetry.site.theme.tokens import ALERTS, CATEGORICAL, DATA, PRIMITIVES, STATUS  # noqa: E402
+from telemetry.site.theme.tokens import (  # noqa: E402
+    ALERTS, CATEGORICAL, DATA, PRIMITIVES, SHARED, SHARED_COLOURS, STATUS)
 
 OUT = _ROOT / "console" / "web" / "design" / "tokens.json"
 
@@ -129,6 +130,8 @@ def colours() -> dict[str, dict]:
         **{f"on-alert-{level}": _pair(on, on, f"Label on the {level} swatch (≥ 4.5:1).") for level, (_, on) in ALERTS.items()},
         **{f"seq-{i}": _pair(P[f"p-lagoon-{day}"], P[f"p-lagoon-{night}"], "Sequential scale: lagoon stepping in lightness, never a rainbow.")
            for i, (day, night) in enumerate(((50, 800), (200, 700), (400, 500), (600, 400), (800, 200)))},
+        # The public site's image treatment (ADR-0020 §3, §4): the same in both themes.
+        **{name: _pair(value, value, usage) for name, (value, usage) in SHARED_COLOURS.items()},
     }
 
 
@@ -172,8 +175,16 @@ def tokens() -> dict:
     }
 
 
+def _with_shared(doc: dict) -> dict:
+    """Append the tokens the public site adds (ADR-0020 §3) after each family's own, so every
+    console token keeps its place and value."""
+    for family, extra in SHARED.items():
+        doc[family]["tokens"] = [*doc[family]["tokens"], *({"name": n, "value": v} for n, v in extra)]
+    return doc
+
+
 def render() -> str:
-    return json.dumps(tokens(), indent=2, ensure_ascii=False) + "\n"
+    return json.dumps(_with_shared(tokens()), indent=2, ensure_ascii=False) + "\n"
 
 
 if __name__ == "__main__":

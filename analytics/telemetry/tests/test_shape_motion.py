@@ -15,9 +15,10 @@ _TELEMETRY = Path(__file__).resolve().parents[1]
 _BUILDERS = [*sorted((_TELEMETRY / "site").glob("*.py")),
              *sorted((_TELEMETRY / "site" / "pages").glob("*.py"))]
 
-# Retired in step 5; the chart and alert colours followed in step 6.
-_LEGACY = ("sand", "bg", "bg-2", "surface", "surface-2", "ink", "text", "muted", "line", "line-2",
-           "accent", "accent-soft", "on-accent", "ring", "radius", "radius-lg", "track", "ease",
+# Retired in step 5; the chart and alert colours followed in step 6. bg, surface, ink, line,
+# accent, accent-soft, on-accent and ring came back on 2026-12-10 as the console's own tokens,
+# which the site now declares (ADR-0020 §1, §4), so they are no longer listed.
+_LEGACY = ("sand", "bg-2", "surface-2", "text", "muted", "line-2", "radius", "radius-lg", "track", "ease",
            "dur", "font", "gutter", "section", "coral", "c-temp", "c-dhw", "c-turb", "c-batt",
            "a-nostress", "a-watch", "a-warning", "a-alert1", "a-alert2")
 # Inline styles a builder may still write: data-driven positions on a chart and measured
