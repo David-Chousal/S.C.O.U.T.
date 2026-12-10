@@ -365,6 +365,12 @@ A fifth review the same day:
 - **On a phone the header is clear over a dark hero too**, as on desktop; an open menu brings
   the bar back so its links keep their dark type.
 
+- **The overview is no longer a lone table** (David found it weak): the line sits beside a dial of
+  one day on the buoy (a tick for each of the 48 half-hourly wakes, an accent mark at each of
+  the three send slots, from facts.md), and the specs become a sheet in four labelled columns
+  (In the water, Radio, Sensing, Build). Two dead CSS rules were removed to keep the stylesheet
+  inside its budget.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

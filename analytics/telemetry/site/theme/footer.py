@@ -37,7 +37,6 @@ CSS = """/* ── Footer ──────────────────
   background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent)}
 .page-head h1{max-width:16ch;font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 .page-head .lead{max-width:56ch;margin-top:var(--space-5)}
-.page-head .dash-meta{margin-top:var(--space-6)}
 /* Above-the-fold content animates on load, never on scroll: an IntersectionObserver would
    leave the first paint blank for a frame. */
 @media (prefers-reduced-motion:no-preference){

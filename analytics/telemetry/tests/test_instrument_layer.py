@@ -58,9 +58,10 @@ class SpecBlock(unittest.TestCase):
                     self.assertIn(token, row)
 
     def test_values_are_set_in_tabular_sans(self):
-        # Values are sans and tabular, as the console sets them (C-5), not the mono face.
-        block = re.search(r'<dl class="spec-block.*?</dl>', buoy.body(_ctx()), re.S).group(0)
-        self.assertEqual(block.count("<dd>"), len(buoy.SPEC))
+        # Values are sans and tabular, as the console sets them (C-5), not the mono face. Since
+        # 2026-12-10 the sheet is in groups, one spec-block each, every SPEC value in one of them.
+        blocks = re.findall(r'<dl class="spec-block.*?</dl>', buoy.body(_ctx()), re.S)
+        self.assertEqual(sum(b.count("<dd>") for b in blocks), len(buoy.SPEC))
         self.assertRegex(theme.styles(), r"\.spec-block dd\{[^}]*font-variant-numeric:tabular-nums")
 
 

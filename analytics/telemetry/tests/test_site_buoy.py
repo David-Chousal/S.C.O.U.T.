@@ -351,6 +351,26 @@ class Stability(unittest.TestCase):
         self.assertIn("@container window (max-width:36rem){", CSS)
 
 
+class Overview(unittest.TestCase):
+    """David, 2026-12-10: the overview read as a lone table. It now pairs the line with a dial of
+    one day on the buoy and sets the specs as a grouped sheet."""
+
+    def test_the_dial_draws_the_facts_wake_and_send_times(self):
+        transmit = dict((label, value) for label, value, _, _ in buoy.SPEC)["Transmit"]
+        for m in buoy.SEND_AT_MIN:
+            self.assertIn(f"{m // 60:02d}:{m % 60:02d}", transmit)
+        dial = re.search(r'<figure class="day-dial.*?</figure>', buoy.body(_CTX), re.S).group(0)
+        self.assertEqual(dial.count("<line"), 1440 // buoy.WAKE_EVERY_MIN + len(buoy.SEND_AT_MIN))
+        self.assertIn(">48</text>", dial)
+        self.assertIn('aria-hidden="true"', dial)
+        self.assertIn("<figcaption", dial)
+
+    def test_every_spec_sits_in_exactly_one_group(self):
+        used = [label for _, labels in buoy._SPEC_GROUPS for label in labels]
+        self.assertEqual(sorted(used), sorted(label for label, _, _, _ in buoy.SPEC))
+        self.assertEqual(buoy.body(_CTX).count('class="spec-group'), len(buoy._SPEC_GROUPS))
+
+
 class Page(unittest.TestCase):
     def test_no_carousel_remains(self):
         self.assertNotIn("data-carousel", buoy.body(_CTX))

@@ -25,5 +25,4 @@ table.data th,table.data td{padding:var(--space-2) var(--space-4);text-align:lef
 table.data thead th{color:var(--ink-muted);text-transform:uppercase;font:var(--type-label);letter-spacing:var(--track-caps)}
 table.data tbody tr:last-child td{border-bottom:0}
 table.data .num{text-align:right;font-variant-numeric:tabular-nums}
-table.data .lvl{color:var(--ink);font:var(--type-body-medium)}
 """

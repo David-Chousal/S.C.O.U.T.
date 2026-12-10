@@ -134,18 +134,81 @@ def _sequence(ctx: SiteContext) -> str:
     )
 
 
+# The spec sheet's groups, in reading order: (heading, the SPEC labels under it).
+_SPEC_GROUPS = (
+    ("In the water", ("Deployment depth", "Endurance")),
+    ("Radio", ("Build platform", "Radio", "Transmit", "Range")),
+    ("Sensing", ("Water temperature", "Turbidity")),
+    ("Build", ("Power", "Electronics housing", "Cost")),
+)
+
+# A day on the buoy, from facts.md: it wakes every half hour to read and log, and sends at three
+# fixed slots (SPEC's Transmit row). Minutes after 00:00 UTC.
+WAKE_EVERY_MIN = 30
+SEND_AT_MIN = (10, 8 * 60 + 10, 16 * 60 + 10)
+
+
+def _day_dial() -> str:
+    """A 24-hour dial, midnight at the top: a tick for every wake (48 a day) and an accent mark at
+    each of the three send slots. Decorative; its caption says what it shows. Drawn in
+    currentColor, so three small rules (theme/scenes.py) colour it with the site's tokens."""
+    import math
+    cx = cy = 150
+
+    def at(minute: int, r: float) -> tuple[float, float]:
+        a = minute / 1440 * 2 * math.pi - math.pi / 2
+        return cx + r * math.cos(a), cy + r * math.sin(a)
+
+    def line(m: int, r0: float, r1: float) -> str:
+        (x0, y0), (x1, y1) = at(m, r0), at(m, r1)
+        return f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}"/>'
+
+    def text(x: float, y: float, s: object, anchor: str = "") -> str:
+        a = f' text-anchor="{anchor}"' if anchor else ""
+        return f'<text x="{x:.1f}" y="{y:.1f}"{a}>{s}</text>'
+
+    def slot(m: int) -> str:
+        # A send slot's time, set just outside its mark and anchored away from the ring.
+        x, y = at(m, 110)
+        side = "end" if x < cx - 8 else "start" if x > cx + 8 else ""
+        return text(x, y + (-4 if y < cy - 60 else 8), f"{m // 60:02d}:{m % 60:02d}", side)
+
+    wakes = "".join(line(m, 88, 97) for m in range(0, 1440, WAKE_EVERY_MIN))
+    marks = "".join(line(m, 78, 97) for m in SEND_AT_MIN)
+    dots = "".join('<circle cx="{:.1f}" cy="{:.1f}" r="4.5"/>'.format(*at(m, 97)) for m in SEND_AT_MIN)
+    slots = "".join(slot(m) for m in SEND_AT_MIN)
+    hours = "".join(text(at(h * 60, 66)[0], at(h * 60, 66)[1] + 3, f"{h:02d}") for h in (0, 6, 12, 18))
+    return (
+        '<figure class="day-dial reveal"><div aria-hidden="true">'
+        '<svg viewBox="0 0 300 300" text-anchor="middle" stroke-linecap="round" fill="currentColor" '
+        'stroke="currentColor">'
+        f'<circle cx="{cx}" cy="{cy}" r="97" fill="none" stroke-opacity=".3"/>'
+        f'<g stroke-width="1.5">{wakes}</g>{hours}'
+        f'<g class="a" stroke-width="3">{marks}{dots}{slots}'
+        + text(cx, cy + 40, f"{len(SEND_AT_MIN)} sent to shore") + "</g>"
+        + f'<text class="n" x="{cx}" y="{cy + 6}">{1440 // WAKE_EVERY_MIN}</text>'
+        + text(cx, cy + 24, "readings a day")
+        + '</svg></div><figcaption class="subtle stack-3">A day on the buoy, in UTC.</figcaption></figure>'
+    )
+
+
 def _overview() -> str:
-    rows = "".join(f'<div class="spec-row"><dt>{label}</dt><dd>{value}</dd></div>'
-                   for label, value, _, _ in SPEC)
+    spec = {label: value for label, value, _, _ in SPEC}
+    groups = "".join(
+        f'<section class="spec-group reveal"><h3 class="eyebrow">{head}</h3><dl class="spec-block">'
+        + "".join(f'<div><dt class="subtle">{label}</dt><dd>{spec[label]}</dd></div>' for label in labels)
+        + "</dl></section>"
+        for head, labels in _SPEC_GROUPS)
     return c.section(
         '<div class="overview">'
         '<div class="overview-text reveal"><p class="eyebrow">At a glance</p>'
         "<h2>Overview</h2>"
-        '<p class="lead">It sleeps almost all the time. Every half hour it wakes, reads its '
-        "sensors and logs on board; three times a day it sends the latest reading to shore.</p>"
+        '<p class="lead">It sleeps almost all the time, waking every half hour to read its sensors '
+        "and calling shore three times a day.</p>"
         f'<p class="subtle">Values from the <a href="{_REPO}/blob/main/docs/hub/facts.md">'
         "Knowledge Hub facts</a>; none is a field measurement yet.</p></div>"
-        f'<dl class="spec-block spec spec-tight">{rows}</dl></div>',
+        f"{_day_dial()}</div>"
+        f'<div class="spec-sheet">{groups}</div>',
         sid="glance",
     )
 

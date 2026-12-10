@@ -138,10 +138,20 @@ CSS = """
     @keyframes ex-line-last{0%{opacity:0}20%,100%{opacity:1}}
   }
 }
-/* Overview beside the spec table, values right-aligned as SpaceX sets them. */
-.overview{display:grid;align-items:start;gap:var(--space-12) var(--space-16);
+/* Overview: the line beside a dial of one day on the buoy (a tick for every wake, a mark for each
+   send), then the spec sheet in labelled columns, SpaceX's way (David, 2026-12-10). */
+.overview{display:grid;align-items:center;gap:var(--space-12) var(--space-16);
   grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
 .overview-text .lead{margin:var(--space-4) 0}
+.day-dial{margin:0;justify-self:center;width:min(100%,22rem);text-align:center;color:var(--ink-muted);font:var(--type-label)}
+.day-dial svg{display:block;width:100%;height:auto;overflow:visible}
+.day-dial text{stroke:none}
+.day-dial .a{color:var(--accent)}.day-dial .n{fill:var(--ink);font:var(--type-brand-heading)}
+.spec-sheet{display:grid;gap:var(--space-8) var(--space-6);margin-top:var(--space-12);padding-top:var(--space-8);
+  border-top:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+.spec-group dl{display:grid;gap:var(--space-4);margin:0}
+.spec-group dd{margin:0}
+/* A two-column spec list, values right-aligned (Credits). */
 .spec-tight .spec-row{grid-template-columns:minmax(0,1fr) auto}
 .spec-tight dd{text-align:right;color:var(--ink)}
 /* A product window (after Linear): a bar with an optional action over the thing itself, and an
