@@ -135,9 +135,9 @@ def header(base: str, active: str, social: bool = True) -> str:
 # and back out. The CSS that hides `.reveal` is gated entirely on this class, which means a
 # reader with JavaScript off sees every element normally. The watchdog is the third safety
 # net: if reveal.js somehow never runs, the flag clears itself and the page un-hides.
-# `at-top` is seeded here, before first paint, so the home header starts transparent over the
-# hero instead of flashing its sand bar until the deferred reveal.js arrives. It only styles
-# `.page-home`, so seeding it on every page is harmless. The watchdog drops it with `js-reveal`:
+# `at-top` is seeded here, before first paint, so a dark hero's header (Home, Buoy) starts
+# transparent instead of flashing its sand bar until the deferred reveal.js arrives. It only
+# styles a page whose hero carries `.hero-sentinel`, so seeding it on every page is harmless. The watchdog drops it with `js-reveal`:
 # without reveal.js nothing would ever clear it on scroll.
 _REVEAL_FLAG = (
     "<script>"

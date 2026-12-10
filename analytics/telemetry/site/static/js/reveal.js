@@ -24,6 +24,7 @@
       clearTimeout(window.__scoutRevealWatchdog);
       window.__scoutRevealWatchdog = null;
     }
+    headerHidesOnScroll();
 
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced || !("IntersectionObserver" in window)) {
@@ -97,6 +98,27 @@
       }
       requestAnimationFrame(frame);
     }
+  }
+
+  /* The header steps aside while reading down the page and comes back on any scroll up (David,
+   * 2026-12-10). One passive listener, coalesced to a frame. Never hidden within a header's
+   * height of the top or while the phone menu is open. */
+  function headerHidesOnScroll() {
+    var header = document.querySelector(".site-header");
+    if (!header) return;
+    var last = window.scrollY || 0, queued = false;
+    window.addEventListener("scroll", function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        var y = Math.max(0, window.scrollY || 0), step = y - last;
+        if (Math.abs(step) < 6) return;     // ignore jitter and momentum tails
+        var menuOpen = !!header.querySelector(".nav-toggle:checked");
+        root.classList.toggle("nav-away", step > 0 && y > header.offsetHeight && !menuOpen);
+        last = y;
+      });
+    }, { passive: true });
   }
 
   /* The home header floats transparent while it is over the hero photograph. Driven by a

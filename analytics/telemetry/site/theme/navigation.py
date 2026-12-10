@@ -3,10 +3,15 @@
 CSS = """/* ── Header / nav ─────────────────────────────────────────────────────────── */
 .site-header{position:sticky;top:0;z-index:var(--z-sticky);
   background:color-mix(in srgb,var(--bg) 67%,transparent);
-  backdrop-filter:saturate(1.3) blur(16px);-webkit-backdrop-filter:saturate(1.3) blur(16px)}
+  backdrop-filter:saturate(1.3) blur(16px);-webkit-backdrop-filter:saturate(1.3) blur(16px);
+  transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out)}
+/* Scrolling down the page fades the header away; any scroll up brings it back (reveal.js sets
+   `nav-away`; David, 2026-12-10). Focus inside it, from the keyboard, always shows it. */
+html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40%);pointer-events:none}
 /* Three-column header: brand left, nav menu centred, social icons right. */
 .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--space-6);min-height:var(--topbar)}
-.brand{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);justify-self:start}
+.brand{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);justify-self:start;
+  transform:scale(.88);transform-origin:left center}  /* a touch smaller than the wordmark token (David) */
 .brand .mark{width:26px;height:26px;flex:none}
 .brand-txt{display:flex;flex-direction:column}
 .brand-txt b{font:var(--type-wordmark);letter-spacing:var(--track-tight)}
@@ -40,13 +45,13 @@ CSS = """/* ── Header / nav ────────────────
   .nav{display:flex;justify-content:space-between;gap:var(--space-3);min-height:var(--topbar)}
   /* Hamburger button (a <label> driving the hidden checkbox). */
   .nav-burger{display:inline-flex;position:relative;width:var(--control-touch);height:var(--control-touch);cursor:pointer;z-index:2}
-  .nav-burger span{position:absolute;left:5px;right:5px;top:50%;height:2px;margin-top:calc(var(--space-0-5) * -1);
+  .nav-burger span{position:absolute;left:10px;right:10px;top:50%;height:2px;margin-top:calc(var(--space-0-5) * -1);
     background:var(--ink);border-radius:var(--radius-full);transition:background var(--dur-2) var(--ease-out)}
   .nav-burger span::before,.nav-burger span::after{content:"";position:absolute;left:0;right:0;
     height:2px;background:var(--ink);border-radius:var(--radius-full);
     transition:transform var(--dur-3) var(--ease-out),top var(--dur-3) var(--ease-out)}
-  .nav-burger span::before{top:-7px}
-  .nav-burger span::after{top:7px}
+  .nav-burger span::before{top:-6px}
+  .nav-burger span::after{top:6px}
   .nav-toggle:checked ~ .nav-burger span{background:transparent}
   .nav-toggle:checked ~ .nav-burger span::before{top:0;transform:rotate(45deg)}
   .nav-toggle:checked ~ .nav-burger span::after{top:0;transform:rotate(-45deg)}

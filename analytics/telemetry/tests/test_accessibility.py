@@ -118,7 +118,7 @@ class HeaderOverHero(unittest.TestCase):
         # On a phone the header stays the default sand bar over the hero, so the open menu's
         # links keep their dark type instead of inheriting the over-photo white.
         css = theme.styles()
-        start = css.index("@media(min-width:640px){.page-home .site-header{")
+        start = css.index("@media(min-width:640px){body:has(.hero-sentinel) .site-header{")
         depth, end = 0, start
         for i in range(css.index("{", start), len(css)):
             depth += {"{": 1, "}": -1}.get(css[i], 0)
@@ -127,7 +127,7 @@ class HeaderOverHero(unittest.TestCase):
                 break
         outside = css[:start] + css[end:]
         self.assertNotIn("html.at-top", outside)
-        self.assertIn("html.at-top .page-home .site-header{background:transparent", css[start:end])
+        self.assertIn("html.at-top body:has(.hero-sentinel) .site-header{background:transparent", css[start:end])
 
     def test_the_header_is_the_console_top_bar_the_hero_pulls_up_by(self):
         # One height at every width (ADR-0020 §5): the hero pulls up by exactly --topbar.
