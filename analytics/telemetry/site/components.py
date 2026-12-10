@@ -43,7 +43,9 @@ def scene(*, eyebrow: str, title: str, media: str, line: str = "", action: str =
     idattr = f' id="{sid}"' if sid else ""
     line_html = f'<p class="scene-line">{line}</p>' if line else ""
     action_html = f'<div class="scene-action">{action}</div>' if action else ""
-    text = (f'<div class="scene-text reveal"><p class="eyebrow">{eyebrow}</p><h2>{title}</h2>'
+    plain = html.escape(html.unescape(re.sub(r"<[^>]+>", "", title)), quote=True)
+    text = (f'<div class="scene-text reveal"><p class="eyebrow">{eyebrow}</p>'
+            f'<h2 class="fx-fill" data-text="{plain}">{title}</h2>'
             f"{line_html}{action_html}</div>")
     visual = f'<div class="scene-media">{media}</div>'
     # Split: the visual is a grid track beside the text. Full: it sits behind the whole section.

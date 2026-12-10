@@ -28,8 +28,9 @@
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced || !("IntersectionObserver" in window)) {
       revealAll();
-      return;
+      return;               // counts keep the final value already in the HTML
     }
+    countUp();
 
     var io = new IntersectionObserver(function (entries) {
       for (var i = 0; i < entries.length; i++) {
@@ -49,6 +50,40 @@
     for (var i = 0; i < nodes.length; i++) io.observe(nodes[i]);
 
     headerOverHero();
+  }
+
+  /* Count-up (motion kit, ADR-0021): a `.fx-count` number climbs from 0 to the value already
+   * written in it, once, as it arrives. The HTML holds the final value, so without JavaScript or
+   * under reduced motion the reader simply sees it. Runs for one --dur-arrive. */
+  function countUp() {
+    var nodes = document.querySelectorAll(".fx-count");
+    if (!nodes.length) return;
+    var ms = parseFloat(getComputedStyle(root).getPropertyValue("--dur-arrive")) || 480;
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting) continue;
+        run(entries[i].target);
+        io.unobserve(entries[i].target);
+      }
+    }, { rootMargin: "0px 0px -12% 0px" });
+    for (var i = 0; i < nodes.length; i++) io.observe(nodes[i]);
+
+    function run(el) {
+      var text = el.textContent.trim();
+      var target = parseFloat(text.replace(/,/g, ""));
+      if (!isFinite(target)) return;
+      var decimals = (text.split(".")[1] || "").replace(/\D.*$/, "").length;
+      var start = null;
+      function frame(t) {
+        if (start === null) start = t;
+        var k = Math.min(1, (t - start) / ms);
+        var eased = 1 - Math.pow(1 - k, 3);
+        el.textContent = k < 1 ? (target * eased).toLocaleString("en-US", {
+          minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : text;
+        if (k < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
   }
 
   /* The home header floats transparent while it is over the hero photograph. Driven by a

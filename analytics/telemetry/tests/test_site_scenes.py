@@ -22,7 +22,7 @@ class Markup(unittest.TestCase):
         self.assertIn('class="scene scene-split scene-start"', html)
         inner = html[html.index('class="scene-inner'):]
         self.assertIn('class="scene-media"', inner)
-        self.assertEqual(html.count("<h2>"), 1)
+        self.assertEqual(html.count("<h2"), 1)
 
     def test_a_full_scene_puts_its_visual_behind_the_section(self):
         html = scene(eyebrow="E", title="T", media="<img alt=''>", layout="full", side="end")
