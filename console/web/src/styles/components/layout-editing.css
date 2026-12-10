@@ -27,7 +27,8 @@
 @container page (max-width: 639px) { .sc-layout--editing { grid-template-columns: 1fr; } .sc-lib-rail { position: static; max-height: none; } .sc-lib-rail > .sc-lib { overflow: visible; } }
 /* Dashboard bays: the trend chart and its hover readout. */
 .sc-trace { position: relative; }
-.sc-trace svg { display: block; width: 100%; height: 220px; overflow: visible; }
+/* :not(.sc-ico): the pager icons in the chart's "Show as a table" are svgs too. */
+.sc-trace svg:not(.sc-ico) { display: block; width: 100%; height: 220px; overflow: visible; }
 .sc-trace__grid line { stroke: var(--line); stroke-width: 1; }
 .sc-trace__axis text { fill: var(--ink-muted); font: var(--type-label); }
 .sc-trace__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -44,6 +45,8 @@
 .sc-lib__text { display: grid; gap: var(--space-0-5); min-width: 0; }
 .sc-lib__text strong { font: var(--type-body-medium); }
 .sc-lib__desc { font: var(--type-small); color: var(--ink-muted); }
+/* Keyboard: focusing an item's + shows its description too. */
+.sc-lib__item:focus-within .sc-tip--hover { opacity: 1; visibility: visible; transition: opacity var(--dur-2) var(--ease-out) var(--delay-tip), visibility 0s linear var(--delay-tip); }
 .sc-lib__state { margin-top: var(--space-0-5); }
 .sc-lib__choices { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-2); }
 .sc-lib__choices .sc-input { height: 28px; }
@@ -67,7 +70,7 @@
 .sc-heat-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-8); }
 @container page (max-width: 639px) { .sc-heat-charts { grid-template-columns: minmax(0, 1fr); } }
 .sc-heat-charts > p { grid-column: 1 / -1; margin: 0; }
-.sc-heat-charts svg { height: 200px; }
+.sc-heat-charts svg:not(.sc-ico) { height: 200px; }
 /* One line each, so the two charts start and end at the same height side by side; the buoy picker above names the buoy. */
 .sc-heat-charts__title { margin: 0 0 var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-heat-ref line { stroke-width: 1.5; stroke-dasharray: 4 3; }

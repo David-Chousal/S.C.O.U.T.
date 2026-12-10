@@ -74,7 +74,7 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 
 /* Sparkline: stretches to the tile; the dot is HTML so it stays round */
 .sc-spark { position: relative; display: block; height: calc(36px + var(--grow, 0px) / var(--rows, 1)); }
-.sc-spark svg { display: block; width: 100%; height: 100%; overflow: visible; cursor: crosshair; }
+.sc-spark svg:not(.sc-ico) { display: block; width: 100%; height: 100%; overflow: visible; cursor: crosshair; }
 .sc-spark path { fill: none; stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; }
 .sc-spark__dot { position: absolute; width: 8px; height: 8px; margin: calc(var(--space-1) * -1) 0 0 calc(var(--space-1) * -1); border-radius: var(--radius-full); box-shadow: 0 0 0 var(--stroke-2) var(--surface); pointer-events: none; }
 .sc-spark__tip { position: absolute; right: 0; bottom: calc(100% + 4px); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font: var(--type-label); white-space: nowrap; pointer-events: none; }
@@ -106,7 +106,7 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 .sc-metrics__key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); }
 
 /* Metric detail: plots on one common scale, diel view, stats and QC tables */
-.sc-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sc-plot svg:not(.sc-ico) { display: block; width: 100%; height: auto; overflow: visible; }
 /* The silence after the last reading: a hatched band, labelled with the date data stopped (D3). */
 .sc-plot { position: relative; }
 .sc-plot__gap rect:first-of-type { fill: var(--surface-sunken); }
