@@ -128,6 +128,21 @@ test("OAuth: the state must match the cookie, and only a verified email is used"
   assert.match((await finish("github", good, env, fakeFetch)).error, /no verified email/);
 });
 
+test("OAuth: the guest card's flag rides the state cookie, and nothing else can set it", async () => {
+  const env = makeEnv({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" });
+  const fakeFetch = async (target) => new Response(JSON.stringify(
+    target.includes("token") ? { access_token: "t" } : { sub: "g-1", email: "v@x.test", email_verified: true, name: "V" }));
+  const finishFor = async ({ url, cookie }, extra = "") => {
+    const state = new URL(url).searchParams.get("state");
+    const request = new Request(`${APP_URL}/auth/google/callback?code=c&state=${state}${extra}`,
+      { headers: { Cookie: cookie.split(";")[0] } });
+    return finish("google", request, env, fakeFetch);
+  };
+  assert.equal((await finishFor(startUrl("google", env, "", true))).guest, true);
+  assert.equal((await finishFor(startUrl("google", env))).guest, false);
+  assert.equal((await finishFor(startUrl("google", env), "&guest=1")).guest, false, "the callback URL cannot add it");
+});
+
 test("OAuth: only the bootstrap email gets in on an empty console, and nobody else without an invite", async () => {
   const env = makeEnv();
   const stranger = await userForIdentity(env.DB, { provider: "google", subject: "1", email: "x@y.test", name: "" }, "", env);

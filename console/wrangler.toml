@@ -38,6 +38,9 @@ EMAIL_DAILY_CAP_TOTAL = "50"
 # keeps the console at 80 of Resend's 100 a day; an alert over a cap is recorded, not sent.
 ALERT_DAILY_CAP_PERSON = "10"
 ALERT_DAILY_CAP_TOTAL = "30"
+# Guest sign-in codes a day (UTC), console-wide (2026-12-10). With invites' 50 and alerts' 30 the
+# console stays at Resend's 100 a day; over it, the guest form points to Google or GitHub.
+GUEST_CODE_DAILY_CAP = "20"
 
 # Invite and reset emails go through Resend (RESEND_API_KEY above). This Cloudflare Email Sending
 # binding is the alternative if the account ever moves to Workers Paid (ADR-0014); it stays off:

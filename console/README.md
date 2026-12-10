@@ -59,14 +59,25 @@ and a test fails if the two disagree.
 `BOOTSTRAP_ADMIN_EMAIL`, which works only while the database has no users. OAuth trusts only a
 verified email, and an invite accepted through GitHub or Google must match the invited email.
 
-**Sign in as guest** (since 2026-10-30, [`worker/guests.js`](worker/guests.js)). Anyone can open a
-view-only guest account with a name and an email. Nothing proves the email, so anyone who types it
-gets the same account, and that drives the rules: an email that already belongs to a real account
-is refused; one address can start five guest sessions per 15 minutes; **other people's emails are
-masked** for these guests (`i•••@scout.test`, applied to every API reply); the account **can never
-be promoted** or given a reset link; and an invite or a verified GitHub/Google sign-in for the same
-email takes it over and ends every session opened as a guest. They are visitors, not team
-members, so the Team page does not list them (since 2026-11-04; invited guests are listed). D1 migration `0003-guest-sign-in.sql` adds the `self_signup` column.
+**Sign in as guest** (since 2026-10-30, [`worker/guests.js`](worker/guests.js); email proven since 2026-12-10).
+Anyone can open a view-only guest account without an invite, but **every guest proves the email**:
+either **Google or GitHub** from the guest card (`/auth/<provider>?guest=1`; the flag rides the
+OAuth state cookie, so a stranger becomes a guest there and is still turned away from the team's
+own sign-in), or a **name and an email, then a 6-digit code** emailed through Resend
+(`/api/guest/code`, then `/api/guest`). A code lasts 10 minutes and 5 tries, only the newest one
+per address works, and it is stored as a SHA-256 hash, never in a log or the audit log (which keeps
+the address masked). Limits: one network can start five guest sign-ins per 15 minutes (codes and
+Google/GitHub alike), one address gets three codes per 15 minutes, and the console sends at most
+`GUEST_CODE_DAILY_CAP` (20) codes a day; without email set up, or over the cap, the form points to
+Google or GitHub. The guest still gets no real account: an email that already belongs to a team
+account is refused (a team member who picks Google on the guest card simply signs in as
+themselves); **other people's emails are masked** for guests (`i•••@scout.test`, applied to every
+API reply); the account **can never be promoted** or given a reset link, and stays a guest when
+Google or GitHub is linked to it later; an invite for the same email takes it over and ends every
+session opened as a guest. They are visitors, not team members, so the Team page does not list
+them (since 2026-11-04; invited guests are listed). D1 migrations: `0003-guest-sign-in.sql` adds the
+`self_signup` column; `0021-guest-email-codes.sql` adds `guest_codes` and signs out every guest whose
+email was never proven.
 
 ## The design: COR, adapted
 
@@ -295,7 +306,8 @@ The console emails invite and password-reset links from `console@scoutscu.com` t
 `worker/mail.js`): 3,000 emails a month, 100 a day. Without the `RESEND_API_KEY` secret every
 invite says "email isn't set up" and the admin copies the link, as before. The console's own caps
 are 20 emails a day per admin and 50 a day overall (`EMAIL_DAILY_CAP_ADMIN`,
-`EMAIL_DAILY_CAP_TOTAL`).
+`EMAIL_DAILY_CAP_TOTAL`). Guest sign-in codes take up to 20 more (`GUEST_CODE_DAILY_CAP`), so with
+alerts' 30 the console stays at Resend's 100 a day.
 
 Claude cannot do steps 1–2; they need the Resend account and the Cloudflare dashboard.
 

@@ -41,7 +41,7 @@ function callbackUrl(provider, env) {
 }
 
 /** The redirect to the provider, and the cookie that binds the state to this browser. */
-export function startUrl(provider, env, inviteToken = "") {
+export function startUrl(provider, env, inviteToken = "", guest = false) {
   const p = PROVIDERS[provider];
   const state = randomToken(24);
   const url = new URL(p.authorize);
@@ -49,7 +49,8 @@ export function startUrl(provider, env, inviteToken = "") {
     client_id: p.clientId(env), redirect_uri: callbackUrl(provider, env), scope: p.scope,
     state, response_type: "code",
   }).toString();
-  const cookie = setCookie(OAUTH_COOKIE, `${provider}.${state}.${inviteToken}`, STATE_TTL_S);
+  // The guest card's flag rides in the cookie with the state, so a crafted callback cannot add it.
+  const cookie = setCookie(OAUTH_COOKIE, `${provider}.${state}.${inviteToken}.${guest ? "g" : ""}`, STATE_TTL_S);
   return { url: url.toString(), cookie };
 }
 
@@ -57,7 +58,7 @@ export function startUrl(provider, env, inviteToken = "") {
 export async function finish(provider, request, env, fetchImpl = fetch) {
   const p = PROVIDERS[provider];
   const params = new URL(request.url).searchParams;
-  const [cookieProvider, cookieState, inviteToken] = (readCookie(request, OAUTH_COOKIE) || "..").split(".");
+  const [cookieProvider, cookieState, inviteToken, guestMark] = (readCookie(request, OAUTH_COOKIE) || "...").split(".");
   const state = params.get("state") || "";
   if (cookieProvider !== provider || !cookieState || !constantTimeEqual(state, cookieState)) {
     return { error: "The sign-in link expired or was not started here. Try again." };
@@ -78,7 +79,7 @@ export async function finish(provider, request, env, fetchImpl = fetch) {
     const identity = await p.identity(accessToken, fetchImpl);
     if (!identity.subject) return { error: `${p.label} did not return an account ID. Try again.` };
     if (!identity.email) return { error: `Your ${p.label} account has no verified email.` };
-    return { identity: { provider, ...identity }, inviteToken: inviteToken || "" };
+    return { identity: { provider, ...identity }, inviteToken: inviteToken || "", guest: guestMark === "g" };
   } catch {
     return { error: `Could not reach ${p.label}. Try again in a minute.` };
   }
