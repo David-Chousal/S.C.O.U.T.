@@ -47,6 +47,30 @@ def _nonzero_lengths(value: str) -> list[str]:
     return [m for m in _LENGTH.findall(value) if float(re.sub(r"[a-z%]+$", "", m)) != 0]
 
 
+# A `font` shorthand that is only a keyword or one token (``font:var(--type-prose)``) sets no
+# literal value. Otherwise its size is the first length or var() token, optionally followed by
+# ``/line-height``, and any weight comes before it.
+_FONT_KEYWORDS = frozenset({"inherit", "initial", "unset", "revert", "revert-layer", "caption",
+                            "icon", "menu", "message-box", "small-caption", "status-bar"})
+_FONT_SIZE = re.compile(r"(?P<size>var\([^()]*\)|-?(?:\d*\.)?\d+[a-z%]+)"
+                        r"(?:\s*/\s*(?P<lh>var\([^()]*\)|(?:\d*\.)?\d+[a-z%]*))?")
+
+
+def _font_shorthand(value: str) -> dict[str, int]:
+    """Raw weight, size and line-height values in a `font` shorthand (site audit section 7)."""
+    if value in _FONT_KEYWORDS or re.fullmatch(r"var\([^()]*\)", value):
+        return {}
+    size = _FONT_SIZE.search(value)
+    if not size:
+        return {}
+    line_height = size.group("lh") or ""
+    return {
+        "font-weight": len(_WEIGHT.findall(value[:size.start()])),
+        "font-size": len(_nonzero_lengths(size.group("size"))),
+        "line-height": len(_nonzero_lengths(line_height)) + len(_NUMBER.findall(line_height)),
+    }
+
+
 def census(css: str) -> dict[str, int]:
     """Count raw design values by family (the table in site audit section 1)."""
     counts = dict.fromkeys(FAMILIES, 0)
@@ -62,6 +86,9 @@ def census(css: str) -> dict[str, int]:
         elif prop in ("transition", "animation") or prop.startswith(("transition-", "animation-")):
             counts["duration"] += len([d for d in _DURATION.findall(value)
                                        if float(d.rstrip("ms")) != 0])
+        elif prop == "font":
+            for family, count in _font_shorthand(value).items():
+                counts[family] += count
         elif prop == "font-weight":
             counts["font-weight"] += len(_WEIGHT.findall(value))
         elif prop == "font-size":
@@ -103,6 +130,22 @@ class Census(unittest.TestCase):
         counts = census(css)
         self.assertEqual((counts["spacing"], counts["colour"], counts["duration"],
                           counts["breakpoint"]), (1, 1, 1, 1))
+
+    def test_the_census_counts_a_literal_font_shorthand(self):
+        # CodeRabbit, PR #405: the shorthand used to count as zero raw values.
+        counts = census(".sample{font:400 16px/24px var(--font-sans)}")
+        self.assertEqual((counts["font-weight"], counts["font-size"], counts["line-height"]),
+                         (1, 1, 1))
+        counts = census(".sample{font:italic 1rem/1.5 serif}")
+        self.assertEqual((counts["font-size"], counts["line-height"]), (1, 1))
+
+    def test_a_token_or_keyword_font_shorthand_counts_nothing(self):
+        for value in ("var(--type-prose)", "inherit", "var(--type-mono)"):
+            with self.subTest(value=value):
+                counts = census(f".sample{{font:{value}}}")
+                self.assertEqual(sum(counts.values()), 0, counts)
+        counts = census(".sample{font:var(--weight) var(--size)/var(--lh) var(--font-sans)}")
+        self.assertEqual(sum(counts.values()), 0, counts)
 
 
 if __name__ == "__main__":

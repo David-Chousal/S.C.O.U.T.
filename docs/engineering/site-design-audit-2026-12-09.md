@@ -315,7 +315,10 @@ fall with each step and may never rise.
 - *Census.* The test counts every literal value in `theme.styles()` outside `:root{…}` and the
   generated night ground, per family. It counts each length inside `clamp()`, `calc()` and
   shorthands, and each shadow declaration, so it reads higher than section 1's one-off script
-  (451 against 353) on the same CSS. The trend is what it gates.
+  (451 against 353) on the same CSS. The trend is what it gates. Until 2026-12-10 it skipped the
+  `font` shorthand, so `font:400 16px/24px …` counted as nothing (CodeRabbit, PR #405); it now
+  counts that shorthand's weight, size and line-height, and `font:var(--type-…)` or a keyword
+  counts nothing. The site's CSS had no literal shorthand, so no count moved.
 - *Page numbers.* The site built from the loopback simulator (1440 records) and served locally,
   read in the desktop app's built-in browser. LCP is the last `largest-contentful-paint` entry;
   the pane did not report one at the 1440 px emulation in most runs (shown as —), and a local
