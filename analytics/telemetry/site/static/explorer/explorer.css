@@ -31,14 +31,19 @@
    curve; the payload. A wide stage (52rem and up) puts the readout beside the model and runs the curve across the foot. */
 .xp-body{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;margin:1rem 0 0}
 .xp-view{display:grid;gap:.75rem;align-content:start}
-.xp-right{display:grid;gap:1rem;align-content:start}
+/* The readout is one card (David, 2026-12-10): the design's name, its six numbers, the payload, and the live readout
+   as the card's footer band. */
+.xp-right{display:flex;flex-direction:column;border:1px solid var(--xp-line);border-radius:var(--radius-md,6px);
+  background:var(--xp-surface);overflow:hidden}
+.xp-sheet{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.25rem .9rem}
 @container xp (min-width:52rem){
   .xp-body{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"view right" "curve curve";gap:2rem 2.25rem}
   .xp-view{grid-area:view}.xp-right{grid-area:right}.xp-curve{grid-area:curve;padding-top:1.5rem;border-top:1px solid var(--xp-line)}}
-@container xp (max-width:51.99rem){.xp-right{display:contents}.xp-view{order:0}.xp-now{order:1}.xp-none{order:2}.xp-stats{order:3}
-  .xp-vs{order:4}.xp-curve{order:5}.xp-controls{order:6}.xp-how{order:7}}
+/* A phone: the card comes apart, the live readout first, right under the tilt, then the sheet, each its own card. */
+@container xp (max-width:51.99rem){.xp-view{order:0}.xp-right{display:contents}.xp-live{order:1}.xp-sheet{order:2}.xp-curve{order:3}
+  .xp-live,.xp-sheet{border:1px solid var(--xp-line);border-radius:var(--radius-md,6px)}.xp-sheet{background:var(--xp-surface)}}
 .xp-now{margin:0}
-.xp-name{font-size:clamp(1.2rem,1.05rem + .6vw,1.5rem);font-weight:500;letter-spacing:-.015em;line-height:1.25;margin:0}
+.xp-name{font-size:clamp(1.15rem,1.05rem + .4vw,1.35rem);font-weight:500;letter-spacing:-.015em;line-height:1.25;margin:0}
 
 /* The stage: the model alone, with only its tilt in the corner; every control sits in the toolbar under it. The
    site's corner (ADR-0020), and the scene's own sky and sea drawn by stage3d.js; the gradient shows only until then. */
@@ -86,7 +91,6 @@
 .xp-go{font:inherit;font-size:.8rem;font-weight:500;color:var(--xp-accent);background:transparent;cursor:pointer;white-space:nowrap;
   border:1px solid var(--xp-accent);border-radius:var(--radius-sm,4px);padding:0 .9rem;min-height:2.25rem;transition:background 180ms,color 180ms}
 .xp-go:hover{color:var(--xp-on-accent);background:var(--xp-accent)}
-.xp-at{margin:0;font-size:.8rem;color:var(--xp-subtle);min-height:2.6em}
 
 /* The curve: drag along it to tilt the model. */
 .xp-curve-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:0 0 .5rem}
@@ -126,8 +130,9 @@
 .xp-none{margin:0;font-size:.875rem;color:var(--xp-muted)}
 .xp-none[hidden]{display:none}
 .xp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem;margin:0}
-@container xp (min-width:30rem) and (max-width:51.99rem){.xp-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.xp-stat{border-top:1px solid var(--xp-line);padding:.6rem 0 .5rem}
+/* Three across wherever there is room, the card beside the model included, so the card is no taller than the model. */
+@container xp (min-width:30rem){.xp-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.xp-stat{border-top:1px solid var(--xp-line);padding:.5rem 0 .45rem}
 .xp-stat dt{font-size:.8rem;color:var(--xp-text)}.xp-stat dt span{display:block;font-size:.72rem;color:var(--xp-subtle)}
 .xp-stat dd{margin:.25rem 0 0;font-family:var(--xp-mono);font-variant-numeric:tabular-nums;font-size:1.05rem;font-weight:500}
 .xp-stat dd small{display:block;font-size:.72rem;font-weight:400;color:var(--xp-subtle)}
@@ -137,8 +142,15 @@
 .xp-ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--xp-accent)}
 .xp-ctl output{font-family:var(--xp-mono);font-size:.8rem;color:var(--xp-subtle)}
 .xp-ballast{display:flex;gap:.5rem}.xp-ballast input{accent-color:var(--xp-accent)}
-.xp-how{margin:0;padding:.7rem 0 0;border-top:1px solid var(--xp-line);font-size:.85rem;color:var(--xp-muted)}
-.xp-how summary{cursor:pointer;color:var(--xp-accent)}.xp-how p{margin:.5rem 0 0;max-width:62ch}
+/* At this tilt: the live readout, the readout card's footer band, level with the tilt control beside the model. Its lever and moment turn the site's positive green pushing back and negative red tipping over (text-safe shades). */
+.xp-live{margin-top:auto;padding:.75rem 1.25rem .8rem;border-top:1px solid var(--xp-line);background:var(--xp-sunken)}
+.xp-live-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.55rem 0 .45rem}
+.xp-live-nums dt{font-size:.75rem;color:var(--xp-subtle)}
+.xp-live-nums dd{margin:.1rem 0 0;font-family:var(--xp-mono);font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:500;
+  transition:color 180ms}
+.xp-live-up :is(.xp-live-gz,.xp-live-m){color:var(--positive,#1f744f)}.xp-live-down :is(.xp-live-gz,.xp-live-m){color:var(--negative,#7b2813)}
+.xp-at{margin:0;font-size:.8rem;color:var(--xp-subtle);min-height:1.3em}
+@container xp (max-width:30rem){.xp-live-nums dd{font-size:.95rem}}
 
 /* "How we know": the method in three numbers, under the stage on the Buoy page. */
 .xp-facts{margin:0 0 var(--space-6,1.25rem);padding:var(--space-6,1.25rem) 0 0;border-top:1px solid var(--line,rgb(43 37 32 / .10))}

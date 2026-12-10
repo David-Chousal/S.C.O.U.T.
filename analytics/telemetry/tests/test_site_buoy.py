@@ -196,7 +196,8 @@ class Hero(unittest.TestCase):
     def test_the_header_floats_clear_over_the_dark_hero_as_on_home(self):
         html = buoy.body(_CTX)
         self.assertIn('<span class="hero-sentinel" aria-hidden="true"></span>', html)
-        self.assertIn("html.at-top body:has(.hero-sentinel) .site-header{background:transparent", CSS)
+        self.assertIn("html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked))"
+                      "{background:transparent", CSS)
         self.assertNotIn(".page-home .site-header", CSS)
 
 
@@ -267,6 +268,37 @@ class Stability(unittest.TestCase):
                      "ACESFilmicToneMapping", "PMREMGenerator"):
             with self.subTest(part=part):
                 self.assertIn(part, stage)
+
+    def test_the_readout_is_one_card_with_a_live_footer_and_no_modelling_note(self):
+        # David, 2026-12-10: "How this design was modelled" goes; the space holds the live
+        # readout at this tilt, as the footer of one readout card.
+        css = (_STATIC / "explorer" / "explorer.css").read_text()
+        self.assertNotIn("How this design was modelled", self.SKELETON)
+        self.assertNotIn("xp-how", css)
+        order = [self.SKELETON.index(s) for s in ('class="xp-right"', 'class="xp-sheet"', 'class="xp-live"')]
+        self.assertEqual(order, sorted(order))
+        ui = (_STATIC / "explorer" / "explorer-ui.js").read_text()
+        for cls, field in (("xp-live-deg", "liveDeg"), ("xp-live-gz", "liveGz"), ("xp-live-m", "liveM")):
+            self.assertIn(cls, self.SKELETON)
+            self.assertIn(f"ui.{field}.textContent", ui)
+
+    def test_on_a_phone_the_live_readout_comes_right_after_the_tilt(self):
+        css = (_STATIC / "explorer" / "explorer.css").read_text()
+        self.assertIn(".xp-view{order:0}.xp-right{display:contents}.xp-live{order:1}.xp-sheet{order:2}", css)
+
+    def test_one_sun_lights_the_scene_and_casts_the_shadow(self):
+        stage = (_STATIC / "explorer" / "stage3d.js").read_text()
+        self.assertEqual(stage.count("new THREE.DirectionalLight("), 1)
+        self.assertNotIn("studioEnv", stage)
+        self.assertIn("key.castShadow = true", stage)
+
+    def test_a_reef_lies_under_the_buoy_and_the_page_says_it_is_drawn_closer(self):
+        stage = (_STATIC / "explorer" / "stage3d.js").read_text()
+        for part in ("function buildReef", "function staghorn", "function brain", "function table",
+                     "function fingers", "function fan", "function tubes", "causticTexture"):
+            with self.subTest(part=part):
+                self.assertIn(part, stage)
+        self.assertIn("The reef is drawn much closer than the 2 to 8 m", self.SKELETON)
 
     def test_there_is_no_full_screen_page(self):
         # David, 2026-12-10: the "Open full screen" page is gone, with its link.

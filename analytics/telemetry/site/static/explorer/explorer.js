@@ -70,17 +70,6 @@
     return { max: rows[rows.length - 1][0], start: d.hydro.housing_g || 770 };
   }
   function topIn(data, d) { return d.hydro.kind ? d.hydro.top_in : data.cap_top_in[d.hydro.cap]; }
-  function method(d) {
-    var h = d.hydro;
-    if (h.fixed) return 'Hull: the float outline from this design’s CAD (fins and loops left out). Mass ' +
-      (h.fixed.mass_g / 1000).toFixed(3) + ' kg and centre of gravity ' + h.fixed.kg_mm +
-      ' mm above the keel are the CFD set-up values, not a weighed budget.';
-    if (h.kind === 'assembly') return 'Hull: a 3D voxel hull of this design’s CAD parts, placed as in the CAD, with ' +
-      'estimated masses and the current payload. Tilted toward a wedge and toward a gap; the worse is shown.';
-    if (h.kind === 'printed') return 'Hull: the printed float outline from this design’s CAD, no foam, no ballast. ' +
-      'The payload slider is the battery, boards and housing.';
-    return 'Hull: the ' + h.cap + ' in wedge-bottom caps from this design’s CAD, with the current mass budget.';
-  }
 
   /* ---- markup ----------------------------------------------------------------------------------------------- */
   function skeleton(host) {
@@ -108,9 +97,10 @@
           '<div class="xp-tilt-row"><label for="xp-tilt-' + host.dataset.n + '">Tilt</label>' +
           '<input type="range" class="xp-tilt" id="xp-tilt-' + host.dataset.n + '" min="0" max="180" step="1" value="0">' +
           '<button type="button" class="xp-go">Let go</button></div>' +
-          '<p class="xp-at" aria-live="polite"></p>' +
         '</div>' +
-        '<div class="xp-right">' +
+        // The readout: one card beside the model (its sheet of numbers, the live readout as its footer); on a phone the
+        // two come apart so the live readout sits right under the tilt.
+        '<div class="xp-right"><div class="xp-sheet">' +
           '<div class="xp-now" aria-live="polite"><h3 class="xp-name"></h3></div>' +
           '<p class="xp-none" role="status" hidden></p>' +
           '<dl class="xp-stats"></dl>' +
@@ -120,8 +110,13 @@
             '<div class="xp-ctl xp-payload"><label for="xp-pay-' + host.dataset.n + '">Electronics payload</label>' +
             '<output class="xp-pay-val"></output><input type="range" id="xp-pay-' + host.dataset.n + '" min="0" step="50"></div>' +
             '<label class="xp-ctl xp-ballast"><input type="checkbox" checked> <span></span></label>' +
-          '</div>' +
-          '<details class="xp-how"><summary>How this design was modelled</summary><p class="xp-note"></p><p class="xp-method"></p></details>' +
+          '</div></div>' +
+          // The live readout: what the hull does at the tilt being shown, updated as it moves.
+          '<div class="xp-live"><p class="xp-micro">At this tilt</p>' +
+          '<dl class="xp-live-nums"><div><dt>Tilt</dt><dd class="xp-live-deg">0°</dd></div>' +
+          '<div><dt>Lever</dt><dd class="xp-live-gz">0.00 in</dd></div>' +
+          '<div><dt>Moment</dt><dd class="xp-live-m">0.0 N·m</dd></div></dl>' +
+          '<p class="xp-at" aria-live="polite"></p></div>' +
         '</div>' +
         '<div class="xp-curve">' +
           '<div class="xp-curve-head"><h4>Push back upright, by tilt</h4>' +
@@ -129,7 +124,7 @@
           '<p class="xp-pin-key" hidden><span class="xp-key-now"></span><span class="xp-key-pin"></span></p>' +
           '<svg class="xp-chart" role="img"></svg>' +
           '<p class="xp-fine">Drag along the curve or the slider to tilt the model; drag the model to turn it. Let go shows ' +
-          'which way it turns, not how fast.</p>' +
+          'which way it turns, not how fast. The reef is drawn much closer than the 2 to 8 m of water the buoy is moored in.</p>' +
         '</div>' +
       '</div>';
     var q = function (s) { return host.querySelector(s); };
@@ -138,13 +133,14 @@
              reset: q('.xp-reset'), chart: q('.xp-chart'), at: q('.xp-at'), tilt: q('.xp-tilt'), go: q('.xp-go'),
              none: q('.xp-none'), stats: q('.xp-stats'), payload: q('.xp-payload'), pay: q('.xp-payload input'),
              payVal: q('.xp-pay-val'), ballast: q('.xp-ballast'), bal: q('.xp-ballast input'), balText: q('.xp-ballast span'),
-             note: q('.xp-note'), method: q('.xp-method'), legend: q('.xp-legend'), spread: q('.xp-spread'),
+             liveDeg: q('.xp-live-deg'), liveGz: q('.xp-live-gz'), liveM: q('.xp-live-m'), live: q('.xp-live'),
+             legend: q('.xp-legend'), spread: q('.xp-spread'),
              pin: q('.xp-pin'), pinKey: q('.xp-pin-key'), keyNow: q('.xp-key-now'), keyPin: q('.xp-key-pin'),
              vs: q('.xp-vs'), vsNow: q('.xp-vs-now'), vsPin: q('.xp-vs-pin'), vsBody: q('.xp-vs tbody') };
   }
 
   window.ScoutExplorer = { interp: interp, gzAt: gzAt, vanishing: vanishing, peak: peak, moment: moment,
                            el: el, script: script, json: json, skeleton: skeleton,
-                           seriesFor: seriesFor, payloadRange: payloadRange, topIn: topIn, method: method,
+                           seriesFor: seriesFor, payloadRange: payloadRange, topIn: topIn,
                            still: still, MM: MM, STEP: STEP };
 })();

@@ -342,6 +342,21 @@ A fourth review the same day:
   photographer, licence), then the renders, data, 3D library, type and code. No credit sits on
   a photograph any more; the footer links "Credits", and `assets/credits.html` forwards.
 
+A fifth review the same day:
+
+- **A reef under the buoy.** About 120 coral colonies (staghorn, brain and boulder, layered
+  tables, finger thickets, sea fans, tube sponges) with pebbles, seagrass and caustics on the
+  sand, all generated in the browser, seeded so it is the same reef each visit, and drawn far
+  closer than the 2 to 8 m of water the buoy is moored in (the explorer says so).
+- **One sun.** The renders' studio panels read as several suns; the scene now has one
+  directional sun, its disc in the reflections, and the buoy's shadow on the reef.
+- **The readout is one card:** the design's name, its six numbers three across, and a live
+  "At this tilt" footer (tilt, lever, moment, and a line in words) in place of "How this design
+  was modelled". The card is no taller than the model; on a phone the live readout comes
+  right under the tilt.
+- **On a phone the header is clear over a dark hero too**, as on desktop; an open menu brings
+  the bar back so its links keep their dark type.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

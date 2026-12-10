@@ -66,7 +66,6 @@
       if (byUser) c.focus({ preventScroll: true });
       ui.count.textContent = (i + 1) + ' of ' + st.chips.length;
       ui.name.textContent = x.name;
-      ui.note.textContent = x.note; ui.method.textContent = x.hydro ? X.method(x) : '';
       setupControls(x);
       recompute();
       showModel();
@@ -103,6 +102,7 @@
       ui.none.hidden = false;
       ui.none.textContent = 'No stability result for this design: no mass budget is on record for it yet.';
       ui.stats.textContent = ''; ui.chart.textContent = ''; st.chart = null;
+      ui.liveGz.textContent = ui.liveM.textContent = '—'; ui.live.className = 'xp-live';
       applyTilt();
     }
     // One classification for the readouts and the comparison table, so the two can never disagree.
@@ -249,6 +249,7 @@
       var deg = st.deg, r = st.r;
       ui.tilt.value = Math.round(deg); ui.tiltVal.textContent = Math.round(deg) + '°';
       ui.tilt.style.setProperty('--p', deg / 180);
+      ui.liveDeg.textContent = Math.round(deg) + '°';
       if (!r) { if (st.stage) st.stage.tilt(deg, 0, null); return; }
       var g = X.gzAt(r.gz, deg);
       if (st.chart) {
@@ -256,15 +257,18 @@
         st.chart.cursor.lastChild.setAttribute('cy', st.chart.Y(g));
         st.chart.cursor.setAttribute('class', 'xp-cursor ' + (g >= 0 ? 'xp-up' : 'xp-down'));
       }
-      if (!st.anim) ui.at.textContent = describe(deg, g, r);
+      ui.liveGz.textContent = (g < 0 ? '−' : '') + Math.abs(g).toFixed(2) + ' in';
+      ui.liveM.textContent = (g < 0 ? '−' : '') + Math.abs(X.moment(r.W, g)).toFixed(1) + ' N·m';
+      ui.live.className = 'xp-live ' + (deg < 0.5 ? '' : g > 0.005 ? 'xp-live-up' : g < -0.005 ? 'xp-live-down' : '');
+      if (!st.anim) ui.at.textContent = describe(deg, g);
       if (st.stage) st.stage.tilt(deg, g, r.KG, r.KB, r.T);
     }
-    function describe(deg, g, r) {
-      var a = Math.round(deg) + '°';
+    // The numbers are in the readout above; this says in words which way the hull is being pushed.
+    function describe(deg, g) {
       if (deg < 0.5) return 'Upright. Tilt it to see the push back.';
-      if (g > 0.005) return 'At ' + a + ' it pushes back upright: ' + g.toFixed(2) + ' in of lever, ' + X.moment(r.W, g).toFixed(1) + ' N·m.';
-      if (g < -0.005) return 'At ' + a + ' it tips further over: ' + (-g).toFixed(2) + ' in of lever the wrong way.';
-      return 'At ' + a + ' it balances: no push either way.';
+      if (g > 0.005) return 'It pushes back toward upright.';
+      if (g < -0.005) return 'It tips further over.';
+      return 'It balances here: no push either way.';
     }
     function stopAnim() { if (st.anim) { cancelAnimationFrame(st.anim); st.anim = 0; } }
     function finish() {
