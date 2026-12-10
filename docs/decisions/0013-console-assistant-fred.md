@@ -130,7 +130,7 @@ browser ── POST /api/assistant (session + CSRF) ──► Worker
 ## Data and privacy
 
 - **Never sent to a model:** passwords, token values or hashes, invite and reset links, email
-  addresses. The system instruction names the person by name and role only; `get_audit` and
+  addresses. The system instruction names the person by role only (by name and role until 2026-12-10, when the name was dropped because a name from Google sign-in is Google user data); `get_audit` and
   `get_buoy` replace emails with names.
 - **Stored in D1:** `assistant_actions` and `assistant_usage` (migration 0011), and
   `assistant_briefs` (0012). No question or reply. Pending actions are left out of the nightly

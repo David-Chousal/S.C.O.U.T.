@@ -132,6 +132,9 @@ class NoBuoyDataOnTheSiteTests(unittest.TestCase):
 
     def test_home_points_to_the_console_for_the_data(self):
         self.assertIn(f'href="{CONSOLE_URL}"', self._home(None))
+        # Google's sign-in review checks that the homepage links to the privacy policy.
+        self.assertIn(f'href="{CONSOLE_URL}/privacy/"', self._home(None))
+        self.assertIn(f'href="{CONSOLE_URL}/terms/"', self._home(None))
 
 
 class ConsoleHandoverTests(unittest.TestCase):

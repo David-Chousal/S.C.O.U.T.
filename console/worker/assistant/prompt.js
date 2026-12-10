@@ -1,5 +1,5 @@
-/* Fred's system instruction: who Fred is, the rules it follows, the person asking (name and role,
- * never their email), where they are in the console, and the knowledge pack. */
+/* Fred's system instruction: who Fred is, the rules it follows, the person asking (their role only,
+ * never their name or email), where they are in the console, and the knowledge pack. */
 
 import { PACK } from "./knowledge.js";
 
@@ -24,13 +24,15 @@ const ROLE_WORDS = {
   admin: "an admin (can also route buoys to shore stations and revoke station tokens)",
 };
 
-/** @param {{ name: string, role: string }} user @param {{ page?: string, tab?: string, buoy?: number }} context */
+/** The asker's role only, never their name (2026-12-10): a name from a Google sign-in is Google user data,
+ * and Gemini needs only the role to know what the person may do.
+ * @param {{ role: string }} user @param {{ page?: string, tab?: string, buoy?: number }} context */
 export function systemInstruction(user, context = {}, now = Date.now()) {
   const where = [context.page && `page ${context.page}`, context.tab && `tab ${context.tab}`,
     context.buoy && `buoy ${context.buoy} in view`].filter(Boolean).join(", ");
   return `${RULES}
 
-The person asking: ${user.name || "a team member"}, ${ROLE_WORDS[user.role] ?? ROLE_WORDS.guest}.
+The person asking: ${ROLE_WORDS[user.role] ?? ROLE_WORDS.guest}.
 They are on: ${where || "an unknown page"}. Now: ${new Date(now).toISOString().slice(0, 16)}Z.
 
 # Knowledge
