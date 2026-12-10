@@ -121,4 +121,4 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     size = write(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    print(f"wrote static/explorer/ ({size / 1e6:.2f} MB of data and pages)")
+    print(f"wrote static/explorer/ ({size / 1e6:.2f} MB of data)")

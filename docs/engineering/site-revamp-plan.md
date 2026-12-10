@@ -328,6 +328,10 @@ A third review the same day:
   clear as on Home: the rule now follows the hero (a page whose hero carries the sentinel),
   not the Home page alone, so Buoy gets it too.
 
+- **The stability explorer's Test Assembly 10 is the whole buoy:** its 3D model now carries the cap, the electronics
+  stack and the sensor pod beside the float, placed as the exploded view places them. They are drawn only; the
+  stability numbers are unchanged (one fixed mass for the whole buoy).
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

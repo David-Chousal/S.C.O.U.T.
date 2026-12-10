@@ -236,6 +236,15 @@ class Stability(unittest.TestCase):
                 self.assertNotIn(gone, self.SKELETON)
                 self.assertNotIn(gone, (_STATIC / "explorer" / "explorer-ui.js").read_text())
 
+    def test_test_assembly_10_carries_the_parts_the_exploded_view_shows(self):
+        # David, 2026-12-10: the explorer's TA10 was the float alone. Its model now has the cap,
+        # the electronics stack and the sensor pod as well (buoy-viewer convert_models.FITTED).
+        import json
+        model = json.loads((_STATIC / "explorer" / "models" / "ta10.json").read_text())
+        self.assertEqual([p["name"] for p in model["parts"]],
+                         ["Float", "Cap (SMA bulkhead)", "Electronics stack (Option C)",
+                          "Sensor pod (Ribbed v9)"])
+
     def test_there_is_no_full_screen_page(self):
         # David, 2026-12-10: the "Open full screen" page is gone, with its link.
         self.assertFalse((_STATIC / "explorer" / "index.html").exists())
