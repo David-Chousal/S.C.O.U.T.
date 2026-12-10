@@ -88,7 +88,8 @@ class Edges(unittest.TestCase):
 class Links(unittest.TestCase):
     def test_links_in_running_text_are_underlined(self):
         self.assertRegex(theme.styles(),
-                         r"main :where\(p,li,dd,td\) a:not\(\[class\]\)\{text-decoration:underline")
+                         r"main :where\(p,li,dd,td\) a:is\(:not\(\[class\]\),\.textlink\)\{"
+                         r"text-decoration:underline")
 
 
 class MinimumTextSize(unittest.TestCase):

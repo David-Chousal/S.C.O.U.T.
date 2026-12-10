@@ -41,10 +41,12 @@ p{margin:0 0 var(--space-4)}
 a{color:var(--accent);text-decoration:none;transition:color var(--dur-2) var(--ease-out)}
 main a:not([class]):hover{text-decoration:underline;text-underline-offset:var(--space-0-5)}
 /* The site's one exception (David, 2026-12-10): a link inside running text keeps its underline,
-   because its colour alone is only 2.29:1 against the text around it (WCAG 1.4.1 asks 3:1). */
-main :where(p,li,dd,td) a:not([class]){text-decoration:underline;text-decoration-thickness:var(--stroke-1);
+   because its colour alone is only 2.29:1 against the text around it (WCAG 1.4.1 asks 3:1). A
+   .textlink inside a sentence (Technology's README and ADR-0003 links) is running text too; the
+   nav, the footer, buttons and a .textlink standing outside a paragraph keep their own rules. */
+main :where(p,li,dd,td) a:is(:not([class]),.textlink){text-decoration:underline;text-decoration-thickness:var(--stroke-1);
   text-underline-offset:var(--space-0-5)}
-main :where(p,li,dd,td) a:not([class]):hover{text-decoration-thickness:var(--stroke-2)}
+main :where(p,li,dd,td) a:is(:not([class]),.textlink):hover{text-decoration-thickness:var(--stroke-2)}
 strong{font-weight:600;color:var(--ink)}
 em{font-style:italic}
 code{background:var(--surface-sunken);

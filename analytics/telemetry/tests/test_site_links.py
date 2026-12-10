@@ -40,8 +40,20 @@ class Links(unittest.TestCase):
                 self.assertNotIn("underline", _body(selector))
 
     def test_a_link_in_running_text_keeps_its_underline(self):
-        body = _body("main :where(p,li,dd,td) a:not([class])")
+        body = _body("main :where(p,li,dd,td) a:is(:not([class]),.textlink)")
         self.assertIn("text-decoration:underline", body)
+
+    def test_a_classed_text_link_inside_a_sentence_is_underlined_too(self):
+        # Technology's README link is a .textlink inside a paragraph (CodeRabbit, PR #405).
+        from telemetry.site.context import SiteContext
+        from telemetry.site.pages import technology
+        html = technology.body(SiteContext(base="../", fonts_present=False, img_dir=None,
+                                           ribbon=None, banner=None))
+        before = html[:html.index('<a class="textlink" href="https://github.com/David-Chousal/'
+                                  'S.C.O.U.T./blob/main/mechanical/simulations/buoy-stability')]
+        self.assertGreater(before.rfind("<p>"), before.rfind("</p>"), "README link is in a <p>")
+        self.assertIn("text-decoration:underline",
+                      _body("main :where(p,li,dd,td) a:is(:not([class]),.textlink)"))
 
     def test_the_in_prose_ratio_is_why_the_underline_stays(self):
         # Reported, not hidden: if the accent or ink ever reaches 3:1 the rule can be revisited.

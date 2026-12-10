@@ -36,7 +36,7 @@ class InlineCss(unittest.TestCase):
         self.assertIn("calc(var(--topbar) * -1)", self.css)
 
     def test_minifying_keeps_descendant_combinators(self):
-        self.assertIn("main :where(p,li,dd,td) a:not([class])", self.css)
+        self.assertIn("main :where(p,li,dd,td) a:is(:not([class]),.textlink)", self.css)
 
     def test_transfers_within_the_budget(self):
         # The budget that crosses the network: ≤ 9.5 KB gzip (GitHub Pages serves gzip), raised
