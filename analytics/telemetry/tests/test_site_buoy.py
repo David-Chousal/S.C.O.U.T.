@@ -63,12 +63,21 @@ class Packet(unittest.TestCase):
 
 
 class Schematic(unittest.TestCase):
-    def test_it_is_labelled_and_says_it_is_not_to_scale(self):
+    def test_it_is_described_and_says_it_is_not_to_scale(self):
         html = buoy.body(_CTX)
-        self.assertIn('role="img" aria-labelledby="explode-title"', html)
+        self.assertEqual(html.count('role="img" aria-label="Schematic of the S.C.O.U.T. buoy'), 2)
+        self.assertIn("Not to scale.", buoy._SCHEMATIC_TITLE)
         self.assertIn("Schematic, not to scale.", html)
+        steps = re.search(r'<ol class="ex-steps">.*?</ol>', html, re.S).group(0)
         for _, name, _ in buoy._PARTS:
-            self.assertIn(f">{name}</text>", html)
+            self.assertIn(f"<b>{name}</b>", steps)
+
+    def test_each_part_and_its_line_share_one_step_of_the_scroll(self):
+        from telemetry.site import theme
+        css = theme.styles()
+        for i, (cls, _, _) in enumerate(buoy._PARTS, start=1):
+            with self.subTest(part=cls):
+                self.assertRegex(css, rf"(\.{cls},)?\.ex-step:nth-child\({i}\)\{{animation-range:")
 
     def test_every_moving_part_has_its_keyframes(self):
         from telemetry.site import theme
@@ -78,6 +87,17 @@ class Schematic(unittest.TestCase):
                 continue
             with self.subTest(part=cls):
                 self.assertIn(f"@keyframes {cls}{{", css)
+
+
+class Hero(unittest.TestCase):
+    def test_a_narrow_hero_moves_the_drawing_off_the_text(self):
+        # The narrow rule must beat the base .blueprint rule, which comes later in the CSS:
+        # at equal specificity it lost, and the drawing ran through the title on a phone.
+        from telemetry.site import theme
+        css = theme.styles()
+        narrow = re.search(r"@container buoy-hero \(max-width:40rem\)\{(.*?)\}\}", css, re.S)
+        self.assertIsNotNone(narrow)
+        self.assertIn(".buoy-hero .blueprint{height:", narrow.group(1))
 
 
 class Page(unittest.TestCase):

@@ -71,6 +71,13 @@ NEARSHORE = Photo(photographer="Noemi Merz", file="shallow-reef-wide.jpg")
 NEARSHORE_ALT = "Sunlight through shallow water over a coral reef, with a school of fish above."
 
 
+# The Buoy page's "Where it goes" scene: a green turtle just under the surface of a shallow reef,
+# a 2400 px landscape crop of the Jordan Robins master.
+TURTLE = Photo(photographer="Jordan Robins", file="green-turtle-wide.jpg")
+TURTLE_ALT = ("A green sea turtle swimming over a shallow coral reef just below the surface, "
+              "Great Barrier Reef, Australia.")
+
+
 def scene_photo(photo: Photo, alt: str, base: str, img_dir: Path | None, *, sizes: str,
                 width: int, height: int) -> tuple[str, str]:
     """``(media_html, credit_html)`` for a scene photograph, or two empty strings when the file
@@ -149,6 +156,8 @@ def credits_page_body(img_dir: Path | None) -> str:
         entries.append(("Science, bleached staghorn coral", BLEACHING))
     if img_dir and (img_dir / NEARSHORE.file).exists():
         entries.append(("Home, sunlight over a shallow reef", NEARSHORE))
+    if img_dir and (img_dir / TURTLE.file).exists():
+        entries.append(("Buoy, a green turtle over a shallow reef", TURTLE))
     entries += [(r.title, r.photo) for r in CATALOG if _photo_available(r, img_dir)]
     rows = ""
     if entries:

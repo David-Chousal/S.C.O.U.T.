@@ -47,7 +47,7 @@ CSS = """/* ── Grid / bento ────────────────
 /* Five prints: two across on a phone, five on a wide screen, by their own width. The turbidity
    sheet is a shorter page; letterbox it so every caption lines up. */
 .drawing-grid{display:grid;gap:var(--space-4);
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
 .drawing-grid .drawing img{aspect-ratio:1650/2550;object-fit:contain}
 /* .drawing is a <figure>; its UA margin is handled by the scoped `main figure{margin:0}` reset. */
 .drawing{background:var(--surface);border-radius:var(--radius-md);overflow:hidden;

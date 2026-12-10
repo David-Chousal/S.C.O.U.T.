@@ -45,11 +45,13 @@ class InlineCss(unittest.TestCase):
         # Lowered to 9 KB gzip and 40 KB raw on 2026-12-10, once the site declared the console's
         # tokens and nothing else (ADR-0020 migration, step 16: 38.1 KB raw, 8.0 KB gzip).
         # Raw ceiling raised from 40 KB to 44 KB on 2026-12-10 for the revamp's scene and motion
-        # foundations (ADR-0021, plan step 1); the gzip ceiling holds at 9 KB. Lower it again as
-        # steps 2 to 5 delete the components the scenes replace.
+        # foundations (ADR-0021, plan step 1). Raised again the same day to 48 KB raw and 10 KB
+        # gzip for the Buoy page David asked to be richer (hero art, pinned sequence, product
+        # windows, blueprints): 46.3 KB and 9.6 KB then. Lower them as Science and About drop
+        # the sticky-split, bento and doc-sidebar rules their scenes replace.
         css = self.css.encode()
-        self.assertLessEqual(len(zlib.compress(css, 9)), 9 * 1024)
-        self.assertLessEqual(len(css), 44 * 1024)
+        self.assertLessEqual(len(zlib.compress(css, 9)), 10 * 1024)
+        self.assertLessEqual(len(css), 48 * 1024)
 
 
 class Images(unittest.TestCase):

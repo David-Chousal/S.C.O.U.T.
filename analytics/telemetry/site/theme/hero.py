@@ -66,8 +66,9 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
    rather than a text screen stacked above a banner. The whole hero re-points the palette
    tokens to their dark-ground equivalents, so every child (buttons, eyebrow, signals) inverts
    through the cascade instead of needing its own override. */
-/* A dark scene (ADR-0021 §2) is the same image treatment, so it shares these re-points. */
-.hero,.scene-full{
+/* A dark scene (ADR-0021 §2), a dark product window and the blueprint band are the same image
+   treatment, so they share these re-points. */
+.hero,.scene-full,.window-dark,.blueprints{
   --ink:var(--on-image);     /* h1, .btn text, .textlink */
   --bg:var(--scrim-image);
   --ink-muted:var(--on-image-muted);  /* eyebrow, hero-expand: measured on the scrim */
