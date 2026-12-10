@@ -324,6 +324,7 @@ fall with each step and may never rise.
 | Step | Spacing | Colour | Duration | Weight | Size | Tracking | Radius | Breakpoint | Line-height | Shadow | Total |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Baseline (step 1) | 226 | 58 | 31 | 28 | 33 | 20 | 20 | 14 | 11 | 10 | 451 |
+| Step 4 | 219 | 58 | 31 | 28 | 33 | 18 | 20 | 14 | 11 | 10 | 442 |
 
 ### 7.2 Pages
 

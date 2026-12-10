@@ -46,15 +46,6 @@ class InlineCss(unittest.TestCase):
         self.assertLessEqual(len(zlib.compress(css, 9)), 9.5 * 1024)
         self.assertLessEqual(len(css), 42 * 1024)
 
-    def test_authored_pages_size_and_colour_the_status_glyph(self):
-        # Home's hero strip renders components.status_line() once real packets exist.
-        css = theme.styles()
-        self.assertRegex(css, r"\.status svg\{[^}]*width:11px;height:11px")
-        for status, token in (("live", "live"), ("stale", "stale"), ("offline", "offline"),
-                              ("fault", "warning")):
-            with self.subTest(status=status):
-                self.assertIn(f".status-{status} svg{{fill:var(--status-{token})}}", css)
-
 
 class Images(unittest.TestCase):
     def test_every_photograph_has_an_avif(self):

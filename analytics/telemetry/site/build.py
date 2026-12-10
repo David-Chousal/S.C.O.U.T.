@@ -21,20 +21,8 @@ from pathlib import Path
 
 from . import components, imagery, layout
 from .layout import CONSOLE_URL
-from .context import LiveStats, SiteContext
+from .context import SiteContext
 from .pages import about, home, science, technology
-
-# Alert → CSS class (colour lives in the design tokens, theme-aware).
-_ALERT_CLASS = {
-    "No Stress": "a-nostress",
-    "Bleaching Watch": "a-watch",
-    "Bleaching Warning": "a-warning",
-    "Alert Level 1": "a-alert1",
-    "Alert Level 2": "a-alert2",
-    "Alert Level 3": "a-alert3",
-    "Alert Level 4": "a-alert4",
-    "Alert Level 5": "a-alert5",
-}
 
 _STATIC = Path(__file__).parent / "static"
 
@@ -122,35 +110,6 @@ def _copy_static(assets_out: Path) -> None:
             shutil.copy2(child, dest)
 
 
-def _fmt(value: float | None, unit: str, digits: int = 1) -> str:
-    return f"{value:.{digits}f} {unit}" if value is not None else "—"
-
-
-def _live_stats(report, banner: str | None, status_html: str) -> LiveStats:
-    daily = report.daily
-    latest_temp = next((d.temp_mean for d in reversed(daily) if d.temp_mean is not None), None)
-    latest_batt = next((d.battery_min_v for d in reversed(daily) if d.battery_min_v is not None), None)
-    ts = report.thermal_summary
-    alert = report.thermal[-1].alert if report.thermal else "No data"
-    span = (f"{report.qc.first:%Y-%m-%d} → {report.qc.last:%Y-%m-%d}"
-            if report.qc.first and report.qc.last else "no data")
-    mmm = "MMM %.2f °C" % report.mmm if report.mmm is not None else "no MMM set"
-    return LiveStats(
-        current_alert=alert,
-        alert_class=_ALERT_CLASS.get(alert, ""),
-        latest_temp=_fmt(latest_temp, "°C", 1),
-        latest_batt=_fmt(latest_batt, "V", 2),
-        completeness=f"{report.qc.completeness_pct:g}%",
-        peak_dhw=f"{ts.peak_dhw:g} °C-wk" if ts else "—",
-        turbidity_events=len(report.turbidity_anomalies.events),
-        n_records=report.qc.n_records,
-        span=span,
-        mmm=mmm,
-        is_sample=bool(banner),
-        status_html=status_html,
-    )
-
-
 def build_site(
     report,
     out_dir: str | Path,
@@ -160,7 +119,8 @@ def build_site(
 ) -> Path:
     """Build the whole site into ``out_dir`` and return the site root path.
 
-    ``report`` is the primary (single-stream) analysis behind Home's live status band.
+    ``report`` is the pipeline's analysis. The site no longer shows any of it (ADR-0020 §9);
+    the parameter stays so the pipeline's call is unchanged.
     """
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -173,11 +133,6 @@ def build_site(
     img_dir = assets_out / "img"
     # No site-wide ribbon: the sample-data notice appears on the Home live band instead.
     ribbon = None
-    from .. import freshness
-    fresh = freshness.assess(report.received[-1] if report.received else None,
-                             now=generated_at, faults=report.latest_flags,
-                             tx_count=report.tx_count)
-    live = _live_stats(report, banner, components.status_line(fresh))
 
     def page(base: str, active: str, mod, body_html: str) -> str:
         return layout.document(
@@ -185,8 +140,8 @@ def build_site(
             base=base, ribbon=ribbon, generated=generated, fonts_present=fonts_present,
         )
 
-    ctx_root = SiteContext(live, "", fonts_present, img_dir, ribbon, banner)
-    ctx_deep = SiteContext(live, "../", fonts_present, img_dir, ribbon, banner)
+    ctx_root = SiteContext("", fonts_present, img_dir, ribbon, banner)
+    ctx_deep = SiteContext("../", fonts_present, img_dir, ribbon, banner)
 
     _write(out / "index.html", page("", "home", home, home.body(ctx_root)))
     _write(out / "technology" / "index.html",

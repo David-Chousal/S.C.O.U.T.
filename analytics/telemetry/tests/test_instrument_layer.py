@@ -16,14 +16,9 @@ _REPO = Path(__file__).resolve().parents[3]
 _SITE = Path(__file__).resolve().parents[1] / "site"
 
 
-def _ctx(is_sample: bool = True) -> context.SiteContext:
-    live = context.LiveStats(
-        current_alert="No Stress", alert_class="a-nostress", latest_temp="26.4 °C",
-        latest_batt="3.61 V", completeness="100%", peak_dhw="0 °C-wk", turbidity_events=0,
-        n_records=48, span="1 day", mmm="27.6 °C", is_sample=is_sample,
-        status_html='<span class="status status-live">Live</span>')
-    return context.SiteContext(live=live, base="", fonts_present=False, img_dir=None,
-                               ribbon=None, banner=None)
+def _ctx() -> context.SiteContext:
+    return context.SiteContext(base="", fonts_present=False, img_dir=None, ribbon=None,
+                               banner=None)
 
 
 def _facts_row(label: str) -> str:
@@ -31,15 +26,6 @@ def _facts_row(label: str) -> str:
     row = re.search(rf"^\| {re.escape(label)} \|(.*)$", facts, re.M)
     return row.group(1) if row else ""
 
-
-class HeroStrip(unittest.TestCase):
-    def test_sample_data_puts_no_strip_on_the_hero(self):
-        self.assertNotIn("hero-strip", home.body(_ctx(is_sample=True)))
-
-    def test_real_packets_switch_the_strip_to_live_status(self):
-        html = home.body(_ctx(is_sample=False))
-        strip = re.search(r'<p class="hero-strip[^"]*">(.*?)</p>', html).group(1)
-        self.assertIn("status-live", strip)
 
 class SlotDivider(unittest.TestCase):
     def test_home_and_technology_carry_the_schedule_rule(self):
