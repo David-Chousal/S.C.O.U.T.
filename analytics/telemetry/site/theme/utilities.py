@@ -17,7 +17,7 @@ CSS = """
 .live-band{gap:var(--space-6) var(--space-8)}
 .live-note{margin:var(--space-2) 0 0}
 /* The About timeline: phase tag, name, window, status chip on one row at every width. */
-.spec-row.spec-row-timeline{grid-template-columns:6rem 1fr auto auto;gap:var(--space-4)}
+.spec-row.spec-row-timeline{grid-template-columns:6rem minmax(0,1fr) auto auto;gap:var(--space-4)}
 .spec-row-timeline dt{color:var(--color-accent)}
 .spec-row-timeline dd:nth-of-type(1){color:var(--color-text)}
 .spec-row-timeline dd:nth-of-type(2){text-align:right}

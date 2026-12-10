@@ -19,7 +19,7 @@ printed-parts carousel (one slide rule for every carousel; the two-column drawin
 and again the same day when the stability explorer stopped being an iframe (the ``.sim-frame`` rule went;
 its stage ships its own ``assets/explorer/explorer.css``). Re-pinned 2026-11-13 for drawing every button as a
 console key with the console's focus ring. Re-pinned 2026-12-03 for the colour-blind-safe status
-colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4). Re-pinned 2026-12-10 for setting every size from the console's and ADR-0020's type tokens (migration step 8). Re-pinned 2026-12-10 for laying the site out on the console's space scale and rhythm, with floating and flat cards per ADR-0020 §7 (migration step 9). Re-pinned 2026-12-10 for moving site motion onto the console's durations and --dur-arrive, with colour-only key hover (migration step 10).
+colours (stale is a saturated amber, warning a darker red; ADR-0019). Re-pinned 2026-12-10 for the Science figure and About timeline fitting a phone (site audit S-30). Re-pinned 2026-12-10 for dropping the status glyph, the hero strip and the alert text classes once the site stopped showing buoy data (ADR-0020 §9). Re-pinned 2026-12-10 for naming the site's space steps 5 to 10 and its two shadows legacy-, freeing the console's names (S-01, S-02); undoing the rename gives the previous CSS byte for byte. Re-pinned 2026-12-10 for declaring every console token on the site's :root and pointing site names with the same value at them (ADR-0020 migration step 6). Re-pinned 2026-12-10 for the console's white ground, one theme, no ink card, and photographs' text on the shared image tokens (ADR-0020 §4). Re-pinned 2026-12-10 for setting every size from the console's and ADR-0020's type tokens (migration step 8). Re-pinned 2026-12-10 for laying the site out on the console's space scale and rhythm, with floating and flat cards per ADR-0020 §7 (migration step 9). Re-pinned 2026-12-10 for moving site motion onto the console's durations and --dur-arrive, with colour-only key hover (migration step 10). Re-pinned 2026-12-10 for the console's 640 and 1024 px breakpoints and its 52 px top bar (migration step 11).
 """
 
 import hashlib
@@ -36,19 +36,19 @@ class ThemeOutputIsUnchanged(unittest.TestCase):
     def test_styles_without_fonts_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles()),
-            "69e4daf2bf9451fe1cda6f8ecbd6ad91da704c8872fec5d51cb0fbb254e729d1",
+            "8250981982a4222329c2c7b80f37016260dc14237357ac341329283b42a1c701",
         )
 
     def test_styles_with_fonts_at_the_site_root_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="", fonts_present=True)),
-            "46634f8a4546bcf925dea9f2621653607d64677512ed3e8afce2c8184dd8549b",
+            "88d4089ea4e74846ebe4b28f6b3bf272e7d60f85a07b972f14f7f261e53cd94b",
         )
 
     def test_styles_with_fonts_one_level_deep_matches_the_pinned_css(self):
         self.assertEqual(
             _digest(theme.styles(base="../", fonts_present=True)),
-            "89614bdf0844c5f453f51c0506f77ef8f285c5414e0a5c2e355d7045ab11116b",
+            "c8510d68fab08bbdefe085f8c70fac23666a921c3ee5ae1dcafd9868107ee121",
         )
 
     def test_favicon_is_unchanged(self):

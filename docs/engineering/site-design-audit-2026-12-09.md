@@ -330,6 +330,7 @@ fall with each step and may never rise.
 | Step 8 | 219 | 28 | 31 | 2 | 0 | 0 | 20 | 14 | 0 | 10 | 324 |
 | Step 9 | 0 | 24 | 31 | 2 | 0 | 0 | 11 | 14 | 0 | 5 | 87 |
 | Step 10 | 0 | 23 | 0 | 2 | 0 | 0 | 11 | 14 | 0 | 4 | 54 |
+| Step 11 | 0 | 23 | 0 | 2 | 0 | 0 | 11 | 14 | 0 | 4 | 54 |
 
 ### 7.2 Pages
 
@@ -340,6 +341,7 @@ fall with each step and may never rise.
 | Baseline | Science | — / 0 / 263 / 1440 | 472 ms / 0 / 261 / **977** |
 | Baseline | About | — / 0 / 95 / 1440 | 464 ms / 0 / 59 / **399** |
 | Step 3 | Science, About | width 1440 | width 375 at 375, 320 at 320 (DOI links in the references also ran to 338 px at 320; they now wrap) |
+| Step 11 | All four | width fits at 1024 and 1440 | fits at 320, 375, 640 and 800 (the new 640 px nav first ran 29 px wide; GitHub and LinkedIn now join the bar from 1024. Spec rows in narrow columns stack or wrap) |
 
 About at 375 px also scrolls sideways (399 px), which section 3 did not record: the timeline's
 four fixed columns (`.spec-row-timeline`). It is added to S-30's fix.

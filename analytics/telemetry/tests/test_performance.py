@@ -33,7 +33,7 @@ class InlineCss(unittest.TestCase):
         self.assertNotIn("/*", self.css)
 
     def test_minifying_keeps_the_spaces_calc_needs(self):
-        self.assertIn("calc(var(--nav-h) * -1)", self.css)
+        self.assertIn("calc(var(--topbar) * -1)", self.css)
 
     def test_minifying_keeps_descendant_combinators(self):
         self.assertIn("main :where(p,li,dd,td) a:not([class])", self.css)

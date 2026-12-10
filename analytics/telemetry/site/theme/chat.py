@@ -4,7 +4,7 @@ CSS = """/* ── Ask Fred — centred frosted-glass chat (Fin-style) ───
 .chat{z-index:var(--z-overlay)}
 /* The mobile launcher floats over the page; keep keyboard focus from landing underneath it
    (WCAG 2.4.11 Focus Not Obscured). */
-@media(max-width:720px){html{scroll-padding-bottom:5.5rem}}
+@media(max-width:639px){html{scroll-padding-bottom:5.5rem}}
 .chat-toggle{border:none;background:none;cursor:pointer;color:inherit;padding:0;font:inherit}
 /* Navbar launcher (desktop) — matches the GitHub/LinkedIn icons in .nav-social. */
 .nav-chat{display:inline-flex;color:var(--color-text-subtle);transition:color var(--dur-2) var(--ease-out)}
@@ -17,7 +17,7 @@ CSS = """/* ── Ask Fred — centred frosted-glass chat (Fin-style) ───
   transition:transform var(--dur-3) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
 .chat-fab:hover{transform:translateY(-2px) scale(1.04)}
 .chat-fab svg{width:24px;height:24px}
-@media(max-width:720px){.chat-fab{display:grid}}
+@media(max-width:639px){.chat-fab{display:grid}}
 .chat.chat-open .chat-fab{opacity:0;pointer-events:none}
 /* The widget: a centred column holding the frosted conversation card and, detached below it,
    the input pill. The column is click-through (pointer-events:none) so the page stays fully
@@ -88,7 +88,7 @@ CSS = """/* ── Ask Fred — centred frosted-glass chat (Fin-style) ───
   transition:filter var(--dur-2) var(--ease-out)}
 .chat-send:hover{filter:brightness(1.08)}
 .chat-send svg{width:18px;height:18px}
-@media(max-width:720px){
+@media(max-width:639px){
   .chat-panel{width:calc(100vw - 1.4rem);max-height:calc(100dvh - 1.4rem)}
   .chat-glass{height:calc(100dvh - 8rem)}}
 @media (prefers-reduced-motion:reduce){

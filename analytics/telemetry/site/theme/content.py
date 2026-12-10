@@ -3,7 +3,7 @@
 CSS = """/* ── Grid / bento ─────────────────────────────────────────────────────────── */
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-6)}
 .bento>*{grid-column:span 6}
-@media(min-width:721px){
+@media(min-width:640px){
   .col-2{grid-column:span 2}.col-3{grid-column:span 3}.col-4{grid-column:span 4}
 }
 .card-glyph{width:34px;height:34px;color:var(--color-accent);margin-bottom:var(--space-4)}
@@ -26,11 +26,11 @@ CSS = """/* ── Grid / bento ────────────────
   padding-top:var(--space-8);border-top:1px solid var(--color-line)}
 .sticky-split-body p{max-width:54ch}
 .sticky-split-body .textlink{margin-top:var(--space-4)}
-@media(min-width:1000px){
+@media(min-width:1024px){
   .sticky-split{grid-template-columns:repeat(2,minmax(0,1fr));
     gap:var(--space-16);align-items:start}
-  /* 68px is .nav's min-height, i.e. the sticky header this must clear. */
-  .sticky-split-head{position:sticky;top:calc(68px + clamp(1.4rem,4vh,3rem))}
+  /* Clears the sticky top bar, then the console's block gap. */
+  .sticky-split-head{position:sticky;top:calc(var(--topbar) + var(--space-8))}
 }
 
 /* ── Pill image cards ─────────────────────────────────────────────────────── */
@@ -60,8 +60,8 @@ CSS = """/* ── Grid / bento ────────────────
 .carousel-track::-webkit-scrollbar{display:none}
 /* Every slide (photo pill or CAD sheet) shares the breakpoints: one, two, then three across. */
 .carousel-track>*{flex:0 0 82%;scroll-snap-align:center}
-@media(min-width:721px){.carousel-track>*{flex-basis:calc(50% - 6px)}}
-@media(min-width:1000px){.carousel-track>*{flex-basis:calc(33.333% - 8px)}}
+@media(min-width:640px){.carousel-track>*{flex-basis:calc(50% - 6px)}}
+@media(min-width:1024px){.carousel-track>*{flex-basis:calc(33.333% - 8px)}}
 .carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;
   width:44px;height:44px;border-radius:var(--radius-full);border:none;cursor:pointer;color:var(--color-text);
   background:color-mix(in srgb,var(--color-surface) 86%,transparent);box-shadow:var(--shadow-1);
@@ -124,11 +124,13 @@ CSS = """/* ── Grid / bento ────────────────
 
 /* ── Spec / definition rows ───────────────────────────────────────────────── */
 .spec{border-top:1px solid var(--color-line);margin:0}
-.spec-row{display:grid;grid-template-columns:minmax(9rem,14rem) 1fr;gap:var(--space-2) var(--space-8);
+.spec-row{display:grid;grid-template-columns:minmax(9rem,14rem) minmax(0,1fr);gap:var(--space-2) var(--space-8);
   padding:var(--space-4) 0;border-bottom:1px solid var(--color-line);align-items:baseline}
 .spec-row dt{color:var(--color-text);font:var(--type-label);letter-spacing:var(--track-caps);text-transform:uppercase}
-.spec-row dd{margin:0;color:var(--color-text-muted)}
-@media(max-width:560px){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}
+.spec-row dd{margin:0;overflow-wrap:anywhere;color:var(--color-text-muted)}
+/* A narrow bento column cannot hold the term column beside its value: stack them. */
+.col-2 .spec-row{grid-template-columns:1fr;gap:var(--space-1)}
+@media(max-width:639px){.spec-row{grid-template-columns:1fr;gap:var(--space-1)}
   /* The timeline's four columns ran past a 375 px screen: window and phase wrap under the name. */
   .spec-row.spec-row-timeline{grid-template-columns:6rem minmax(0,1fr)}
   .spec-row-timeline dd:nth-of-type(2){grid-column:2;text-align:left}

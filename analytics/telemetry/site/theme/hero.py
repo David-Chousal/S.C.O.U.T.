@@ -30,7 +30,7 @@ CSS = """/* ── Buttons ─────────────────�
    its normal sand only once it has scrolled past the photograph. Wide screens only: on a phone
    the header stays the sand bar, so its drop-down menu keeps dark type. Scoped to `.page-home` — every other page has a light ground under
    the header and must keep its dark type. */
-@media(min-width:721px){.page-home .site-header{transition:background var(--dur-2) var(--ease-out),
+@media(min-width:640px){.page-home .site-header{transition:background var(--dur-2) var(--ease-out),
   backdrop-filter var(--dur-3) var(--ease-out)}
 html.at-top .page-home .site-header{background:transparent;backdrop-filter:none;
   -webkit-backdrop-filter:none}
@@ -50,7 +50,7 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
 /* The sentinel is a zero-height marker, never a visible element. */
 /* Spans the hero minus one header height, so it stays on screen exactly while the header is
    still over the photograph — not just for the first pixel of scroll. */
-.hero-sentinel{position:absolute;top:0;bottom:var(--nav-h);left:0;width:1px;pointer-events:none}
+.hero-sentinel{position:absolute;top:0;bottom:var(--topbar);left:0;width:1px;pointer-events:none}
 /* ── Hero ─────────────────────────────────────────────────────────────────── */
 /* A full-viewport cinematic stage: the photograph is the backdrop and the type sits over it,
    rather than a text screen stacked above a banner. The whole hero re-points the palette
@@ -68,7 +68,7 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
   /* Pulled up under the sticky header so the photograph runs to the very top of the page and
      the first screen is a true full viewport, not a viewport minus the nav. `.hero-body`
      carries the header's height back as padding so the type still optically centres. */
-  margin-top:calc(var(--nav-h) * -1);padding-top:var(--nav-h);
+  margin-top:calc(var(--topbar) * -1);padding-top:var(--topbar);
   min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
   justify-content:center;background:var(--scrim-image)}
 /* GENERIC media figure. `.hero-figure` is NOT hero-only — Science's "Bleaching alert levels"

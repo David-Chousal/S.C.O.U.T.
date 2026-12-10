@@ -140,8 +140,9 @@ class Motion(unittest.TestCase):
 
 
 class LayoutTokens(unittest.TestCase):
-    def test_media_queries_use_only_the_four_breakpoints(self):
-        allowed = {"560", "561", "720", "721", "1000", "1439", "1440"}
+    def test_media_queries_use_only_the_consoles_breakpoints(self):
+        # Superseded 2026-12-10 (C-1): compact under 640, medium 640-1023, expanded from 1024.
+        allowed = {"639", "640", "1024"}
         for width in re.findall(r"@media\s*\((?:min|max)-width:(\d+)px\)", theme.styles()):
             with self.subTest(width=width):
                 self.assertIn(width, allowed)
@@ -154,7 +155,7 @@ class LayoutTokens(unittest.TestCase):
 
     def test_focused_targets_scroll_clear_of_the_mobile_chat_button(self):
         self.assertRegex(theme.styles(),
-                         r"@media\(max-width:720px\)\{html\{scroll-padding-bottom:")
+                         r"@media\(max-width:639px\)\{html\{scroll-padding-bottom:")
 
 
 if __name__ == "__main__":

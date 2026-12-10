@@ -5,9 +5,9 @@ CSS = """/* ── Footer ──────────────────
   border-top:1px solid var(--color-line);margin-top:var(--space-section);
   padding-top:var(--space-12);padding-bottom:var(--space-8)}
 .footer-grid{position:relative;z-index:1;display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--space-10)}
-@media(max-width:560px){.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:639px){.footer-grid{grid-template-columns:1fr 1fr}}
 .footer-brand{grid-column:1/-1;max-width:38ch}
-@media(min-width:561px){.footer-brand{grid-column:auto}}
+@media(min-width:640px){.footer-brand{grid-column:auto}}
 .footer-brand .brand{margin-bottom:var(--space-4)}
 .footer-brand p{color:var(--color-text-muted);margin:0;font:var(--type-body)}
 .footer-col h4{text-transform:uppercase;
@@ -18,7 +18,7 @@ CSS = """/* ── Footer ──────────────────
 .footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2);
   margin-top:var(--space-12);padding-top:var(--space-6);border-top:1px solid var(--color-line);
   color:var(--color-text-subtle);font:var(--type-small)}
-@media(max-width:560px){.footer-base{flex-direction:column;align-items:flex-start;gap:var(--space-1)}}
+@media(max-width:639px){.footer-base{flex-direction:column;align-items:flex-start;gap:var(--space-1)}}
 
 /* ── Page header (inner pages) ────────────────────────────────────────────── */
 /* Inner-page headers get their own arrival: a deep, tinted wash behind oversized display type,

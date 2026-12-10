@@ -5,7 +5,7 @@ CSS = """/* ── Header / nav ────────────────
   background:color-mix(in srgb,var(--color-canvas) 67%,transparent);
   backdrop-filter:saturate(1.3) blur(16px);-webkit-backdrop-filter:saturate(1.3) blur(16px)}
 /* Three-column header: brand left, nav menu centred, social icons right. */
-.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--space-6);min-height:68px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--space-6);min-height:var(--topbar)}
 .brand{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--color-text);justify-self:start}
 .brand:hover{opacity:1}
 .brand .mark{width:26px;height:26px;flex:none}
@@ -26,17 +26,17 @@ CSS = """/* ── Header / nav ────────────────
 .nav-links a.nav-ext{display:inline-flex;align-items:center;gap:var(--space-2)}
 .nav-ext svg{width:9px;height:9px}
 .nav-social{display:flex;align-items:center;justify-self:end;gap:var(--space-4)}
-.nav-social a{color:var(--color-text-subtle);display:inline-flex;transition:color var(--dur-2) var(--ease-out)}
+/* GitHub and LinkedIn join the bar from 1024 px; between 640 and 1023 they would push it past
+   the edge, and the footer carries both. The chat launcher stays at every width. */
+.nav-social a{color:var(--color-text-subtle);display:none;transition:color var(--dur-2) var(--ease-out)}
 .nav-social a:hover{color:var(--color-accent);opacity:1}
 .nav-social svg{width:15px;height:15px}
 /* Mobile nav toggle — hidden on desktop, where the links show inline. */
 .nav-toggle,.nav-burger{display:none}
-@media(max-width:720px){
-  /* The phone header is shorter; the hero pulls up by --nav-h, so both read the same token. */
-  :root{--nav-h:56px}
+@media(max-width:639px){
   /* The console's compact gutter (ADR-0020 §6). */
   .wrap,.doc{padding-inline:var(--space-4)}
-  .nav{display:flex;justify-content:space-between;gap:var(--space-3);min-height:var(--nav-h)}
+  .nav{display:flex;justify-content:space-between;gap:var(--space-3);min-height:var(--topbar)}
   /* Hamburger button (a <label> driving the hidden checkbox). */
   .nav-burger{display:inline-flex;position:relative;width:30px;height:30px;cursor:pointer;z-index:2}
   .nav-burger span{position:absolute;left:5px;right:5px;top:50%;height:2px;margin-top:calc(var(--space-0-5) * -1);
@@ -73,9 +73,10 @@ CSS = """/* ── Header / nav ────────────────
 /* The per-section .wrap is neutralised inside .doc so the grid (not a second centred column)
    controls width; the .doc container supplies the gutter. */
 .doc-body .wrap{max-width:none;margin-inline:0;padding-inline:0}
-.doc-body [id]{scroll-margin-top:84px}
+.doc-body [id]{scroll-margin-top:calc(var(--topbar) + var(--space-8))}
 .doc-nav{display:none}
-@media(min-width:1000px){
+@media(min-width:1024px){
+  .nav-social a{display:inline-flex}
   /* The sidebar is a deliberate exception to the centred content margin: the whole doc is
      left-aligned so the menu lives in the far-left margin, with content flowing to its right. */
   .doc{max-width:1340px;margin-inline:0 auto;
@@ -85,7 +86,7 @@ CSS = """/* ── Header / nav ────────────────
   .doc-body{min-width:0}
   /* No overflow clip here: overflow-y:auto would force overflow-x to clip and shave the dots'
      left edge, since they sit at the container's far-left. The section lists are short. */
-  .doc-nav{display:block;position:sticky;top:84px;align-self:start}
+  .doc-nav{display:block;position:sticky;top:calc(var(--topbar) + var(--space-8));align-self:start}
 }
 .doc-nav-title{
   text-transform:uppercase;color:var(--color-text-subtle);margin:0 0 var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}

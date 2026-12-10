@@ -37,7 +37,7 @@
 /* Body: the stage and the curve on the left, the verdict and numbers on the right. */
 .xp-body{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;margin:1.25rem 0 0;padding:1.25rem 0 0;border-top:1px solid var(--xp-line)}
 @media (min-width:900px){.xp-body{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"stage right" "curve right";column-gap:1.75rem;align-items:start}
-  .xp-stage{grid-area:stage}.xp-curve{grid-area:curve}.xp-right{grid-area:right;position:sticky;top:calc(var(--nav-h,64px) + 1rem)}}
+  .xp-stage{grid-area:stage}.xp-curve{grid-area:curve}.xp-right{grid-area:right;position:sticky;top:calc(var(--topbar,52px) + 1rem)}}
 @media (max-width:899.98px){.xp-right{display:contents}.xp-stage{aspect-ratio:1/1}.xp-verdict{order:-1}.xp-stats{order:3}.xp-controls{order:4}.xp-how{order:5}}
 
 /* The stage: sky above, the water drawn in 3D. */
