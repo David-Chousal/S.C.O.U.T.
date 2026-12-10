@@ -150,7 +150,7 @@ SEND_AT_MIN = (10, 8 * 60 + 10, 16 * 60 + 10)
 
 def _day_dial(base: str) -> str:
     """A 24-hour dial, midnight at the top, like a watch face: a dot for every wake (48 a day), a
-    haloed accent mark at each of the three send slots, and, once dial.js runs, a marker at the
+    haloed accent mark at each of the three send slots, and, once dial.js runs, a hand at the
     current time in UTC and the next send in the caption. Decorative; the caption says what it
     shows. Drawn in currentColor with presentation attributes, so it adds nothing to the shared
     stylesheet beyond its three colour rules (theme/scenes.py)."""
@@ -186,8 +186,10 @@ def _day_dial(base: str) -> str:
         f'<g class="a" data-sends-marks>{halos}{dots}'
         + "".join(slot(m) for m in SEND_AT_MIN)
         + text(cx, cy + 50, f"{len(SEND_AT_MIN)} sent to shore") + "</g>"
-        # The current time: a small pointer on the rim, shown and turned by dial.js.
-        + f'<polygon class="n" data-now opacity="0" points="{cx},{cy - 112} {cx - 4.5},{cy - 121} {cx + 4.5},{cy - 121}"/>'
+        # The current time: a hand, like a watch's, from outside the centre type to just past the
+        # dots, its tip a dot; shown and turned by dial.js.
+        + f'<g data-now opacity="0"><line x1="{cx}" y1="{cy - 62}" x2="{cx}" y2="{cy - 114}" stroke-width="1.5" '
+        f'stroke-opacity=".7"/><circle class="n" cx="{cx}" cy="{cy - 114}" r="3"/></g>'
         + f'<text class="n" x="{cx}" y="{cy + 6}">{1440 // WAKE_EVERY_MIN}</text>'
         + text(cx, cy + 24, "readings a day", ' fill-opacity=".8"')
         + f'<line x1="{cx - 18}" y1="{cy + 34}" x2="{cx + 18}" y2="{cy + 34}" stroke-width="1" stroke-opacity=".3"/>'

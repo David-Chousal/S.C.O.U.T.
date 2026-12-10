@@ -370,8 +370,8 @@ A fifth review the same day:
   the three send slots, from facts.md), and the specs become a sheet in four labelled columns
   (In the water, Radio, Sensing, Build). Two dead CSS rules were removed to keep the stylesheet
   inside its budget.
-- **The dial, refined:** a watch face of 48 wake dots, haloed send marks, a pointer at the time
-  now in UTC and a live caption with the next send (dial.js, every half minute); the dots light
+- **The dial, refined:** a watch face of 48 wake dots, haloed send marks, a hand at the time
+  now in UTC (a pointer at first; David read it as an arrow) and a live caption with the next send (dial.js, every half minute); the dots light
   once round the clock on first view, never under reduced motion. No new CSS: it is drawn in
   currentColor with SVG attributes.
 

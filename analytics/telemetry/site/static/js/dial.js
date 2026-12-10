@@ -1,10 +1,10 @@
 /* The day dial on the Buoy page ([data-day-dial]): one day on the buoy, in UTC.
  *
- * Without JavaScript the dial is complete: 48 wake dots, the three send slots. With it, a pointer
- * on the rim shows the time now in UTC, the caption names the next send and how long until it
+ * Without JavaScript the dial is complete: 48 wake dots, the three send slots. With it, a hand
+ * shows the time now in UTC, the caption names the next send and how long until it
  * (both kept current each half minute), and the first time the dial comes into view the wake dots
  * light up once around the clock, then the send marks arrive. Under reduced motion nothing moves;
- * the pointer and the caption still update.
+ * the hand and the caption still update.
  */
 (function () {
   "use strict";
@@ -22,14 +22,14 @@
 
   function init(fig) {
     var sends = JSON.parse(fig.getAttribute("data-sends") || "[]");
-    var pointer = fig.querySelector("[data-now]"), note = fig.querySelector("[data-dial-next]");
-    if (!sends.length || !pointer || !note) return;
+    var hand = fig.querySelector("[data-now]"), note = fig.querySelector("[data-dial-next]");
+    if (!sends.length || !hand || !note) return;
     note.parentNode.insertBefore(document.createElement("br"), note);   // the live line under the caption
 
     function tick() {
       var d = new Date(), now = d.getUTCHours() * 60 + d.getUTCMinutes();
-      pointer.setAttribute("transform", "rotate(" + (now / 1440 * 360).toFixed(2) + " " + CENTRE + " " + CENTRE + ")");
-      pointer.setAttribute("opacity", "1");
+      hand.setAttribute("transform", "rotate(" + (now / 1440 * 360).toFixed(2) + " " + CENTRE + " " + CENTRE + ")");
+      hand.setAttribute("opacity", "1");
       var next = sends[0], gap = 1440;
       sends.forEach(function (s) {
         var g = (s - now + 1440) % 1440 || 1440;
