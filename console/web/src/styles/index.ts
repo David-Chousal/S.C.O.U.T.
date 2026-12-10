@@ -20,6 +20,7 @@ import "./components/overlays.css";
 import "./components/data-table.css";
 import "./components/shell.css";
 import "./components/login.css";
+import "./components/legal.css";
 import "./components/connections.css";
 import "./components/settings.css";
 import "./components/console.css";

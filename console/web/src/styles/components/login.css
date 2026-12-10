@@ -7,6 +7,9 @@
 .sc-login__side { position: relative; display: grid; min-width: 0; background: var(--bg); }
 .sc-login__bar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; padding: var(--space-6) var(--space-8); }
 .sc-login__bar .sc-wordmark { padding: 0; }
+/* The privacy and terms links float at the bottom like the wordmark at the top, so the card stays centred. */
+.sc-login__foot { position: absolute; inset: auto 0 0; display: flex; justify-content: center; gap: var(--space-6); padding: var(--space-6) var(--space-8); }
+.sc-login__foot .sc-link { font: var(--type-small); color: var(--ink-muted); }
 .sc-login__form { display: grid; place-content: center; justify-items: center; padding: calc(var(--space-12) + var(--space-6)) var(--space-8); }
 
 /* The ocean panel is dark in both themes, so it uses the paper tokens, which do not flip at night.
@@ -29,6 +32,6 @@
 @media (max-width: 639px) {
   .sc-login { grid-template-columns: 1fr; }
   .sc-login__art { display: none; }
-  .sc-login__bar { padding: var(--space-4); }
+  .sc-login__bar, .sc-login__foot { padding: var(--space-4); }
   .sc-login__form { padding: calc(var(--space-12) + var(--space-4)) var(--space-4); }
 }

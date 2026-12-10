@@ -1,0 +1,22 @@
+/* ───── Legal pages (privacy) ───── */
+/* A plain reading page, light like the other signed-out pages: the wordmark bar, then one column of
+   prose at a reading width. */
+.sc-legal { min-height: 100dvh; background: var(--bg); color: var(--ink); }
+.sc-legal__bar { display: flex; align-items: center; padding: var(--space-6) var(--space-8); }
+.sc-legal__bar .sc-wordmark { padding: 0; text-decoration: none; }
+.sc-legal__page { padding: var(--space-8) var(--space-8) var(--space-12); }
+.sc-legal__article { max-width: 680px; margin: 0 auto; font: var(--type-body); }
+.sc-legal__article h1 { margin: 0; font: var(--type-display); letter-spacing: var(--track-tight); }
+.sc-legal__article h2 { margin: var(--space-8) 0 var(--space-2); font: var(--type-title); }
+.sc-legal__article p { margin: 0 0 var(--space-3); }
+.sc-legal__article ul { margin: 0 0 var(--space-3); padding-left: var(--space-5); }
+.sc-legal__article li { margin-bottom: var(--space-2); }
+.sc-legal__article code { font: var(--type-mono); }
+.sc-legal__article .sc-link { font: inherit; text-decoration: underline; text-underline-offset: var(--space-0-5); }
+.sc-legal__article .sc-legal__date { margin-bottom: var(--space-6); color: var(--ink-muted); }
+.sc-legal__article .sc-legal__back { margin-top: var(--space-10); }
+.sc-legal__back .sc-link { text-decoration: none; }
+@media (max-width: 639px) {
+  .sc-legal__bar { padding: var(--space-4); }
+  .sc-legal__page { padding: var(--space-4) var(--space-4) var(--space-10); }
+}
