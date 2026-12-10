@@ -371,6 +371,10 @@ class Overview(unittest.TestCase):
         html = buoy.body(_CTX)
         self.assertIn('assets/js/dial.js"', html)
         self.assertIn("data-now-arc", html)   # the day so far, drawn in on the outer ring
+        # Each send is its own group on the outer ring, landed by dial.js as the sweep reaches it
+        # (David, 2026-12-10: arriving all at once after the sweep looked clunky).
+        for m in buoy.SEND_AT_MIN:
+            self.assertIn(f'data-send="{m}"', html)
         js = (_STATIC / "js" / "dial.js").read_text()
         for part in ("getUTCHours", "next send", "prefers-reduced-motion: reduce", "IntersectionObserver"):
             with self.subTest(part=part):

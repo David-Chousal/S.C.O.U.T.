@@ -150,7 +150,7 @@ SEND_AT_MIN = (10, 8 * 60 + 10, 16 * 60 + 10)
 
 def _day_dial(base: str) -> str:
     """A 24-hour dial, midnight at the top, like a watch face: a dot for every wake (48 a day), a
-    haloed accent mark at each of the three send slots, and, once dial.js runs, the outer ring
+    haloed accent bead on the outer ring at each of the three send slots, and, once dial.js runs, the outer ring
     drawn in to the current time in UTC and the next send in the caption. Decorative; the caption says what it
     shows. Drawn in currentColor with presentation attributes, so it adds nothing to the shared
     stylesheet beyond its three colour rules (theme/scenes.py)."""
@@ -164,34 +164,35 @@ def _day_dial(base: str) -> str:
     def text(x: float, y: float, s: object, extra: str = "") -> str:
         return f'<text x="{x:.1f}" y="{y:.1f}"{extra}>{s}</text>'
 
-    def slot(m: int) -> str:
-        # A send slot's time, set outside its mark and anchored away from the ring.
-        x, y = at(m, 128)
+    def send(m: int) -> str:
+        # A send slot: a haloed bead on the outer ring (its own orbit, clear of the wake dots), and
+        # its time just outside, anchored away from the ring. One group, so dial.js lands it whole.
+        bx, by = at(m, 124)
+        x, y = at(m, 140)
         side = ' text-anchor="end"' if x < cx - 8 else ' text-anchor="start"' if x > cx + 8 else ""
-        return text(x, y + (-2 if y < cy - 60 else 5), f"{m // 60:02d}:{m % 60:02d}", side)
+        return (f'<g class="a" data-send="{m}"><circle cx="{bx:.1f}" cy="{by:.1f}" r="8" fill-opacity=".14"/>'
+                f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="4"/>'
+                + text(x, y + (-2 if y < cy - 60 else 5), f"{m // 60:02d}:{m % 60:02d}", side) + "</g>")
 
     wakes = "".join('<circle cx="{:.1f}" cy="{:.1f}" r="1.8"/>'.format(*at(m, 104))
                     for m in range(0, 1440, WAKE_EVERY_MIN))
-    halos = "".join('<circle cx="{:.1f}" cy="{:.1f}" r="9" fill-opacity=".14"/>'.format(*at(m, 104))
-                    for m in SEND_AT_MIN)
-    dots = "".join('<circle cx="{:.1f}" cy="{:.1f}" r="4.5"/>'.format(*at(m, 104)) for m in SEND_AT_MIN)
     hours = "".join(text(*at(h * 60, 84), f"{h:02d}", ' fill-opacity=".55" dy="4"') for h in (0, 6, 12, 18))
     return (
         f'<figure class="day-dial reveal" data-day-dial data-sends="{list(SEND_AT_MIN)}">'
         '<div aria-hidden="true">'
-        '<svg viewBox="14 14 272 272" text-anchor="middle" fill="currentColor" stroke="currentColor" '
+        '<svg viewBox="2 2 296 296" text-anchor="middle" fill="currentColor" stroke="currentColor" '
         'stroke-width="0">'
         f'<circle cx="{cx}" cy="{cy}" r="124" fill="none" stroke-width="1" stroke-opacity=".16"/>'
         f'<g data-wakes>{wakes}</g>{hours}'
-        f'<g class="a" data-sends-marks>{halos}{dots}'
-        + "".join(slot(m) for m in SEND_AT_MIN)
-        + text(cx, cy + 50, f"{len(SEND_AT_MIN)} sent to shore") + "</g>"
         # The day so far: the outer ring drawn in from midnight to the time now, ending in a dot,
         # like an activity ring (a hand and an arrow read badly, David, 2026-12-10). dial.js sets
         # the arc's length and turns the dot; without it neither shows.
         + f'<circle data-now-arc cx="{cx}" cy="{cy}" r="124" fill="none" stroke-width="1.5" pathLength="1440" '
         f'stroke-dasharray="0 1440" transform="rotate(-90 {cx} {cy})"/>'
         + f'<g data-now opacity="0"><circle class="n" cx="{cx}" cy="{cy - 124}" r="3.5"/></g>'
+        # The sends sit over the ring, so the day-so-far arc passes beneath them.
+        + "".join(send(m) for m in SEND_AT_MIN)
+        + f'<text class="a" data-send-total x="{cx}" y="{cy + 50}">{len(SEND_AT_MIN)} sent to shore</text>'
         + f'<text class="n" x="{cx}" y="{cy + 6}">{1440 // WAKE_EVERY_MIN}</text>'
         + text(cx, cy + 24, "readings a day", ' fill-opacity=".8"')
         + f'<line x1="{cx - 18}" y1="{cy + 34}" x2="{cx + 18}" y2="{cy + 34}" stroke-width="1" stroke-opacity=".3"/>'
