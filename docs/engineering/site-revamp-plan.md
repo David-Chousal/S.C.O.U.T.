@@ -180,7 +180,7 @@ kept green after each. Steps 2 to 5 can overlap once step 1 lands.
 | Step | PR | Depends on | Size |
 |---|---|---|---|
 | 0 | ADR-0021 and this plan (done in the PR's first commit) | — | S |
-| 1 | Foundations: image width variants and `srcset`, video pipeline (encode script, poster, pause control), the scene component, the motion kit, the word-budget test | 0 | L |
+| 1 | Foundations: image width variants and `srcset`, video pipeline (encode script, poster, pause control), the scene component, the motion kit, the word-budget test. **Built 2026-12-10** (below) | 0 | L |
 | 2 | Home as eight scenes, latest Updates, Hawaii countdown | 1 | M |
 | 3 | Technology renamed Buoy at `/buoy/` with the forward page; exploded view, spec table, packet interactive, explorer promoted | 1 | L |
 | 4 | Science: DHW slider, reef listening (if licensed), figures | 1 | M |
@@ -189,6 +189,20 @@ kept green after each. Steps 2 to 5 can overlap once step 1 lands.
 
 Target: steps 0–3 before the Phase 3 window closes (Jan 15, 2027), step 6 after the field
 prototype deployment. Each step gets a Linear issue in the Phase 3 project.
+
+### 4.1 Step 1, as built (2026-12-10)
+
+| Piece | What it is | Checked |
+|---|---|---|
+| Width variants | `scripts/encode_site_images.py --variants` writes 640/1024/1600 px AVIF and WebP below each photograph's width, drops any copy not smaller than the original, and lists them in `static/img/variants.json`; `picture()` emits `srcset` with `sizes` per use | A 375 px phone takes `*-640.avif` in the carousel (39 KB against 88 KB) and `hero-1024.avif`; re-runs are byte-identical |
+| Scene | `components.scene()`: `split` (visual beside text, wraps by its own width, no new breakpoint) or `full` (text over a full-bleed visual, the hero's on-image tokens); refuses a missing visual or a line over 40 words | 1440 and 375 px; no sideways scroll |
+| Motion kit | `fx-fill`, `fx-wipe`, `fx-steps` on view timelines ending by `cover 20%`, `fx-count` in `reveal.js`; all rest in their finished state | A full scene's headline is filled once the scene fills the screen (at `cover 30%` it was a third muted) |
+| Video loop | `scripts/encode_site_video.py` (AV1 WebM + H.264 MP4 under 2.5 MB, WebP poster under 60 KB); `components.video_loop()` and `loop.js` | Nothing loads before the scene; AV1 plays on screen, pauses off screen; the key toggles with `aria-pressed` and holds 7.58:1 over a white frame |
+| Word budget | `test_site_word_budget.py`: ceilings at today's counts (630, 1885, 1353, 726), falling to the budgets as pages land | — |
+
+Budgets touched: the raw CSS ceiling rose from 40 to 44 KB (41.6 KB now); gzip stays under 9 KB
+(8.7 KB). It comes back down as steps 2 to 5 delete what scenes replace (David allowed removing
+elements such as the carousel where it is tasteful and on these principles, 2026-12-10).
 
 ## 5. Decisions (David, 2026-12-10)
 
