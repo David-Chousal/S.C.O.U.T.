@@ -62,4 +62,48 @@ CSS = """
 .countdown-figure{margin:0 0 var(--space-4);color:var(--ink);font:var(--type-brand-title);
   letter-spacing:var(--track-brand-title)}
 .countdown .lead{margin-inline:auto}
+/* ── Buoy: the exploded schematic (ADR-0021 §1, a scrubbed sequence) ───────────────
+   Drawn exploded and labelled, which is the resting state. With view timelines and no motion
+   preference, each part starts closed up (its own keyframes, since the site may not invent a
+   custom property) and separates as the drawing crosses the screen; the labels arrive last. */
+.explode-figure{margin:var(--space-8) auto 0;max-width:30rem}
+.explode-svg{display:block;width:100%;height:auto;overflow:visible;view-timeline:--explode block}
+.ex-part{fill:none;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.ex-c rect{fill:var(--accent-soft)}
+.ex-d path{fill:var(--surface-sunken)}
+.ex-water{stroke:var(--accent);stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
+.ex-label{fill:var(--ink);stroke:none;font:var(--type-small-medium)}
+.ex-sub{fill:var(--ink-muted);stroke:none;font:var(--type-small)}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .ex-part{animation:linear both;animation-timeline:--explode;
+      animation-range:entry 30% cover 50%}
+    .ex-a{animation-name:ex-a}.ex-b{animation-name:ex-b}.ex-c{animation-name:ex-c}
+    .ex-e{animation-name:ex-e}.ex-f{animation-name:ex-f}
+    .ex-part text{animation:fx-step linear both;animation-timeline:--explode;
+      animation-range:cover 35% cover 50%}
+    @keyframes ex-a{from{transform:translateY(100px)}}
+    @keyframes ex-b{from{transform:translateY(72px)}}
+    @keyframes ex-c{from{transform:translateY(40px)}}
+    @keyframes ex-e{from{transform:translateY(-40px)}}
+    @keyframes ex-f{from{transform:translateY(-60px)}}
+  }
+}
+/* ── Buoy: the packet, 46 bytes wide. Each field is as wide as its bytes; pointing at one (or
+   tabbing to it) names it above the strip. Every name is in the markup, so a screen reader
+   reads the whole packet in order. ── */
+.packet{position:relative;margin:0;padding-top:var(--space-12)}
+.packet-strip{display:flex;gap:var(--space-0-5);list-style:none;margin:0;padding:0}
+.pk{flex:1;min-height:var(--control-touch);border-radius:var(--radius-sm);cursor:default;
+  background:var(--accent-soft);transition:background var(--dur-2) var(--ease-out)}
+.pk:nth-child(even){background:color-mix(in srgb,var(--accent) 34%,var(--bg))}
+.pk:is(:hover,:focus-visible){background:var(--accent)}
+.pk-b2{flex:2}.pk-b3{flex:3}.pk-b4{flex:4}.pk-b14{flex:14}
+.pk-tip,.packet-caption{position:absolute;left:0;top:0;font:var(--type-small);
+  transition:opacity var(--dur-2) var(--ease-out)}
+.pk-tip{opacity:0;color:var(--ink);pointer-events:none}
+.pk:is(:hover,:focus-visible) .pk-tip{opacity:1}
+.packet-caption{color:var(--ink-muted)}
+.packet:has(.pk:is(:hover,:focus-visible)) .packet-caption{opacity:0}
+.reading{list-style:none;padding:0;columns:2 16rem}
 """

@@ -1,30 +1,23 @@
-"""Buoy (was Technology, renamed by ADR-0021 §6): how the S.C.O.U.T. buoy works."""
+"""Buoy (was Technology, renamed by ADR-0021 §6): the buoy as scenes.
+
+What it is (an exploded schematic), what it is made of (the facts.md spec table), what it sends
+(the 46-byte packet, explorable byte by byte), whether it floats upright (the stability
+explorer) and how it is printed (John's drawings). Budget: 800 words
+(``test_site_word_budget``). The engineering detail this page used to carry lives in the docs
+linked under "Further reading".
+"""
 
 from __future__ import annotations
 
-from .. import components as c, docnav, drawings
+from .. import components as c, drawings
 from ..context import SiteContext
 from ..layout import CONSOLE_URL
 
 TITLE = "Buoy · S.C.O.U.T."
 DESCRIPTION = (
-    "How the S.C.O.U.T. buoy works: battery power, a duty-cycled sensing state machine built to run "
-    "unattended for a year, a 46-byte LoRa packet in three fixed slots a day to a shore station, and a "
-    "self-contained telemetry pipeline that publishes the dashboard."
+    "The S.C.O.U.T. buoy: a battery-powered nearshore buoy that sleeps between readings, logs on "
+    "board, and sends a 46-byte LoRa packet to shore three times a day."
 )
-
-# (section id, sidebar label) — ids must match the `sid=` on each section below.
-_NAV = [
-    ("glance", "At a glance"),
-    ("how", "Data path"),
-    ("cycle", "Operating cycle"),
-    ("subsystems", "Subsystems"),
-    ("platform", "Platform"),
-    ("packet", "The packet"),
-    ("link", "Shore link"),
-    ("mechanical", "Mechanical"),
-    ("references", "References"),
-]
 
 _REPO = "https://github.com/David-Chousal/S.C.O.U.T."
 _DOC = f"{_REPO}/blob/main/docs"
@@ -53,6 +46,64 @@ SPEC = (
 )
 
 
+
+def _head() -> str:
+    return c.page_header(
+        "Buoy", "The buoy",
+        "A sealed housing on a printed float, a sensor pod on a line below, and a radio that "
+        "talks to shore three times a day.")
+
+
+# The exploded schematic: (class, label, sub-label). Parts are drawn apart (the resting, exploded
+# state); on a view timeline each starts closed up by its own keyframes in theme/scenes.py, which
+# share these class names. Not to scale, and labelled so.
+_PARTS = (
+    ("ex-a", "Antenna", "915 MHz LoRa"),
+    ("ex-b", "Lid", "Cable glands"),
+    ("ex-c", "Electronics housing", "4.4 in × 5 in, sealed"),
+    ("ex-d", "Float", "Printed, holds it upright"),
+    ("ex-e", "Sensor pod", "Temperature, turbidity"),
+    ("ex-f", "Mooring", "Fixed, reef-safe"),
+)
+
+_SHAPES = {
+    "ex-a": '<line x1="150" y1="30" x2="150" y2="120"/><circle cx="150" cy="26" r="5"/>',
+    "ex-b": '<rect x="105" y="150" width="90" height="14" rx="3"/>'
+            '<rect x="122" y="140" width="10" height="10"/><rect x="168" y="140" width="10" height="10"/>',
+    "ex-c": '<rect x="112" y="196" width="76" height="92" rx="4"/>'
+            '<line x1="100" y1="200" x2="200" y2="200"/>',
+    "ex-d": '<path d="M40 330 H260 L232 380 H68 Z"/>',
+    "ex-e": '<line x1="150" y1="380" x2="150" y2="440"/>'
+            '<rect x="132" y="440" width="36" height="46" rx="6"/>',
+    "ex-f": '<line x1="150" y1="486" x2="150" y2="560"/><rect x="118" y="560" width="64" height="18" rx="2"/>',
+}
+_LABEL_Y = {"ex-a": 60, "ex-b": 158, "ex-c": 242, "ex-d": 356, "ex-e": 464, "ex-f": 570}
+
+
+def _schematic() -> str:
+    parts = "".join(
+        f'<g class="ex-part {cls}">{_SHAPES[cls]}'
+        f'<text class="ex-label" x="290" y="{_LABEL_Y[cls]}">{name}</text>'
+        f'<text class="ex-sub" x="290" y="{_LABEL_Y[cls] + 18}">{sub}</text></g>'
+        for cls, name, sub in _PARTS)
+    svg = (
+        '<svg class="explode-svg" viewBox="0 0 470 600" role="img" '
+        'aria-labelledby="explode-title"><title id="explode-title">Schematic of the S.C.O.U.T. '
+        "buoy, top to bottom: antenna, lid with cable glands, sealed electronics housing, "
+        "printed float at the waterline, sensor pod on a line below, fixed mooring.</title>"
+        '<line class="ex-water" x1="0" y1="352" x2="272" y2="352"/>'
+        f"{parts}</svg>")
+    return c.section(
+        '<div class="explode">'
+        + c.head_block("What it is", "Sealed above, sensing below",
+                       "The electronics stay dry above the waterline; one sensor of each type "
+                       "hangs at a single point below.")
+        + f'<figure class="explode-figure">{svg}'
+        '<figcaption class="subtle">Schematic, not to scale.</figcaption></figure></div>',
+        sid="build",
+    )
+
+
 def _glance() -> str:
     rows = "".join(f'<div class="spec-row"><dt>{label}</dt><dd>{value}</dd></div>'
                    for label, value, _, _ in SPEC)
@@ -66,207 +117,48 @@ def _glance() -> str:
         sid="glance",
     )
 
-# LoRa-over-water propagation — the evidence behind the range target and the shore-antenna plan.
-_REFS_COMMS = [
-    ("Jovalekić, N., Drndarević, V., Pietrosemoli, E., Darby, I. &amp; Zennaro, M. (2018). "
-     "Experimental Study of LoRa Transmission over Seawater. <em>Sensors</em> 18(9), 2853.",
-     "https://doi.org/10.3390/s18092853"),
-    ("Gutiérrez-Gómez, A. et al. (2021). A Propagation Study of LoRa P2P Links for IoT "
-     "Applications: The Case of Near-Surface Measurements over Semitropical Rivers. "
-     "<em>Sensors</em> 21(20), 6872.",
-     "https://doi.org/10.3390/s21206872"),
-]
 
-# The design records on the repo that this page summarises.
-_REFS_DOCS = [
-    ("Engineering Design Document", f"{_DOC}/engineering/engineering-design-document.md"),
-    ("Shore Station (ESP32-S3)", f"{_DOC}/engineering/shore-station.md"),
-    ("On-Board CSV Data Schema", f"{_DOC}/engineering/data-schema.md"),
-    ("ADR-0001 · MCU and radio selection", f"{_DOC}/decisions/0001-mcu-and-radio-selection.md"),
-    ("ADR-0003 · Single-point sensing", f"{_DOC}/decisions/0003-single-point-sensing.md"),
-]
-
-
-def _architecture() -> str:
-    # The data-path section is shared verbatim with the Home page via components.data_path()
-    # (a `.section-sm` with id "how"), so the two never drift and the first-section gap is the
-    # standard one used everywhere else on the page.
-    return c.data_path()
-
-
-def _cycle() -> str:
-    return c.section(
-        '<div class="bento align-start">'
-        '<div class="col-3">'
-        + c.head_block("Operating cycle", "Built to run unattended for a year",
-                       "Battery life is the whole game, so the buoy spends almost all of its time "
-                       "asleep and wakes only to do a small, fixed amount of work.")
-        + '<div class="prose stack-4">'
-        "<p>The controller sits in a low-power standby state and wakes on a real-time-clock alarm "
-        "roughly every 30 minutes. It samples, appends one row to the microSD log, checks the "
-        "battery, and returns to sleep. It transmits only in <strong>three fixed slots a day</strong>, "
-        "at 00:10, 08:10 and 16:10 UTC, not on every wake.</p>"
-        "<p>Running untended for a year is a firmware problem as much as a hardware one. A "
-        "hardware watchdog resets the buoy if it ever hangs, and the record counter and "
-        "last-transmit time are held in retained memory, so a reset resumes the record cleanly "
-        "instead of starting over. As the battery falls the buoy conserves first: it transmits "
-        "less often and pauses non-essential sensing before it ever risks the core temperature "
-        "record. A State-of-Health field rides in every packet, so resets and init failures are "
-        "visible from shore without a site visit.</p></div></div>"
-        '<div class="col-3">'
-        + c.spec([
-            ("Wake cadence", "~30 min RTC alarm (48 samples / day)"),
-            ("Transmit cadence", "1 packet / day"),
-            ("Between samples", "Standby sleep; radio powered down"),
-            ("Recovery", "Hardware watchdog resets a hung buoy"),
-            ("Continuity", "Record counter &amp; last-TX retained across resets"),
-            ("Low battery", "Throttle transmission, pause non-essential sensing"),
-            ("Health", "State-of-Health flags travel in every packet"),
-        ])
-        + "</div></div>",
-        cls="section-sm",
-        sid="cycle",
-    )
-
-
-def _subsystems() -> str:
-    specs = [
-        ("battery", "Power", "Long-life primary cells",
-         "The buoy runs on two sealed 3.6 V lithium-thionyl-chloride D cells with "
-         "no solar panel, with the electronics sleeping between wake-ups and every part running "
-         "on a single 3.3 V rail. The "
-         "target is over a year of unattended operation."),
-        ("cpu", "Compute", "Duty-cycled state machine",
-         "The microcontroller sleeps most of the time and wakes on a timer to sense, log, and "
-         "occasionally transmit."),
-        ("radio", "Comms", "LoRa radio",
-         "A 915 MHz LoRa link reaches roughly 2 km line-of-sight to shore, with no cellular "
-         "service or internet required at the buoy."),
-        ("cpu", "Firmware", "SAMD21 firmware",
-         "Firmware targets the Feather M0 (Arduino SAMD21). The packet codec is byte-identical "
-         "to the shore decoder, and both the codec and scheduler are unit-tested."),
-        ("anchor", "Mechanical", "Enclosure and mooring",
-         "The electronics stay sealed above the waterline. One sensor of each type sits at a "
-         "single point below the buoy, with spares kept for field replacement."),
-        ("cpu", "Shore", "ESP32-S3 base station",
-         "A Feather ESP32-S3 with a LoRa radio receives each packet and forwards it over WiFi. "
-         "A standard-library Python pipeline validates it, runs the analysis, and regenerates "
-         "this site."),
-    ]
-    entries = "".join(c.feature_plain(g, k, t, b) for g, k, t, b in specs)
-    return c.section(
-        '<div class="sticky-split">'
-        '<div class="sticky-split-head">'
-        + c.head_block("Inside the buoy", "The subsystems")
-        + "</div>"
-        + f'<div class="sticky-split-body">{entries}</div>'
-        + "</div>",
-        cls="section-sm",
-        sid="subsystems",
-    )
-
-
-def _platform(ctx: SiteContext) -> str:
-    return c.section(
-        '<div class="bento align-start">'
-        '<div class="col-3">'
-        + c.head_block("MCU and radio", "Hardware platform",
-                       "The microcontroller and radio are settled in ADR-0001, which lets "
-                       "firmware and wiring proceed. A production PCB target is kept on the shelf.")
-        + '<div class="prose stack-4"><p>The confirmed build platform is the '
-        "<strong>Adafruit Feather M0 with an RFM95 radio</strong>: an Arduino SAMD21 core with "
-        "the RadioHead <code>RH_RF95</code> driver, an Adalogger FeatherWing for the microSD "
-        "card and PCF8523 real-time clock. An ESP32-C3 with an SX1262 radio is kept as the "
-        "future production-PCB target; current firmware is written for the SAMD21.</p>"
-        "<p>The current Rev A schematic — the project's first full electrical baseline — is "
-        "ERC-clean and has undergone pre-hardware schematic and integration verification "
-        "against manufacturer documentation. Physical assembly and bench validation are the "
-        "next step.</p></div></div>"
-        '<div class="col-3">'
-        + c.spec([
-            ("Microcontroller", "Adafruit Feather M0 (SAMD21)"),
-            ("Radio", "RFM95 LoRa · RadioHead RH_RF95 · 915 MHz"),
-            ("Clock", "PCF8523 RTC (wake alarm + timestamps)"),
-            ("Storage", "microSD via Adalogger FeatherWing"),
-            ("Power", "Rev A prototype: 1S LiPo through an Adafruit PID 6106 charger/boost "
-                      "board, regulated 5 V system rail. Longer-term deployment battery "
-                      "architecture remains under evaluation (ADR-0002)"),
-            ("Temperature", "DS18B20 digital thermometer (±0.5 °C)"),
-            ("Turbidity", "Seeed Grove 101020752 optical transmittance sensor at 3.3 V, "
-                          "wired straight to the ADC — bench validation pending"),
-            ("Acoustic", "Planned for a later electrical revision; hydrophone/interface "
-                         "selection under review"),
-            ("Enclosure", "3D-printed flange housing, large O-ring seal, 4.4 in bore"),
-            ("Future PCB", "ESP32-C3 + SX1262"),
-            ("Decision", "ADR-0001, accepted 2026-08-14"),
-        ])
-        + "</div></div>",
-        cls="section-sm",
-        sid="platform",
-    )
+# The 46-byte v5 packet in reading order: (name, bytes, what it carries). Grouped from the shore
+# codec's struct format (shore/scout_shore/packet.py); test_site_buoy.py fails if the groups
+# stop adding up to it field by field.
+PACKET_FIELDS = (
+    ("Version", 1, "which packet layout this is"),
+    ("Buoy", 2, "which buoy sent it"),
+    ("Time", 4, "when, in seconds, UTC"),
+    ("Record", 4, "a counter, so gaps show"),
+    ("Temperature", 2, "°C, to a hundredth"),
+    ("Turbidity", 2, "raw optical reading"),
+    ("Battery", 2, "millivolts"),
+    ("Uptime", 4, "seconds since boot"),
+    ("Events", 2, "what happened this cycle"),
+    ("Health", 1, "sensor and storage state"),
+    ("Audio", 1, "whether it recorded"),
+    ("Firmware", 3, "version, major.minor.patch"),
+    ("Reef sound", 14, "four band levels, NDSI, snaps, clipping"),
+    ("Settings", 2, "a check that settings arrived"),
+    ("CRC", 2, "drops a damaged packet"),
+)
 
 
 def _packet() -> str:
+    cells = "".join(
+        f'<li class="pk pk-b{size}" tabindex="0"><span class="pk-tip"><b>{name}</b> '
+        f"{size} byte{'s' if size > 1 else ''} · {meaning}</span></li>"
+        for name, size, meaning in PACKET_FIELDS)
     return c.section(
-        '<div class="bento align-start">'
-        '<div class="col-3">'
-        + c.head_block("The packet", "46 bytes, three times a day")
-        + '<div class="prose stack-5"><p>The binding constraint on a LoRa link '
-        "is bandwidth. The buoy stores full data locally and transmits only its latest compact "
-        "reading, three times a day, rather than raw waveforms. The packet layout is a versioned "
-        "contract: the firmware encoder and the shore decoder are byte-identical, checked by a "
-        "cross-language test so the two can never silently drift apart.</p>"
-        '<p class="callout"><strong>Raw audio is never transmitted.</strong> There is not enough '
-        "LoRa bandwidth for waveform data, so the buoy stores audio on board and sends a 14-byte "
-        "summary of each recording in the 46-byte packet. This is a settled design decision.</p>"
-        "</div></div>"
-        '<div class="col-3">'
-        + c.spec([
-            ("Packet size", "46 bytes (140-byte ceiling)"),
-            ("Cadence", "3 fixed slots / day: 00:10, 08:10 and 16:10 UTC"),
-            ("Sampling", "1 record / 30 min (48 / day)"),
-            ("Carries", "The latest temperature, turbidity &amp; battery reading"),
-            ("Integrity", "Counter + CRC; malformed frames dropped"),
-            ("Schema", "Versioned; byte-identical buoy ↔ shore codec"),
-        ])
-        + "</div></div>",
+        c.head_block("What it sends", "46 bytes, three times a day",
+                     "Raw audio never leaves the buoy. Each packet carries the latest reading "
+                     "and a 14-byte summary of the reef's sound.")
+        + '<figure class="packet reveal stack-7">'
+        f'<ol class="packet-strip" aria-label="The 46 bytes of a packet, in order">{cells}</ol>'
+        '<figcaption class="packet-caption">Point at or tab to a field.</figcaption></figure>'
+        # On a phone a 1-byte field is a few pixels wide, too small to tap: the same fields as
+        # a table are the equivalent control (WCAG 2.5.8).
+        + '<details class="how-details stack-4"><summary>All 15 fields</summary>'
+        + c.spec([(name, f"{size} B · {meaning}") for name, size, meaning in PACKET_FIELDS])
+        + "</details>"
+        + c.slot_divider().replace('<div class="wrap">', "<div>", 1),
         sid="packet",
-    )
-
-
-def _link() -> str:
-    return c.section(
-        '<div class="bento align-start">'
-        '<div class="col-3">'
-        + c.head_block("The shore link", "LoRa to a base station on shore",
-                       "The buoy talks to an ESP32-S3 base station on shore over a 915 MHz LoRa "
-                       "link. LoRa "
-                       "is built for exactly this: tiny payloads, long range, very low power.")
-        + '<div class="prose stack-4">'
-        "<p>Over seawater, the water itself is not the problem. Field studies of LoRa over open "
-        "seawater have measured clear line-of-sight links out to tens of kilometres, and conclude "
-        "the sea surface does not limit the link. The real constraint for S.C.O.U.T. is "
-        "<strong>antenna height</strong>: the buoy's antenna sits only centimetres above the "
-        "waterline, and near-surface links lose margin as the antenna drops toward the water.</p>"
-        "<p>So the roughly 2 km target is deliberately conservative. The plan is to raise the "
-        "<em>shore</em> antenna to recover the link budget the low buoy antenna cannot provide, "
-        "and to measure real over-saltwater range in the Phase 4 range test rather than trust a "
-        "datasheet line-of-sight figure. The evidence for both bounds is in the references "
-        "below.</p></div></div>"
-        '<div class="col-3">'
-        + c.head_block("On shore", "What happens on shore")
-        + '<div class="stack-4">'
-        + c.spec([
-            ("Receive", "An ESP32-S3 base station listens for the buoy's LoRa packets"),
-            ("Forward", "It pushes each packet over WiFi toward the dashboard"),
-            ("Validate", "Check the counter and CRC; drop malformed frames"),
-            ("Analyse", "Run the standard-library telemetry pipeline"),
-            ("Publish", "Regenerate and push this static site"),
-            ("Range target", "~2 km line of sight (conservative)"),
-        ])
-        + "</div></div></div>",
-        cls="section-sm",
-        sid="link",
     )
 
 
@@ -276,10 +168,10 @@ def _stability(ctx: SiteContext) -> str:
     return (
         '<div class="drawings sim">'
         '<div class="drawings-head reveal"><p class="eyebrow">Stability</p>'
-        "<h3>See it, then test it</h3>"
-        '<p class="drawings-sub">Battery, electronics and antenna sit above the waterline, so a buoy is '
-        "top-heavy by nature. We float every design in software before printing it. Pick one, tilt it, "
-        "and watch whether its weight and its buoyancy turn it back upright. "
+        "<h2>Does it float upright?</h2>"
+        '<p class="drawings-sub">Everything heavy sits above the waterline, so every design is '
+        "floated in software before it is printed. Pick one, tilt it, and see whether it rights "
+        "itself. "
         f'<a class="textlink" href="{base}index.html">Open full screen&nbsp;\u2197</a></p></div>'
         f'<link rel="stylesheet" href="{base}explorer.css">'
         f'<div class="xp" data-explorer data-base="{base}"></div>'
@@ -294,91 +186,55 @@ def _stability(ctx: SiteContext) -> str:
         "1%.</dd></div></dl></div>"
         '<div class="prose reveal">'
         '<details class="how-details"><summary>What it does not tell us yet</summary>'
-        "<p>Part masses for the concept designs are estimated from CAD volume, not weighed. Only printed "
-        "and weighed parts (the bolted-wedge parts and the mushroom float) use measured weights, so trust "
-        "those results most. The two newest floats, Test Assembly 9 and 10, are not weighed either: "
-        "their mass and centre of gravity are the values set up for the wave-tank simulation, and "
-        "Test Assembly 10 reuses Test Assembly 9’s centre of gravity, an assumption. Their fins and "
-        "hanging loops are left out of the stability maths. The model is still water only: no waves, wind or mooring pull. "
-        "In 3D the hull turns about the centre of its waterline; how it rises, sinks or drifts sideways as it tilts is "
-        "not modelled, so the 3D tilt shows direction, and the curve gives the numbers. Every "
-        "estimate is listed in the simulator\u2019s "
+        "<p>Many part masses are estimated from CAD, not weighed, and the model is still water "
+        "only: no waves, wind or mooring pull. The 3D tilt shows direction; the curve gives the "
+        "numbers. Every estimate is listed in the simulator\u2019s "
         f'<a class="textlink" href="{_REPO}/blob/main/mechanical/simulations/buoy-stability/README.md">README</a>.'
         "</p></details></div></div>"
     )
 
 
-def _mechanical(ctx: SiteContext) -> str:
+
+def _parts(ctx: SiteContext) -> str:
     return c.section(
-        '<div class="bento align-start">'
-        '<div class="col-2">'
-        + c.head_block("Mechanical", "Sealed above, sensing below")
-        + "</div>"
-        '<div class="col-4 prose">'
-        "<p>The electronics stay dry in a sealed housing above the waterline: a "
-        "<strong>3D-printed flange housing</strong> (4.4 in bore, 5 in tall) closed by a bolted lid "
-        "and sealed with a large off-the-shelf O-ring, with cable glands in the lid. It sits in a "
-        "printed float that holds it upright at the waterline, with the antenna above and the "
-        "mooring attached to the float.</p>"
-        "<p>Below the housing, S.C.O.U.T. uses <strong>one sensor of each type at a single "
-        "point</strong> rather than a multi-depth string (<a class=\"textlink\" "
-        f'href="{_DOC}/decisions/0003-single-point-sensing.md">ADR-0003</a>); the extra units on '
-        "the bill of materials are field spares. The mooring is fixed and reef-safe, chosen to "
-        "hold station with minimal disturbance to what it is measuring.</p></div></div>"
-        + drawings.gallery(
-            ctx.base, eyebrow="Mechanical design", heading="The printed parts",
-            sub="John Ryan Myrdal's CAD for the two printed floats, the electronics housing "
-                "and its cap, and the turbidity-sensor housing, printed in PETG. Each drawing links to its full sheet.")
-        + f'<script defer src="{ctx.base}assets/js/carousel.js"></script>'
-        + _stability(ctx),
+        drawings.grid(ctx.base, eyebrow="How it is made", heading="The printed parts",
+                      sub="John Ryan Myrdal's drawings for the floats, the electronics housing "
+                          "and its cap, and the turbidity-sensor housing, printed in PETG."),
         cls="section-sm",
-        sid="mechanical",
+        sid="parts",
     )
 
 
-def _refs() -> str:
-    def render(items: list[tuple[str, str]]) -> str:
-        parts = []
-        for text, url in items:
-            link = f' <a href="{url}">{url.split("//")[-1]}</a>' if url else ""
-            parts.append(f"<li>{text}{link}</li>")
-        return "".join(parts)
+_REFS_DOCS = [
+    ("Engineering Design Document", f"{_DOC}/engineering/engineering-design-document.md"),
+    ("Shore Station (ESP32-S3)", f"{_DOC}/engineering/shore-station.md"),
+    ("On-Board CSV Data Schema", f"{_DOC}/engineering/data-schema.md"),
+    ("ADR-0001 · MCU and radio selection", f"{_DOC}/decisions/0001-mcu-and-radio-selection.md"),
+    ("ADR-0003 · Single-point sensing", f"{_DOC}/decisions/0003-single-point-sensing.md"),
+    ("ADR-0010 · Acoustic summary over LoRa", f"{_DOC}/decisions/0010-acoustic-summary-over-lora.md"),
+]
 
-    docs = "".join(f'<li><a href="{url}">{name}</a></li>' for name, url in _REFS_DOCS)
+
+def _reading() -> str:
+    links = "".join(f'<li><a href="{url}">{name}</a></li>' for name, url in _REFS_DOCS)
     return c.section(
-        c.head_block("References", "Where these choices are grounded",
-                     "The communications design leans on published LoRa-over-water propagation "
-                     "studies; the rest is specified in the project's own engineering records.")
-        + '<div class="bento stack-6 align-start">'
-        '<div class="col-3 prose"><h3>Communications over water</h3>'
-        f'<ul class="refs">{render(_REFS_COMMS)}</ul></div>'
-        '<div class="col-3 prose"><h3>Design records</h3>'
-        f'<ul class="refs">{docs}</ul></div>'
-        "</div>",
+        c.head_block("Further reading", "The engineering, in full")
+        + f'<ul class="refs reading stack-6">{links}</ul>',
         cls="section-sm",
-        sid="references",
+        sid="reading",
     )
 
 
 def body(ctx: SiteContext) -> str:
-    content = (
-        c.page_header("Buoy",
-                      "How the buoy works",
-                      "S.C.O.U.T. runs for a long time because it spends most of its time asleep. One "
-                      "constraint shapes the whole design: a battery-powered buoy, deployed for a year "
-                      "or more, that can transmit only a small packet three times a day.")
+    return (
+        _head()
+        + _schematic()
         + _glance()
-        + c.slot_divider()
-        + _architecture()
-        + _cycle()
-        + _subsystems()
-        + _platform(ctx)
         + _packet()
-        + _link()
-        + _mechanical(ctx)
-        + _refs()
+        + c.section(_stability(ctx), cls="section-sm", sid="stability")
+        + _parts(ctx)
+        + _reading()
         + c.cta("Next", "The science behind the metrics",
                 '<a class="btn btn-primary" href="../science/">Read the science</a>'
-                f'<a class="btn" href="{CONSOLE_URL}">See live data</a>')
+                f'<a class="btn" href="{CONSOLE_URL}">Open the console</a>')
     )
-    return docnav.page(title="Buoy", items=_NAV, content=content, base=ctx.base)

@@ -45,7 +45,9 @@ class SlotDivider(unittest.TestCase):
 class SpecBlock(unittest.TestCase):
     def test_buoy_opens_with_the_spec_block(self):
         html = buoy.body(_ctx())
-        self.assertLess(html.index('class="spec-block'), html.index('id="how"'))
+        # Since the scenes rebuild (ADR-0021) the schematic comes first; the spec table still
+        # comes before the packet and everything below it.
+        self.assertLess(html.index('class="spec-block'), html.index('id="packet"'))
 
     def test_every_value_traces_to_its_facts_row(self):
         for label, value, fact, evidence in buoy.SPEC:

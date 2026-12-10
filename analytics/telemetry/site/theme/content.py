@@ -1,4 +1,4 @@
-"""Content components: bento grid, cards, photo overlays, carousel, drawings, steps, spec rows, tables, callouts, team, chips."""
+"""Content components: bento grid, cards, photo overlays, drawings, steps, spec rows, tables, callouts, team, chips."""
 
 CSS = """/* ── Grid / bento ─────────────────────────────────────────────────────────── */
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-6)}
@@ -39,43 +39,16 @@ CSS = """/* ── Grid / bento ────────────────
 .pill-credit{position:absolute;top:0.8rem;right:1rem;z-index:2;
   color:var(--on-image);text-align:right;max-width:72%;font:var(--type-small);background:color-mix(in srgb,var(--scrim-image) 62%,transparent);padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm)}
 .pill-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-/* Carousel (the Buoy page's printed parts) — native scroll-snap; each drawing is a slide.
-   Without JS the track is still a scrollable, snapping strip; carousel.js adds arrows + dots. */
-.carousel-viewport{position:relative}
-.carousel-track{display:flex;gap:var(--space-3);overflow-x:auto;scroll-snap-type:x mandatory;
-  scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;padding:var(--space-1) var(--space-0-5) var(--space-2)}
-.carousel-track::-webkit-scrollbar{display:none}
-/* Slides step one, two, then three across. */
-.carousel-track>*{flex:0 0 82%;scroll-snap-align:center}
-@media(min-width:640px){.carousel-track>*{flex-basis:calc(50% - 6px)}}
-@media(min-width:1024px){.carousel-track>*{flex-basis:calc(33.333% - 8px)}}
-.carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;
-  width:44px;height:44px;border-radius:var(--radius-full);border:none;cursor:pointer;color:var(--ink);
-  background:color-mix(in srgb,var(--surface) 86%,transparent);box-shadow:var(--shadow-1);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;
-  transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out)}
-.carousel-prev{left:-10px}.carousel-next{right:-10px}
-.carousel-arrow:hover{transform:translateY(-50%) scale(1.06)}
-.carousel-arrow svg{width:20px;height:20px}
-.carousel-arrow[disabled]{opacity:0;pointer-events:none}
-/* Each dot is a 24 × 24 target (WCAG 2.5.8) drawing an 8 px dot, edged at 3:1 so an unselected
-   dot is still visible against the sand. */
-.carousel-dots{display:flex;justify-content:center;gap:0;margin-top:var(--space-5)}
-.carousel-dot{width:var(--control-sm);height:var(--control-sm);padding:0;border:none;background:none;cursor:pointer;
-  display:grid;place-items:center}
-.carousel-dot::before{content:"";width:8px;height:8px;border-radius:var(--radius-full);
-  background:var(--line-strong);
-  transition:background var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out)}
-.carousel-dot[aria-current="true"]::before{background:var(--accent);transform:scale(1.3)}
-@media(prefers-reduced-motion:reduce){.carousel-track{scroll-behavior:auto}}
-/* ── Mechanical drawings gallery (home) — John's CAD prints, framed on the sand ─── */
+/* ── Mechanical drawings (Buoy) — John's CAD prints, framed on the white ground ─── */
 .drawings{margin-top:var(--space-8)}
 .drawings-head{margin-bottom:var(--space-6)}
-.drawings-head h3{margin-top:var(--space-2)}
+.drawings-head h2{margin-top:var(--space-2)}
 .drawings-sub{color:var(--ink-muted);margin:var(--space-2) 0 0;max-width:58ch;font:var(--type-body)}
-/* Printed-parts carousel: the CAD sheets as slides. */
-/* The turbidity sheet is a shorter page; letterbox it so every caption lines up. */
-.carousel-track>.drawing img{aspect-ratio:1650/2550;object-fit:contain}
+/* Five prints: two across on a phone, five on a wide screen, by their own width. The turbidity
+   sheet is a shorter page; letterbox it so every caption lines up. */
+.drawing-grid{display:grid;gap:var(--space-4);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+.drawing-grid .drawing img{aspect-ratio:1650/2550;object-fit:contain}
 /* .drawing is a <figure>; its UA margin is handled by the scoped `main figure{margin:0}` reset. */
 .drawing{background:var(--surface);border-radius:var(--radius-md);overflow:hidden;
   box-shadow:var(--shadow-float);transition:border-color var(--dur-2) var(--ease-out);border:1px solid var(--line)}

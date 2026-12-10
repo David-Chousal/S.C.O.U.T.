@@ -55,9 +55,9 @@ class Player(unittest.TestCase):
 class KeySize(unittest.TestCase):
     def test_the_key_reaches_44_px_on_touch(self):
         coarse = re.search(r"@media \(pointer:coarse\)\{(.*?)\}\}", theme.styles(), re.S).group(1)
-        rule = re.search(r"([^{}]*\.loop-key[^{}]*)\{([^}]*)\}", coarse)
+        rule = re.search(r"\.loop-key[^{}]*\{([^}]*)", coarse)
         self.assertIsNotNone(rule)
-        self.assertIn("min-height:var(--control-touch)", rule.group(2))
+        self.assertIn("min-height:var(--control-touch)", rule.group(1))
 
 
 class KeyContrast(unittest.TestCase):

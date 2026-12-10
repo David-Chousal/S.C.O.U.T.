@@ -13,14 +13,13 @@ import unittest
 from pathlib import Path
 
 from telemetry.site import theme
-from telemetry.site.components import carousel
 from telemetry.site.layout import header
 from telemetry.site.theme import colour, tokens
 
 _JS = Path(__file__).resolve().parents[1] / "site" / "static" / "js"
 _DARK_GROUND = re.compile(
     r"\.hero|card-ink|\.chat|\.pill|at-top|::selection|\.skip|btn-primary|figcaption|"
-    r"carousel-arrow|\.drawing|\.scene-full|\.loop-key")
+    r"\.drawing|\.scene-full|\.loop-key")
 _GROUNDS = (tokens.hex_of("color-canvas"), tokens.hex_of("color-surface"))
 
 
@@ -142,21 +141,6 @@ class HeaderOverHero(unittest.TestCase):
         self.assertRegex(nav, r'<input[^>]*id="nav-toggle"[^>]*aria-label="Menu"')
         self.assertRegex(nav, r'<input[^>]*aria-controls="primary-menu"')
         self.assertIn('<ul class="nav-links" id="primary-menu">', nav)
-
-
-class Carousel(unittest.TestCase):
-    def test_dots_are_a_plain_group_not_a_tablist(self):
-        self.assertNotIn('role="tablist"', carousel("<div></div>", label="Reefs"))
-
-    def test_dot_script_marks_the_current_slide_without_tab_roles(self):
-        js = (_JS / "carousel.js").read_text()
-        self.assertNotIn("'tab'", js)
-        self.assertNotIn("aria-selected", js)
-        self.assertIn("aria-current", js)
-        self.assertIn("' of '", js)
-
-    def test_dot_targets_are_twenty_four_pixels(self):
-        self.assertRegex(theme.styles(), r"\.carousel-dot\{[^}]*width:var\(--control-sm\);height:var\(--control-sm\)")
 
 
 class DocNav(unittest.TestCase):

@@ -53,7 +53,7 @@ class Styles(unittest.TestCase):
     def test_a_split_scene_wraps_by_its_own_width_not_a_new_breakpoint(self):
         self.assertIn("minmax(min(100%,24rem),1fr)", _body(".scene-split .scene-inner"))
         from telemetry.site.theme import scenes
-        self.assertNotIn("@media", scenes.CSS)
+        self.assertNotRegex(scenes.CSS, r"@media[^{]*width")
 
 
 if __name__ == "__main__":

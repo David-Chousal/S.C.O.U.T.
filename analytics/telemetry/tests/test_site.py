@@ -80,10 +80,8 @@ class SelfContainedTest(unittest.TestCase):
         """Guard the layout-margin rules whose absence caused visible bugs (folded into this one
         check so CI stays a single test): content figures (the drawings, hero) are ``<figure>``
         elements carrying the UA default ``margin:1em 40px`` — it must be reset, and the reset
-        must stay scoped to ``main`` so it never touches the header/footer; and the
-        carousel-track gap is pinned to the value we set."""
+        must stay scoped to ``main`` so it never touches the header/footer."""
         css = re.sub(r"\s+", " ", theme.styles())          # keep single spaces: `main figure`
-        tight = css.replace(" ", "")
 
         # 1. content-figure UA margin is reset, scoped to main.
         self.assertRegex(
@@ -97,10 +95,6 @@ class SelfContainedTest(unittest.TestCase):
                     "figure", {s.strip() for s in selector.split(",")},
                     "the figure margin reset must stay scoped to `main figure`, never a global "
                     "`figure{}` rule")
-        # 3. the carousel track gap (the Buoy page's printed parts): 12 px, the console's --space-3.
-        self.assertRegex(
-            tight, r"\.carousel-track\{[^{}]*gap:var\(--space-3\)",
-            ".carousel-track gap must stay 12px (--space-3)")
 
 
 class NoBuoyDataOnTheSiteTests(unittest.TestCase):
