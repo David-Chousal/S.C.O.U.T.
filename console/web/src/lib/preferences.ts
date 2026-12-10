@@ -52,10 +52,10 @@ export function applyTheme(theme: ThemeChoice, root: HTMLElement = document.docu
   else root.setAttribute("data-theme", theme);
 }
 
-/** The signed-out pages (sign-in, invite, reset, an alert's turn-off link, privacy) are always light,
+/** The signed-out pages (sign-in, invite, reset, an alert's turn-off link, privacy, terms) are always light,
  * whatever theme the reader saved (David, 2026-12-10): they share one white frame with the ocean
  * panel, and someone signed out has no theme of their own yet. */
-const SIGNED_OUT_PATH = /^\/(login|invite|reset|alerts\/off|privacy)(\/|$)/;
+const SIGNED_OUT_PATH = /^\/(login|invite|reset|alerts\/off|privacy|terms)(\/|$)/;
 
 export function isSignedOutPath(path: string): boolean {
   return SIGNED_OUT_PATH.test(path);
