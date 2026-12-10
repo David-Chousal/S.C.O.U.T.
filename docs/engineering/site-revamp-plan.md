@@ -354,6 +354,9 @@ A fifth review the same day:
   "At this tilt" footer (tilt, lever, moment, and a line in words) in place of "How this design
   was modelled". The card is no taller than the model; on a phone the live readout comes
   right under the tilt.
+- **The card holds no blank space:** an "In the water" gauge (the hull's height split at the waterline,
+  freeboard and draft to scale) sits above the live footer, and beside the model the six numbers
+  share any spare height.
 - **On a phone the header is clear over a dark hero too**, as on desktop; an open menu brings
   the bar back so its links keep their dark type.
 

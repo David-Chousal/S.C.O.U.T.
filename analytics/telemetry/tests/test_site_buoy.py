@@ -282,6 +282,14 @@ class Stability(unittest.TestCase):
             self.assertIn(cls, self.SKELETON)
             self.assertIn(f"ui.{field}.textContent", ui)
 
+    def test_the_card_shows_how_the_hull_sits_and_has_no_blank_block(self):
+        # David, 2026-12-10: fill the gap above the live footer with taste. A waterline gauge, and
+        # the numbers sharing any spare height beside the model.
+        css = (_STATIC / "explorer" / "explorer.css").read_text()
+        self.assertIn('class="xp-water-bar"', self.SKELETON)
+        self.assertIn("function waterline(r)", (_STATIC / "explorer" / "explorer-ui.js").read_text())
+        self.assertIn("@container xp (min-width:52rem){.xp-stats{grid-auto-rows:1fr;flex:1 0 auto}}", css)
+
     def test_on_a_phone_the_live_readout_comes_right_after_the_tilt(self):
         css = (_STATIC / "explorer" / "explorer.css").read_text()
         self.assertIn(".xp-view{order:0}.xp-right{display:contents}.xp-live{order:1}.xp-sheet{order:2}", css)

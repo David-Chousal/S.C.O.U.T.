@@ -104,6 +104,10 @@
           '<div class="xp-now" aria-live="polite"><h3 class="xp-name"></h3></div>' +
           '<p class="xp-none" role="status" hidden></p>' +
           '<dl class="xp-stats"></dl>' +
+          // How it sits: the hull's height split at the waterline, freeboard above and draft below, to scale.
+          '<div class="xp-water"><p class="xp-micro">In the water</p>' +
+          '<div class="xp-water-bar" role="img"><span class="xp-water-above"></span><span class="xp-water-below"></span></div>' +
+          '<p class="xp-water-key"><span class="xp-water-up"></span><span class="xp-water-down"></span></p></div>' +
           '<table class="xp-vs" hidden><caption>Side by side</caption><thead><tr><th scope="col"></th>' +
           '<th scope="col" class="xp-vs-now"></th><th scope="col" class="xp-vs-pin"></th></tr></thead><tbody></tbody></table>' +
           '<div class="xp-controls">' +
@@ -133,6 +137,8 @@
              reset: q('.xp-reset'), chart: q('.xp-chart'), at: q('.xp-at'), tilt: q('.xp-tilt'), go: q('.xp-go'),
              none: q('.xp-none'), stats: q('.xp-stats'), payload: q('.xp-payload'), pay: q('.xp-payload input'),
              payVal: q('.xp-pay-val'), ballast: q('.xp-ballast'), bal: q('.xp-ballast input'), balText: q('.xp-ballast span'),
+             water: q('.xp-water'), waterBar: q('.xp-water-bar'), waterAbove: q('.xp-water-above'),
+             waterBelow: q('.xp-water-below'), waterUp: q('.xp-water-up'), waterDown: q('.xp-water-down'),
              liveDeg: q('.xp-live-deg'), liveGz: q('.xp-live-gz'), liveM: q('.xp-live-m'), live: q('.xp-live'),
              legend: q('.xp-legend'), spread: q('.xp-spread'),
              pin: q('.xp-pin'), pinKey: q('.xp-pin-key'), keyNow: q('.xp-key-now'), keyPin: q('.xp-key-pin'),

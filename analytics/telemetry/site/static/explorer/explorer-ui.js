@@ -101,7 +101,7 @@
       // The one sentence the readout keeps: why a design has no numbers.
       ui.none.hidden = false;
       ui.none.textContent = 'No stability result for this design: no mass budget is on record for it yet.';
-      ui.stats.textContent = ''; ui.chart.textContent = ''; st.chart = null;
+      ui.stats.textContent = ''; ui.chart.textContent = ''; st.chart = null; ui.water.hidden = true;
       ui.liveGz.textContent = ui.liveM.textContent = '—'; ui.live.className = 'xp-live';
       applyTilt();
     }
@@ -119,6 +119,7 @@
         ['Max righting', 'strongest push upright', maxRighting(r), pk.gz > 0 ? 'at ' + pk.deg + '°' : ''],
         ['Tips over at', 'point of no return', tipsOver(r), ''],
       ];
+      waterline(r);
       ui.stats.textContent = '';
       rows.forEach(function (row) {
         var cell = X.el('div', 'xp-stat'), dt = X.el('dt', null, row[0]);
@@ -127,6 +128,15 @@
         if (row[3]) dd.appendChild(X.el('small', null, row[3]));
         cell.append(dt, dd); ui.stats.appendChild(cell);
       });
+    }
+
+    // The waterline gauge: freeboard and draft as two lengths of one bar, the hull's height to scale.
+    function waterline(r) {
+      var above = Math.max(st.top - r.T, 0), below = r.T, mm = function (inch) { return Math.round(inch * X.MM) + ' mm'; };
+      ui.water.hidden = false;
+      ui.waterAbove.style.flexGrow = above; ui.waterBelow.style.flexGrow = below;
+      ui.waterUp.textContent = mm(above) + ' above'; ui.waterDown.textContent = mm(below) + ' below';
+      ui.waterBar.setAttribute('aria-label', 'It sits ' + mm(below) + ' deep with ' + mm(above) + ' above the water.');
     }
 
     /* -- compare: pin one design's curve and numbers, then pick another ------------------------------------ */

@@ -130,12 +130,21 @@
 .xp-none{margin:0;font-size:.875rem;color:var(--xp-muted)}
 .xp-none[hidden]{display:none}
 .xp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem;margin:0}
+/* Beside the model, the numbers share any height the card has to spare, so it never shows a blank block above its
+   footer. */
+@container xp (min-width:52rem){.xp-stats{grid-auto-rows:1fr;flex:1 0 auto}}
 /* Three across wherever there is room, the card beside the model included, so the card is no taller than the model. */
 @container xp (min-width:30rem){.xp-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .xp-stat{border-top:1px solid var(--xp-line);padding:.5rem 0 .45rem}
 .xp-stat dt{font-size:.8rem;color:var(--xp-text)}.xp-stat dt span{display:block;font-size:.72rem;color:var(--xp-subtle)}
 .xp-stat dd{margin:.25rem 0 0;font-family:var(--xp-mono);font-variant-numeric:tabular-nums;font-size:1.05rem;font-weight:500}
 .xp-stat dd small{display:block;font-size:.72rem;font-weight:400;color:var(--xp-subtle)}
+/* In the water: one slim bar split at the waterline, the hull above in the renders' grey and below in the sea's teal. */
+.xp-water[hidden]{display:none}
+.xp-water-bar{display:flex;gap:2px;height:8px;margin:.5rem 0 .35rem;border-radius:999px;overflow:hidden}
+.xp-water-above{background:#9aa1a9}.xp-water-below{background:#0e4a55}
+.xp-water-above,.xp-water-below{flex:1 1 0;min-width:2px;transition:flex-grow 300ms ease-out}
+.xp-water-key{display:flex;justify-content:space-between;margin:0;font-family:var(--xp-mono);font-size:.72rem;color:var(--xp-subtle)}
 .xp-controls:not(:has(.xp-ctl:not([hidden]))){display:none}
 .xp-ctl{display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem;align-items:center;font-size:.875rem;padding:.7rem 0;border-top:1px solid var(--xp-line)}
 .xp-ctl[hidden]{display:none}
@@ -162,4 +171,4 @@
   color:var(--accent,#1f6763)}
 .xp-facts dd{margin:.35rem 0 0;font-size:.9rem;line-height:1.5;color:var(--ink-muted,#534c45)}
 
-@media (prefers-reduced-motion:reduce){.xp-chip,.xp-chip::before,.xp-tool,.xp-go,.xp-tilt::-webkit-slider-thumb{transition:none}}
+@media (prefers-reduced-motion:reduce){.xp-water-above,.xp-water-below,.xp-chip,.xp-chip::before,.xp-tool,.xp-go,.xp-tilt::-webkit-slider-thumb{transition:none}}
