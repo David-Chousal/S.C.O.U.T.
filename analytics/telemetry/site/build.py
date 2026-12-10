@@ -7,6 +7,7 @@ Layout emitted into ``out_dir``::
     science/index.html         Methodology
     about/index.html           Team & story
     analytics/, fleet/         forwarding pages to the console (the data moved there 2026-10-30)
+    site.webmanifest           name, ground colour and home-screen icon
     assets/…                   copied static assets (fonts, images) + credits.html
 
 Every page is self-contained. The live data is shown only in the team console
@@ -15,6 +16,7 @@ Every page is self-contained. The live data is shown only in the team console
 
 from __future__ import annotations
 
+import json
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +24,7 @@ from pathlib import Path
 from . import components, imagery, layout
 from .layout import CONSOLE_URL
 from .context import SiteContext
+from .theme.tokens import DAY_GROUND
 from .pages import about, home, science, technology
 
 _STATIC = Path(__file__).parent / "static"
@@ -161,9 +164,20 @@ def build_site(
         fonts_present=fonts_present,
     ))
 
+    _write(out / "site.webmanifest", _manifest())
+
     # Knowledge context for the "Ask S.C.O.U.T." chat proxy (chatbot/worker.js reads this).
     _write_chat_context(out)
     return out
+
+
+def _manifest() -> str:
+    """One theme, so one ground colour, from the tokens (ADR-0020 §4)."""
+    return json.dumps({
+        "name": "S.C.O.U.T.", "short_name": "S.C.O.U.T.", "start_url": "/", "display": "browser",
+        "theme_color": DAY_GROUND["bg"], "background_color": DAY_GROUND["bg"],
+        "icons": [{"src": layout.TOUCH_ICON, "sizes": "180x180", "type": "image/png"}],
+    }, indent=2) + "\n"
 
 
 def _forward_page(url: str) -> str:

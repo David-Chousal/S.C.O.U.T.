@@ -10,6 +10,10 @@ resources) are user navigations, not loaded resources.
 from __future__ import annotations
 
 from . import assets, imagery, theme
+from .theme.tokens import DAY_GROUND
+
+# The home-screen icon: the buoy mark on the console's white ground, 180 px (iOS's size).
+TOUCH_ICON = "assets/img/brand/touch-icon.png"
 
 REPO_URL = "https://github.com/David-Chousal/S.C.O.U.T."
 SCU_URL = "https://www.scu.edu/engineering/"
@@ -269,8 +273,10 @@ def document(
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{title}</title>\n"
         f'<meta name="description" content="{description}">\n'
-        '<meta name="theme-color" content="#f5f1ec">\n'
+        f'<meta name="theme-color" content="{DAY_GROUND["bg"]}">\n'
         f'<link rel="icon" href="{theme.FAVICON}">\n'
+        f'<link rel="apple-touch-icon" href="{base}{TOUCH_ICON}">\n'
+        f'<link rel="manifest" href="{base}site.webmanifest">\n'
         f"{gen_meta}\n"
         f"{_font_preload(base) if fonts_present and active == 'home' else ''}"
         f"<style>{theme.styles(base=base, fonts_present=fonts_present)}"
