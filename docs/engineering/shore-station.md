@@ -159,7 +159,7 @@ by itself, with no computer attached (`src/shore_rx/shore_net.cpp`):
 - **WiFi is set up from a phone** ([SCO-310](https://linear.app/scout1/issue/SCO-310),
   2026-11-12). With nothing saved, or no connection for 10 s, the station also puts up an open
   network named `SCOUT-Setup-XXXX` (the last two bytes of its MAC). A phone that joins it gets a
-  setup page (`src/shore_rx/setup-page.html`, styled like the console's sign-in): pick a network
+  setup page (`src/shore_rx/setup-page.html`, styled like the console's sign-in, matched to its 2026-12-10 revamp: wordmark bar and form left, a dark ocean-gradient panel right): pick a network
   or type one, enter its password and the device token from the console's Stations page, and the
   station saves them to flash (`shore_wifi_store.cpp`) and joins. The page is light only, like the
   console's default. The setup network closes a minute after the station is online and stays gone
