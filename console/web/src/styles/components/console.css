@@ -25,8 +25,8 @@
 .sc-auth-form__head { display: grid; gap: var(--space-1); }
 .sc-auth-form__head h1 { margin: 0; font: var(--type-display); letter-spacing: var(--track-tight); }
 .sc-auth-form__submit { justify-content: space-between; }
-/* The Return keycap on a sign-in key is a hint, not a second control: no outline round it (David, 2026-12-10). */
-.sc-auth-form__submit kbd { border: 0; padding: 0; color: inherit; opacity: .72; }
+/* The Return icon on a sign-in key: the console's 16 px icon, no keycap round it (David, 2026-12-10). */
+.sc-auth-form__submit .sc-ico { opacity: .8; }
 /* The sign-in card has two faces in one grid cell: the team's sign-in and the guest form. The card
    is as tall as the taller face, so turning it never moves the page; the face out of view fades and
    slides aside and is inert. Reduced motion swaps them at once (base.css drops every transition). */

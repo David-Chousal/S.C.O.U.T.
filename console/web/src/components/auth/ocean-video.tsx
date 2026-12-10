@@ -1,52 +1,49 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "@/components/ui/icon";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 
-/** The width at which the sign-in page shows its video panel (login.css hides it below this). */
-const PANEL_QUERY = "(min-width: 640px)";
 const STILL_QUERY = "(prefers-reduced-motion: reduce)";
-
-/** Play, leaving the poster and a Play key if the browser refuses (power saving, autoplay policy). */
-function playOrStay(element: HTMLVideoElement, onRefused: () => void) {
-  Promise.resolve(element.play()).catch(onRefused);
-}
+const SOURCE = "/login/ocean.mp4";
 
 /** The sign-in page's looping ocean, behind the brand copy (encoded by scripts/build-login-video.py).
- * Muted and decorative. It never autoplays from markup and preloads nothing, so a phone, where the
- * panel is hidden, fetches no video at all; it starts from script only when the panel is on screen
- * and the reader has not asked for reduced motion. Otherwise the panel's still (a CSS background in
- * login.css, so a phone does not fetch it either) shows through, and the key plays it on request. The key pauses it at any time (WCAG 2.2.2). */
+ * Muted, decorative and without controls (David, 2026-12-10). The panel's still, the video's own first
+ * frame, is a CSS background in login.css, so the page is complete at once. The video loads from
+ * script only when the panel shows and the reader allows motion (a phone or reduced motion fetches
+ * nothing), starts only once the browser says it can play to the end without stalling, and fades in
+ * over the still only when frames are actually playing, so no black frame, spinner or stutter shows. */
 export function OceanVideo() {
   const video = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const isStill = useMediaQuery(STILL_QUERY);
+  const [isPlaying, setPlaying] = useState(false);
+  const canPlay = typeof window !== "undefined" && typeof window.matchMedia === "function" && !isPhone && !isStill;
 
   useEffect(() => {
     const element = video.current;
-    if (!element || typeof window.matchMedia !== "function") return;
-    if (!window.matchMedia(PANEL_QUERY).matches || window.matchMedia(STILL_QUERY).matches) return;
-    playOrStay(element, () => setPlaying(false));
-  }, []);
-
-  function toggle() {
-    const element = video.current;
     if (!element) return;
-    if (element.paused) playOrStay(element, () => setPlaying(false));
-    else element.pause();
+    if (!canPlay) {
+      if (element.getAttribute("src")) element.pause();
+      return;
+    }
+    if (!element.getAttribute("src")) {
+      element.setAttribute("src", SOURCE);
+      element.load();
+    } else if (element.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA) {
+      void Promise.resolve(element.play()).catch(() => undefined);
+    }
+  }, [canPlay]);
+
+  function onReady() {
+    const element = video.current;
+    if (!element || !canPlay || !element.paused) return;
+    // A browser that refuses to play (power saving) simply leaves the still.
+    void Promise.resolve(element.play()).catch(() => undefined);
   }
 
   return (
-    <>
-      <video ref={video} className="sc-login__video" muted loop playsInline
-        preload="none" aria-hidden="true" tabIndex={-1}
-        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
-        <source src="/login/ocean.webm" type={'video/webm; codecs="av01.0.04M.08"'} />
-        <source src="/login/ocean.mp4" type="video/mp4" />
-      </video>
-      <button type="button" className="sc-login__play" onClick={toggle}
-        aria-label={playing ? "Pause background video" : "Play background video"}>
-        <Icon name={playing ? "pause" : "play"} />
-      </button>
-    </>
+    <video ref={video} className={isPlaying ? "sc-login__video is-playing" : "sc-login__video"}
+      muted loop playsInline disablePictureInPicture disableRemotePlayback preload="auto" aria-hidden="true" tabIndex={-1}
+      onCanPlayThrough={onReady} onPlaying={() => setPlaying(true)} />
   );
 }

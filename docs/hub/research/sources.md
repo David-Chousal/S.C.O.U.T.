@@ -463,7 +463,7 @@ status and series tokens.
 
 | Key | Work | Access | Local | Relevance / used in |
 |---|---|---|---|---|
-| `pixabay-ocean-71122` | Pixabay. *Ocean surface at dusk* (video 71122, 2560 × 1440, 18.75 s), Pixabay Content License. Downloaded by David as `71122-537102350_medium.mp4`; the ID and source are read from Pixabay's file naming, page not yet confirmed | ❓ | `console/web/public/login/ocean.*` (540 × 960 crop, AV1 1.3 MB, H.264 2.0 MB, 59 KB still) | The sign-in page's video panel since 2026-12-10 |
+| `pixabay-ocean-71122` | Pixabay. *Ocean surface at dusk* (video 71122, 2560 × 1440, 18.75 s), Pixabay Content License. Downloaded by David as `71122-537102350_medium.mp4`; the ID and source are read from Pixabay's file naming, page not yet confirmed | ❓ | `console/web/public/login/ocean.*` (810 × 1440 crop, H.264 12 MB, 140 KB still) | The sign-in page's video panel since 2026-12-10 |
 
 ## Public site design alignment (2026-12-10)
 

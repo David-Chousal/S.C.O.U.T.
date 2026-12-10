@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type Ref } from "react";
 import { Banner } from "@/components/feedback/banner";
+import { Icon } from "@/components/ui/icon";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 
@@ -53,7 +54,7 @@ export function GuestSignIn({ onBack, firstFieldRef }: GuestSignInProps) {
           onChange={(event) => setEmail(event.target.value)} />
       </label>
       <Key variant="primary" type="submit" className="sc-auth-form__submit" disabled={busy}>
-        {busy ? "Signing in…" : "Continue as guest"}
+        {busy ? "Signing in…" : "Continue as guest"} <Icon name="return" />
       </Key>
       <Key className="sc-auth-form__back" icon="chevron-left" onClick={onBack}>Back to sign in</Key>
     </form>

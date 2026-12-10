@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Banner } from "@/components/feedback/banner";
+import { Icon } from "@/components/ui/icon";
 import { api } from "@/lib/api/client";
 import type { Role } from "@/lib/api/types";
 import { ROLE_LABEL } from "@/lib/session";
@@ -82,7 +83,7 @@ export function InviteForm() {
         <input className="sc-input" autoComplete="name" maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
       </label>
       <PasswordField label="Password · 12 characters or more" autoComplete="new-password" minLength={12} value={password} onChange={setPassword} />
-      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Create account <kbd aria-hidden="true">⏎</kbd></button>
+      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Create account <Icon name="return" /></button>
       <span className="sc-help">With GitHub or Google, the account&rsquo;s verified email must be {invite.email}.</span>
     </form>
   );
@@ -122,7 +123,7 @@ export function ResetForm() {
       <div className="sc-auth-form__head"><h1>Set a new password</h1><span className="sc-help">Saving signs you out on every other device.</span></div>
       {error && <Banner tone="failed">{error}</Banner>}
       <PasswordField label="New password · 12 characters or more" autoComplete="new-password" minLength={12} value={password} onChange={setPassword} />
-      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Save and sign in <kbd aria-hidden="true">⏎</kbd></button>
+      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit">Save and sign in <Icon name="return" /></button>
     </form>
   );
 }
