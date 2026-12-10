@@ -149,6 +149,8 @@ test("the nonce rewrite touches script tags only", () => {
   assert.equal(addNonce('<link rel="preload" as="script" href="/a.js"/><link rel="stylesheet" href="/a.css"/>', "N"),
     '<link nonce="N" rel="preload" as="script" href="/a.js"/><link rel="stylesheet" href="/a.css"/>');
   assert.match(pageCsp("N"), /script-src 'nonce-N' 'strict-dynamic' 'wasm-unsafe-eval'/);
+  // The sign-in video plays from this origin and nowhere else.
+  assert.match(pageCsp("N"), /media-src 'self'(;|$)/);
 });
 
 test("the page CSP allows WebAssembly for Download PDF but never JavaScript eval", () => {

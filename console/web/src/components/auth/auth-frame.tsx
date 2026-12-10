@@ -1,19 +1,25 @@
 import type { ReactNode } from "react";
+import { OceanVideo } from "./ocean-video";
 
-/** The signed-out layout: brand panel left (hidden on phones), the form right. The form is the
- * page's main landmark and its heading the page's H1; the slogan is brand copy, not the title
- * (audit 1, A3). The bar motif that read as a loading indicator is gone (AU3). */
+/** The signed-out layout: the wordmark and the form on the left, a looping ocean panel on the right
+ * with the brand copy over it (hidden on phones). The form is the page's main landmark and its
+ * heading the page's H1; the slogan is brand copy, not the title (audit 1, A3). */
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <div className="sc-login">
+      <div className="sc-login__side">
+        <header className="sc-login__bar">
+          <span className="sc-wordmark">S.C.O.U.T. <span className="sc-tag">Console</span></span>
+        </header>
+        <main className="sc-login__form">{children}</main>
+      </div>
       <aside className="sc-login__art" aria-label="About the console">
-        <span className="sc-wordmark">S.C.O.U.T. <span className="sc-tag">Console</span></span>
+        <OceanVideo />
         <div className="sc-login__lede">
           <p className="sc-login__slogan">Low-cost reef monitoring, run from the shore.</p>
           <p className="sc-login__about">Every buoy&rsquo;s readings and settings, the shore stations and the team, in one place.</p>
         </div>
       </aside>
-      <main className="sc-login__form">{children}</main>
     </div>
   );
 }

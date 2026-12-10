@@ -1,16 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type Ref } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 
+interface GuestSignInProps {
+  /** Turn the card back to the team's sign-in. */
+  onBack: () => void;
+  /** The first field, so the card can move focus there when it turns. */
+  firstFieldRef?: Ref<HTMLInputElement>;
+}
+
 /** "Sign in as guest": a name and an email, no password, for a view-only look round the console.
- * Collapsed to one key until asked for, so the team's own sign-in stays the obvious path. */
-export function GuestSignIn() {
+ * It is the back face of the sign-in card (LoginForm turns the card), never a second form below it. */
+export function GuestSignIn({ onBack, firstFieldRef }: GuestSignInProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -29,16 +35,16 @@ export function GuestSignIn() {
     }
   }
 
-  if (!open) {
-    return <Key className="sc-auth-guest__open" icon="eye" onClick={() => setOpen(true)}>Sign in as guest</Key>;
-  }
   return (
-    <form className="sc-auth-form sc-auth-guest" onSubmit={onSubmit}>
-      <span className="sc-help">Look round without an account: every page and setting, view only. Team emails stay hidden.</span>
+    <form className="sc-auth-form" onSubmit={onSubmit}>
+      <div className="sc-auth-form__head">
+        <h1>Look round as a guest</h1>
+        <span className="sc-help">Every page and setting, view only, with no account. Team emails stay hidden.</span>
+      </div>
       {error && <Banner tone="failed">{error}</Banner>}
       <label className="sc-fieldset">
         <span className="sc-fieldset__label"><span className="sc-tag">Name</span></span>
-        <input className="sc-input" name="name" autoComplete="name" required maxLength={80} value={name}
+        <input ref={firstFieldRef} className="sc-input" name="name" autoComplete="name" required maxLength={80} value={name}
           onChange={(event) => setName(event.target.value)} />
       </label>
       <label className="sc-fieldset">
@@ -46,7 +52,10 @@ export function GuestSignIn() {
         <input className="sc-input" name="guest-email" type="email" autoComplete="email" required value={email}
           onChange={(event) => setEmail(event.target.value)} />
       </label>
-      <Key type="submit" disabled={busy}>{busy ? "Signing in…" : "Continue as guest"}</Key>
+      <Key variant="primary" type="submit" className="sc-auth-form__submit" disabled={busy}>
+        {busy ? "Signing in…" : "Continue as guest"}
+      </Key>
+      <Key className="sc-auth-form__back" icon="chevron-left" onClick={onBack}>Back to sign in</Key>
     </form>
   );
 }

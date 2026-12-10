@@ -13,10 +13,8 @@ afterEach(() => {
 });
 
 describe("GuestSignIn", () => {
-  test("starts as one button and asks only for a name and an email", async () => {
-    render(<GuestSignIn />);
-    expect(screen.queryByLabelText("Name")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Sign in as guest" }));
+  test("asks only for a name and an email", () => {
+    render(<GuestSignIn onBack={() => undefined} />);
     expect(screen.getByLabelText("Name")).toBeDefined();
     expect(screen.getByLabelText("Email")).toBeDefined();
     expect(screen.queryByLabelText(/password/i)).toBeNull();
@@ -24,8 +22,7 @@ describe("GuestSignIn", () => {
 
   test("signs in as a guest and opens the Dashboard", async () => {
     const guest = vi.spyOn(api, "guestSignIn").mockResolvedValue({ ok: true });
-    render(<GuestSignIn />);
-    await userEvent.click(screen.getByRole("button", { name: "Sign in as guest" }));
+    render(<GuestSignIn onBack={() => undefined} />);
     await userEvent.type(screen.getByLabelText("Name"), "Shoba");
     await userEvent.type(screen.getByLabelText("Email"), "shoba@scu.test");
     await userEvent.click(screen.getByRole("button", { name: /Continue as guest/ }));
@@ -35,12 +32,20 @@ describe("GuestSignIn", () => {
 
   test("shows the server's reason when it refuses", async () => {
     vi.spyOn(api, "guestSignIn").mockRejectedValue(new Error("This email already has an account. Sign in with it instead."));
-    render(<GuestSignIn />);
-    await userEvent.click(screen.getByRole("button", { name: "Sign in as guest" }));
+    render(<GuestSignIn onBack={() => undefined} />);
     await userEvent.type(screen.getByLabelText("Name"), "X");
     await userEvent.type(screen.getByLabelText("Email"), "member@scout.test");
     await userEvent.click(screen.getByRole("button", { name: /Continue as guest/ }));
     expect(await screen.findByText(/already has an account/)).toBeDefined();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  test("Back to sign in calls back without submitting", async () => {
+    const guest = vi.spyOn(api, "guestSignIn");
+    const onBack = vi.fn();
+    render(<GuestSignIn onBack={onBack} />);
+    await userEvent.click(screen.getByRole("button", { name: "Back to sign in" }));
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(guest).not.toHaveBeenCalled();
   });
 });
