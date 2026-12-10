@@ -65,7 +65,7 @@
                           behavior: byUser && !X.still.matches ? 'smooth' : 'auto' });
       if (byUser) c.focus({ preventScroll: true });
       ui.count.textContent = (i + 1) + ' of ' + st.chips.length;
-      ui.name.textContent = x.name; ui.when.textContent = x.when;
+      ui.name.textContent = x.name;
       ui.note.textContent = x.note; ui.method.textContent = x.hydro ? X.method(x) : '';
       if (solo) try { history.replaceState(null, '', '#' + x.id); } catch (err) { /* file:// pages refuse it; harmless */ }
       setupControls(x);
@@ -92,9 +92,7 @@
       st.r = X.interp(X.seriesFor(st.data, x, ui.bal.checked), st.payload);
       st.top = X.topIn(st.data, x);
       ui.payVal.textContent = Math.round(st.payload) + ' g';
-      var v = X.verdictOf(st.r, st.top);
-      ui.verdict.className = 'xp-verdict xp-' + v.cls;
-      ui.verdict.firstChild.textContent = v.head; ui.verdict.lastChild.textContent = v.sub;
+      ui.none.hidden = true;
       stats();
       compare();
       drawChart();
@@ -102,9 +100,9 @@
       applyTilt();
     }
     function showNoResult() {
-      ui.verdict.className = 'xp-verdict xp-na';
-      ui.verdict.firstChild.textContent = 'No stability result for this design';
-      ui.verdict.lastChild.textContent = 'No mass budget is on record for it yet.';
+      // The one sentence the readout keeps: why a design has no numbers.
+      ui.none.hidden = false;
+      ui.none.textContent = 'No stability result for this design: no mass budget is on record for it yet.';
       ui.stats.textContent = ''; ui.chart.textContent = ''; st.chart = null;
       applyTilt();
     }

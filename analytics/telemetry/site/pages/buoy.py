@@ -68,6 +68,8 @@ _PARTS = (
     ("pod", "Sensor pod", "The turbidity sensor in a ribbed, sealed pod that hangs below"),
 )
 _RENDERS = "assets/img/buoy"
+# The exploded view's render layers, in paint order (scripts/buoy-renders/shots.json).
+LAYERS = ("pod", "float-back", "stack", "cap", "float-front")
 _RENDER_CREDIT = ("Test Assembly 10, rendered from John Ryan Myrdal's CAD (float and cap exported "
                   "2026-11-13).")
 
@@ -113,13 +115,14 @@ def _sequence(ctx: SiteContext) -> str:
     steps = "".join(
         f'<li class="ex-step"><b>{name}</b><span>{what}</span></li>' for _, name, what in _PARTS)
     src = f"{ctx.base}{_RENDERS}"
-    # Painted bottom to top so the float hides the stack while it sits inside it.
+    # Painted bottom to top: the float's back half, then the stack and cap, then its front half,
+    # so the parts sit inside the float rather than behind it.
     layers = "".join(
         f'<img class="ex-layer ex-{key}" src="{src}/ta10-layer-{key}.webp" '
         f'srcset="{src}/ta10-layer-{key}-550.webp 550w, {src}/ta10-layer-{key}.webp 1100w" '
         'sizes="(min-width:1088px) 420px, 45vw" width="1100" height="2400" alt="" '
         'loading="lazy" decoding="async">'
-        for key in ("pod", "stack", "float", "cap"))
+        for key in LAYERS)
     return (
         '<section class="explode-scroll" id="build"><div class="explode-stage wrap">'
         '<div class="explode-text">'

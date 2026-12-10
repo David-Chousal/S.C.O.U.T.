@@ -127,11 +127,36 @@ class Renders(unittest.TestCase):
             self.assertTrue((_STATIC / "img" / "buoy" / name).exists(), name)
 
     def test_every_exploded_layer_exists_at_both_widths(self):
-        for key, _, _ in buoy._PARTS:
+        for key in buoy.LAYERS:
             for suffix in ("", "-550"):
                 with self.subTest(layer=key, width=suffix or "1100"):
                     self.assertTrue((_STATIC / "img" / "buoy" / f"ta10-layer-{key}{suffix}.webp")
                                     .exists())
+
+    def test_the_stack_and_cap_are_painted_inside_the_float(self):
+        # David, 2026-12-10: the stack looked as if it hid behind the float. It is drawn between
+        # the float's back and front halves, so it rises out of the opening.
+        html = buoy.body(_CTX)
+        at = [html.index(f"ex-layer ex-{key}") for key in
+              ("pod", "float-back", "stack", "cap", "float-front")]
+        self.assertEqual(at, sorted(at))
+        shots = (_REPO / "scripts" / "buoy-renders" / "shots.json").read_text()
+        for half in ("back", "front"):
+            self.assertIn(f'"layer-float-{half}"', shots)
+
+    def test_a_phone_shows_one_line_at_a_time_under_a_one_column_stage(self):
+        narrow = re.search(r"@container explode \(max-width:48rem\)\{(.*?)\}\}", CSS, re.S)
+        self.assertIsNotNone(narrow)
+        self.assertIn("grid-template-columns:minmax(0,1fr)", narrow.group(1))
+        self.assertIn(".ex-step{grid-area:1/1}", CSS)
+        for name in ("ex-line-first", "ex-line", "ex-line-last"):
+            self.assertIn(f"@keyframes {name}{{", CSS)
+
+    def test_the_stage_is_only_pinned_where_it_animates(self):
+        supports = CSS[CSS.index("@supports (animation-timeline:view())"):]
+        self.assertNotRegex(CSS.split("@supports (animation-timeline:view())")[0],
+                            r"\.explode-scroll\{[^}]*height:")
+        self.assertIn(".explode-scroll{height:260vh}", supports)
 
     def test_every_moving_part_has_its_keyframes(self):
         for key in ("cap", "stack", "pod"):     # the float is the fixed reference
@@ -185,6 +210,13 @@ class Stability(unittest.TestCase):
         self.assertIn("container:xp/inline-size", css)
         self.assertIn("@container xp (min-width:52rem)", css)
         self.assertNotIn("@media (min-width:900px)", css)
+
+    def test_the_readout_has_no_date_line_or_verdict(self):
+        # David, 2026-12-10: the date line and the "Stays upright" box are gone.
+        for gone in ("xp-when", "xp-verdict", "verdictOf"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, self.SKELETON)
+                self.assertNotIn(gone, (_STATIC / "explorer" / "explorer-ui.js").read_text())
 
     def test_a_phone_width_window_tightens_its_padding(self):
         self.assertIn("@container window (max-width:36rem){", CSS)

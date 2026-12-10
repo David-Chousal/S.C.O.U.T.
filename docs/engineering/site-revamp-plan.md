@@ -303,6 +303,18 @@ David's review of the third pass (same day) led to three fixes:
   follows its own width (a container query), not the screen's, and a phone-width window tightens
   its padding and sets the method figures as rows.
 
+A second review the same day led to three more changes:
+
+- **The explorer's readout has no date line and no verdict box.** The name heads six numbers; a
+  design with no mass budget shows one line saying so.
+- **The parts come out of the float.** The float is rendered as two halves cut through its axis,
+  and the stack and cap are painted between them, so they rise out of its opening rather than
+  appearing from behind it.
+- **The sequence on a phone** is one column: the heading, the buoy large, and one line under it
+  that changes to the part that is moving. The 260vh pinned scroll (220vh on a phone) applies
+  only where the animation runs; with reduced motion, or in a browser without scroll-driven
+  animation, the stage is not pinned.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

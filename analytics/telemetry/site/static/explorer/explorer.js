@@ -81,18 +81,11 @@
       'The payload slider is the battery, boards and housing.';
     return 'Hull: the ' + h.cap + ' in wedge-bottom caps from this design’s CAD, with the current mass budget.';
   }
-  function verdictOf(r, top) {
-    var fb = top - r.T, v = vanishing(r.gz), sub = 'Sits ' + r.T.toFixed(2) + ' in deep with ' + fb.toFixed(2) + ' in above the water.';
-    if (r.GM <= 0) return { cls: 'bad', head: 'Unstable: it flips over on its own', sub: sub };
-    if (fb <= 0) return { cls: 'bad', head: 'Sinks: the top is under water', sub: sub };
-    if (v === null) return { cls: 'good', head: 'Stays upright. It rights itself from any tilt.', sub: sub };
-    return { cls: 'warn', head: 'Stable, but flips if tilted past ' + Math.round(v) + '°', sub: sub };
-  }
 
   /* ---- markup ----------------------------------------------------------------------------------------------- */
   function skeleton(host) {
     // One order at every width: the designs, then the model with its toolbar and the tilt right under it (the thing you
-    // play with), then the readout (name, verdict, numbers, payload), then the curve. A wide stage puts the readout
+    // play with), then the readout (name, numbers, payload), then the curve. A wide stage puts the readout
     // beside the model and the curve across the foot (explorer.css).
     host.innerHTML =
       '<div class="xp-pick">' +
@@ -118,8 +111,8 @@
           '<p class="xp-at" aria-live="polite"></p>' +
         '</div>' +
         '<div class="xp-right">' +
-          '<div class="xp-now" aria-live="polite"><h3 class="xp-name"></h3><p class="xp-when"></p></div>' +
-          '<div class="xp-verdict" role="status"><b></b><span></span></div>' +
+          '<div class="xp-now" aria-live="polite"><h3 class="xp-name"></h3></div>' +
+          '<p class="xp-none" role="status" hidden></p>' +
           '<dl class="xp-stats"></dl>' +
           '<table class="xp-vs" hidden><caption>Side by side</caption><thead><tr><th scope="col"></th>' +
           '<th scope="col" class="xp-vs-now"></th><th scope="col" class="xp-vs-pin"></th></tr></thead><tbody></tbody></table>' +
@@ -140,10 +133,10 @@
         '</div>' +
       '</div>';
     var q = function (s) { return host.querySelector(s); };
-    return { strip: q('.xp-strip'), count: q('.xp-count'), name: q('.xp-name'), when: q('.xp-when'),
+    return { strip: q('.xp-strip'), count: q('.xp-count'), name: q('.xp-name'),
              stage: q('.xp-stage'), status: q('.xp-status'), tiltVal: q('.xp-tilt-val'), cut: q('.xp-cut'),
              reset: q('.xp-reset'), chart: q('.xp-chart'), at: q('.xp-at'), tilt: q('.xp-tilt'), go: q('.xp-go'),
-             verdict: q('.xp-verdict'), stats: q('.xp-stats'), payload: q('.xp-payload'), pay: q('.xp-payload input'),
+             none: q('.xp-none'), stats: q('.xp-stats'), payload: q('.xp-payload'), pay: q('.xp-payload input'),
              payVal: q('.xp-pay-val'), ballast: q('.xp-ballast'), bal: q('.xp-ballast input'), balText: q('.xp-ballast span'),
              note: q('.xp-note'), method: q('.xp-method'), legend: q('.xp-legend'), spread: q('.xp-spread'),
              pin: q('.xp-pin'), pinKey: q('.xp-pin-key'), keyNow: q('.xp-key-now'), keyPin: q('.xp-key-pin'),
@@ -151,7 +144,7 @@
   }
 
   window.ScoutExplorer = { interp: interp, gzAt: gzAt, vanishing: vanishing, peak: peak, moment: moment,
-                           verdictOf: verdictOf, el: el, script: script, json: json, skeleton: skeleton,
+                           el: el, script: script, json: json, skeleton: skeleton,
                            seriesFor: seriesFor, payloadRange: payloadRange, topIn: topIn, method: method,
                            still: still, MM: MM, STEP: STEP };
 })();

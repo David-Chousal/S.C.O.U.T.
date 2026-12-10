@@ -85,9 +85,10 @@ CSS = """
 /* The pinned sequence: the stage holds still while Test Assembly 10 comes apart one part at a
    time and its line in the list lights. The layers are renders of the real parts from one
    orthographic camera, drawn apart to scale; each starts where the part sits assembled
-   (31.7% lower for the cap and stack, 13.8% higher for the pod: 230 mm and 100 mm). Rests
-   apart with every line lit. */
-.explode-scroll{height:260vh;view-timeline:--explode block}
+   (31.7% lower for the cap and stack, 13.8% higher for the pod: 230 mm and 100 mm). The float
+   is two layers, cut through its axis, with the stack and cap painted between them, so they
+   rise out of its opening instead of from behind it. Rests apart with every line lit. */
+.explode-scroll{container:explode/inline-size;view-timeline:--explode block}
 .explode-stage{position:sticky;top:var(--topbar);display:grid;align-content:center;
   gap:var(--space-6) var(--space-8);min-height:calc(100svh - var(--topbar));
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-block:var(--space-6)}
@@ -103,8 +104,19 @@ CSS = """
   color:var(--accent);font:var(--type-label)}
 .ex-step b{color:var(--ink);font:var(--type-body-medium)}
 .ex-step span{color:var(--ink-muted);font:var(--type-small)}
+/* A phone: one column, the buoy large in the middle and the part's line under it. */
+@container explode (max-width:48rem){
+  .explode-stage{grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--space-4);
+    padding-block:var(--space-4)}
+  .explode-text .head-block,.explode-text .subtle,.explode-art,.ex-steps{grid-column:1}
+  .explode-art{grid-row:2;max-width:calc(55svh * 1100 / 2400)}
+  .ex-steps{grid-row:3}
+  .explode-text .subtle{grid-row:4}
+}
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
+    /* The scroll it plays over; without the animation the stage is not pinned for nothing. */
+    .explode-scroll{height:260vh}
     .ex-layer,.ex-step{animation:linear both;animation-timeline:--explode}
     .ex-step{animation-name:fx-step}
     .ex-cap{animation-name:ex-cap}.ex-stack{animation-name:ex-stack}.ex-pod{animation-name:ex-pod}
@@ -115,6 +127,18 @@ CSS = """
     @keyframes ex-cap{from{transform:translateY(31.7%)}}
     @keyframes ex-stack{from{transform:translateY(31.7%)}}
     @keyframes ex-pod{from{transform:translateY(-13.8%)}}
+    /* On a phone the four lines share one place and only the moving part's line shows, so the
+       stage fits the screen; the last one stays. */
+    @container explode (max-width:48rem){
+      .explode-scroll{height:220vh}
+      .ex-step{grid-area:1/1}
+      .ex-step:nth-child(1){animation-name:ex-line-first}
+      .ex-step:nth-child(2),.ex-step:nth-child(3){animation-name:ex-line}
+      .ex-step:nth-child(4){animation-name:ex-line-last}
+    }
+    @keyframes ex-line-first{0%,80%{opacity:1}100%{opacity:0}}
+    @keyframes ex-line{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
+    @keyframes ex-line-last{0%{opacity:0}20%,100%{opacity:1}}
   }
 }
 /* Overview beside the spec table, values right-aligned as SpaceX sets them. */

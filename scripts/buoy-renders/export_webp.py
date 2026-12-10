@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parents[1] / "analytics" / "telemetry" / "site" / "static" / "img" / "buoy"
 # render name -> the smaller width the page also serves
-SMALL = {"hero": 1000, "layer-cap": 550, "layer-stack": 550, "layer-float": 550, "layer-pod": 550}
+SMALL = {"hero": 1000, "layer-cap": 550, "layer-stack": 550, "layer-float-back": 550, "layer-float-front": 550, "layer-pod": 550}
 
 
 def main() -> None:

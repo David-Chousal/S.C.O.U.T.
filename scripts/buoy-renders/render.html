@@ -8,6 +8,7 @@ renderer.setPixelRatio(1); renderer.setSize(W, H);
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.8;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
 document.body.appendChild(renderer.domElement);
 renderer.domElement.style.width = "500px"; renderer.domElement.style.height = "500px";
 
@@ -63,7 +64,7 @@ function trim(canvas, pad) {
   return out.toDataURL("image/png");
 }
 
-// render({parts:[[name, mat, dz]], cam:[x,y,z], target:[x,y,z], fov, out, shadow})
+// render({parts:[[name, mat, dz, dx, hidden, half]], cam:[x,y,z], target:[x,y,z], fov, out, shadow})
 window.render = async function (spec) {
   const w = spec.w || W, h = spec.h || H; renderer.setSize(w, h);
   const scene = new THREE.Scene();
@@ -84,10 +85,16 @@ window.render = async function (spec) {
     water.rotation.x = -Math.PI / 2; water.position.y = spec.water; water.renderOrder = 2;
     scene.add(water);
   }
-  for (const [name, mat, dz, dx, hidden] of spec.parts) {
+  for (const [name, mat, dz, dx, hidden, half] of spec.parts) {
     const mesh = await part(name, mat);
     mesh.position.z = dz || 0; mesh.position.x = dx || 0;
     if (hidden) { mesh.material.colorWrite = false; mesh.castShadow = false; } // occludes, not drawn
+    // half: "front" or "back" cuts the part through its axis by the vertical plane facing the camera, so a layer
+    // drawn between the two halves sits inside it. The whole part still casts its shadow (clipShadows off).
+    if (half) {
+      mesh.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, half === "front" ? 1 : -1), 0)];
+      mesh.material.clipShadows = false;
+    }
     root.add(mesh);
   }
   const key = new THREE.DirectionalLight(0xffffff, 1.6);

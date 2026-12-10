@@ -13,11 +13,11 @@
 | `hero` | `floatation/test-assembly-10-float-2026-11-13.step` + `electronics-housing/electronics-housing-cap-sma-bulkhead-2026-11-13.step`, assembled as exported (same frame) |
 | `layer-cap` | the SMA-bulkhead cap |
 | `layer-stack` | `electronics-housing/packaging/electronics-stack-option-c-2026-11-13.step`, its floor placed 1.05 in above the keel, as [`test-assembly-10.md`](../../mechanical/cad/floatation/test-assembly-10.md) records the compartment floor |
-| `layer-float` | the Test Assembly 10 float |
+| `layer-float-back`, `layer-float-front` | the Test Assembly 10 float, cut through its axis by the vertical plane facing the camera (`half` in `shots.json`); the page paints the stack and cap between the two halves, so they rise out of the float's opening instead of from behind it |
 | `layer-pod` | `sensor-housing/sensor-housing-assembly-v9.step` ("Ribbed") |
 
 The layers share one orthographic camera tilted 15°, with the parts drawn apart to scale (cap and
-stack lifted 230 mm, the pod 136 mm below the keel). `theme/scenes.py` slides them back to their
+stack lifted 230 mm, the pod 136 mm below the keel; paint order pod, float back, stack, cap, float front). `theme/scenes.py` slides them back to their
 assembled places on the scroll; if you change a lift here, change its percentage there.
 
 Not modelled, so not drawn: the antenna whip (it stands from the SMA bulkhead), the cable glands
