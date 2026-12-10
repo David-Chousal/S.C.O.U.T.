@@ -150,8 +150,8 @@ SEND_AT_MIN = (10, 8 * 60 + 10, 16 * 60 + 10)
 
 def _day_dial(base: str) -> str:
     """A 24-hour dial, midnight at the top, like a watch face: a dot for every wake (48 a day), a
-    haloed accent mark at each of the three send slots, and, once dial.js runs, a hand at the
-    current time in UTC and the next send in the caption. Decorative; the caption says what it
+    haloed accent mark at each of the three send slots, and, once dial.js runs, the outer ring
+    drawn in to the current time in UTC and the next send in the caption. Decorative; the caption says what it
     shows. Drawn in currentColor with presentation attributes, so it adds nothing to the shared
     stylesheet beyond its three colour rules (theme/scenes.py)."""
     import math
@@ -186,10 +186,12 @@ def _day_dial(base: str) -> str:
         f'<g class="a" data-sends-marks>{halos}{dots}'
         + "".join(slot(m) for m in SEND_AT_MIN)
         + text(cx, cy + 50, f"{len(SEND_AT_MIN)} sent to shore") + "</g>"
-        # The current time: a hand, like a watch's, from outside the centre type to just past the
-        # dots, its tip a dot; shown and turned by dial.js.
-        + f'<g data-now opacity="0"><line x1="{cx}" y1="{cy - 62}" x2="{cx}" y2="{cy - 114}" stroke-width="1.5" '
-        f'stroke-opacity=".7"/><circle class="n" cx="{cx}" cy="{cy - 114}" r="3"/></g>'
+        # The day so far: the outer ring drawn in from midnight to the time now, ending in a dot,
+        # like an activity ring (a hand and an arrow read badly, David, 2026-12-10). dial.js sets
+        # the arc's length and turns the dot; without it neither shows.
+        + f'<circle data-now-arc cx="{cx}" cy="{cy}" r="124" fill="none" stroke-width="1.5" pathLength="1440" '
+        f'stroke-dasharray="0 1440" transform="rotate(-90 {cx} {cy})"/>'
+        + f'<g data-now opacity="0"><circle class="n" cx="{cx}" cy="{cy - 124}" r="3.5"/></g>'
         + f'<text class="n" x="{cx}" y="{cy + 6}">{1440 // WAKE_EVERY_MIN}</text>'
         + text(cx, cy + 24, "readings a day", ' fill-opacity=".8"')
         + f'<line x1="{cx - 18}" y1="{cy + 34}" x2="{cx + 18}" y2="{cy + 34}" stroke-width="1" stroke-opacity=".3"/>'

@@ -370,7 +370,7 @@ class Overview(unittest.TestCase):
     def test_the_dial_keeps_time_and_sweeps_once_but_not_under_reduced_motion(self):
         html = buoy.body(_CTX)
         self.assertIn('assets/js/dial.js"', html)
-        self.assertIn("data-now", html)
+        self.assertIn("data-now-arc", html)   # the day so far, drawn in on the outer ring
         js = (_STATIC / "js" / "dial.js").read_text()
         for part in ("getUTCHours", "next send", "prefers-reduced-motion: reduce", "IntersectionObserver"):
             with self.subTest(part=part):
