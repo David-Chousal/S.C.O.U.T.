@@ -298,3 +298,52 @@ when every applicable point holds.
 | 10 | CLS under 0.05; data requests start in parallel | CLS yes. Parallel data requests do not apply: the site requests no data |
 | 11 | A guest sees the same layout as a member | No. The site has no sign-in |
 | 12 | Looks intentional next to the reference | Yes: holds up next to [linear.app](https://linear.app/) and [cursor.com](https://cursor.com/) as whole pages, judged in review from screenshots at 1440 and 375 px (Q17, ADR-0020 §11) |
+
+## 7. Measurements during the migration
+
+Recorded by the migration PR (branch `site/console-design-alignment`), one row per step that can
+move a number. The census is `analytics/telemetry/tests/test_site_design_census.py`; its ceilings
+fall with each step and may never rise.
+
+**How it is measured.**
+
+- *Census.* The test counts every literal value in `theme.styles()` outside `:root{…}` and the
+  generated night ground, per family. It counts each length inside `clamp()`, `calc()` and
+  shorthands, and each shadow declaration, so it reads higher than section 1's one-off script
+  (451 against 353) on the same CSS. The trend is what it gates.
+- *Page numbers.* The site built from the loopback simulator (1440 records) and served locally,
+  read in the desktop app's built-in browser. LCP is the last `largest-contentful-paint` entry;
+  the pane did not report one at the 1440 px emulation in most runs (shown as —), and a local
+  server makes LCP a relative, not an absolute, measure. CLS is summed over the load and a scroll
+  to the foot of the page. Bytes are decoded bytes of the document and every resource loaded by
+  the end of that scroll (lazy images included), so they move with what a reader scrolls past.
+  *Width* is the document's scroll width: anything over the viewport is a horizontal scroll.
+
+### 7.1 Census by family
+
+| Step | Spacing | Colour | Duration | Weight | Size | Tracking | Radius | Breakpoint | Line-height | Shadow | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Baseline (step 1) | 226 | 58 | 31 | 28 | 33 | 20 | 20 | 14 | 11 | 10 | 451 |
+
+### 7.2 Pages
+
+| Step | Page | 1440: LCP / CLS / KB / width | 375: LCP / CLS / KB / width |
+|---|---|---|---|
+| Baseline | Home | — / 0 / 956 / 1440 | 100 ms / 0 / 181 / 375 |
+| Baseline | Technology | — / 0 / 2477 / 1440 | 496 ms / 0 / 159 / 375 |
+| Baseline | Science | — / 0 / 263 / 1440 | 472 ms / 0 / 261 / **977** |
+| Baseline | About | — / 0 / 95 / 1440 | 464 ms / 0 / 59 / **399** |
+
+About at 375 px also scrolls sideways (399 px), which section 3 did not record: the timeline's
+four fixed columns (`.spec-row-timeline`). It is added to S-30's fix.
+
+### 7.3 Contrast, site text pairs
+
+| Text | Ground | Baseline |
+|---|---|---|
+| `color-text` | canvas · surface · raised · sunken | 13.73 · 14.46 · 14.81 · 12.33 |
+| `color-text-muted` | canvas · surface · raised · sunken | 7.66 · 8.07 · 8.26 · 6.88 |
+| `color-text-subtle` | canvas · surface · raised | 5.04 · 5.30 · 5.43 |
+| `color-accent` | canvas · surface · accent tint | 6.00 · 6.31 · 5.44 |
+| `color-on-accent` | accent · accent hover | 6.47 · 8.73 |
+| Link inside prose (accent against text) | — | 2.29 |
