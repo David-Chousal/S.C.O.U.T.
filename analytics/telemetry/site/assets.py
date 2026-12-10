@@ -11,8 +11,11 @@ attribution burden — used wherever a real Ocean Image Bank photograph is not (
 
 from __future__ import annotations
 
+import functools
 import html
+import json
 import re
+from pathlib import Path
 
 
 # Authored reef atmospheres — each a distinct oceanic mood built from gradients + organic forms.
@@ -111,20 +114,48 @@ def avatar(initials: str, uid: int, hue: int) -> str:
     )
 
 
-def picture(img_html: str) -> str:
+_VARIANTS = Path(__file__).resolve().parent / "static" / "img" / "variants.json"
+
+# How wide a photograph is drawn, for the browser to pick a width variant (revamp plan §3.5).
+SIZES_FULL = "100vw"
+SIZES_CONTENT = "(min-width:1088px) 1040px, 100vw"
+SIZES_SLIDE = "(min-width:1024px) 33vw, (min-width:640px) 50vw, 82vw"
+
+
+@functools.cache
+def _widths() -> dict[str, tuple[int, ...]]:
+    """Each photograph's widths, narrowest first, the last being the original's
+    (``scripts/encode_site_images.py --variants`` writes the file)."""
+    if not _VARIANTS.exists():
+        return {}
+    return {name: tuple(ws) for name, ws in json.loads(_VARIANTS.read_text()).items()}
+
+
+def _srcset(stem: str, ext: str) -> str:
+    widths = _widths().get(stem.rsplit("/", 1)[-1])
+    if not widths or len(widths) < 2:
+        return f"{stem}.{ext}"
+    *narrow, full = widths
+    return ", ".join([*(f"{stem}-{w}.{ext} {w}w" for w in narrow), f"{stem}.{ext} {full}w"])
+
+
+def picture(img_html: str, sizes: str = SIZES_FULL) -> str:
     """Wrap an ``<img ….(jpg|jpeg|png)>`` in a ``<picture>`` that prefers same-origin siblings
     at the identical path: AVIF for photographs (every ``.jpg`` has one, built by
-    ``scripts/encode_site_images.py``), then WebP, then the original raster. All sources stay
-    same-origin, so the strict Analytics contract holds. If the ``src`` is not a raster we can
-    pair, the ``<img>`` is returned unchanged."""
+    ``scripts/encode_site_images.py``), then WebP, then the original raster. Where narrower
+    copies exist (``variants.json``) each source lists them with ``sizes``, so a phone fetches
+    a 640 px file, not the original. All sources stay same-origin. If the ``src`` is not a
+    raster we can pair, the ``<img>`` is returned unchanged."""
     m = re.search(r'src="([^"]+)\.(jpg|jpeg|png)"', img_html)
     if not m:
         return img_html
     stem, ext = m.groups()
-    avif = f'<source srcset="{stem}.avif" type="image/avif">' if ext in ("jpg", "jpeg") else ""
-    return (f'<picture>{avif}<source srcset="{stem}.webp" type="image/webp">'
+    srcset_avif, srcset_webp = _srcset(stem, "avif"), _srcset(stem, "webp")
+    sized = f' sizes="{sizes}"' if " " in srcset_webp else ""
+    avif = (f'<source srcset="{srcset_avif}"{sized} type="image/avif">'
+            if ext in ("jpg", "jpeg") else "")
+    return (f'<picture>{avif}<source srcset="{srcset_webp}"{sized} type="image/webp">'
             f"{img_html}</picture>")
-
 
 
 # A 1 × 1 transparent GIF: the deferred <img> needs a src, or some browsers draw its alt text
@@ -132,12 +163,12 @@ def picture(img_html: str) -> str:
 _BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
 
 
-def deferred_picture(img_html: str) -> str:
+def deferred_picture(img_html: str, sizes: str = SIZES_FULL) -> str:
     """``picture()``, but nothing is fetched until ``assets/js/carousel.js`` copies each
     ``data-src`` / ``data-srcset`` back as the slide nears the screen (CodeRabbit, PR #405:
     native lazy loading's margin is a screen or more, so Home's carousel loaded on first paint).
     A ``<noscript>`` copy keeps the photograph for readers without JavaScript."""
-    real = picture(img_html)
+    real = picture(img_html, sizes)
     lazy = (real.replace(' srcset="', ' data-srcset="')
                 .replace(' src="', f' src="{_BLANK}" data-src="', 1)
                 .replace("<picture>", "<picture data-defer>", 1))

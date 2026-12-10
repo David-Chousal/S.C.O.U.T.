@@ -110,7 +110,8 @@ def pill(key: str, base: str, *, uid: int, img_dir: Path | None = None, wide: bo
         media = wrap(
             f'<img src="{base}assets/img/{html.escape(reef.photo.file)}" '
             f'alt="{html.escape(reef.alt)}" loading="lazy" decoding="async" '
-            'width="600" height="800">'
+            'width="600" height="800">',
+            assets.SIZES_SLIDE,
         )
         credit = (
             f'<p class="pill-credit">{html.escape(reef.photo.photographer)} / '
@@ -164,7 +165,8 @@ def bleaching(base: str, img_dir: Path | None = None) -> tuple[str, str]:
     from . import assets  # local import avoids a cycle at module load
     media = assets.picture(
         f'<img src="{base}assets/img/{html.escape(BLEACHING.file)}" alt="{html.escape(BLEACHING_ALT)}" '
-        'loading="lazy" decoding="async" width="1600" height="1067">'
+        'loading="lazy" decoding="async" width="1600" height="1067">',
+        assets.SIZES_CONTENT,
     )
     credit = (
         f'<p class="pill-credit">{html.escape(BLEACHING.photographer)} / '

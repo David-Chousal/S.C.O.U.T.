@@ -104,5 +104,46 @@ class DeferredCarousel(unittest.TestCase):
         self.assertNotIn("data-defer", pill)
         self.assertNotIn("<noscript>", pill)
 
+
+class WidthVariants(unittest.TestCase):
+    """Phones fetch a narrower photograph (ADR-0021, revamp plan §3.5); the manifest the encoder
+    writes and the files it names must agree."""
+
+    def setUp(self):
+        import json
+        self.img = _STATIC / "img"
+        self.manifest = json.loads((self.img / "variants.json").read_text())
+
+    def test_every_photograph_has_a_manifest_entry(self):
+        self.assertEqual(sorted(self.manifest), sorted(p.stem for p in self.img.glob("*.jpg")))
+
+    def test_every_listed_variant_exists_and_is_smaller_than_the_original(self):
+        for name, widths in self.manifest.items():
+            *narrow, _full = widths
+            for width in narrow:
+                for ext in ("avif", "webp"):
+                    with self.subTest(file=f"{name}-{width}.{ext}"):
+                        variant = self.img / f"{name}-{width}.{ext}"
+                        self.assertTrue(variant.exists())
+                        self.assertLess(variant.stat().st_size,
+                                        (self.img / f"{name}.{ext}").stat().st_size)
+
+    def test_no_variant_file_is_missing_from_the_manifest(self):
+        import re
+        listed = {f"{n}-{w}" for n, ws in self.manifest.items() for w in ws[:-1]}
+        on_disk = {p.stem for p in self.img.glob("*-*.*") if re.search(r"-\d+$", p.stem)}
+        self.assertEqual(on_disk, listed)
+
+    def test_picture_offers_the_widths_with_sizes(self):
+        html = assets.picture('<img src="assets/img/hero.jpg" alt="">', assets.SIZES_FULL)
+        self.assertIn('srcset="assets/img/hero-640.avif 640w', html)
+        self.assertIn('sizes="100vw"', html)
+
+    def test_a_photograph_without_variants_keeps_a_single_source(self):
+        html = assets.picture('<img src="assets/img/team/x.jpg" alt="">')
+        self.assertIn('srcset="assets/img/team/x.avif"', html)
+        self.assertNotIn("sizes=", html)
+
+
 if __name__ == "__main__":
     unittest.main()
