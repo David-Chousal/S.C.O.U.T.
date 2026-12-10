@@ -376,7 +376,19 @@ photograph on Science now fall inside the browser's lazy-load margin from the fi
 When a reader reaches the carousel, both builds load the same six of ten photographs. The fix is
 the image width variants the earlier migration did not ship
 ([design-system-migration.md](design-system-migration.md)); this PR does not add new image
-assets. HTML is 1 KB smaller per page; the CSS is 38.1 KB raw and 8.0 KB gzip, from 39.2 KB and
+assets.
+
+**Home's carousel, deferred after review (David, 2026-12-10; CodeRabbit on PR #405).** The
+carousel's photographs now wait for `carousel.js`: each slide's `<picture>` carries its sources
+as `data-src` / `data-srcset` and an `IntersectionObserver` loads them once the carousel is
+within 300 px of the screen, then only the slides within one track width of the visible ones; a
+`<noscript>` copy keeps every photograph for readers without JavaScript, and a browser without
+`IntersectionObserver` loads all ten at once. Section spacing is unchanged. Measured on the
+built site in the same browser (bytes before any scroll, all resources): Home 173 KB at both
+375 and 1440 px, with no carousel photograph; on reaching the carousel the visible slides and
+their neighbours load (six of ten at 375 px, as before). If `carousel.js` fails to load while
+JavaScript is on, the slides stay blank. Science's bleaching photograph still loads on first
+paint; the width variants remain the fix for that and for photograph weight generally. HTML is 1 KB smaller per page; the CSS is 38.1 KB raw and 8.0 KB gzip, from 39.2 KB and
 8.8 KB.
 
 ### 7.3 Contrast, site text pairs

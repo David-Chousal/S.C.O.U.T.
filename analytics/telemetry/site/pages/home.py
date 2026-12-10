@@ -117,7 +117,7 @@ _HABITAT_PHOTOS = (
 
 def _habitat(ctx: SiteContext) -> str:
     pills = "".join(
-        imagery.pill(key, ctx.base, uid=101 + i, img_dir=ctx.img_dir)
+        imagery.pill(key, ctx.base, uid=101 + i, img_dir=ctx.img_dir, defer=True)
         for i, key in enumerate(_HABITAT_PHOTOS)
     )
     # The carousel is full-bleed: the heading stays in the wrap, the carousel spans

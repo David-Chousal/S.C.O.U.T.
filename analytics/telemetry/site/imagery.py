@@ -98,13 +98,16 @@ def _photo_available(reef: Reef, img_dir: Path | None) -> bool:
     )
 
 
-def pill(key: str, base: str, *, uid: int, img_dir: Path | None = None, wide: bool = False) -> str:
-    """Render one pill card — a real photo when placed + credited, else the authored scene."""
+def pill(key: str, base: str, *, uid: int, img_dir: Path | None = None, wide: bool = False,
+         defer: bool = False) -> str:
+    """Render one pill card — a real photo when placed + credited, else the authored scene.
+    ``defer`` holds the photograph back until carousel.js loads it (carousel slides only)."""
     reef = _BY_KEY[key]
     wide_cls = " wide" if wide else ""
     from . import assets  # local import avoids a cycle at module load
     if _photo_available(reef, img_dir):
-        media = assets.picture(
+        wrap = assets.deferred_picture if defer else assets.picture
+        media = wrap(
             f'<img src="{base}assets/img/{html.escape(reef.photo.file)}" '
             f'alt="{html.escape(reef.alt)}" loading="lazy" decoding="async" '
             'width="600" height="800">'
