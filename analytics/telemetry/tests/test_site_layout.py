@@ -37,5 +37,30 @@ class Overflow(unittest.TestCase):
         self.assertEqual(len(phone.group(1).split()), 2)
 
 
+class Rhythm(unittest.TestCase):
+    """ADR-0020 §6 and §7: the console scale and rhythm, cards that never lift."""
+
+    def test_sections_are_spaced_by_the_section_token(self):
+        for selector in (".section", ".section-sm"):
+            with self.subTest(selector=selector):
+                self.assertIn("padding-block:var(--space-section)", "".join(_rules(selector)))
+
+    def test_text_runs_at_the_console_content_width(self):
+        self.assertIn("max-width:var(--content)", "".join(_rules(".wrap")))
+
+    def test_no_card_lifts_or_zooms_on_hover(self):
+        for selector in (".card.hoverable:hover", ".pill:hover", ".drawing:hover", ".member:hover",
+                         ".pill:hover img"):
+            with self.subTest(selector=selector):
+                self.assertNotIn("transform", "".join(_rules(selector)))
+
+    def test_floating_cards_carry_a_hairline_and_the_float_shadow(self):
+        for selector in (".card", ".pill", ".drawing", ".member"):
+            with self.subTest(selector=selector):
+                body = "".join(_rules(selector))
+                self.assertIn("box-shadow:var(--shadow-float)", body)
+                self.assertIn("border:1px solid var(--line)", body)
+
+
 if __name__ == "__main__":
     unittest.main()

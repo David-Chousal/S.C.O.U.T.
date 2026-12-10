@@ -1,29 +1,24 @@
-"""The footer, the sample-data banner, inner page headers, figures."""
+"""The footer, inner page headers, figures."""
 
 CSS = """/* ── Footer ───────────────────────────────────────────────────────────────── */
 .site-footer{position:relative;isolation:isolate;overflow:hidden;
-  border-top:1px solid var(--color-line);margin-top:var(--legacy-space-section);
-  padding-top:clamp(3.4rem,2.4rem + 3vw,5rem);padding-bottom:clamp(1.5rem,1rem + 1vw,2.25rem)}
-.footer-grid{position:relative;z-index:1;display:grid;grid-template-columns:2fr 1fr 1fr;gap:2.4rem}
+  border-top:1px solid var(--color-line);margin-top:var(--space-section);
+  padding-top:var(--space-12);padding-bottom:var(--space-8)}
+.footer-grid{position:relative;z-index:1;display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--space-10)}
 @media(max-width:560px){.footer-grid{grid-template-columns:1fr 1fr}}
 .footer-brand{grid-column:1/-1;max-width:38ch}
 @media(min-width:561px){.footer-brand{grid-column:auto}}
-.footer-brand .brand{margin-bottom:1.1rem}
+.footer-brand .brand{margin-bottom:var(--space-4)}
 .footer-brand p{color:var(--color-text-muted);margin:0;font:var(--type-body)}
 .footer-col h4{text-transform:uppercase;
-  color:var(--color-text-subtle);margin:0 0 1.1rem;font:var(--type-label);letter-spacing:var(--track-caps)}
-.footer-col ul{list-style:none;margin:0;padding:0;display:grid;gap:0.6rem}
+  color:var(--color-text-subtle);margin:0 0 var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
+.footer-col ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
 .footer-col a{color:var(--color-text-subtle);font:var(--type-small)}
 .footer-col a:hover{color:var(--color-text);opacity:1}
-.footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.6rem;
-  margin-top:2.8rem;padding-top:1.6rem;border-top:1px solid var(--color-line);
+.footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2);
+  margin-top:var(--space-12);padding-top:var(--space-6);border-top:1px solid var(--color-line);
   color:var(--color-text-subtle);font:var(--type-small)}
-@media(max-width:560px){.footer-base{flex-direction:column;align-items:flex-start;gap:0.35rem}}
-
-/* ── Sample-data banner (Analytics) ───────────────────────────────────────── */
-.banner{max-width:1140px;margin:1.6rem auto 0;padding:0.9rem 1.3rem;border-radius:var(--radius-none);
-  background:var(--color-surface);box-shadow:var(--legacy-shadow-1);color:var(--color-text-subtle);font:var(--type-small)}
-.banner b{color:var(--status-warning)}
+@media(max-width:560px){.footer-base{flex-direction:column;align-items:flex-start;gap:var(--space-1)}}
 
 /* ── Page header (inner pages) ────────────────────────────────────────────── */
 /* Inner-page headers get their own arrival: a deep, tinted wash behind oversized display type,
@@ -34,14 +29,14 @@ CSS = """/* ── Footer ──────────────────
    fall behind the doc sidebar too, which lives outside this element. Isolating would trap it in
    `.page-head`'s own stacking context and paint it over the sidebar. */
 .page-head{position:relative;
-  padding-block:clamp(5.5rem,3.4rem + 8vw,10rem) clamp(1.6rem,0.8rem + 2vw,3rem)}
+  padding-block:var(--space-section) var(--space-8)}
 /* A hairline closing the header off from the body copy below it. */
 .page-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
   pointer-events:none;
   background:linear-gradient(90deg,transparent,var(--color-line) 20%,var(--color-line) 80%,transparent)}
 .page-head h1{max-width:16ch;font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
-.page-head .lead{max-width:56ch;margin-top:1.2rem}
-.page-head .dash-meta{margin-top:1.6rem}
+.page-head .lead{max-width:56ch;margin-top:var(--space-5)}
+.page-head .dash-meta{margin-top:var(--space-6)}
 /* Above-the-fold content animates on load, never on scroll: an IntersectionObserver would
    leave the first paint blank for a frame. */
 @media (prefers-reduced-motion:no-preference){
@@ -56,9 +51,9 @@ CSS = """/* ── Footer ──────────────────
 
 /* ── Figures / diagrams ───────────────────────────────────────────────────── */
 .flow{width:100%;height:auto;display:block;overflow:visible}
-.figure-card{background:var(--color-surface);border-radius:var(--radius-none);
-  padding:clamp(1.4rem,1rem + 1.4vw,2.4rem);box-shadow:var(--legacy-shadow-1)}
-.figure-card figcaption{color:var(--color-text-muted);margin-top:1.2rem;
+.figure-card{background:var(--color-surface);border-radius:var(--radius-md);
+  padding:var(--space-6);border:1px solid var(--line)}
+.figure-card figcaption{color:var(--color-text-muted);margin-top:var(--space-5);
   text-align:center;max-width:52ch;margin-inline:auto;font:var(--type-small)}
 
 """

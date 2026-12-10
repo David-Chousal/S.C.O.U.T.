@@ -4,7 +4,7 @@ CSS = """/* ── Buttons ─────────────────�
 /* Every button is a console key (console/web key.css): square corners, a keybed edge, a pixel
    of travel, and a lagoon primary, so the site and the console press the same way. */
 .btn{--bed:color-mix(in srgb,var(--color-text) 16%,transparent);
-  display:inline-flex;align-items:center;gap:0.55rem;padding:0.8rem 1.5rem calc(0.8rem + 2px);
+  display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-6) var(--space-4);
   border-radius:2px;
   white-space:nowrap;max-width:100%;box-shadow:inset 0 -3px 0 var(--bed);
   border:1px solid var(--color-line-strong);color:var(--color-text);background:transparent;cursor:pointer;
@@ -15,9 +15,9 @@ CSS = """/* ── Buttons ─────────────────�
 .btn-primary,.btn-primary:hover{--bed:rgb(0 0 0/.28);background:var(--color-accent);
   border-color:var(--color-accent);color:var(--color-on-accent)}
 .btn svg{width:1.05em;height:1.05em}
-.btn-row{display:flex;flex-wrap:wrap;gap:0.9rem;align-items:center}
+.btn-row{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center}
 .center .btn-row{justify-content:center}
-.textlink{display:inline-flex;align-items:center;gap:0.4rem;color:var(--color-text);font:var(--type-body-medium)}
+.textlink{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-text);font:var(--type-body-medium)}
 .textlink svg{width:0.9em;height:0.9em;transition:transform var(--dur-settle) var(--ease-settle)}
 .textlink:hover{opacity:1;color:var(--color-accent)}
 .textlink:hover svg{transform:translateX(3px)}
@@ -79,7 +79,7 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
 .hero-figure img,.hero-figure .atmos{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover}
 .hero-figure figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;
-  padding:1.4rem 1.6rem;text-align:left;color:var(--on-image);
+  padding:var(--space-6) var(--space-6);text-align:left;color:var(--on-image);
   background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--scrim-image) 50%,transparent));font:var(--type-small)}
 /* HERO ONLY: the figure stops being a banner and becomes the full-screen backdrop. */
 .hero .hero-figure{position:absolute;inset:0;height:auto;z-index:0;margin:0}
@@ -98,18 +98,18 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
     linear-gradient(180deg,color-mix(in srgb,var(--scrim-image) 62%,transparent) 0%,color-mix(in srgb,var(--scrim-image) 44%,transparent) 38%,
       color-mix(in srgb,var(--scrim-image) 54%,transparent) 72%,color-mix(in srgb,var(--scrim-image) 88%,transparent) 100%)}
 .hero-body{position:relative;z-index:3;width:100%;
-  padding-block:clamp(5rem,12vh,9rem) clamp(7rem,16vh,11rem)}
-.hero .eyebrow{margin-bottom:2rem}
-.hero .btn-row{justify-content:center;margin-top:clamp(2rem,1.4rem + 1.6vw,2.6rem)}
+  padding-block:var(--space-section)}
+.hero .eyebrow{margin-bottom:var(--space-6)}
+.hero .btn-row{justify-content:center;margin-top:var(--space-8)}
 .hero-title{color:var(--color-text);
-  margin:0;text-shadow:0 2px 30px color-mix(in srgb,var(--scrim-image) 55%,transparent);font:var(--type-brand-display);letter-spacing:var(--track-brand-display)}
+  margin:0;font:var(--type-brand-display);letter-spacing:var(--track-brand-display)}
 .hero-expand{
-  text-transform:uppercase;color:var(--color-text-subtle);margin:1.2rem 0 0;font:var(--type-label);letter-spacing:var(--track-caps)}
+  text-transform:uppercase;color:var(--color-text-subtle);margin:var(--space-4) 0 0;font:var(--type-label);letter-spacing:var(--track-caps)}
 
 /* ── Section heading block ────────────────────────────────────────────────── */
 .head-block{max-width:56ch}
 .head-block.center{margin-inline:auto}
-.head-block h2{margin-bottom:0.8rem}
-.head-block .lead{margin-top:0.6rem}
+.head-block h2{margin-bottom:var(--space-3)}
+.head-block .lead{margin-top:var(--space-2)}
 
 """

@@ -25,7 +25,7 @@ CSS = """/* ── Ask Fred — centred frosted-glass chat (Fin-style) ───
    page; closes only via the header chevron or Escape. */
 .chat-panel{position:fixed;left:50%;bottom:clamp(1rem,2vw,1.4rem);z-index:var(--z-overlay);pointer-events:none;
   width:min(442px,calc(100vw - 2rem));max-height:calc(100dvh - 2.5rem);
-  display:flex;flex-direction:column;gap:0.7rem;
+  display:flex;flex-direction:column;gap:var(--space-3);
   transform:translateX(-50%) translateY(14px);visibility:hidden;
   transition:transform .3s var(--ease-settle),visibility 0s .3s}
 .chat.chat-open .chat-panel{visibility:visible;transform:translateX(-50%);
@@ -45,7 +45,7 @@ CSS = """/* ── Ask Fred — centred frosted-glass chat (Fin-style) ───
   transition:backdrop-filter .34s var(--ease-settle),-webkit-backdrop-filter .34s var(--ease-settle);
   border:1px solid rgba(255,255,255,.14);box-shadow:0 34px 90px -34px rgba(8,22,26,.65)}
 /* Header on the glass. */
-.chat-head{display:flex;align-items:center;gap:0.7rem;padding:0.95rem 1.1rem;
+.chat-head{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) var(--space-4);
   border-bottom:1px solid rgba(255,255,255,.12)}
 .chat-avatar{flex:none;width:34px;height:34px;border-radius:50%;background:var(--color-accent);
   display:grid;place-items:center;overflow:hidden}
@@ -54,33 +54,33 @@ CSS = """/* ── Ask Fred — centred frosted-glass chat (Fin-style) ───
 .chat-id b{display:block;color:#fff;font:var(--type-title)}
 .chat-id span{display:block;color:rgba(255,255,255,.62);font:var(--type-small)}
 .chat-close{margin-left:auto;border:none;background:none;color:rgba(255,255,255,.72);cursor:pointer;
-  padding:0.3rem;display:grid;place-items:center;border-radius:50%}
+  padding:var(--space-1);display:grid;place-items:center;border-radius:50%}
 .chat-close svg{width:20px;height:20px;display:block}
 .chat-close:hover{color:#fff;background:rgba(255,255,255,.14)}
 /* Messages — bot text plain on the glass, user in a subtle translucent bubble. */
-.chat-log{flex:1;min-height:0;overflow-y:auto;padding:1.1rem;display:flex;flex-direction:column;gap:0.95rem}
+.chat-log{flex:1;min-height:0;overflow-y:auto;padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-4)}
 .chat-row{display:flex;flex-direction:column;max-width:88%}
 .chat-row-user{align-self:flex-end;align-items:flex-end}
 .chat-row-bot{align-self:flex-start;align-items:flex-start;max-width:94%}
 .chat-msg{font:var(--type-body)}
 .chat-bot{color:rgba(255,255,255,.92)}
-.chat-user{padding:0.55rem 0.85rem;border-radius:16px;border-bottom-right-radius:5px;
+.chat-user{padding:var(--space-2) var(--space-3);border-radius:16px;border-bottom-right-radius:5px;
   background:rgba(255,255,255,.16);color:#fff}
-.chat-meta{margin-top:0.32rem;color:rgba(255,255,255,.5);font:var(--type-small)}
+.chat-meta{margin-top:var(--space-1);color:rgba(255,255,255,.5);font:var(--type-small)}
 .chat-typing{color:rgba(255,255,255,.55)}
 /* Starter-question chips shown with the greeting — translucent light chips on the glass. */
-.chat-chips{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.15rem}
+.chat-chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-0-5)}
 .chat-chip{border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.07);color:#fff;
-  border-radius:999px;padding:0.42rem 0.85rem;cursor:pointer;
+  border-radius:999px;padding:var(--space-2) var(--space-3);cursor:pointer;
   transition:background var(--dur-quick) var(--ease-standard),border-color var(--dur-quick) var(--ease-standard);font:var(--type-small)}
 .chat-chip:hover{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.42)}
 /* Composer — a detached solid pill floating below the glass. */
 .chat-form{pointer-events:auto;display:flex;flex-direction:column}
-.chat-field{display:flex;align-items:center;gap:0.5rem;background:var(--color-surface);
-  border:1px solid var(--color-line-strong);border-radius:999px;padding:0.35rem 0.35rem 0.35rem 1.15rem;
+.chat-field{display:flex;align-items:center;gap:var(--space-2);background:var(--color-surface);
+  border:1px solid var(--color-line-strong);border-radius:999px;padding:var(--space-1) var(--space-1) var(--space-1) var(--space-5);
   box-shadow:0 18px 44px -22px rgba(8,22,26,.5);transition:border-color var(--dur-quick) var(--ease-standard)}
 .chat-field:focus-within{border-color:var(--color-accent)}
-.chat-input{flex:1;min-width:0;border:none;background:none;padding:0.5rem 0;color:var(--color-text);font:var(--type-body)}
+.chat-input{flex:1;min-width:0;border:none;background:none;padding:var(--space-2) 0;color:var(--color-text);font:var(--type-body)}
 .chat-input::placeholder{color:var(--color-text-subtle)}
 .chat-input:focus{outline:none}
 .chat-send{flex:none;width:40px;height:40px;border:none;border-radius:50%;background:var(--color-accent);

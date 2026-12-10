@@ -80,22 +80,18 @@ class Shape(unittest.TestCase):
         self.assertIn("box-shadow:inset 0 -3px 0 var(--bed)", body)
         self.assertIn("white-space:nowrap", body)
 
-    def test_surfaces_are_square(self):
-        for sel in (".card", ".stat", ".drawing", ".banner", ".table-scroll", ".member",
-                    ".pill", ".figure-card"):
+    def test_surfaces_take_the_consoles_large_corner(self):
+        # Superseded 2026-12-10 (C-7): "surfaces square" gave way to the console's corner,
+        # --radius-md for every surface (ADR-0020 §1.3, as tokens.json ships it).
+        for sel in (".card", ".drawing", ".table-scroll", ".member", ".pill", ".figure-card"):
             with self.subTest(selector=sel):
-                radius = re.search(r"border-radius:([^;]+)", self.rules[sel])
-                if radius:
-                    self.assertIn(radius.group(1), ("var(--radius-none)", "0"))
+                self.assertIn("border-radius:var(--radius-md)", self.rules[sel])
 
-    def test_instrument_plates_sit_flat_on_a_hairline(self):
-        for sel in (".stat", ".table-scroll"):
+    def test_tables_and_figures_sit_flat_on_a_hairline(self):
+        for sel in (".table-scroll", ".figure-card"):
             with self.subTest(selector=sel):
-                self.assertIn("border:var(--border-hairline)", self.rules[sel])
-                self.assertIn("box-shadow:var(--shadow-0)", self.rules[sel])
-
-    def test_plates_respond_to_their_container(self):
-        self.assertIn("container-type:inline-size", self.rules[".stat"])
+                self.assertNotIn("box-shadow", self.rules[sel])
+                self.assertRegex(self.rules[sel], r"border:(var\(--border-hairline\)|1px solid var\(--line\))")
 
 
 class TypeTokens(unittest.TestCase):

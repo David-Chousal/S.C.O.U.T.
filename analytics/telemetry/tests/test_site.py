@@ -104,10 +104,10 @@ class SelfContainedTest(unittest.TestCase):
         self.assertIn(
             "width:100%", pill.group(1).replace(" ", ""),
             ".pill must keep width:100% so it fills its grid track and stays centred")
-        # 4. the nearshore carousel track gap stays as set this session.
+        # 4. the nearshore carousel track gap: 12 px, now the console's --space-3.
         self.assertRegex(
-            tight, r"\.carousel-track\{[^{}]*gap:12px",
-            ".carousel-track gap must stay 12px")
+            tight, r"\.carousel-track\{[^{}]*gap:var\(--space-3\)",
+            ".carousel-track gap must stay 12px (--space-3)")
 
 
 class NoBuoyDataOnTheSiteTests(unittest.TestCase):

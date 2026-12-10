@@ -10,9 +10,6 @@ CSS = """
   --legacy-shadow-2:0 22px 52px -30px rgba(42,37,32,0.26);
   --font-sans:'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
   --font-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
-  --space-gutter:clamp(1.4rem,0.8rem + 3vw,4rem);
-  --space-stack:clamp(2.2rem,1.5rem + 2.2vw,3.8rem);
-  --legacy-space-section:clamp(5rem,3.4rem + 8vw,11rem);
   --radius-pill:var(--radius-full);
   --nav-h:68px;       /* .nav min-height; the hero pulls up by exactly this */
 }
@@ -45,7 +42,7 @@ h1,h2,h3,h4{color:var(--color-text);margin:0;font:var(--type-title)}
 h1{font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 h2{font:var(--type-brand-heading);letter-spacing:var(--track-tight)}
 h3{font:var(--type-title)}
-p{margin:0 0 1.15em}
+p{margin:0 0 var(--space-4)}
 a{color:var(--color-accent);text-decoration:none;transition:color var(--dur-quick) var(--ease-standard),
   opacity var(--dur-quick) var(--ease-standard)}
 a:hover{opacity:0.7}
@@ -58,34 +55,32 @@ main :where(p,li,dd,td) a:not([class]):hover{opacity:1;text-decoration-thickness
 strong{font-weight:600;color:var(--color-text)}
 em{font-style:italic}
 code{background:var(--color-canvas-sunken);
-  padding:0.1em 0.4em;border-radius:var(--radius-xs);font:var(--type-mono)}
+  padding:var(--space-0-5) var(--space-2);border-radius:var(--radius-sm);font:var(--type-mono)}
 :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px;border-radius:4px}
 img{max-width:100%;height:auto;display:block}
 /* Reset the browser default figure margin (margin:1em 40px), scoped to page content only —
    never the header or footer, so their layout is untouched. */
 main figure{margin:0}
 ::selection{background:var(--color-accent);color:var(--color-on-accent)}
-.skip{position:absolute;left:-999px;top:0;z-index:var(--z-skip);padding:0.6rem 1rem;background:var(--color-text);
-  color:var(--color-canvas);border-radius:0 0 10px 0;font-weight:500}
+.skip{position:absolute;left:-999px;top:0;z-index:var(--z-skip);padding:var(--space-2) var(--space-4);background:var(--color-text);
+  color:var(--color-canvas);border-radius:0 0 var(--radius-sm) 0;font-weight:500}
 .skip:focus{left:0}
 
-.wrap{width:100%;max-width:1140px;margin-inline:auto;padding-inline:var(--space-gutter)}
+.wrap{width:100%;max-width:var(--content);margin-inline:auto;padding-inline:var(--space-6)}
 .narrow{max-width:940px}
 .prose{max-width:var(--measure)}
 .prose p,.prose li{color:var(--color-text-muted)}
 .prose strong{color:var(--color-text)}
 
-/* The instrument face: anything the buoy measured or specifies. */
-.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 .micro-mono{
   text-transform:uppercase;color:var(--color-text-subtle);font:var(--type-label);letter-spacing:var(--track-caps)}
 .subtle{color:var(--color-text-subtle);font:var(--type-small)}
 /* The signature micro-label */
 .eyebrow{
-  text-transform:uppercase;color:var(--color-text-subtle);margin:0 0 1.4rem;font:var(--type-label);letter-spacing:var(--track-caps)}
+  text-transform:uppercase;color:var(--color-text-subtle);margin:0 0 var(--space-3);font:var(--type-label);letter-spacing:var(--track-caps)}
 .lead{color:var(--color-text-muted);font:var(--type-lead)}
-.section{padding-block:var(--legacy-space-section)}
-.section-sm{padding-block:clamp(3.4rem,2.4rem + 4vw,6rem)}
+.section{padding-block:var(--space-section)}
+.section-sm{padding-block:var(--space-section)}
 .divider{height:1px;background:var(--color-line)}
 .center{text-align:center}
 .center .lead{margin-inline:auto}
