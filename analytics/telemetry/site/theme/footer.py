@@ -23,7 +23,7 @@ CSS = """/* ── Footer ──────────────────
 
 /* ── Page header (inner pages) ────────────────────────────────────────────── */
 /* Inner-page headers get their own arrival: a deep, tinted wash behind oversized display type,
-   so Technology/Science/About/Analytics/Fleet all open on a moment rather than straight into
+   so Buoy/Science/About/Analytics/Fleet all open on a moment rather than straight into
    body copy. Purely CSS, so the pages whose markup lives outside `pages/` (Analytics, Fleet)
    inherit it without changing. */
 /* Deliberately NOT `isolation:isolate`: the wash below is a `z-index:-1` child, and it has to
@@ -37,7 +37,6 @@ CSS = """/* ── Footer ──────────────────
   background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent)}
 .page-head h1{max-width:16ch;font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 .page-head .lead{max-width:56ch;margin-top:var(--space-5)}
-.page-head .dash-meta{margin-top:var(--space-6)}
 /* Above-the-fold content animates on load, never on scroll: an IntersectionObserver would
    leave the first paint blank for a frame. */
 @media (prefers-reduced-motion:no-preference){
@@ -50,11 +49,5 @@ CSS = """/* ── Footer ──────────────────
   html.js-reveal .page-head .wrap>*:nth-child(n+4){animation-delay:calc(var(--dur-1) * 3)}
 }
 
-/* ── Figures / diagrams ───────────────────────────────────────────────────── */
-.flow{width:100%;height:auto;display:block;overflow:visible}
-.figure-card{background:var(--surface);border-radius:var(--radius-md);
-  padding:var(--space-6);border:1px solid var(--line)}
-.figure-card figcaption{color:var(--ink-muted);margin-top:var(--space-5);
-  text-align:center;max-width:52ch;margin-inline:auto;font:var(--type-small)}
 
 """

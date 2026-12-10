@@ -29,9 +29,10 @@ CSS = """/* ── Buttons ─────────────────�
 /* Over the home hero the header floats on the photograph: no sand bar cutting the top of the
    frame. `html.at-top` is seeded by the inline head script before first paint (no sand flash
    on load), then kept by reveal.js from a sentinel spanning the hero, so the header fades to
-   its normal sand only once it has scrolled past the photograph. Wide screens only: on a phone
-   the header stays the sand bar, so its drop-down menu keeps dark type. Scoped to `.page-home` — every other page has a light ground under
-   the header and must keep its dark type. */
+   its normal sand only once it has scrolled past the photograph. On a phone too (David,
+   2026-12-10); only an open phone menu brings the sand bar back, so its drop-down keeps dark type. Scoped to a page whose
+   hero carries the `.hero-sentinel` (Home and Buoy, both dark): every other page has a light
+   ground under the header and must keep its dark type. */
 /* The coral fills the right; its empty dark water on the left carries the type (David,
    2026-12-10, after SpaceX's hero). The layout follows the window's shape, not its width. In
    portrait, as SpaceX's phone hero, the coral fills the top and fades into the dark ground, and
@@ -40,23 +41,22 @@ CSS = """/* ── Buttons ─────────────────�
 .hero .hero-figure img{object-position:72% 50%;
   -webkit-mask-image:linear-gradient(180deg,var(--scrim-image) 50%,transparent 90%);
           mask-image:linear-gradient(180deg,var(--scrim-image) 50%,transparent 90%)}
-@media(min-width:640px){.page-home .site-header{transition:background var(--dur-2) var(--ease-out),
-  backdrop-filter var(--dur-3) var(--ease-out)}
-html.at-top .page-home .site-header{background:transparent;backdrop-filter:none;
+body:has(.hero-sentinel) .site-header{transition:background var(--dur-2) var(--ease-out),
+  backdrop-filter var(--dur-3) var(--ease-out),opacity var(--dur-3) var(--ease-out),
+  transform var(--dur-3) var(--ease-out)}
+/* At every width, as on desktop (David, 2026-12-10): clear over the hero, the wordmark, mark,
+   chat and the phone's menu button in white. An open phone menu brings the sand bar back, so
+   its drop-down keeps dark type on its light panel. */
+html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked)){background:transparent;backdrop-filter:none;
   -webkit-backdrop-filter:none}
-html.at-top .page-home .site-header .brand,
-html.at-top .page-home .site-header .nav-links a[aria-current=page]{color:var(--on-image)}
 /* The brand mark is black raster artwork, so `color` cannot reach it — it stayed dark against
    the photograph while every other header element inverted. Same whitening filter the chat
    avatar uses on the same asset. Transitioned so it changes with the header, not after it. */
 .brand .mark{transition:filter var(--dur-2) var(--ease-out)}
-html.at-top .page-home .site-header .brand .mark{filter:brightness(0) invert(1)}
-html.at-top .page-home .site-header .nav-links a,
-html.at-top .page-home .site-header .nav-social a,
-html.at-top .page-home .site-header .nav-chat{color:var(--on-image)}
-html.at-top .page-home .site-header .nav-links a:hover,
-html.at-top .page-home .site-header .nav-social a:hover,
-html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
+html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked)) .brand .mark{filter:brightness(0) invert(1)}
+html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked)) :is(.brand,.nav-chat,.nav-burger){color:var(--on-image)}
+/* The inline links and the social icons only exist in the bar on wide screens. */
+@media(min-width:640px){html.at-top body:has(.hero-sentinel) .site-header :is(.nav-links a,.nav-social a){color:var(--on-image)}}
 /* The sentinel is a zero-height marker, never a visible element. */
 /* Spans the hero minus one header height, so it stays on screen exactly while the header is
    still over the photograph — not just for the first pixel of scroll. */
@@ -66,14 +66,17 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
    rather than a text screen stacked above a banner. The whole hero re-points the palette
    tokens to their dark-ground equivalents, so every child (buttons, eyebrow, signals) inverts
    through the cascade instead of needing its own override. */
-.hero{
+/* A dark scene (ADR-0021 §2), a dark product window and the blueprint band are the same image
+   treatment, so they share these re-points. */
+.hero,.scene-full,.window-dark,.blueprints{
   --ink:var(--on-image);     /* h1, .btn text, .textlink */
   --bg:var(--scrim-image);
   --ink-muted:var(--on-image-muted);  /* eyebrow, hero-expand: measured on the scrim */
   --line-strong:var(--on-image-muted);  /* .btn border */
   --surface-sunken:color-mix(in srgb,var(--on-image) 14%,transparent);  /* .btn hover */
   --line:color-mix(in srgb,var(--on-image) 24%,transparent);  /* .btn bevel on the photograph */
-  --focus:var(--on-image);  /* the console's night focus ring, visible on the scrim */
+  --focus:var(--on-image)}  /* the console's night focus ring, visible on the scrim */
+.hero{
   position:relative;isolation:isolate;padding-block:0;text-align:left;overflow:hidden;
   /* Pulled up under the sticky header so the photograph runs to the very top of the page and
      the first screen is a true full viewport, not a viewport minus the nav. `.hero-body`
@@ -91,9 +94,6 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
   background:var(--surface-sunken)}
 .hero-figure img,.hero-figure .atmos{position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover}
-.hero-figure figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;
-  padding:var(--space-6) var(--space-6);text-align:left;color:var(--on-image);
-  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--scrim-image) 50%,transparent));font:var(--type-small)}
 /* HERO ONLY: the figure stops being a banner and becomes the full-screen backdrop. */
 .hero .hero-figure{position:absolute;inset:0;height:auto;z-index:0;margin:0}
 .hero .hero-figure{bottom:auto;height:62%;background:none}

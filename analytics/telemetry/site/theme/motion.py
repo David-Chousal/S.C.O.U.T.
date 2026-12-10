@@ -64,6 +64,32 @@ html.js-reveal .reveal.is-in{opacity:1;will-change:auto}
   }
 }
 
+/* ── Motion kit (ADR-0021 §1, revamp plan §3.3) ──────────────────────────────────
+   Every effect is scrubbed by the scroll (a view timeline), animates only clip-path or
+   opacity, and sits behind @supports and no-preference. Each element's resting state is its
+   finished state, so a browser without view timelines, reduced motion, or no JavaScript shows
+   the content plainly. Ranges end by `cover 20%`, which every element reaches above the footer. */
+/* Count-up figures keep one width per digit, so the climb does not shift the line. */
+.fx-count{font-variant-numeric:tabular-nums}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    /* Heading fill (after Rogo): the ink sweeps across a muted copy of the headline. The
+       sweep is a copy in ::after, hidden from assistive tech by the empty alt text. */
+    .fx-fill{position:relative;color:color-mix(in srgb,var(--ink) 30%,transparent)}
+    .fx-fill::after{content:attr(data-text) / "";position:absolute;inset:0;color:var(--ink);
+      animation:fx-fill linear both;animation-timeline:view();animation-range:entry 0% cover 20%}
+    @keyframes fx-fill{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+    /* Wipe: a photograph or diagram opens from its leading edge. */
+    .fx-wipe{animation:fx-wipe linear both;animation-timeline:view();
+      animation-range:entry 0% cover 20%}
+    @keyframes fx-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+    /* Steps: each item of a sequence (the data path) lights as it passes. */
+    .fx-steps>*{animation:fx-step linear both;animation-timeline:view();
+      animation-range:entry 20% cover 20%}
+    @keyframes fx-step{from{opacity:.28}to{opacity:1}}
+  }
+}
+
 /* Reduced motion keeps colour changes and stops everything else, menus and keys included
    (ADR-0020 §8). Content that arrives is simply there. */
 @media (prefers-reduced-motion:reduce){

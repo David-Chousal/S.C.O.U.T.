@@ -7,6 +7,7 @@ the ``pages`` package.
 from __future__ import annotations
 
 import html
+import re
 
 from . import assets
 
@@ -17,6 +18,73 @@ def section(inner: str, *, cls: str = "", sid: str | None = None, wrap: str = "w
     body = f'<div class="{wrap}">{inner}</div>' if wrap else inner
     return f'<section class="{classes}"{idattr}>{body}</section>'
 
+
+
+SCENE_LINE_WORDS = 40   # ADR-0021 §3: one line of about 40 words, never a paragraph block
+_SCENE_LAYOUTS = ("split", "full")
+_SCENE_SIDES = ("start", "end")
+
+
+def scene(*, eyebrow: str, title: str, media: str, line: str = "", action: str = "",
+          layout: str = "split", side: str = "start", sid: str | None = None) -> str:
+    """One scene (ADR-0021 §3): a visual, an eyebrow, a headline, an optional line and an
+    optional key. ``layout`` is ``split`` (visual beside the text on white) or ``full`` (text
+    over a full-bleed visual, the dark image treatment); ``side`` puts the text at the start or
+    the end. Strings are trusted page copy, as everywhere in this module."""
+    if layout not in _SCENE_LAYOUTS:
+        raise ValueError(f"scene layout must be one of {_SCENE_LAYOUTS}, not {layout!r}")
+    if side not in _SCENE_SIDES:
+        raise ValueError(f"scene side must be one of {_SCENE_SIDES}, not {side!r}")
+    if not media:
+        raise ValueError("a scene needs a visual (ADR-0021 §3)")
+    words = len(re.sub(r"<[^>]+>", " ", line).split())
+    if words > SCENE_LINE_WORDS:
+        raise ValueError(f"a scene line is at most {SCENE_LINE_WORDS} words, not {words}")
+    idattr = f' id="{sid}"' if sid else ""
+    line_html = f'<p class="scene-line">{line}</p>' if line else ""
+    action_html = f'<div class="scene-action">{action}</div>' if action else ""
+    plain = html.escape(html.unescape(re.sub(r"<[^>]+>", "", title)), quote=True)
+    text = (f'<div class="scene-text reveal"><p class="eyebrow">{eyebrow}</p>'
+            f'<h2 class="fx-fill" data-text="{plain}">{title}</h2>'
+            f"{line_html}{action_html}</div>")
+    visual = f'<div class="scene-media">{media}</div>'
+    # Split: the visual is a grid track beside the text. Full: it sits behind the whole section.
+    inner = f"{visual}{text}" if layout == "split" else text
+    behind = visual if layout == "full" else ""
+    return (f'<section class="scene scene-{layout} scene-{side}"{idattr}>{behind}'
+            f'<div class="scene-inner wrap">{inner}</div></section>')
+
+
+def window(title: str, body: str, *, dark: bool = False, data: str = "", foot: str = "") -> str:
+    """A product window (after Linear): a title bar over the thing itself and an optional footer."""
+    tone = " window-dark" if dark else ""
+    attr = f" {data}" if data else ""
+    foot_html = f'<div class="window-foot">{foot}</div>' if foot else ""
+    return (f'<figure class="window{tone} reveal"{attr}><div class="window-bar">'
+            f'<span class="window-dots" aria-hidden="true"></span>'
+            f'<span class="window-title">{title}</span></div>'
+            f'<div class="window-body">{body}</div>{foot_html}</figure>')
+
+
+
+def video_loop(name: str, *, base: str, label: str, width: int, height: int) -> str:
+    """A muted, looping, self-hosted video (ADR-0021 §1), from ``scripts/encode_site_video.py``.
+
+    It never autoplays from the markup: ``assets/js/loop.js`` plays it while it is on screen,
+    pauses it off screen, reveals the pause key, and leaves the poster alone under reduced
+    motion. Without JavaScript the reader sees the poster. ``label`` describes the scene for
+    assistive tech, as an image's alt text would."""
+    src = f"{base}assets/video/{html.escape(name)}"
+    return (
+        f'<figure class="loop" data-loop>'
+        f'<video muted loop playsinline preload="none" poster="{src}-poster.webp" '
+        f'width="{width}" height="{height}" aria-label="{html.escape(label)}">'
+        f'<source src="{src}.webm" type="video/webm; codecs=av01.0.08M.08">'
+        f'<source src="{src}.mp4" type="video/mp4"></video>'
+        '<button class="loop-key" type="button" aria-pressed="false" hidden>'
+        '<span class="loop-key-label">Pause video</span></button>'
+        f'<script defer src="{base}assets/js/loop.js"></script></figure>'
+    )
 
 def head_block(eyebrow: str, title: str, lead: str | None = None, *, cls: str = "reveal") -> str:
     lead_html = f'<p class="lead">{lead}</p>' if lead else ""
@@ -54,44 +122,6 @@ def feature_card(glyph_name: str, kicker: str, title: str, body: str, *, cls: st
     )
 
 
-def feature_plain(glyph_name: str, kicker: str, title: str, body: str, *, cls: str = "") -> str:
-    """A signal descriptor with no card chrome — glyph, kicker, title, body straight on the page."""
-    return (
-        f'<div class="feature-plain reveal {cls}">'
-        f"{assets.glyph(glyph_name)}"
-        f'<p class="kicker">{kicker}</p><h3>{title}</h3><p>{body}</p>'
-        "</div>"
-    )
-
-
-_CHEVRON_L = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-              'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-              '<path d="M15 18l-6-6 6-6"/></svg>')
-_CHEVRON_R = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-              'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-              '<path d="M9 18l6-6-6-6"/></svg>')
-
-
-def carousel(slides: str, *, label: str, cls: str = "") -> str:
-    """A scroll-snap carousel around pre-rendered slide HTML.
-
-    Progressive enhancement: without JS the track is still a horizontally scrollable,
-    snapping strip. ``assets/js/carousel.js`` adds the arrows' behaviour and the dots
-    (dots are injected by the script so they always match the real slide count)."""
-    return (
-        f'<div class="carousel reveal {cls}" data-carousel>'
-        '<div class="carousel-viewport">'
-        f'<button class="carousel-arrow carousel-prev" type="button" '
-        f'aria-label="Previous">{_CHEVRON_L}</button>'
-        f'<div class="carousel-track" role="group" aria-roledescription="carousel" '
-        f'aria-label="{html.escape(label)}">{slides}</div>'
-        f'<button class="carousel-arrow carousel-next" type="button" '
-        f'aria-label="Next">{_CHEVRON_R}</button>'
-        "</div>"
-        '<div class="carousel-dots" role="group" aria-label="Choose slide"></div>'
-        "</div>"
-    )
-
 
 def steps(items: list[tuple[str, str]]) -> str:
     inner = "".join(
@@ -124,21 +154,6 @@ def member(name: str, role: str, disc: str, bio: str, initials: str, uid: int, h
     )
 
 
-def data_table(caption: str, headers: list[str], rows: list[list[str]], *, num_cols: set[int] = frozenset()) -> str:
-    head = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
-    body_rows = []
-    for row in rows:
-        cells = "".join(
-            f'<td class="{"num" if i in num_cols else ""}">{html.escape(str(c))}</td>'
-            for i, c in enumerate(row)
-        )
-        body_rows.append(f"<tr>{cells}</tr>")
-    return (
-        '<div class="table-scroll reveal"><table class="data">'
-        f"<caption>{html.escape(caption)}</caption>"
-        f"<thead><tr>{head}</tr></thead><tbody>{''.join(body_rows)}</tbody></table></div>"
-    )
-
 
 def slot_divider(days: int = 7) -> str:
     """The slot rule as a section divider: the transmit schedule only — every tick hollow, because
@@ -157,7 +172,7 @@ def slot_divider(days: int = 7) -> str:
 
 
 def data_path() -> str:
-    """The buoy → shore → dashboard data path. Shared verbatim by Home and Technology so the two
+    """The buoy → shore → dashboard data path. Used by the Buoy page (Home has its own one-line path) so the two
     can never drift. Values track docs/hub/facts.md (Communications & data · Sensing)."""
     body = steps([
         ("Sense", "The buoy wakes about every 30 minutes, reads water temperature and battery "

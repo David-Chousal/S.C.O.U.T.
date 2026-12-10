@@ -83,15 +83,15 @@ class Shape(unittest.TestCase):
     def test_surfaces_take_the_consoles_large_corner(self):
         # Superseded 2026-12-10 (C-7): "surfaces square" gave way to the console's corner,
         # --radius-md for every surface (ADR-0020 §1.3, as tokens.json ships it).
-        for sel in (".card", ".drawing", ".table-scroll", ".member", ".pill", ".figure-card"):
+        # .table-scroll and .figure-card left with the Science rebuild (2026-12-10): nothing on
+        # the site draws a data table or a figure card any more.
+        for sel in (".card", ".drawing", ".member"):
             with self.subTest(selector=sel):
                 self.assertIn("border-radius:var(--radius-md)", self.rules[sel])
 
-    def test_tables_and_figures_sit_flat_on_a_hairline(self):
-        for sel in (".table-scroll", ".figure-card"):
-            with self.subTest(selector=sel):
-                self.assertNotIn("box-shadow", self.rules[sel])
-                self.assertRegex(self.rules[sel], r"border:(var\(--border-hairline\)|1px solid var\(--line\))")
+    def test_product_windows_sit_on_a_hairline(self):
+        # The hairlined surface that tables and figure cards had is now the product window's.
+        self.assertRegex(theme.styles(), r"\.window\{margin:0;[^}]*border:1px solid var\(--line\)")
 
 
 class TypeTokens(unittest.TestCase):
@@ -153,9 +153,11 @@ class LayoutTokens(unittest.TestCase):
         self.assertIn("z-index:var(--z-tooltip)", rules[".skip"])
         self.assertIn("z-index:var(--z-dialog)", rules[".chat"])
 
-    def test_focused_targets_scroll_clear_of_the_mobile_chat_button(self):
-        self.assertRegex(theme.styles(),
-                         r"@media\(max-width:639px\)\{html\{scroll-padding-bottom:")
+    def test_nothing_floats_over_the_page_on_a_phone(self):
+        # The floating chat button is gone (David, 2026-12-10), so no scroll padding is needed
+        # to keep focus clear of it.
+        self.assertNotIn("chat-fab", theme.styles())
+        self.assertNotIn("scroll-padding-bottom", theme.styles())
 
 
 if __name__ == "__main__":

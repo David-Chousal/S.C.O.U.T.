@@ -11,8 +11,11 @@ attribution burden — used wherever a real Ocean Image Bank photograph is not (
 
 from __future__ import annotations
 
+import functools
 import html
+import json
 import re
+from pathlib import Path
 
 
 # Authored reef atmospheres — each a distinct oceanic mood built from gradients + organic forms.
@@ -37,7 +40,7 @@ _ATMOS = {
 
 
 def reef_atmosphere(variant: str, uid: int) -> str:
-    """A self-contained oceanic gradient scene for a pill card (imagery fallback)."""
+    """A self-contained oceanic gradient scene, the fallback when a photograph is not placed."""
     (top, mid, bot), motif = _ATMOS.get(variant, _ATMOS["sunlit"])
     gid, cid = f"a{uid}", f"c{uid}"
     parts = [
@@ -111,37 +114,49 @@ def avatar(initials: str, uid: int, hue: int) -> str:
     )
 
 
-def picture(img_html: str) -> str:
+_VARIANTS = Path(__file__).resolve().parent / "static" / "img" / "variants.json"
+
+# How wide a photograph is drawn, for the browser to pick a width variant (revamp plan §3.5).
+SIZES_FULL = "100vw"
+SIZES_CONTENT = "(min-width:1088px) 1040px, 100vw"
+SIZES_SLIDE = "(min-width:1024px) 33vw, (min-width:640px) 50vw, 82vw"
+
+
+@functools.cache
+def _widths() -> dict[str, tuple[int, ...]]:
+    """Each photograph's widths, narrowest first, the last being the original's
+    (``scripts/encode_site_images.py --variants`` writes the file)."""
+    if not _VARIANTS.exists():
+        return {}
+    return {name: tuple(ws) for name, ws in json.loads(_VARIANTS.read_text()).items()}
+
+
+def _srcset(stem: str, ext: str) -> str:
+    widths = _widths().get(stem.rsplit("/", 1)[-1])
+    if not widths or len(widths) < 2:
+        return f"{stem}.{ext}"
+    *narrow, full = widths
+    return ", ".join([*(f"{stem}-{w}.{ext} {w}w" for w in narrow), f"{stem}.{ext} {full}w"])
+
+
+def picture(img_html: str, sizes: str = SIZES_FULL) -> str:
     """Wrap an ``<img ….(jpg|jpeg|png)>`` in a ``<picture>`` that prefers same-origin siblings
     at the identical path: AVIF for photographs (every ``.jpg`` has one, built by
-    ``scripts/encode_site_images.py``), then WebP, then the original raster. All sources stay
-    same-origin, so the strict Analytics contract holds. If the ``src`` is not a raster we can
-    pair, the ``<img>`` is returned unchanged."""
+    ``scripts/encode_site_images.py``), then WebP, then the original raster. Where narrower
+    copies exist (``variants.json``) each source lists them with ``sizes``, so a phone fetches
+    a 640 px file, not the original. All sources stay same-origin. If the ``src`` is not a
+    raster we can pair, the ``<img>`` is returned unchanged."""
     m = re.search(r'src="([^"]+)\.(jpg|jpeg|png)"', img_html)
     if not m:
         return img_html
     stem, ext = m.groups()
-    avif = f'<source srcset="{stem}.avif" type="image/avif">' if ext in ("jpg", "jpeg") else ""
-    return (f'<picture>{avif}<source srcset="{stem}.webp" type="image/webp">'
+    srcset_avif, srcset_webp = _srcset(stem, "avif"), _srcset(stem, "webp")
+    sized = f' sizes="{sizes}"' if " " in srcset_webp else ""
+    avif = (f'<source srcset="{srcset_avif}"{sized} type="image/avif">'
+            if ext in ("jpg", "jpeg") else "")
+    return (f'<picture>{avif}<source srcset="{srcset_webp}"{sized} type="image/webp">'
             f"{img_html}</picture>")
 
-
-
-# A 1 × 1 transparent GIF: the deferred <img> needs a src, or some browsers draw its alt text
-# over the slide until the real photograph arrives.
-_BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-
-
-def deferred_picture(img_html: str) -> str:
-    """``picture()``, but nothing is fetched until ``assets/js/carousel.js`` copies each
-    ``data-src`` / ``data-srcset`` back as the slide nears the screen (CodeRabbit, PR #405:
-    native lazy loading's margin is a screen or more, so Home's carousel loaded on first paint).
-    A ``<noscript>`` copy keeps the photograph for readers without JavaScript."""
-    real = picture(img_html)
-    lazy = (real.replace(' srcset="', ' data-srcset="')
-                .replace(' src="', f' src="{_BLANK}" data-src="', 1)
-                .replace("<picture>", "<picture data-defer>", 1))
-    return f"{lazy}<noscript>{real}</noscript>"
 
 def avatar_photo(src: str, name: str) -> str:
     """A real portrait avatar — same 60px circular footprint as the monogram, used when a
@@ -203,39 +218,3 @@ def glyph(name: str, cls: str = "card-glyph") -> str:
         f'stroke-width="1.6" aria-hidden="true">{body}</svg>'
     )
 
-
-def dhw_svg() -> str:
-    """A conceptual SST-vs-threshold plot with accumulating HotSpot area (Science page)."""
-    return (
-        '<svg viewBox="0 0 620 260" class="flow" role="img" '
-        'aria-label="Conceptual Degree Heating Weeks: sea-surface temperature rising above the '
-        'MMM+1 degree bleaching threshold; the shaded area above the threshold accumulates into '
-        'Degree Heating Weeks." fill="none">'
-        "<defs>"
-        '<linearGradient id="dh" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="var(--alert-warning)" stop-opacity="0.34"/>'
-        '<stop offset="1" stop-color="var(--alert-warning)" stop-opacity="0"/>'
-        "</linearGradient></defs>"
-        # axes
-        '<line x1="48" y1="20" x2="48" y2="222" stroke="var(--line)"/>'
-        '<line x1="48" y1="222" x2="600" y2="222" stroke="var(--line)"/>'
-        # threshold + MMM lines
-        '<line x1="48" y1="96" x2="600" y2="96" stroke="var(--annotation)" stroke-dasharray="5 4"/>'
-        '<text x="596" y="90" text-anchor="end" font-family="var(--font-sans)" font-size="10" '
-        'fill="var(--annotation)">Bleaching threshold  (MMM + 1 °C)</text>'
-        '<line x1="48" y1="140" x2="600" y2="140" stroke="var(--ink-muted)" stroke-dasharray="3 4"/>'
-        '<text x="596" y="134" text-anchor="end" font-family="var(--font-sans)" font-size="10" '
-        'fill="var(--ink-muted)">MMM</text>'
-        # accumulated hotspot area (above threshold, clipped conceptually)
-        '<path d="M232 96 C 300 40 360 44 430 96 L430 96 C 360 78 300 74 232 96 Z" fill="url(#dh)"/>'
-        '<path d="M232 96 C 300 40 360 44 430 96" stroke="none" fill="url(#dh)"/>'
-        '<path d="M232 222 L232 96 C 300 40 360 44 430 96 L430 222 Z" fill="url(#dh)"/>'
-        # SST curve
-        '<path d="M48 176 C 130 168 180 150 232 96 C 300 40 360 44 430 96 C 500 150 540 168 600 172" '
-        'stroke="var(--series-temp)" stroke-width="2.4"/>'
-        '<text x="150" y="205" font-family="var(--font-sans)" font-size="10" fill="var(--ink-muted)">'
-        'daily SST</text>'
-        '<text x="330" y="150" text-anchor="middle" font-family="var(--font-sans)" font-size="10" '
-        'fill="var(--ink)">HotSpot accumulates → DHW</text>'
-        "</svg>"
-    )

@@ -7,6 +7,8 @@ Models come from two places (STEP, millimetres, Z up):
   vertical axis, trim), plus the simulator's electronics housing, so the viewer and the simulator show the same shape.
   Entries with one ``files`` STEP are read as they come, keeping each part's CAD name.
 * ``EXTRA``: models that are not in the simulator.
+* ``FITTED``: parts a design's CAD keeps in their own files (a cap, the electronics, a sensor pod), drawn with it so
+  its model shows the whole buoy. Viewer only: the simulator never reads them.
 
 Each model becomes ``data/<id>.json`` (part names, volumes, base64 float32/uint32 meshes) and ``data/index.json``
 lists the picker order. ``build_viewer.py`` then inlines them into the single self-contained viewer HTML.
@@ -45,6 +47,8 @@ from OCP.TopoDS import TopoDS
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
+from OCP.BRep import BRep_Builder
+from OCP.TopoDS import TopoDS_Compound
 from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec
 from OCP.XCAFApp import XCAFApp_Application
 from OCP.XCAFDoc import XCAFDoc_DocumentTool
@@ -61,6 +65,21 @@ EXTRA = [
     ("float-mushroom-corrected", "Mushroom float, corrected (2026-11-02)", "floatation/float-mushroom-corrected-2026-11-02.step",
      "Mushroom float re-exported 2026-11-02. The simulator's own mushroom entry uses the older 2026-10-28 file."),
 ]
+
+# Parts drawn with a design that its registry entry does not carry, so the 3D model shows the buoy the Buoy page shows
+# (David, 2026-12-10: Test Assembly 10 was the float alone). Viewer only: the stability simulator never reads this, so
+# its hydrostatics (one fixed mass for the whole buoy) and its section drawings do not change. Each file becomes one
+# part: name, STEP under mechanical/cad, lift in mm. Placed as the Buoy page's renders place them
+# (scripts/buoy-renders/): the cap and float were exported in one frame, so the cap needs no lift; the stack's floor
+# sits 1.05 in above the keel (floatation/test-assembly-10.md); the pod's line length is not recorded, so it hangs
+# where the exploded view rests it, about 75 mm under the keel.
+FITTED = {
+    "ta10": [
+        ("Cap (SMA bulkhead)", "electronics-housing/electronics-housing-cap-sma-bulkhead-2026-11-13.step", 0.0),
+        ("Electronics stack (Option C)", "electronics-housing/packaging/electronics-stack-option-c-2026-11-13.step", 90.2),
+        ("Sensor pod (Ribbed v9)", "sensor-housing/sensor-housing-assembly-v9.step", -39.4),
+    ],
+}
 
 # Picker order: newest first. Anything in the registry that is not listed here is added at the end.
 ORDER = ["ta10", "ta9", "float-regular", "float-mushroom-corrected", "mushroom", "assembly-v7", "assembly-v6", "assembly-v5",
@@ -229,6 +248,20 @@ def _place_assembly(it):
     return keep, parts
 
 
+def _fitted(model_id):
+    """FITTED parts for one design: each file's solids as one compound, lifted into place. Returns (docs, named)."""
+    keep, named = [], []
+    for name, rel, dz in FITTED.get(model_id, []):
+        doc, leaves = _file_parts(rel)
+        keep.append(doc)
+        builder, compound = BRep_Builder(), TopoDS_Compound()
+        builder.MakeCompound(compound)
+        for _, s in leaves:
+            builder.Add(compound, s)
+        named.append((name, _move(compound, dz=dz)))
+    return keep, named
+
+
 def _write(model_id, label, source, blurb, named):
     parts, seen = [], {}
     for name, shape in named:
@@ -269,7 +302,9 @@ def convert_sim(it):
     else:
         rel = it["files"][0]
         doc, named = _file_parts(rel)
-        _write(it["id"], it["name"], f"mechanical/cad/{rel}", blurb, named)
+        keep, fitted = _fitted(it["id"])
+        sources = ", ".join([f"mechanical/cad/{rel}"] + [f"mechanical/cad/{f}" for _, f, _ in FITTED.get(it["id"], [])])
+        _write(it["id"], it["name"], sources, blurb, named + fitted)
 
 
 def main(wanted):

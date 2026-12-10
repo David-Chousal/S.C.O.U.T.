@@ -24,13 +24,31 @@ class HeroPhoto(unittest.TestCase):
         self.assertIn("Unsplash License", imagery.HERO.licence)
 
     def test_the_credits_page_names_each_photos_own_licence(self):
-        body = imagery.credits_page_body(IMG)
+        from telemetry.site.context import SiteContext
+        from telemetry.site.pages import credits
+        body = credits.body(SiteContext(base="../", fonts_present=False, img_dir=IMG, ribbon=None,
+                                        banner=None))
         self.assertIn("Sandy Ravaloniaina", body)
-        self.assertIn("used under the Unsplash License", body)
-        self.assertIn("used under the Ocean Image Bank licence", body)
+        self.assertIn("the Unsplash License", body)
+        self.assertIn("the Ocean Image Bank licence", body)
+
+    def test_the_credits_page_is_its_own_page_and_the_old_address_forwards(self):
+        import tempfile
+        from telemetry.site import build
+        with tempfile.TemporaryDirectory() as d:
+            out = build.build_site(None, d)
+            self.assertTrue((out / "credits" / "index.html").exists())
+            self.assertIn('location.replace("../credits/"', (out / "assets" / "credits.html").read_text())
+            page = (out / "credits" / "index.html").read_text()
+            self.assertNotRegex(page, r'<a [^>]*aria-current="page"')   # outside the menu: no link marked
+            self.assertIn('href="../credits/">Credits</a>', page)
+
+    def test_no_credit_is_laid_over_a_photograph(self):
+        # David, 2026-12-10: every credit is on the Credits page instead.
+        self.assertNotIn("pill-credit", CSS)
 
     def test_the_img_declares_the_files_real_size(self):
-        media, _ = imagery.hero("", IMG)
+        media = imagery.hero("", IMG)
         self.assertIn('width="2400" height="1600"', media)
 
 

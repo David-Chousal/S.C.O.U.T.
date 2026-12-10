@@ -36,7 +36,7 @@ class Keys(unittest.TestCase):
 
 class Targets(unittest.TestCase):
     def test_icon_links_are_at_least_the_small_control(self):
-        for selector in (".nav-social a", ".nav-chat", ".footer-social a", ".carousel-dot"):
+        for selector in (".nav-social a", ".nav-chat", ".footer-social a"):
             with self.subTest(selector=selector):
                 body = _body(selector)
                 self.assertRegex(body, r"(min-)?width:var\(--control(-sm)?\)")

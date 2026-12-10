@@ -7,26 +7,15 @@ is unchanged: chat.js posts only to CHAT_ENDPOINT.
 
 CSS = """/* ── Fred ─────────────────────────────────────────────────────────────────── */
 .chat{z-index:var(--z-dialog)}
-/* The phone launcher floats over the page; keep keyboard focus from landing underneath it
-   (WCAG 2.4.11 Focus Not Obscured). */
-@media(max-width:639px){html{scroll-padding-bottom:calc(var(--control-touch) + var(--space-8))}}
 .chat-toggle{border:none;background:none;cursor:pointer;color:inherit;padding:0;font:inherit}
-/* Header launcher: the chat icon, with Fred's name beside it from 1024 px (navigation.py). */
+/* The launcher, in the header at every width: the chat icon, with Fred's name beside it from
+   1024 px (navigation.py). On a phone it stands beside the burger. */
 .nav-chat{display:inline-flex;gap:var(--space-1);color:var(--ink-muted);
   transition:color var(--dur-2) var(--ease-out);min-width:var(--control-sm);min-height:var(--control-sm);
   align-items:center;justify-content:center}
 .nav-chat:hover,.chat.chat-open .nav-chat{color:var(--accent)}
 .nav-chat svg{width:var(--icon);height:var(--icon)}
 .nav-chat-label{display:none;font:var(--type-small-medium)}
-/* Floating launcher: phones only, where the header has no room for it. */
-.chat-fab{position:fixed;right:var(--space-4);bottom:var(--space-4);z-index:var(--z-dialog);
-  width:var(--control-touch);height:var(--control-touch);border-radius:var(--radius-full);
-  background:var(--accent);color:var(--on-accent);display:none;place-items:center;
-  box-shadow:var(--shadow-pop);transition:opacity var(--dur-2) var(--ease-out)}
-.chat-fab:hover{filter:brightness(.92)}
-.chat-fab svg{width:var(--icon);height:var(--icon)}
-@media(max-width:639px){.chat-fab{display:grid}}
-.chat.chat-open .chat-fab{opacity:0;pointer-events:none}
 /* The panel: one card above the page's corner. It never dims the page; it closes from its
    header or with Escape. */
 .chat-panel{position:fixed;right:var(--space-4);bottom:var(--space-4);z-index:var(--z-dialog);
@@ -84,7 +73,17 @@ CSS = """/* ── Fred ──────────────────�
   transition:background-color var(--dur-2) var(--ease-out)}
 .chat-send:hover{background:var(--accent-soft)}
 .chat-send svg{width:var(--icon);height:var(--icon)}
+/* On a phone Fred is a full-screen sheet that rises from the bottom, as the menu is: no card
+   edge, the page behind held still, the starter questions as full-width ruled rows, and a 16 px
+   field so iOS does not zoom the page on focus. */
 @media(max-width:639px){
-  .chat-panel{left:var(--space-2);right:var(--space-2);bottom:var(--space-2);width:auto;
-    height:calc(100dvh - var(--space-4));padding:var(--space-4)}}
+  html:has(.chat-open){overflow:hidden}
+  .chat-panel{inset:0;width:auto;height:100dvh;border:0;border-radius:0;box-shadow:none;
+    padding:env(safe-area-inset-top) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));transform:translateY(var(--space-8))}
+  .chat-head{min-height:var(--topbar);padding:0}
+  .chat-chips{justify-items:stretch;gap:0;margin-top:var(--space-3)}
+  .chat-chip{min-height:var(--control-touch);padding:0;border:0;border-top:1px solid var(--line);border-radius:0;
+    background:none;box-shadow:none;font:var(--type-body-medium)}
+  .chat-field{min-height:var(--control-touch)}
+  .chat-input{font:var(--type-prose)}}
 """

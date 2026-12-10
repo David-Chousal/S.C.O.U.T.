@@ -1,4 +1,4 @@
-"""Build the data behind the Technology page's stability stage: every buoy design, floated and tilted in 3D.
+"""Build the data behind the Buoy page's stability stage: every buoy design, floated and tilted in 3D.
 
 The stage itself is hand-written (``static/explorer/explorer.js`` and ``explorer.css``). This writes what it reads,
 all under ``static/explorer/`` (copied to ``assets/explorer/`` at build time):
@@ -8,7 +8,6 @@ all under ``static/explorer/`` (copied to ``assets/explorer/`` at build time):
 * ``models/<id>.json``: one 3D model per design from ``mechanical/simulations/buoy-viewer/data/``, so the page loads
   only the design being looked at instead of every model at once.
 * ``vendor/``: the three.js build and orbit controls the standalone viewer already vendors.
-* ``index.html``: the stage on a page of its own, for "Open full screen".
 
 The solver results are read from the simulator's generated ``stability-explorer.html``, the one file that holds the
 per-design series (``explorer-data.json`` keeps only the base sweep). Refresh after the simulator, the 3D models or the
@@ -32,27 +31,6 @@ _VIEWER_DIR = _REPO / "mechanical" / "simulations" / "buoy-viewer"
 _OUT = _HERE / "static" / "explorer"
 
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-
-_PAGE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Buoy stability stage · S.C.O.U.T.</title>
-<link rel="stylesheet" href="explorer.css">
-</head>
-<body class="xp-page">
-<main class="xp-solo">
-<p class="xp-eyebrow">S.C.O.U.T. · Stability</p>
-<h1>See it, then test it</h1>
-<div class="xp" data-explorer data-base="./"></div>
-</main>
-<script defer src="explorer.js"></script>
-<script defer src="explorer-ui.js"></script>
-</body>
-</html>
-"""
-
 
 def _chip_date(when: str) -> str:
     """The one date a timeline chip shows: the first date for a dated design, "concept" for an undated one."""
@@ -124,7 +102,7 @@ def write(explorer_html: str) -> int:
     data = build_data(solver_results(explorer_html), models)
     (_OUT / "models").mkdir(parents=True, exist_ok=True)
     (_OUT / "vendor").mkdir(parents=True, exist_ok=True)
-    files = {"data.json": json.dumps(data, ensure_ascii=False, separators=(",", ":")), "index.html": _PAGE}
+    files = {"data.json": json.dumps(data, ensure_ascii=False, separators=(",", ":"))}
     for d in data["designs"]:
         m = models[d["id"]]
         files[f"models/{d['id']}.json"] = json.dumps({"bbox_mm": m["bbox_mm"], "parts": m["parts"]},
@@ -143,4 +121,4 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     size = write(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    print(f"wrote static/explorer/ ({size / 1e6:.2f} MB of data and pages)")
+    print(f"wrote static/explorer/ ({size / 1e6:.2f} MB of data)")

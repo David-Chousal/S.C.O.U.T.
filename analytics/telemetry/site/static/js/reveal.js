@@ -24,12 +24,15 @@
       clearTimeout(window.__scoutRevealWatchdog);
       window.__scoutRevealWatchdog = null;
     }
+    headerHidesOnScroll();
 
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced || !("IntersectionObserver" in window)) {
       revealAll();
-      return;
+      return;               // counts keep the final value already in the HTML
     }
+    countdown();
+    countUp();
 
     var io = new IntersectionObserver(function (entries) {
       for (var i = 0; i < entries.length; i++) {
@@ -49,6 +52,73 @@
     for (var i = 0; i < nodes.length; i++) io.observe(nodes[i]);
 
     headerOverHero();
+  }
+
+  /* Days to a date (Home's count to Hawaii). The build writes the count on the day it ran;
+   * this corrects it to today before the count-up reads it. Past the date it leaves the
+   * build's text alone. */
+  function countdown() {
+    var nodes = document.querySelectorAll("[data-countdown]");
+    for (var i = 0; i < nodes.length; i++) {
+      var target = Date.parse(nodes[i].getAttribute("data-countdown") + "T00:00:00");
+      var days = Math.ceil((target - Date.now()) / 86400000);
+      if (days > 0) nodes[i].textContent = days.toLocaleString("en-US");
+    }
+  }
+
+  /* Count-up (motion kit, ADR-0021): a `.fx-count` number climbs from 0 to the value already
+   * written in it, once, as it arrives. The HTML holds the final value, so without JavaScript or
+   * under reduced motion the reader simply sees it. Runs for one --dur-arrive. */
+  function countUp() {
+    var nodes = document.querySelectorAll(".fx-count");
+    if (!nodes.length) return;
+    var ms = parseFloat(getComputedStyle(root).getPropertyValue("--dur-arrive")) || 480;
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting) continue;
+        run(entries[i].target);
+        io.unobserve(entries[i].target);
+      }
+    }, { rootMargin: "0px 0px -12% 0px" });
+    for (var i = 0; i < nodes.length; i++) io.observe(nodes[i]);
+
+    function run(el) {
+      var text = el.textContent.trim();
+      var target = parseFloat(text.replace(/,/g, ""));
+      if (!isFinite(target)) return;
+      var decimals = (text.split(".")[1] || "").replace(/\D.*$/, "").length;
+      var start = null;
+      function frame(t) {
+        if (start === null) start = t;
+        var k = Math.min(1, (t - start) / ms);
+        var eased = 1 - Math.pow(1 - k, 3);
+        el.textContent = k < 1 ? (target * eased).toLocaleString("en-US", {
+          minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : text;
+        if (k < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+  }
+
+  /* The header steps aside while reading down the page and comes back on any scroll up (David,
+   * 2026-12-10). One passive listener, coalesced to a frame. Never hidden within a header's
+   * height of the top or while the phone menu is open. */
+  function headerHidesOnScroll() {
+    var header = document.querySelector(".site-header");
+    if (!header) return;
+    var last = window.scrollY || 0, queued = false;
+    window.addEventListener("scroll", function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        var y = Math.max(0, window.scrollY || 0), step = y - last;
+        if (Math.abs(step) < 6) return;     // ignore jitter and momentum tails
+        var menuOpen = !!header.querySelector(".nav-toggle:checked");
+        root.classList.toggle("nav-away", step > 0 && y > header.offsetHeight && !menuOpen);
+        last = y;
+      });
+    }, { passive: true });
   }
 
   /* The home header floats transparent while it is over the hero photograph. Driven by a

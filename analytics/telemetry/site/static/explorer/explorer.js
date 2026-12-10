@@ -70,81 +70,85 @@
     return { max: rows[rows.length - 1][0], start: d.hydro.housing_g || 770 };
   }
   function topIn(data, d) { return d.hydro.kind ? d.hydro.top_in : data.cap_top_in[d.hydro.cap]; }
-  function method(d) {
-    var h = d.hydro;
-    if (h.fixed) return 'Hull: the float outline from this design’s CAD (fins and loops left out). Mass ' +
-      (h.fixed.mass_g / 1000).toFixed(3) + ' kg and centre of gravity ' + h.fixed.kg_mm +
-      ' mm above the keel are the CFD set-up values, not a weighed budget.';
-    if (h.kind === 'assembly') return 'Hull: a 3D voxel hull of this design’s CAD parts, placed as in the CAD, with ' +
-      'estimated masses and the current payload. Tilted toward a wedge and toward a gap; the worse is shown.';
-    if (h.kind === 'printed') return 'Hull: the printed float outline from this design’s CAD, no foam, no ballast. ' +
-      'The payload slider is the battery, boards and housing.';
-    return 'Hull: the ' + h.cap + ' in wedge-bottom caps from this design’s CAD, with the current mass budget.';
-  }
-  function verdictOf(r, top) {
-    var fb = top - r.T, v = vanishing(r.gz), sub = 'Sits ' + r.T.toFixed(2) + ' in deep with ' + fb.toFixed(2) + ' in above the water.';
-    if (r.GM <= 0) return { cls: 'bad', head: 'Unstable: it flips over on its own', sub: sub };
-    if (fb <= 0) return { cls: 'bad', head: 'Sinks: the top is under water', sub: sub };
-    if (v === null) return { cls: 'good', head: 'Stays upright. It rights itself from any tilt.', sub: sub };
-    return { cls: 'warn', head: 'Stable, but flips if tilted past ' + Math.round(v) + '°', sub: sub };
-  }
 
   /* ---- markup ----------------------------------------------------------------------------------------------- */
   function skeleton(host) {
+    // One order at every width: the designs, then the model with its toolbar and the tilt right under it (the thing you
+    // play with), then the readout (name, numbers, payload), then the curve. A wide stage puts the readout
+    // beside the model and the curve across the foot (explorer.css).
     host.innerHTML =
       '<div class="xp-pick">' +
         '<div class="xp-pick-head"><p class="xp-micro">Design <span class="xp-count"></span></p>' +
         '<p class="xp-hint">Pick a design, then tilt it and let go.</p></div>' +
         '<div class="xp-strip" role="radiogroup" aria-label="Design, oldest to newest"></div>' +
-        '<div class="xp-now" aria-live="polite"><h3 class="xp-name"></h3><p class="xp-when"></p></div>' +
       '</div>' +
       '<div class="xp-body">' +
-        '<div class="xp-stage" role="group" aria-label="3D model of the selected design floating at its waterline">' +
-          '<p class="xp-tilt-big"><span class="xp-micro">Tilt</span> <b class="xp-tilt-val">0°</b></p>' +
-          '<div class="xp-tools"><button type="button" class="xp-btn xp-spread" aria-pressed="false">Spread parts</button>' +
-          '<button type="button" class="xp-btn xp-cut" aria-pressed="false">Cut in half</button>' +
-          '<button type="button" class="xp-btn xp-reset">Reset view</button></div>' +
-          '<p class="xp-legend"><span><i class="xp-dot-g"></i>G weight</span><span><i class="xp-dot-b"></i>B buoyancy</span>' +
-          '<span>Drag to turn · scroll to zoom</span></p>' +
-          '<p class="xp-status" role="status"></p>' +
-        '</div>' +
-        '<div class="xp-curve">' +
-          '<div class="xp-curve-head"><h4>Push back upright, by tilt</h4><p class="xp-at" aria-live="polite"></p></div>' +
-          '<div class="xp-compare"><button type="button" class="xp-btn xp-pin">Pin this curve to compare</button>' +
-          '<p class="xp-pin-key" hidden><span class="xp-key-now"></span><span class="xp-key-pin"></span></p></div>' +
-          '<svg class="xp-chart" role="img"></svg>' +
+        '<div class="xp-view">' +
+          '<div class="xp-stage" role="group" aria-label="3D model of the selected design floating at its waterline">' +
+            '<p class="xp-tilt-big"><span class="xp-micro">Tilt</span> <b class="xp-tilt-val">0°</b></p>' +
+            '<p class="xp-status" role="status"></p>' +
+          '</div>' +
+          '<div class="xp-stagebar">' +
+            '<div class="xp-tools"><button type="button" class="xp-tool xp-spread" aria-pressed="false">Spread parts</button>' +
+            '<button type="button" class="xp-tool xp-cut" aria-pressed="false">Cut in half</button>' +
+            '<button type="button" class="xp-tool xp-reset">Reset view</button></div>' +
+            '<p class="xp-legend"><span><i class="xp-dot-g"></i>G weight</span><span><i class="xp-dot-b"></i>B buoyancy</span></p>' +
+          '</div>' +
           '<div class="xp-tilt-row"><label for="xp-tilt-' + host.dataset.n + '">Tilt</label>' +
           '<input type="range" class="xp-tilt" id="xp-tilt-' + host.dataset.n + '" min="0" max="180" step="1" value="0">' +
-          '<button type="button" class="xp-btn xp-solid xp-go">Let go</button></div>' +
-          '<p class="xp-fine">Drag along the curve or the slider to tilt the model. Let go shows which way it turns, not how ' +
-          'fast: the motion is not to time scale.</p>' +
+          '<button type="button" class="xp-go">Let go</button></div>' +
         '</div>' +
-        '<div class="xp-right">' +
-          '<div class="xp-verdict" role="status"><b></b><span></span></div>' +
+        // The readout: one card beside the model (its sheet of numbers, the live readout as its footer); on a phone the
+        // two come apart so the live readout sits right under the tilt.
+        '<div class="xp-right"><div class="xp-sheet">' +
+          '<div class="xp-now" aria-live="polite"><h3 class="xp-name"></h3></div>' +
+          '<p class="xp-none" role="status" hidden></p>' +
           '<dl class="xp-stats"></dl>' +
+          // How it sits: the hull's height split at the waterline, freeboard above and draft below, to scale.
+          '<div class="xp-water"><p class="xp-micro">In the water</p>' +
+          '<div class="xp-water-bar" role="img"><span class="xp-water-above"></span><span class="xp-water-below"></span></div>' +
+          '<p class="xp-water-key"><span class="xp-water-up"></span><span class="xp-water-down"></span></p></div>' +
           '<table class="xp-vs" hidden><caption>Side by side</caption><thead><tr><th scope="col"></th>' +
           '<th scope="col" class="xp-vs-now"></th><th scope="col" class="xp-vs-pin"></th></tr></thead><tbody></tbody></table>' +
+          // The payload slider where the simulator swept the payload; the ballast switch where the design has the stem.
           '<div class="xp-controls">' +
             '<div class="xp-ctl xp-payload"><label for="xp-pay-' + host.dataset.n + '">Electronics payload</label>' +
-            '<output class="xp-pay-val"></output><input type="range" id="xp-pay-' + host.dataset.n + '" min="0" step="50"></div>' +
+            '<output class="xp-pay-val"></output><input type="range" id="xp-pay-' + host.dataset.n + '" min="0" step="50">' +
+            '<p class="xp-ctl-note"></p></div>' +
             '<label class="xp-ctl xp-ballast"><input type="checkbox" checked> <span></span></label>' +
-          '</div>' +
-          '<details class="xp-how"><summary>How this design was modelled</summary><p class="xp-note"></p><p class="xp-method"></p></details>' +
+          '</div></div>' +
+          // The live readout: what the hull does at the tilt being shown, updated as it moves.
+          '<div class="xp-live"><p class="xp-micro">At this tilt</p>' +
+          '<dl class="xp-live-nums"><div><dt>Tilt</dt><dd class="xp-live-deg">0°</dd></div>' +
+          '<div><dt>Lever</dt><dd class="xp-live-gz">0.00 in</dd></div>' +
+          '<div><dt>Moment</dt><dd class="xp-live-m">0.0 N·m</dd></div></dl>' +
+          '<p class="xp-at" aria-live="polite"></p></div>' +
+        '</div>' +
+        '<div class="xp-curve">' +
+          '<div class="xp-curve-head"><h4>Push back upright, by tilt</h4>' +
+          '<button type="button" class="xp-tool xp-pin">Pin this curve to compare</button></div>' +
+          '<p class="xp-pin-key" hidden><span class="xp-key-now"></span><span class="xp-key-pin"></span></p>' +
+          '<svg class="xp-chart" role="img"></svg>' +
+          '<p class="xp-fine">Drag along the curve or the slider to tilt the model; drag the model to turn it. Let go shows ' +
+          'which way it turns, not how fast. The reef is drawn much closer than the 2 to 8 m of water the buoy is moored in.</p>' +
         '</div>' +
       '</div>';
     var q = function (s) { return host.querySelector(s); };
-    return { strip: q('.xp-strip'), count: q('.xp-count'), name: q('.xp-name'), when: q('.xp-when'),
+    return { strip: q('.xp-strip'), count: q('.xp-count'), name: q('.xp-name'),
              stage: q('.xp-stage'), status: q('.xp-status'), tiltVal: q('.xp-tilt-val'), cut: q('.xp-cut'),
              reset: q('.xp-reset'), chart: q('.xp-chart'), at: q('.xp-at'), tilt: q('.xp-tilt'), go: q('.xp-go'),
-             verdict: q('.xp-verdict'), stats: q('.xp-stats'), payload: q('.xp-payload'), pay: q('.xp-payload input'),
-             payVal: q('.xp-pay-val'), ballast: q('.xp-ballast'), bal: q('.xp-ballast input'), balText: q('.xp-ballast span'),
-             note: q('.xp-note'), method: q('.xp-method'), legend: q('.xp-legend'), spread: q('.xp-spread'),
+             none: q('.xp-none'), stats: q('.xp-stats'), payload: q('.xp-payload'), pay: q('.xp-payload input'),
+             payVal: q('.xp-pay-val'), payNote: q('.xp-payload .xp-ctl-note'), ballast: q('.xp-ballast'), bal: q('.xp-ballast input'), balText: q('.xp-ballast span'),
+             water: q('.xp-water'), waterBar: q('.xp-water-bar'), waterAbove: q('.xp-water-above'),
+             waterBelow: q('.xp-water-below'), waterUp: q('.xp-water-up'), waterDown: q('.xp-water-down'),
+             liveDeg: q('.xp-live-deg'), liveGz: q('.xp-live-gz'), liveM: q('.xp-live-m'), live: q('.xp-live'),
+             legend: q('.xp-legend'), spread: q('.xp-spread'),
              pin: q('.xp-pin'), pinKey: q('.xp-pin-key'), keyNow: q('.xp-key-now'), keyPin: q('.xp-key-pin'),
              vs: q('.xp-vs'), vsNow: q('.xp-vs-now'), vsPin: q('.xp-vs-pin'), vsBody: q('.xp-vs tbody') };
   }
 
   window.ScoutExplorer = { interp: interp, gzAt: gzAt, vanishing: vanishing, peak: peak, moment: moment,
-                           verdictOf: verdictOf, el: el, script: script, json: json, skeleton: skeleton,
-                           seriesFor: seriesFor, payloadRange: payloadRange, topIn: topIn, method: method,
+                           el: el, script: script, json: json, skeleton: skeleton,
+                           seriesFor: seriesFor, payloadRange: payloadRange, topIn: topIn,
                            still: still, MM: MM, STEP: STEP };
 })();

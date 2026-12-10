@@ -1,7 +1,4 @@
-/* S.C.O.U.T. stability stage. Uses the site's tokens when it sits on a site page and the same values as fallbacks on
-   its own full-screen page. Light only, like the rest of scoutscu.com. */
-@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url('../fonts/dmsans-latin.woff2') format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url('../fonts/jetbrainsmono-latin.woff2') format('woff2')}
+/* S.C.O.U.T. stability stage. Uses the site's tokens, with the same values as fallbacks. Light only, like the rest of scoutscu.com. */
 .xp{--xp-canvas:var(--bg,#f8f3ef);--xp-sunken:var(--surface-sunken,#ede7e1);--xp-surface:var(--surface,#fdf9f7);
   --xp-text:var(--ink,#2b2520);--xp-muted:var(--ink-muted,#534c45);--xp-subtle:var(--ink-muted,#6f6760);
   --xp-line:var(--line,rgb(43 37 32 / .10));--xp-line-strong:var(--line-strong,#867f78);
@@ -9,7 +6,7 @@
   --xp-sans:var(--font-sans,'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif);
   --xp-mono:var(--font-mono,'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace);
   --xp-pin:#8a5e3a;--xp-good:#1d9e75;--xp-warn:#ba7517;--xp-bad:#e24b4a;--xp-g:#ba7517;--xp-b:#185fa5;
-  color-scheme:light;color:var(--xp-text);font-family:var(--xp-sans);line-height:1.55;margin-block:var(--space-6,1.5rem) var(--space-8,2rem)}
+  color-scheme:light;color:var(--xp-text);font-family:var(--xp-sans);line-height:1.55;container:xp/inline-size}
 .xp *,.xp *::before,.xp *::after{box-sizing:border-box}
 .xp :focus-visible{outline:2px solid var(--xp-focus);outline-offset:3px;border-radius:4px}
 .xp-micro{font-family:var(--xp-mono);font-variant-numeric:tabular-nums;font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--xp-subtle);margin:0}
@@ -30,47 +27,81 @@
 .xp-chip[aria-checked=true]{color:var(--xp-text);border-top-color:var(--xp-accent)}
 .xp-chip[aria-checked=true]::before{background:var(--xp-accent);border-color:var(--xp-accent)}
 .xp-chip[aria-checked=true] .xp-chip-t{color:var(--xp-accent)}
-.xp-now{margin:.6rem 0 0}
-.xp-name{font-size:clamp(1.2rem,1.05rem + .6vw,1.5rem);font-weight:500;letter-spacing:-.015em;line-height:1.25;margin:0}
-.xp-when{margin:.1rem 0 0;font-size:.875rem;color:var(--xp-muted)}
+/* Body. A phone reads top to bottom: the model, its toolbar and the tilt; the design's name and numbers; the
+   curve; the payload. A wide stage (52rem and up) puts the readout beside the model and runs the curve across the foot. */
+.xp-body{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;margin:1rem 0 0}
+/* Beside the readout card the view stretches to the card's height and the stage takes up the difference, so no
+   white space opens under the tilt control whatever the card holds (David, 2026-12-10). */
+.xp-view{display:flex;flex-direction:column;gap:.75rem}
+.xp-view>.xp-stage{flex:1 0 auto}
+/* The readout is one card (David, 2026-12-10): the design's name, its six numbers, the payload, and the live readout
+   as the card's footer band. */
+.xp-right{display:flex;flex-direction:column;border:1px solid var(--xp-line);border-radius:var(--radius-md,6px);
+  background:var(--xp-surface);overflow:hidden}
+/* The sheet takes any height the card is given beyond its contents (its numbers share it), never a gap. */
+.xp-sheet{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.25rem .9rem;flex:1 0 auto}
+@container xp (min-width:52rem){
+  .xp-body{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"view right" "curve curve";gap:2rem 2.25rem}
+  .xp-view{grid-area:view}.xp-right{grid-area:right}.xp-curve{grid-area:curve;padding-top:1.5rem;border-top:1px solid var(--xp-line)}}
+/* A phone: the card comes apart, the live readout first, right under the tilt, then the sheet, each its own card. */
+@container xp (max-width:51.99rem){.xp-view{order:0}.xp-right{display:contents}.xp-live{order:1}.xp-sheet{order:2}.xp-curve{order:3}
+  .xp-live,.xp-sheet{border:1px solid var(--xp-line);border-radius:var(--radius-md,6px)}.xp-sheet{background:var(--xp-surface)}}
+.xp-now{margin:0}
+/* One line for every design, so switching designs never moves the card: a long name ends in an ellipsis, in full on hover. */
+.xp-name{font-size:clamp(1.15rem,1.05rem + .4vw,1.35rem);font-weight:500;letter-spacing:-.015em;line-height:1.25;margin:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* Body: the stage and the curve on the left, the verdict and numbers on the right. */
-.xp-body{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;margin:1.25rem 0 0;padding:1.25rem 0 0;border-top:1px solid var(--xp-line)}
-@media (min-width:900px){.xp-body{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"stage right" "curve right";column-gap:1.75rem;align-items:start}
-  .xp-stage{grid-area:stage}.xp-curve{grid-area:curve}.xp-right{grid-area:right;position:sticky;top:calc(var(--topbar,52px) + 1rem)}}
-@media (max-width:899.98px){.xp-right{display:contents}.xp-stage{aspect-ratio:1/1}.xp-verdict{order:-1}.xp-stats{order:3}.xp-controls{order:4}.xp-how{order:5}}
-
-/* The stage: sky above, the water drawn in 3D. */
-.xp-stage{position:relative;aspect-ratio:4/3;overflow:hidden;touch-action:none;
-  background:linear-gradient(180deg,var(--xp-surface) 0%,var(--xp-sunken) 100%);border:1px solid var(--xp-line)}
+/* The stage: the model alone, with only its tilt in the corner; every control sits in the toolbar under it. The
+   site's corner (ADR-0020), and the scene's own sky and sea drawn by stage3d.js; the gradient shows only until then. */
+.xp-stage{position:relative;aspect-ratio:4/3;overflow:hidden;touch-action:none;border-radius:var(--radius-md,6px);
+  background:linear-gradient(180deg,#c6d9de 0%,#eef2f1 52%,#14525b 100%);border:1px solid var(--xp-line)}
 .xp-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.xp-stage.xp-no3d{aspect-ratio:auto;min-height:0;padding:3rem 1rem 1rem}
+.xp-stage.xp-no3d{aspect-ratio:auto;min-height:0;padding:3rem 1rem 1rem;background:var(--xp-surface)}
 .xp-tilt-big{position:absolute;left:14px;top:10px;margin:0;pointer-events:none;display:flex;align-items:baseline;gap:.5rem}
 .xp-tilt-val{font-family:var(--xp-mono);font-size:1.6rem;font-weight:500;color:var(--xp-text)}
-.xp-tools{position:absolute;right:10px;top:10px;display:flex;gap:.4rem}
-.xp-legend{position:absolute;left:14px;bottom:10px;right:14px;margin:0;display:flex;flex-wrap:wrap;gap:.2rem 1rem;pointer-events:none;
-  font-family:var(--xp-mono);font-size:.7rem;letter-spacing:.06em;color:var(--xp-subtle)}
-.xp-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.4rem;vertical-align:1px}
-.xp-dot-g{background:var(--xp-g)}.xp-dot-b{background:var(--xp-b)}
+@container xp (max-width:30rem){.xp-tilt-big{left:10px;top:6px}.xp-tilt-val{font-size:1.25rem}}
 .xp-status{position:absolute;inset:auto 0 45% 0;margin:0;text-align:center;font-size:.875rem;color:var(--xp-muted);pointer-events:none}
 .xp-status:empty{display:none}
 .xp-tag{position:absolute;left:0;top:0;pointer-events:none;font-family:var(--xp-mono);font-size:.75rem;font-weight:600;
   margin:-.6rem 0 0 .55rem;padding:0 .3rem;background:rgb(253 249 247 / .85);border-radius:3px;white-space:nowrap}
 .xp-tag-g{color:var(--xp-g)}.xp-tag-b{color:var(--xp-b)}.xp-tag-gz{color:var(--xp-text);margin:-1.5rem 0 0 0;translate:-50% 0}
 
-/* Console keys, like every button on the site (ADR-0009 addendum, 2026-11-13). */
-.xp-btn{--bed:color-mix(in srgb,var(--xp-text) 16%,transparent);font:inherit;font-size:.85rem;font-weight:500;color:var(--xp-text);
-  background:rgb(253 249 247 / .9);border:1px solid var(--xp-line-strong);border-radius:2px;padding:.4rem .95rem calc(.4rem + 2px);
-  cursor:pointer;white-space:nowrap;box-shadow:inset 0 -3px 0 var(--bed);
-  transition:transform 120ms ease-out,box-shadow 120ms ease-out,background 180ms,border-color 180ms,color 180ms}
-.xp-btn:hover{transform:translateY(-1px);box-shadow:inset 0 -3px 0 var(--bed),0 3px 6px rgb(0 0 0/.16)}
-.xp-btn:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 var(--bed)}
-.xp-btn[aria-pressed=true],.xp-solid{--bed:rgb(0 0 0/.28);background:var(--xp-accent);border-color:var(--xp-accent);color:var(--xp-on-accent)}
+/* Toolbar: the view tools as one segmented control on the left, the key to the two dots on the right. */
+.xp-stagebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+.xp-tools{display:flex;border:1px solid var(--xp-line-strong);border-radius:var(--radius-sm,4px);overflow:hidden}
+.xp-tool{font:inherit;font-size:.8rem;font-weight:500;color:var(--xp-muted);background:var(--xp-surface);border:0;cursor:pointer;
+  padding:.4rem .75rem;min-height:2.25rem;white-space:nowrap;transition:background 180ms,color 180ms}
+.xp-tools .xp-tool+.xp-tool{border-left:1px solid var(--xp-line-strong)}
+.xp-tool:hover{color:var(--xp-text);background:var(--xp-sunken)}
+.xp-tool[aria-pressed=true]{color:var(--xp-on-accent);background:var(--xp-accent)}
+.xp-legend{margin:0;display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-family:var(--xp-mono);font-size:.7rem;letter-spacing:.06em;color:var(--xp-subtle)}
+.xp-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.4rem;vertical-align:1px}
+.xp-dot-g{background:var(--xp-g)}.xp-dot-b{background:var(--xp-b)}
+@container xp (max-width:30rem){.xp-tools{flex:1 1 100%}.xp-tool{flex:1;padding-inline:.4rem}}
+
+/* Tilt: the slider and Let go right under the model, and one line saying what the hull does at this tilt. */
+/* One quiet control bar, the toolbar's frame: a mono label, a hairline track that fills to a ring thumb (--p is the
+   tilt, 0 to 1, set by explorer-ui.js), and Let go as a flat outlined key. */
+.xp-tilt-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;
+  padding:.4rem .4rem .4rem .9rem;border:1px solid var(--xp-line-strong);border-radius:var(--radius-sm,4px);background:var(--xp-surface)}
+.xp-tilt-row label{font-family:var(--xp-mono);font-size:.7rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--xp-subtle)}
+/* Every slider in the explorer (tilt and payload) is this one: a hairline track filling to a ring thumb. */
+.xp input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:1.75rem;margin:0;cursor:pointer;background:
+  linear-gradient(var(--xp-accent),var(--xp-accent)) 0 50%/calc(8px + var(--p,0) * (100% - 16px)) 2px no-repeat,
+  linear-gradient(var(--xp-line-strong),var(--xp-line-strong)) 0 50%/100% 1px no-repeat}
+.xp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--xp-surface);
+  border:2px solid var(--xp-accent);box-shadow:0 1px 3px rgb(0 0 0 / .18);transition:transform 120ms ease-out}
+.xp input[type=range]::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--xp-surface);
+  border:2px solid var(--xp-accent);box-shadow:0 1px 3px rgb(0 0 0 / .18);transition:transform 120ms ease-out}
+.xp input[type=range]::-moz-range-track{background:transparent}
+.xp input[type=range]:active:not(:disabled)::-webkit-slider-thumb{transform:scale(1.15)}.xp input[type=range]:active:not(:disabled)::-moz-range-thumb{transform:scale(1.15)}
+.xp-go{font:inherit;font-size:.8rem;font-weight:500;color:var(--xp-accent);background:transparent;cursor:pointer;white-space:nowrap;
+  border:1px solid var(--xp-accent);border-radius:var(--radius-sm,4px);padding:0 .9rem;min-height:2.25rem;transition:background 180ms,color 180ms}
+.xp-go:hover{color:var(--xp-on-accent);background:var(--xp-accent)}
 
 /* The curve: drag along it to tilt the model. */
-.xp-curve-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem 1rem;margin:0 0 .25rem}
+.xp-curve-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:0 0 .5rem}
 .xp-curve-head h4{margin:0;font-size:1rem;font-weight:500}
-.xp-at{margin:0;font-size:.875rem;color:var(--xp-muted);min-height:1.4em}
 .xp-chart{display:block;width:100%;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .xp-chart text{font-family:var(--xp-sans);fill:var(--xp-muted)}
 .xp-tick{font-family:var(--xp-mono)!important;font-size:11px}.xp-axis{font-size:12px}
@@ -82,15 +113,12 @@
 .xp-cursor line{stroke:var(--xp-accent);stroke-width:1.5}
 .xp-cursor circle{fill:var(--xp-canvas);stroke-width:2.5}
 .xp-up circle{stroke:var(--xp-good)}.xp-down circle{stroke:var(--xp-bad)}
-.xp-tilt-row{display:flex;align-items:center;gap:.8rem;margin:.6rem 0 0}
-.xp-tilt-row label{font-size:.875rem;color:var(--xp-muted)}
-.xp-tilt-row input{flex:1;min-width:0;accent-color:var(--xp-accent)}
 .xp-fine{margin:.5rem 0 0;font-size:.78rem;color:var(--xp-subtle);max-width:62ch}
 
 /* Compare: one pinned curve, dashed, under the live one. */
-.xp-compare{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin:.1rem 0 .4rem}
-.xp-pin[aria-pressed=true]{background:var(--xp-surface);color:var(--xp-text);border-color:var(--xp-text)}
-.xp-pin-key{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin:0;font-size:.8rem;color:var(--xp-muted)}
+.xp-pin{border:1px solid var(--xp-line-strong);border-radius:var(--radius-sm,4px)}
+.xp-pin[aria-pressed=true]{color:var(--xp-pin);background:var(--xp-surface);border-color:var(--xp-pin)}
+.xp-pin-key{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin:0 0 .4rem;font-size:.8rem;color:var(--xp-muted)}
 .xp-pin-key[hidden]{display:none}
 .xp-pin-key span::before{content:"";display:inline-block;width:18px;height:0;margin-right:.4rem;vertical-align:middle;border-top:2px solid var(--xp-text)}
 .xp-pin-key .xp-key-pin::before{border-top:2px dashed var(--xp-pin)}
@@ -105,26 +133,46 @@
 .xp-vs tbody th{color:var(--xp-muted)}
 .xp-vs td{font-family:var(--xp-mono);font-variant-numeric:tabular-nums}.xp-vs td+td{color:var(--xp-pin)}
 
-/* Right column: verdict, numbers, controls. */
-.xp-verdict{display:flex;flex-direction:column;gap:.15rem;padding:.8rem 1rem;border-left:5px solid var(--xp-line-strong);background:var(--xp-surface)}
-.xp-verdict b{font-size:1.1rem;font-weight:600;line-height:1.3}.xp-verdict span{font-size:.875rem;color:var(--xp-muted)}
-.xp-good{border-left-color:var(--xp-good);background:#e6f4ee}.xp-warn{border-left-color:var(--xp-warn);background:#fbf0dc}
-.xp-bad{border-left-color:var(--xp-bad);background:#fbe7e6}
-.xp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem;margin:1rem 0 0}
-.xp-stat{border-top:1px solid var(--xp-line);padding:.55rem 0 .7rem}
+/* Readout: the design's name, six numbers in a grid (three across where a phone-width stage has room), the payload. */
+.xp-none{margin:0;font-size:.875rem;color:var(--xp-muted)}
+.xp-none[hidden]{display:none}
+.xp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem;margin:0}
+/* Beside the model, the numbers share any height the card has to spare, so it never shows a blank block above its
+   footer. */
+@container xp (min-width:52rem){.xp-stats{grid-auto-rows:1fr;flex:1 0 auto}}
+/* Three across wherever there is room, the card beside the model included, so the card is no taller than the model. */
+@container xp (min-width:30rem){.xp-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.xp-stat{border-top:1px solid var(--xp-line);padding:.5rem 0 .45rem}
 .xp-stat dt{font-size:.8rem;color:var(--xp-text)}.xp-stat dt span{display:block;font-size:.72rem;color:var(--xp-subtle)}
-.xp-stat dd{margin:.2rem 0 0;font-family:var(--xp-mono);font-variant-numeric:tabular-nums;font-size:1.05rem;font-weight:500}
+.xp-stat dd{margin:.25rem 0 0;font-family:var(--xp-mono);font-variant-numeric:tabular-nums;font-size:1.05rem;font-weight:500}
 .xp-stat dd small{display:block;font-size:.72rem;font-weight:400;color:var(--xp-subtle)}
-.xp-controls{margin:.4rem 0 0}
+/* In the water: one slim bar split at the waterline, the hull above in the renders' grey and below in the sea's teal. */
+.xp-water[hidden]{display:none}
+.xp-water-bar{position:relative;display:flex;height:8px;margin:.5rem 0 .35rem}
+.xp-water-above{flex:none;background:#9aa1a9;border-radius:999px 0 0 999px}
+.xp-water-below{flex:1;background:#0e4a55;border-radius:0 999px 999px 0}
+/* The waterline: a tick standing proud of the bar where the hull meets the water. */
+.xp-water-below::before{content:"";position:absolute;margin:-4px 0 0 -1px;width:2px;height:16px;background:var(--xp-text)}
+.xp-water-key{display:flex;justify-content:space-between;margin:0;font-family:var(--xp-mono);font-size:.72rem;color:var(--xp-subtle)}
 .xp-ctl{display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem;align-items:center;font-size:.875rem;padding:.7rem 0;border-top:1px solid var(--xp-line)}
 .xp-ctl[hidden]{display:none}
-.xp-ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--xp-accent)}
+/* A design with neither control leaves no empty box (and no gap) in the card. */
+.xp-controls:not(:has(.xp-ctl:not([hidden]))){display:none}
+.xp-ctl input[type=range]{grid-column:1/-1}
+.xp-ctl-note{grid-column:1/-1;margin:0;font-size:.75rem;color:var(--xp-subtle)}
 .xp-ctl output{font-family:var(--xp-mono);font-size:.8rem;color:var(--xp-subtle)}
 .xp-ballast{display:flex;gap:.5rem}.xp-ballast input{accent-color:var(--xp-accent)}
-.xp-how{margin:.2rem 0 0;padding:.7rem 0 0;border-top:1px solid var(--xp-line);font-size:.85rem;color:var(--xp-muted)}
-.xp-how summary{cursor:pointer;color:var(--xp-accent)}.xp-how p{margin:.5rem 0 0;max-width:62ch}
+/* At this tilt: the live readout, the readout card's footer band, level with the tilt control beside the model. Its lever and moment turn the site's positive green pushing back and negative red tipping over (text-safe shades). */
+.xp-live{margin-top:auto;padding:.75rem 1.25rem .8rem;border-top:1px solid var(--xp-line);background:var(--xp-sunken)}
+.xp-live-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.55rem 0 .45rem}
+.xp-live-nums dt{font-size:.75rem;color:var(--xp-subtle)}
+.xp-live-nums dd{margin:.1rem 0 0;font-family:var(--xp-mono);font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:500;
+  transition:color 180ms}
+.xp-live-up :is(.xp-live-gz,.xp-live-m){color:var(--positive,#1f744f)}.xp-live-down :is(.xp-live-gz,.xp-live-m){color:var(--negative,#7b2813)}
+.xp-at{margin:0;font-size:.8rem;color:var(--xp-subtle);min-height:1.3em}
+@container xp (max-width:30rem){.xp-live-nums dd{font-size:.95rem}}
 
-/* "How we know": the method in three numbers, under the stage on the Technology page. */
+/* "How we know": the method in three numbers, under the stage on the Buoy page. */
 .xp-facts{margin:0 0 var(--space-6,1.25rem);padding:var(--space-6,1.25rem) 0 0;border-top:1px solid var(--line,rgb(43 37 32 / .10))}
 .xp-facts-head{margin:0 0 .8rem;font-family:var(--font-mono,'JetBrains Mono',ui-monospace,monospace);font-size:.75rem;font-weight:500;
   letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted,#6f6760)}
@@ -134,10 +182,4 @@
   color:var(--accent,#1f6763)}
 .xp-facts dd{margin:.35rem 0 0;font-size:.9rem;line-height:1.5;color:var(--ink-muted,#534c45)}
 
-/* Full-screen page. */
-.xp-page{margin:0;background:#f8f3ef;color:#2b2520;font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.xp-solo{max-width:1240px;margin:0 auto;padding:clamp(1rem,.6rem + 2vw,2.5rem)}
-.xp-solo h1{font-size:clamp(1.6rem,1.2rem + 1.5vw,2.3rem);font-weight:500;letter-spacing:-.02em;margin:.3rem 0 0}
-.xp-eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#6f6760;margin:0}
-
-@media (prefers-reduced-motion:reduce){.xp-chip,.xp-chip::before,.xp-btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.xp-chip,.xp-chip::before,.xp-tool,.xp-go,.xp input[type=range]::-webkit-slider-thumb{transition:none}}

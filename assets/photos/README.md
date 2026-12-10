@@ -14,7 +14,7 @@ page avatars are 400 px square crops of these.
 `hero-source-renata-romeo.jpg` — the Home hero source (6960×4640). Photograph by **Renata
 Romeo**, from the **[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** (The Ocean
 Agency), used under its licence, which requires crediting the photographer. The site ships a
-1440×720 crop as the hero and shows the credit; see `assets/credits.html` in the built site.
+1440×720 crop as the hero and shows the credit; see the Credits page (`credits/`) in the built site.
 
 ## Bleaching
 
@@ -23,15 +23,30 @@ Agency), used under its licence, which requires crediting the photographer. The 
 Credited **The Ocean Agency**, from the
 **[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)**, used under its licence, which
 requires crediting each photographer. The site ships 1600 px-wide optimized WebP + JPEG
-derivatives and shows the credit; see `assets/credits.html` in the built site.
+derivatives and shows the credit; see the Credits page (`credits/`) in the built site.
+
+## Home scenes
+
+`static/img/shallow-reef-wide.jpg` is a 2400 px landscape crop of `shallow-reef-source-noemi-merz.jpg`
+(Noemi Merz, Ocean Image Bank) for Home's full-screen "Where it works" scene (ADR-0021). Made with
+ffmpeg (`scale=2400:-2`, JPEG `-q:v 5`), AVIF with SVT-AV1 at CRF 44 and WebP with cwebp at q70,
+then `scripts/encode_site_images.py --variants`. Chosen over the reef-flat master because its
+open water compresses to 93 KB as AVIF where the reef flat needed 252 KB at a visibly worse CRF.
+
+`static/img/green-turtle-wide.jpg` is a 2400 px landscape crop of
+`green-turtle-source-jordan-robins.jpg` (Jordan Robins, Ocean Image Bank) for the Buoy page's
+"Where it goes" scene. Made the same way, harder for its scrim: JPEG `-q:v 6`, AVIF at CRF 50
+(200 KB), WebP at q62.
 
 ## Nearshore reef cards
 
-The pill photographs in the Home "The nearshore zone" carousel, all from the
-**[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** under its licence (each
-photographer credited on the card and in `assets/credits.html`). Masters here are 2400 px
-long-edge exports of the full-resolution originals; the site ships 900×1200 (3:4) WebP + JPEG
-crops. The untouched originals can be re-fetched from the Ocean Image Bank by the filenames below.
+The photographs of the former Home "The nearshore zone" carousel, all from the
+**[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** under its licence. **Since
+2026-12-10 only `coral-detail` is on the site** (Home's "The gap" scene, a 900×1200 crop) and
+`shallow-reef` feeds the "Where it works" scene's landscape crop; the carousel and the other
+crops were removed when Home became scenes (ADR-0021). The masters stay here for future scenes.
+Masters are 2400 px long-edge exports of the full-resolution originals, which can be re-fetched
+from the Ocean Image Bank by the filenames below.
 
 | Master | Photographer | Ocean Image Bank original | Original size |
 |---|---|---|---|
@@ -45,3 +60,27 @@ crops. The untouched originals can be re-fetched from the Ocean Image Bank by th
 | `coral-bommie-source-gabriel-barathieu.jpg` | Gabriel Barathieu | `OceanImageBank_GabrielBarathieu_09` (Coral Reef, Mayotte) | 7000×4667 |
 | `anthias-swarm-source-renata-romeo.jpg` | Renata Romeo | `OceanImageBank_RenataRomeo_61` (Coral reef, Sharm el Sheikh, Egypt) | 3648×5472 |
 | `anemonefish-source-dani-escayola.jpg` | Dani Escayola | `OceanImageBank_DaniEscayola_20` (Coral reef, Raja Ampat, Indonesia) | 7379×4919 |
+
+## Science scenes
+
+`static/img/coral-bommie-wide.jpg` is a 2400 px copy of `coral-bommie-source-gabriel-barathieu.jpg`
+(Gabriel Barathieu, Ocean Image Bank) for the Science page's opening scene: a reef crowded with fish,
+the counterpoint to the bleaching photograph further down. Made like the turtle: JPEG `-q:v 6`, AVIF
+with SVT-AV1 at CRF 50 (181 KB), WebP at q62, then `scripts/encode_site_images.py --variants`.
+Credited on the Credits page (`credits/`).
+
+## About and Updates
+
+`static/img/reef-flat-wide.jpg` is a 2400 px copy of `reef-flat-source-alex-mustard.jpg` (Alex
+Mustard, Ocean Image Bank, Misool) for About's opening scene: the surface above, a shallow reef flat
+below, the nearshore water the buoy is built for. JPEG `-q:v 6`, AVIF with SVT-AV1 at CRF 50
+(184 KB), WebP at q62, then `scripts/encode_site_images.py --variants`.
+
+Two Updates entries use a 1200 × 800 crop of an image-bank master until S.C.O.U.T. has its own
+photographs (ADR-0021 §5); neither shows the buoy. `static/img/update-ocean-surface.jpg` is the
+middle of `open-water-source-kurt-arrigo.jpg` (Kurt Arrigo) for the radio test, and
+`static/img/update-reef.jpg` the top of `anemonefish-source-dani-escayola.jpg` (Dani Escayola) for
+the project's start. Both JPEG `-q:v 5`, AVIF at CRF 48, WebP at q62. The other two entries use
+S.C.O.U.T.'s own figures at 3:2: `update-ta10.jpg` (the Test Assembly 10 render on the Buoy hero's
+ground) and `update-spectrogram.jpg` (a slice of the Science spectrogram). All are credited on the
+Credits page (`credits/`).

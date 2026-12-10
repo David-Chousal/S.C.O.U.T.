@@ -78,13 +78,10 @@ class SelfContainedTest(unittest.TestCase):
 
     def test_layout_margin_invariants(self):
         """Guard the layout-margin rules whose absence caused visible bugs (folded into this one
-        check so CI stays a single test): content figures (the pill cards, hero) are ``<figure>``
+        check so CI stays a single test): content figures (the drawings, hero) are ``<figure>``
         elements carrying the UA default ``margin:1em 40px`` — it must be reset, and the reset
-        must stay scoped to ``main`` so it never touches the header/footer; the pill cards must
-        keep ``width:100%`` so each fills its grid track (otherwise they mis-align); and the
-        nearshore carousel-track gap is pinned to the value we set."""
+        must stay scoped to ``main`` so it never touches the header/footer."""
         css = re.sub(r"\s+", " ", theme.styles())          # keep single spaces: `main figure`
-        tight = css.replace(" ", "")
 
         # 1. content-figure UA margin is reset, scoped to main.
         self.assertRegex(
@@ -98,16 +95,6 @@ class SelfContainedTest(unittest.TestCase):
                     "figure", {s.strip() for s in selector.split(",")},
                     "the figure margin reset must stay scoped to `main figure`, never a global "
                     "`figure{}` rule")
-        # 3. pill cards fill their grid track (keeps them centred).
-        pill = re.search(r"\.pill\s*\{([^{}]*)\}", css)
-        self.assertIsNotNone(pill, ".pill rule not found in the design-system CSS")
-        self.assertIn(
-            "width:100%", pill.group(1).replace(" ", ""),
-            ".pill must keep width:100% so it fills its grid track and stays centred")
-        # 4. the nearshore carousel track gap: 12 px, now the console's --space-3.
-        self.assertRegex(
-            tight, r"\.carousel-track\{[^{}]*gap:var\(--space-3\)",
-            ".carousel-track gap must stay 12px (--space-3)")
 
 
 class NoBuoyDataOnTheSiteTests(unittest.TestCase):
@@ -175,6 +162,20 @@ class ConsoleHandoverTests(unittest.TestCase):
                 self.assertIn('<meta name="robots" content="noindex">', page)
                 self.assertIn(f'location.replace("{CONSOLE_URL}{target}"+location.search+location.hash)',
                               page)
+
+
+    def test_the_technology_page_moved_to_buoy(self):
+        """ADR-0021 §6: the page is Buoy at /buoy/; the old address forwards there, same-origin,
+        keeping the hash, and the nav names Buoy."""
+        page = (self.out / "technology" / "index.html").read_text()
+        self.assertIn('location.replace("../buoy/"+location.search+location.hash)', page)
+        self.assertIn('url=../buoy/"', page)
+        self.assertIn('<meta name="robots" content="noindex">', page)
+        self.assertTrue((self.out / "buoy" / "index.html").exists())
+        home = (self.out / "index.html").read_text()
+        self.assertIn('href="buoy/"', home)
+        self.assertNotIn('href="technology/"', home)
+        self.assertNotIn(">Technology<", home)
 
 
 if __name__ == "__main__":

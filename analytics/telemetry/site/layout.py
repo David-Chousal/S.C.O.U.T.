@@ -9,7 +9,7 @@ resources) are user navigations, not loaded resources.
 
 from __future__ import annotations
 
-from . import assets, imagery, theme
+from . import assets, theme
 from .theme.tokens import DAY_GROUND
 
 # The home-screen icon: the buoy mark on the console's white ground, 180 px (iOS's size).
@@ -34,13 +34,15 @@ CONSOLE_URL = "https://console.scoutscu.com"
 # Analytics or Fleet page; guests can sign in there to see it.
 _NAV = (
     ("", "Home", False, True),
-    ("technology/", "Technology", True, True),
+    ("buoy/", "Buoy", True, True),
     ("science/", "Science", True, True),
+    ("updates/", "Updates", True, True),
     ("about/", "About", True, True),
     (CONSOLE_URL, "Console", True, True),
 )
-_ACTIVE_SLUG = {"home": "", "technology": "technology/", "science": "science/",
-                "analytics": "analytics/", "fleet": "fleet/", "about": "about/"}
+_ACTIVE_SLUG = {"home": "", "buoy": "buoy/", "science": "science/",
+                "analytics": "analytics/", "fleet": "fleet/", "about": "about/",
+                "updates": "updates/"}
 
 
 def _href(base: str, slug: str) -> str:
@@ -62,10 +64,12 @@ def _brand(base: str) -> str:
 
 # The speech-bubble icon shared by the navbar launcher and the floating (mobile) launcher.
 _CHAT_ICON = (
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    # Drawn to the burger's geometry (David, 2026-12-10): a 2-unit round-capped stroke on a 24-unit
+    # grid, 18 wide and as tall as the burger's three lines, so on a phone, at 24 px, the two read
+    # as a pair. A rounded bubble with a short tail at its lower left.
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    '<path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.9-.9L3 21l1.9-5.6a8.5 8.5 0 0 '
-    '1-.9-3.9A8.38 8.38 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>'
+    '<path d="M10 16.5h7a4 4 0 0 0 4-4v-4a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v4a4 4 0 0 0 3 3.87V19.5z"/></svg>'
 )
 
 
@@ -77,9 +81,9 @@ _EXTERNAL_ICON = (
 
 
 def _nav_social(base: str) -> str:
-    # The chat launcher sits next to LinkedIn on desktop. On mobile the whole .nav-social row is
-    # hidden, so the floating .chat-fab (in chat_widget) takes over there — both open the same
-    # panel (#scout-chat-panel) and share the .chat-toggle hook wired by chat.js.
+    # Fred's launcher sits in the bar at every width: beside LinkedIn on desktop, and on a phone
+    # alone beside the burger (GitHub and LinkedIn are in the footer there). Nothing floats over
+    # the page (David, 2026-12-10). chat.js wires it through the .chat-toggle hook.
     return (
         '<div class="nav-social">'
         f'<a href="{REPO_URL}" aria-label="S.C.O.U.T. on GitHub">{assets.social_icon("github")}</a>'
@@ -93,7 +97,8 @@ def _nav_social(base: str) -> str:
 
 
 def header(base: str, active: str, social: bool = True) -> str:
-    active_slug = _ACTIVE_SLUG.get(active, "")
+    # A page outside the menu (Credits) marks no link, rather than falling back to Home.
+    active_slug = _ACTIVE_SLUG.get(active)
     links = []
     for slug, label, optional, in_header in _NAV:
         if not in_header:
@@ -135,9 +140,9 @@ def header(base: str, active: str, social: bool = True) -> str:
 # and back out. The CSS that hides `.reveal` is gated entirely on this class, which means a
 # reader with JavaScript off sees every element normally. The watchdog is the third safety
 # net: if reveal.js somehow never runs, the flag clears itself and the page un-hides.
-# `at-top` is seeded here, before first paint, so the home header starts transparent over the
-# hero instead of flashing its sand bar until the deferred reveal.js arrives. It only styles
-# `.page-home`, so seeding it on every page is harmless. The watchdog drops it with `js-reveal`:
+# `at-top` is seeded here, before first paint, so a dark hero's header (Home, Buoy) starts
+# transparent instead of flashing its sand bar until the deferred reveal.js arrives. It only
+# styles a page whose hero carries `.hero-sentinel`, so seeding it on every page is harmless. The watchdog drops it with `js-reveal`:
 # without reveal.js nothing would ever clear it on scroll.
 _REVEAL_FLAG = (
     "<script>"
@@ -170,19 +175,12 @@ def footer(base: str) -> str:
     resources = (
         '<div class="footer-col"><h4>Resources</h4><ul>'
         f'<li><a href="{REPO_URL}">GitHub repository</a></li>'
-        f'<li><a href="{base}assets/credits.html">Image credits</a></li>'
+        f'<li><a href="{base}credits/">Credits</a></li>'
         f'<li><a href="{SCU_URL}">SCU Engineering</a></li>'
         # The console's policies: Google checks that the homepage links to the privacy policy.
         f'<li><a href="{CONSOLE_URL}/privacy/">Privacy</a></li>'
         f'<li><a href="{CONSOLE_URL}/terms/">Terms</a></li>'
         "</ul></div>"
-    )
-    # The Home hero photograph's attribution lives here rather than on the image itself, so the
-    # frame stays clean.
-    hero_credit = (
-        f'<span>Hero photograph: {imagery.HERO.photographer} / '
-        f'<a href="{imagery.HERO.source_url}">{imagery.HERO.source}</a></span>'
-        if imagery.HERO.photographer else ""
     )
     return (
         '<footer class="site-footer"><div class="wrap footer-grid">'
@@ -195,15 +193,14 @@ def footer(base: str) -> str:
         '<div class="wrap footer-base flush-x">'
         "<span>© 2026 D. Chousal Cantu · I. Rodriguez · J. R. Myrdal · MIT License</span>"
         "<span>Thermal-stress metrics via NOAA Coral Reef Watch</span>"
-        f"{hero_credit}"
         "</div></div></footer>"
     )
 
 
 def chat_widget(base: str) -> str:
     """Fred, drawn as the console's Fred panel (ADR-0020 §5): one card above the page's corner
-    that never dims or blocks the page. Launched from the header (labelled "Fred" from 1024 px)
-    or the floating button on phones. chat.js POSTs only to CHAT_ENDPOINT."""
+    that never dims or blocks the page; on a phone, a full-screen sheet. Launched from the header
+    at every width (labelled "Fred" from 1024 px). chat.js POSTs only to CHAT_ENDPOINT."""
     # Fred's avatar is the S.C.O.U.T. buoy mark on his accent-coloured disc (CSS whitens the
     # black artwork so it reads on the teal). Same-origin WebP-with-raster-fallback via picture().
     avatar = assets.picture(
@@ -222,8 +219,6 @@ def chat_widget(base: str) -> str:
     )
     return (
         f'<div id="scout-chat" class="chat" data-endpoint="{CHAT_ENDPOINT}">'
-        f'<button class="chat-toggle chat-fab" type="button" aria-expanded="false" '
-        f'aria-controls="scout-chat-panel" aria-label="Ask Fred about the project">{_CHAT_ICON}</button>'
         '<div class="chat-panel" id="scout-chat-panel" role="dialog" aria-label="Ask Fred about '
         'the S.C.O.U.T. project">'
         '<div class="chat-glass">'

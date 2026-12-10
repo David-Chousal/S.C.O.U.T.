@@ -13,14 +13,13 @@ import unittest
 from pathlib import Path
 
 from telemetry.site import theme
-from telemetry.site.components import carousel
 from telemetry.site.layout import header
 from telemetry.site.theme import colour, tokens
 
 _JS = Path(__file__).resolve().parents[1] / "site" / "static" / "js"
 _DARK_GROUND = re.compile(
     r"\.hero|card-ink|\.chat|\.pill|at-top|::selection|\.skip|btn-primary|figcaption|"
-    r"carousel-arrow|\.drawing")
+    r"\.drawing|\.scene-full|\.loop-key|\.window-dark|\.blueprints|\.buoy-hero")
 _GROUNDS = (tokens.hex_of("color-canvas"), tokens.hex_of("color-surface"))
 
 
@@ -113,22 +112,17 @@ class HeaderOverHero(unittest.TestCase):
         # Measured as rgba(8,16,21,.62) under foam at .92; since 2026-12-10 the same stop on the
         # shared abyss scrim, and the nav at full --on-image, which only raises the contrast.
         self.assertIn("linear-gradient(180deg,color-mix(in srgb,var(--scrim-image) 62%,transparent) 0%", css)
-        self.assertRegex(css, r"\.nav-chat\{color:var\(--on-image\)\}")
+        self.assertRegex(css, r":is\(\.brand,\.nav-chat,\.nav-burger\)\{color:var\(--on-image\)\}")
 
-    def test_header_floats_over_the_hero_only_on_wide_screens(self):
-        # On a phone the header stays the default sand bar over the hero, so the open menu's
-        # links keep their dark type instead of inheriting the over-photo white.
+    def test_header_floats_over_the_hero_at_every_width_but_not_with_the_menu_open(self):
+        # David, 2026-12-10: a phone's header is clear over a dark hero, as on desktop. An open
+        # phone menu brings the sand bar back, so the drop-down's links keep their dark type.
         css = theme.styles()
-        start = css.index("@media(min-width:640px){.page-home .site-header{")
-        depth, end = 0, start
-        for i in range(css.index("{", start), len(css)):
-            depth += {"{": 1, "}": -1}.get(css[i], 0)
-            if depth == 0:
-                end = i
-                break
-        outside = css[:start] + css[end:]
-        self.assertNotIn("html.at-top", outside)
-        self.assertIn("html.at-top .page-home .site-header{background:transparent", css[start:end])
+        self.assertIn("html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked))"
+                      "{background:transparent", css)
+        start = css.index("@media(min-width:640px){html.at-top")
+        self.assertIn(":is(.nav-links a,.nav-social a)", css[start:start + 300])
+        self.assertNotRegex(css[:start], r"html\.at-top[^{]*\.nav-links a[,{]")
 
     def test_the_header_is_the_console_top_bar_the_hero_pulls_up_by(self):
         # One height at every width (ADR-0020 §5): the hero pulls up by exactly --topbar.
@@ -143,25 +137,16 @@ class HeaderOverHero(unittest.TestCase):
         self.assertRegex(nav, r'<input[^>]*aria-controls="primary-menu"')
         self.assertIn('<ul class="nav-links" id="primary-menu">', nav)
 
-
-class Carousel(unittest.TestCase):
-    def test_dots_are_a_plain_group_not_a_tablist(self):
-        self.assertNotIn('role="tablist"', carousel("<div></div>", label="Reefs"))
-
-    def test_dot_script_marks_the_current_slide_without_tab_roles(self):
-        js = (_JS / "carousel.js").read_text()
-        self.assertNotIn("'tab'", js)
-        self.assertNotIn("aria-selected", js)
-        self.assertIn("aria-current", js)
-        self.assertIn("' of '", js)
-
-    def test_dot_targets_are_twenty_four_pixels(self):
-        self.assertRegex(theme.styles(), r"\.carousel-dot\{[^}]*width:var\(--control-sm\);height:var\(--control-sm\)")
-
-
-class DocNav(unittest.TestCase):
-    def test_current_section_is_exposed_to_assistive_tech(self):
-        self.assertIn("aria-current", (_JS / "doc-nav.js").read_text())
+    def test_the_phone_menu_is_a_full_screen_sheet_over_a_still_page(self):
+        # David, 2026-12-10, after Apple, Linear, Cursor and SpaceX: the sheet fills the screen
+        # under the bar, the page behind cannot scroll, and the header drops its blur while open
+        # (a backdrop-filter would make the header the sheet's containing block and trap it).
+        css = theme.styles()
+        phone = css[css.index("@media(max-width:639px){.wrap{padding-inline"):]
+        self.assertIn(".nav-links{position:fixed;inset:var(--topbar) 0 0;", phone)
+        self.assertIn("html:has(.nav-toggle:checked){overflow:hidden}", phone)
+        self.assertIn(".site-header:has(.nav-toggle:checked){background:var(--bg);backdrop-filter:none", phone)
+        self.assertIn(".nav-links a[aria-current=page]{color:var(--accent)}", phone)
 
 
 if __name__ == "__main__":

@@ -30,7 +30,8 @@ All 15 designs in the stability simulator, plus two floats that are not in it. N
 
 | Id | Design | Source |
 |---|---|---|
-| `ta10`, `ta9` | Test Assembly 10 and 9 printed floats, float body only, exported from Fusion 2026-11-13 | `floatation/test-assembly-10-float-2026-11-13.step`, `floatation/test-assembly-9-float-2026-11-13.step` |
+| `ta10` | Test Assembly 10: the printed float exported from Fusion 2026-11-13, with the SMA-bulkhead cap, the electronics stack (Option C) and the Ribbed v9 sensor pod drawn in place (`FITTED` in `convert_models.py`; viewer only, not in the hydrostatics). The pod's line length is not recorded, so it hangs about 75 mm under the keel, as on the Buoy page | `floatation/test-assembly-10-float-2026-11-13.step`, `electronics-housing/electronics-housing-cap-sma-bulkhead-2026-11-13.step`, `electronics-housing/packaging/electronics-stack-option-c-2026-11-13.step`, `sensor-housing/sensor-housing-assembly-v9.step` |
+| `ta9` | Test Assembly 9 printed float, float body only, exported from Fusion 2026-11-13 | `floatation/test-assembly-9-float-2026-11-13.step` |
 | `float-regular` | Regular float (self-righted in RR-29) | `floatation/float-regular-2026-11-02.step` |
 | `float-mushroom-corrected` | Mushroom float, re-exported 2026-11-02 | `floatation/float-mushroom-corrected-2026-11-02.step` |
 | `mushroom` | Mushroom float as the simulator has it (2026-10-28 file) | `floatation/float-mushroom.step` |
@@ -47,7 +48,7 @@ body/flange (simulator)", a plain cylinder, not your CAD). Single-file entries a
 
 **To update a design:** replace the STEP in `mechanical/cad/` (same name) or point its registry entry at a new
 file, then rebuild. **To add one:** add it to `iterations.json` (it then also appears in the simulator) or to
-`EXTRA` in `convert_models.py` (single files only). Registry entries can lift parts with `z_offset_mm`. A new id goes in `ORDER` to set its place in the picker; otherwise it lands last.
+`EXTRA` in `convert_models.py` (single files only). To draw parts a design's registry entry does not carry (a cap, the electronics, a pod) without touching the simulator, list them under its id in `FITTED`. Registry entries can lift parts with `z_offset_mm`. A new id goes in `ORDER` to set its place in the picker; otherwise it lands last.
 
 ## Rebuild after the CAD changes
 
@@ -69,7 +70,7 @@ library, so a teammate without `cadquery` can still rebuild from the committed `
 
 ## On the website
 
-The public Technology page does not embed this page. Its stability stage
+The public Buoy page does not embed this page. Its stability stage
 (`analytics/telemetry/site/static/explorer/`) reads the same `data/<id>.json` models, one per design, floats each
 at the waterline the stability simulator computes and tilts it. After changing a model, rebuild here, then run
 `python3 -m telemetry.site.design_explorer <stability-explorer.html>` from `analytics/` to refresh the site copy.

@@ -58,7 +58,7 @@ class Preload(unittest.TestCase):
                       'type="font/woff2" crossorigin>', self._doc("home"))
 
     def test_other_pages_do_not_preload(self):
-        for active in ("technology", "science", "about", "analytics", "fleet"):
+        for active in ("buoy", "science", "about", "analytics", "fleet"):
             with self.subTest(active=active):
                 self.assertNotIn('rel="preload"', self._doc(active))
 

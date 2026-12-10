@@ -1,7 +1,7 @@
 """Tideline step 8: the instrument layer on the authored pages.
 
 The hero carries live status only once real packets exist, the slot rule
-divides sections as the transmit schedule, Technology opens with a spec block whose every value
+divides sections as the transmit schedule, the Buoy page opens with a spec block whose every value
 traces to docs/hub/facts.md, and no page still says the buoy transmits once a day.
 """
 
@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from telemetry.site import context, theme
-from telemetry.site.pages import home, technology
+from telemetry.site.pages import buoy, home
 
 _REPO = Path(__file__).resolve().parents[3]
 _SITE = Path(__file__).resolve().parents[1] / "site"
@@ -28,24 +28,29 @@ def _facts_row(label: str) -> str:
 
 
 class SlotDivider(unittest.TestCase):
-    def test_home_and_technology_carry_the_schedule_rule(self):
-        for html in (home.body(_ctx()), technology.body(_ctx())):
-            with self.subTest():
-                self.assertIn('class="slot-divider"', html)
-                self.assertIn("00:10 · 08:10 · 16:10 UTC", html)
+    def test_buoy_carries_the_schedule_rule(self):
+        # Home dropped its slot rule when it became scenes (ADR-0021); its data path says
+        # "three times a day" instead.
+        html = buoy.body(_ctx())
+        self.assertIn('class="slot-divider"', html)
+        self.assertIn("00:10 · 08:10 · 16:10 UTC", html)
+        self.assertIn("Three times a day", home.body(_ctx()))
 
     def test_the_marketing_rule_never_claims_a_packet_arrived(self):
-        divider = re.search(r'<div class="slot-divider".*?</div>', home.body(_ctx()), re.S).group(0)
+        divider = re.search(r'<div class="slot-divider".*?</div>', buoy.body(_ctx()),
+                            re.S).group(0)
         self.assertNotIn("got", divider)
 
 
 class SpecBlock(unittest.TestCase):
-    def test_technology_opens_with_the_spec_block(self):
-        html = technology.body(_ctx())
-        self.assertLess(html.index('class="spec-block'), html.index('id="how"'))
+    def test_buoy_opens_with_the_spec_block(self):
+        html = buoy.body(_ctx())
+        # Since the scenes rebuild (ADR-0021) the schematic comes first; the spec table still
+        # comes before the packet and everything below it.
+        self.assertLess(html.index('class="spec-block'), html.index('id="packet"'))
 
     def test_every_value_traces_to_its_facts_row(self):
-        for label, value, fact, evidence in technology.SPEC:
+        for label, value, fact, evidence in buoy.SPEC:
             row = _facts_row(fact)
             with self.subTest(label=label):
                 self.assertTrue(row, f"facts.md has no row '{fact}'")
@@ -53,9 +58,10 @@ class SpecBlock(unittest.TestCase):
                     self.assertIn(token, row)
 
     def test_values_are_set_in_tabular_sans(self):
-        # Values are sans and tabular, as the console sets them (C-5), not the mono face.
-        block = re.search(r'<dl class="spec-block.*?</dl>', technology.body(_ctx()), re.S).group(0)
-        self.assertEqual(block.count("<dd>"), len(technology.SPEC))
+        # Values are sans and tabular, as the console sets them (C-5), not the mono face. Since
+        # 2026-12-10 the sheet is in groups, one spec-block each, every SPEC value in one of them.
+        blocks = re.findall(r'<dl class="spec-block.*?</dl>', buoy.body(_ctx()), re.S)
+        self.assertEqual(sum(b.count("<dd>") for b in blocks), len(buoy.SPEC))
         self.assertRegex(theme.styles(), r"\.spec-block dd\{[^}]*font-variant-numeric:tabular-nums")
 
 
@@ -79,8 +85,8 @@ class Cadence(unittest.TestCase):
         from telemetry.site import components
         self.assertNotIn("card-figure", components.feature_card("chip", "k", "t", "b"))
 
-    def test_technology_states_the_three_slots(self):
-        self.assertIn("00:10, 08:10 and 16:10 UTC", technology.body(_ctx()))
+    def test_buoy_states_the_three_slots(self):
+        self.assertIn("00:10, 08:10 and 16:10 UTC", buoy.body(_ctx()))
 
 
 if __name__ == "__main__":

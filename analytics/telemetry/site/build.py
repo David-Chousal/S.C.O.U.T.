@@ -3,12 +3,14 @@
 Layout emitted into ``out_dir``::
 
     index.html                 Home
-    technology/index.html      How it works
+    buoy/index.html            The buoy (was technology/, which now forwards here)
     science/index.html         Methodology
+    updates/index.html         Milestones, newest first
     about/index.html           Team & story
     analytics/, fleet/         forwarding pages to the console (the data moved there 2026-10-30)
     site.webmanifest           name, ground colour and home-screen icon
-    assets/…                   copied static assets (fonts, images) + credits.html
+    credits/index.html         Photographers, data, software and type
+    assets/…                   copied static assets (fonts, images)
 
 Every page is self-contained. The live data is shown only in the team console
 (``console.scoutscu.com``), where guests can sign in to read it.
@@ -21,16 +23,18 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import components, imagery, layout
+from . import components, layout
 from .layout import CONSOLE_URL
 from .context import SiteContext
 from .theme.tokens import DAY_GROUND
-from .pages import about, home, science, technology
+from .pages import about, buoy, credits, home, science, updates
 
 _STATIC = Path(__file__).parent / "static"
 
 # Retired page → the console page that replaced it (ADR-0020 §10).
 _FORWARDS = {"analytics": "/dashboard/", "fleet": "/fleet/"}
+# Renamed site page → its new slug (ADR-0021 §6).
+_RENAMED = {"technology": "buoy"}
 
 # Docs bundled into the chat assistant's knowledge, in priority order: the plain-language
 # overview and the Hub (the current source of truth) first, then core sensor/schema/decision
@@ -147,22 +151,26 @@ def build_site(
     ctx_deep = SiteContext("../", fonts_present, img_dir, ribbon, banner)
 
     _write(out / "index.html", page("", "home", home, home.body(ctx_root)))
-    _write(out / "technology" / "index.html",
-           page("../", "technology", technology, technology.body(ctx_deep)))
+    _write(out / "buoy" / "index.html", page("../", "buoy", buoy, buoy.body(ctx_deep)))
     _write(out / "science" / "index.html",
            page("../", "science", science, science.body(ctx_deep)))
+    _write(out / "updates" / "index.html", page("../", "updates", updates, updates.body(ctx_deep)))
     _write(out / "about" / "index.html", page("../", "about", about, about.body(ctx_deep)))
 
     # The Analytics and Fleet pages moved to the console; links people already shared land here.
     for old, target in _FORWARDS.items():
         _write(out / old / "index.html", _forward_page(f"{CONSOLE_URL}{target}"))
+    # Technology became Buoy (ADR-0021 §6); shared links to the old page still land on it.
+    for old, new in _RENAMED.items():
+        _write(out / old / "index.html", _forward_page(
+            f"../{new}/", title="Buoy",
+            note=f'This page moved to <a href="../{new}/">Buoy</a>.'))
 
-    # Image-credits page (required by the Ocean Image Bank licence when photos are placed).
-    _write(assets_out / "credits.html", layout.document(
-        title="Image credits · S.C.O.U.T.", description="Photography attributions for the "
-        "S.C.O.U.T. site.", active="", body=imagery.credits_page_body(img_dir), base="../",
-        fonts_present=fonts_present,
-    ))
+    # Every photograph's credit (the Ocean Image Bank licence asks for each photographer), and what
+    # else the site is made from. The old address forwards, for links already shared.
+    _write(out / "credits" / "index.html", page("../", "credits", credits, credits.body(ctx_deep)))
+    _write(assets_out / "credits.html", _forward_page(
+        "../credits/", title="Credits", note='Credits moved to <a href="../credits/">Credits</a>.'))
 
     _write(out / "site.webmanifest", _manifest())
 
@@ -180,19 +188,21 @@ def _manifest() -> str:
     }, indent=2) + "\n"
 
 
-def _forward_page(url: str) -> str:
+def _forward_page(url: str, *, title: str = "Moved to the console", note: str | None = None) -> str:
     """GitHub Pages cannot send a 301 (ADR-0020 §10): the script keeps the query, so
     ``/fleet/?buoy=N`` lands on that buoy's console page for a signed-in reader. The meta
     refresh is the no-JS fallback and drops the query (its URL is fixed at build time). The
-    console's login takes no return address, so a signed-out reader ends on the dashboard."""
+    console's login takes no return address, so a signed-out reader ends on the dashboard.
+    A renamed site page uses the same pattern with a relative ``url``, which keeps the page
+    same-origin."""
+    note = note or f'The live data is now in the <a href="{url}">S.C.O.U.T. console</a>.'
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         f'<script>location.replace("{url}"+location.search+location.hash)</script>'
         f'<meta http-equiv="refresh" content="0; url={url}">'
         f'<link rel="canonical" href="{url}">'
-        '<meta name="robots" content="noindex"><title>Moved to the console · S.C.O.U.T.</title>'
-        f'</head><body><p>The live data is now in the <a href="{url}">S.C.O.U.T. console</a>.</p>'
-        "</body></html>"
+        f'<meta name="robots" content="noindex"><title>{title} · S.C.O.U.T.</title>'
+        f"</head><body><p>{note}</p></body></html>"
     )
 
 

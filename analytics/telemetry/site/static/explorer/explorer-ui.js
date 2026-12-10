@@ -32,9 +32,9 @@
   }
 
   function mount(host) {
-    var base = host.dataset.base || './', solo = !!host.closest('.xp-solo');
+    var base = host.dataset.base || './';
     var ui = X.skeleton(host);
-    var st = { data: null, i: 0, deg: 0, payload: 0, r: null, top: 0, stage: null, models: new Map(), anim: 0, token: 0, chart: null };
+    var st = { data: null, i: 0, deg: 0, payload: 0, ballast: true, r: null, top: 0, stage: null, models: new Map(), anim: 0, token: 0, chart: null };
     var d = function () { return st.data.designs[st.i]; };
 
     /* -- picker ------------------------------------------------------------------------------------------- */
@@ -65,13 +65,14 @@
                           behavior: byUser && !X.still.matches ? 'smooth' : 'auto' });
       if (byUser) c.focus({ preventScroll: true });
       ui.count.textContent = (i + 1) + ' of ' + st.chips.length;
-      ui.name.textContent = x.name; ui.when.textContent = x.when;
-      ui.note.textContent = x.note; ui.method.textContent = x.hydro ? X.method(x) : '';
-      if (solo) try { history.replaceState(null, '', '#' + x.id); } catch (err) { /* file:// pages refuse it; harmless */ }
+      ui.name.textContent = x.name; ui.name.title = x.name;
       setupControls(x);
       recompute();
       showModel();
     }
+    // A control shows only where it does something (David, 2026-12-10): the payload slider where the simulator swept the
+    // payload (a fixed-mass design was solved at one mass), the ballast switch where the design has the stem. The card's
+    // numbers take up the space either leaves, so no white space opens.
     function setupControls(x) {
       var h = x.hydro;
       ui.payload.hidden = !h || !!h.fixed;
@@ -81,7 +82,15 @@
       ui.pay.max = pr.max;
       st.payload = Math.min(pr.start, pr.max);
       ui.pay.value = st.payload;
+      ui.payNote.textContent = 'Battery, boards and housing, solved up to ' + pr.max + ' g.';
+      ui.bal.checked = st.ballast;
       if (!h.kind) ui.balText.textContent = '24 in ballast stem with ' + st.data.lead_kg[h.cap] + ' kg of lead';
+      paint(ui.pay);
+    }
+    // A range's fill (the --p the shared slider style draws), 0 to 1 along its track.
+    function paint(input) {
+      var lo = +input.min || 0, hi = +input.max || 1;
+      input.style.setProperty('--p', hi > lo ? (input.value - lo) / (hi - lo) : 0);
     }
 
     /* -- numbers ------------------------------------------------------------------------------------------ */
@@ -92,9 +101,7 @@
       st.r = X.interp(X.seriesFor(st.data, x, ui.bal.checked), st.payload);
       st.top = X.topIn(st.data, x);
       ui.payVal.textContent = Math.round(st.payload) + ' g';
-      var v = X.verdictOf(st.r, st.top);
-      ui.verdict.className = 'xp-verdict xp-' + v.cls;
-      ui.verdict.firstChild.textContent = v.head; ui.verdict.lastChild.textContent = v.sub;
+      ui.none.hidden = true;
       stats();
       compare();
       drawChart();
@@ -102,10 +109,11 @@
       applyTilt();
     }
     function showNoResult() {
-      ui.verdict.className = 'xp-verdict xp-na';
-      ui.verdict.firstChild.textContent = 'No stability result for this design';
-      ui.verdict.lastChild.textContent = 'No mass budget is on record for it yet.';
-      ui.stats.textContent = ''; ui.chart.textContent = ''; st.chart = null;
+      // The one sentence the readout keeps: why a design has no numbers.
+      ui.none.hidden = false;
+      ui.none.textContent = 'No stability result for this design: no mass budget is on record for it yet.';
+      ui.stats.textContent = ''; ui.chart.textContent = ''; st.chart = null; ui.water.hidden = true;
+      ui.liveGz.textContent = ui.liveM.textContent = '—'; ui.live.className = 'xp-live';
       applyTilt();
     }
     // One classification for the readouts and the comparison table, so the two can never disagree.
@@ -122,6 +130,7 @@
         ['Max righting', 'strongest push upright', maxRighting(r), pk.gz > 0 ? 'at ' + pk.deg + '°' : ''],
         ['Tips over at', 'point of no return', tipsOver(r), ''],
       ];
+      waterline(r);
       ui.stats.textContent = '';
       rows.forEach(function (row) {
         var cell = X.el('div', 'xp-stat'), dt = X.el('dt', null, row[0]);
@@ -130,6 +139,17 @@
         if (row[3]) dd.appendChild(X.el('small', null, row[3]));
         cell.append(dt, dd); ui.stats.appendChild(cell);
       });
+    }
+
+    // The waterline gauge: freeboard and draft as two lengths of one bar, the hull's height to scale.
+    function waterline(r) {
+      var above = Math.max(st.top - r.T, 0), below = r.T, mm = function (inch) { return Math.round(inch * X.MM) + ' mm'; };
+      ui.water.hidden = false;
+      // An exact share, set outright: animating flex-grow between designs left stale splits on screen.
+      var share = above + below > 0 ? above / (above + below) * 100 : 0;
+      ui.waterAbove.style.width = share.toFixed(1) + '%';
+      ui.waterUp.textContent = mm(above) + ' above'; ui.waterDown.textContent = mm(below) + ' below';
+      ui.waterBar.setAttribute('aria-label', 'It sits ' + mm(below) + ' deep with ' + mm(above) + ' above the water.');
     }
 
     /* -- compare: pin one design's curve and numbers, then pick another ------------------------------------ */
@@ -251,6 +271,8 @@
     function applyTilt() {
       var deg = st.deg, r = st.r;
       ui.tilt.value = Math.round(deg); ui.tiltVal.textContent = Math.round(deg) + '°';
+      ui.tilt.style.setProperty('--p', deg / 180);
+      ui.liveDeg.textContent = Math.round(deg) + '°';
       if (!r) { if (st.stage) st.stage.tilt(deg, 0, null); return; }
       var g = X.gzAt(r.gz, deg);
       if (st.chart) {
@@ -258,15 +280,18 @@
         st.chart.cursor.lastChild.setAttribute('cy', st.chart.Y(g));
         st.chart.cursor.setAttribute('class', 'xp-cursor ' + (g >= 0 ? 'xp-up' : 'xp-down'));
       }
-      if (!st.anim) ui.at.textContent = describe(deg, g, r);
+      ui.liveGz.textContent = (g < 0 ? '−' : '') + Math.abs(g).toFixed(2) + ' in';
+      ui.liveM.textContent = (g < 0 ? '−' : '') + Math.abs(X.moment(r.W, g)).toFixed(1) + ' N·m';
+      ui.live.className = 'xp-live ' + (deg < 0.5 ? '' : g > 0.005 ? 'xp-live-up' : g < -0.005 ? 'xp-live-down' : '');
+      if (!st.anim) ui.at.textContent = describe(deg, g);
       if (st.stage) st.stage.tilt(deg, g, r.KG, r.KB, r.T);
     }
-    function describe(deg, g, r) {
-      var a = Math.round(deg) + '°';
+    // The numbers are in the readout above; this says in words which way the hull is being pushed.
+    function describe(deg, g) {
       if (deg < 0.5) return 'Upright. Tilt it to see the push back.';
-      if (g > 0.005) return 'At ' + a + ' it pushes back upright: ' + g.toFixed(2) + ' in of lever, ' + X.moment(r.W, g).toFixed(1) + ' N·m.';
-      if (g < -0.005) return 'At ' + a + ' it tips further over: ' + (-g).toFixed(2) + ' in of lever the wrong way.';
-      return 'At ' + a + ' it balances: no push either way.';
+      if (g > 0.005) return 'It pushes back toward upright.';
+      if (g < -0.005) return 'It tips further over.';
+      return 'It balances here: no push either way.';
     }
     function stopAnim() { if (st.anim) { cancelAnimationFrame(st.anim); st.anim = 0; } }
     function finish() {
@@ -354,8 +379,8 @@
       if (st.stage) st.stage.spread(on ? 1 : 0, X.still.matches ? 0 : 700);
     });
     // A new payload or ballast is a new curve: a running "Let go" would settle on the old one.
-    ui.pay.addEventListener('input', function () { stopAnim(); st.payload = +ui.pay.value; recompute(); });
-    ui.bal.addEventListener('change', function () { stopAnim(); recompute(); });
+    ui.pay.addEventListener('input', function () { stopAnim(); st.payload = +ui.pay.value; paint(ui.pay); recompute(); });
+    ui.bal.addEventListener('change', function () { stopAnim(); st.ballast = ui.bal.checked; recompute(); });
     ui.cut.addEventListener('click', function () {
       var on = ui.cut.getAttribute('aria-pressed') !== 'true';
       ui.cut.setAttribute('aria-pressed', on);
@@ -368,8 +393,7 @@
     X.json(base + 'data.json').then(function (data) {
       st.data = data;
       buildChips();
-      var k = solo ? data.designs.findIndex(function (x) { return x.id === location.hash.slice(1); }) : -1;
-      pick(k >= 0 ? k : data.designs.length - 1, false);
+      pick(data.designs.length - 1, false);
       whenNear(ui.stage, load3d);
     }).catch(function (err) {
       host.textContent = 'The stability stage could not load its data (' + err.message + ').';

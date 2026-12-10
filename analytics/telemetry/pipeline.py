@@ -227,7 +227,7 @@ def run(
 ) -> TelemetryReport:
     """Load from a file or directory, analyze, and write outputs.
 
-    ``web_dir`` additionally builds the full multi-page static site (home, technology, science,
+    ``web_dir`` additionally builds the full multi-page static site (home, buoy, science,
     about, and the data-driven analytics dashboard + raw data) for GitHub Pages — see
     :mod:`telemetry.site`.
     """

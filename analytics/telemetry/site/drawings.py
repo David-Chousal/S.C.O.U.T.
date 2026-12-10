@@ -1,4 +1,4 @@
-"""Engineering drawings shared between the home and technology pages.
+"""Engineering drawings for the Buoy page.
 
 John Ryan Myrdal's mechanical CAD drawings — PNGs live in ``static/img/mechanical/`` (rendered
 from ``mechanical/cad/*.pdf``, grayscale, 150 DPI, via PyMuPDF). Filenames keep the drawings' own
@@ -14,8 +14,6 @@ in ``static/img/mechanical/`` but are no longer linked.
 
 from __future__ import annotations
 
-from . import components as c
-
 # (file, caption). Order: the two printed floats, the electronics housing and its cap, then the sensor
 # housing. Sheets are size B (11 x 17 in) at 150 DPI, 1650 x 2550 px; the turbidity sheet is still the
 # older 1275 x 1650 render.
@@ -30,10 +28,10 @@ SIZES = {"turbidity-sensor.png": (1275, 1650)}
 DEFAULT_SIZE = (1650, 2550)
 
 
-def gallery(base: str, *, eyebrow: str, heading: str, sub: str) -> str:
-    """A carousel of the engineering drawings, framed like prints; each links to the full image.
-
-    Pages that show it must load ``assets/js/carousel.js`` for the arrows, dots and autoplay."""
+def grid(base: str, *, eyebrow: str, heading: str, sub: str) -> str:
+    """The engineering drawings as a grid of prints, two across on a phone and five on a wide
+    screen; each links to its full sheet. Replaced the carousel on 2026-12-10 (ADR-0021): five
+    sheets fit on one row, so nothing needed paging."""
     figs = "".join(
         '<figure class="drawing reveal">'
         f'<a href="{base}assets/img/mechanical/{file}" aria-label="{caption}, full drawing">'
@@ -46,8 +44,7 @@ def gallery(base: str, *, eyebrow: str, heading: str, sub: str) -> str:
     return (
         '<div class="drawings">'
         f'<div class="drawings-head reveal"><p class="eyebrow">{eyebrow}</p>'
-        f"<h3>{heading}</h3>"
+        f"<h2>{heading}</h2>"
         f'<p class="drawings-sub">{sub}</p></div>'
-        + c.carousel(figs, label="Printed part drawings", cls="carousel-drawings")
-        + "</div>"
+        f'<div class="drawing-grid">{figs}</div></div>'
     )

@@ -25,7 +25,7 @@ class Head(unittest.TestCase):
         cls._tmp.cleanup()
 
     def test_every_page_carries_the_ground_colour_touch_icon_and_manifest(self):
-        for page in ("index.html", "technology/index.html", "science/index.html", "about/index.html"):
+        for page in ("index.html", "buoy/index.html", "science/index.html", "about/index.html"):
             with self.subTest(page=page):
                 html = (self.out / page).read_text()
                 self.assertIn(f'<meta name="theme-color" content="{DAY_GROUND["bg"]}">', html)

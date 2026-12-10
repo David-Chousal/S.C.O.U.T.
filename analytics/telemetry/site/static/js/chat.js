@@ -85,7 +85,10 @@
           + "but once the team deploys the chat service I'll answer your questions here.");
       }
     }
-    setTimeout(function () { input.focus(); }, 60);
+    // On a phone the keyboard would cover the greeting and the starter questions, so focus goes
+    // to the sheet's close key (inside the dialog, no keyboard); elsewhere to the field at once.
+    var phone = window.matchMedia('(max-width:639px)').matches;
+    setTimeout(function () { (phone && closeBtn ? closeBtn : input).focus(); }, 60);
   }
 
   function closePanel() {
