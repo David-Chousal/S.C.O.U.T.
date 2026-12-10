@@ -9,7 +9,7 @@ resources) are user navigations, not loaded resources.
 
 from __future__ import annotations
 
-from . import assets, imagery, theme
+from . import assets, theme
 from .theme.tokens import DAY_GROUND
 
 # The home-screen icon: the buoy mark on the console's white ground, 180 px (iOS's size).
@@ -93,7 +93,8 @@ def _nav_social(base: str) -> str:
 
 
 def header(base: str, active: str, social: bool = True) -> str:
-    active_slug = _ACTIVE_SLUG.get(active, "")
+    # A page outside the menu (Credits) marks no link, rather than falling back to Home.
+    active_slug = _ACTIVE_SLUG.get(active)
     links = []
     for slug, label, optional, in_header in _NAV:
         if not in_header:
@@ -170,16 +171,9 @@ def footer(base: str) -> str:
     resources = (
         '<div class="footer-col"><h4>Resources</h4><ul>'
         f'<li><a href="{REPO_URL}">GitHub repository</a></li>'
-        f'<li><a href="{base}assets/credits.html">Image credits</a></li>'
+        f'<li><a href="{base}credits/">Credits</a></li>'
         f'<li><a href="{SCU_URL}">SCU Engineering</a></li>'
         "</ul></div>"
-    )
-    # The Home hero photograph's attribution lives here rather than on the image itself, so the
-    # frame stays clean.
-    hero_credit = (
-        f'<span>Hero photograph: {imagery.HERO.photographer} / '
-        f'<a href="{imagery.HERO.source_url}">{imagery.HERO.source}</a></span>'
-        if imagery.HERO.photographer else ""
     )
     return (
         '<footer class="site-footer"><div class="wrap footer-grid">'
@@ -192,7 +186,6 @@ def footer(base: str) -> str:
         '<div class="wrap footer-base flush-x">'
         "<span>© 2026 D. Chousal Cantu · I. Rodriguez · J. R. Myrdal · MIT License</span>"
         "<span>Thermal-stress metrics via NOAA Coral Reef Watch</span>"
-        f"{hero_credit}"
         "</div></div></footer>"
     )
 

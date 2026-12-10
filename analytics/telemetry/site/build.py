@@ -8,7 +8,8 @@ Layout emitted into ``out_dir``::
     about/index.html           Team & story
     analytics/, fleet/         forwarding pages to the console (the data moved there 2026-10-30)
     site.webmanifest           name, ground colour and home-screen icon
-    assets/…                   copied static assets (fonts, images) + credits.html
+    credits/index.html         Photographers, data, software and type
+    assets/…                   copied static assets (fonts, images)
 
 Every page is self-contained. The live data is shown only in the team console
 (``console.scoutscu.com``), where guests can sign in to read it.
@@ -21,11 +22,11 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import components, imagery, layout
+from . import components, layout
 from .layout import CONSOLE_URL
 from .context import SiteContext
 from .theme.tokens import DAY_GROUND
-from .pages import about, buoy, home, science
+from .pages import about, buoy, credits, home, science
 
 _STATIC = Path(__file__).parent / "static"
 
@@ -163,12 +164,11 @@ def build_site(
             f"../{new}/", title="Buoy",
             note=f'This page moved to <a href="../{new}/">Buoy</a>.'))
 
-    # Image-credits page (required by the Ocean Image Bank licence when photos are placed).
-    _write(assets_out / "credits.html", layout.document(
-        title="Image credits · S.C.O.U.T.", description="Photography attributions for the "
-        "S.C.O.U.T. site.", active="", body=imagery.credits_page_body(img_dir), base="../",
-        fonts_present=fonts_present,
-    ))
+    # Every photograph's credit (the Ocean Image Bank licence asks for each photographer), and what
+    # else the site is made from. The old address forwards, for links already shared.
+    _write(out / "credits" / "index.html", page("../", "credits", credits, credits.body(ctx_deep)))
+    _write(assets_out / "credits.html", _forward_page(
+        "../credits/", title="Credits", note='Credits moved to <a href="../credits/">Credits</a>.'))
 
     _write(out / "site.webmanifest", _manifest())
 

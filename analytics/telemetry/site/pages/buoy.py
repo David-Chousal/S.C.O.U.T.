@@ -151,8 +151,8 @@ def _overview() -> str:
 
 
 def _water(ctx: SiteContext) -> str:
-    media, credit = imagery.scene_photo(imagery.TURTLE, imagery.TURTLE_ALT, ctx.base, ctx.img_dir,
-                                        sizes=assets.SIZES_FULL, width=2400, height=1600)
+    media = imagery.scene_photo(imagery.TURTLE, imagery.TURTLE_ALT, ctx.base, ctx.img_dir,
+                                sizes=assets.SIZES_FULL, width=2400, height=1600)
     if not media:
         media = assets.reef_atmosphere("sunlit", 130)
     return c.scene(
@@ -160,7 +160,7 @@ def _water(ctx: SiteContext) -> str:
         title="Two to eight metres, inside the reef crest",
         line="Shallow water that warms fastest, clouds after rain, and that satellites see "
              "least. The buoy floats at its surface; the sensor pod hangs in it.",
-        media=media + credit,
+        media=media,
         layout="full",
         side="end",
         sid="water",

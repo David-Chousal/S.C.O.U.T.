@@ -14,7 +14,7 @@ page avatars are 400 px square crops of these.
 `hero-source-renata-romeo.jpg` — the Home hero source (6960×4640). Photograph by **Renata
 Romeo**, from the **[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** (The Ocean
 Agency), used under its licence, which requires crediting the photographer. The site ships a
-1440×720 crop as the hero and shows the credit; see `assets/credits.html` in the built site.
+1440×720 crop as the hero and shows the credit; see the Credits page (`credits/`) in the built site.
 
 ## Bleaching
 
@@ -23,7 +23,7 @@ Agency), used under its licence, which requires crediting the photographer. The 
 Credited **The Ocean Agency**, from the
 **[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)**, used under its licence, which
 requires crediting each photographer. The site ships 1600 px-wide optimized WebP + JPEG
-derivatives and shows the credit; see `assets/credits.html` in the built site.
+derivatives and shows the credit; see the Credits page (`credits/`) in the built site.
 
 ## Home scenes
 

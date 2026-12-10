@@ -31,9 +31,8 @@ _SIZES_HALF = "(min-width:1088px) 520px, 100vw"
 
 
 def _hero(ctx: SiteContext) -> str:
-    # The credit is deliberately discarded here: the hero photograph's attribution is on the
-    # credits page and in the footer, so nothing overlays the frame.
-    hero_media, _ = imagery.hero(ctx.base, ctx.img_dir)
+    # No credit over the frame: every photograph's attribution is on the Credits page.
+    hero_media = imagery.hero(ctx.base, ctx.img_dir)
     return (
         '<section class="hero">'
         # Watched by reveal.js: while this marker is on screen the header is over the
@@ -125,8 +124,8 @@ def _path() -> str:
 
 
 def _nearshore(ctx: SiteContext) -> str:
-    media, credit = imagery.scene_photo(imagery.NEARSHORE, imagery.NEARSHORE_ALT, ctx.base,
-                                        ctx.img_dir, sizes=assets.SIZES_FULL, width=2400,
+    media = imagery.scene_photo(imagery.NEARSHORE, imagery.NEARSHORE_ALT, ctx.base,
+                                ctx.img_dir, sizes=assets.SIZES_FULL, width=2400,
                                         height=1600)
     if not media:
         media = assets.reef_atmosphere("sunlit", 120)
@@ -135,7 +134,7 @@ def _nearshore(ctx: SiteContext) -> str:
         title="Built for the nearshore",
         line="Shallow, productive water between the beach and the reef crest, where reef life "
              "is richest and satellites see least.",
-        media=media + credit,
+        media=media,
         layout="full",
         sid="nearshore",
     )

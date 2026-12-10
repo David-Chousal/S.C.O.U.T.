@@ -332,6 +332,16 @@ A third review the same day:
   stack and the sensor pod beside the float, placed as the exploded view places them. They are drawn only; the
   stability numbers are unchanged (one fixed mass for the whole buoy).
 
+A fourth review the same day:
+
+- **The stability stage looks like the rest of the page.** The site's corner, the parts in the
+  renders' materials and studio light (grey float, pale cap, teal electronics, orange pod), a sky
+  fading to haze over a deep reflective sea with slow ripples, and the hull below the waterline
+  tinted as if submerged. Reduced motion holds the ripples still.
+- **Credits have their own page** at `/credits/`: every photograph as a card (where it appears,
+  photographer, licence), then the renders, data, 3D library, type and code. No credit sits on
+  a photograph any more; the footer links "Credits", and `assets/credits.html` forwards.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

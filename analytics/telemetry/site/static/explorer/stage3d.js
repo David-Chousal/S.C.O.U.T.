@@ -7,8 +7,24 @@
 (function () {
   'use strict';
   var IN = 25.4;
-  var PALETTE = ['#1f6763', '#867f78', '#8a5e3a', '#4a9c97', '#b15f82', '#534c45', '#b0dbd7', '#b7b0a9'];
-  var G_COLOR = 0xba7517, B_COLOR = 0x185fa5, WATER = 0x378add;
+  var G_COLOR = 0xba7517, B_COLOR = 0x185fa5;
+  // The scene: a soft sky over a deep reflective sea, the horizon lost in haze (the site's near-white ground).
+  var ZENITH = 0xa9c8d4, HORIZON = 0xeef2f1, DEEP = 0x0d3a42, SEA = 0x14525b;
+  /* Materials as the Buoy page's renders use them (scripts/buoy-renders/render.html), so the buoy reads the same in
+     every section: printed parts grey, the cap pale grey, the electronics teal, the sensor pod orange. */
+  var MATS = {
+    pla:   { color: 0x3c4148, roughness: 0.58, metalness: 0.0, clearcoat: 0.25, clearcoatRoughness: 0.5 },
+    cap:   { color: 0x9aa1a9, roughness: 0.5, metalness: 0.0, clearcoat: 0.3 },
+    stack: { color: 0x2e6f6a, roughness: 0.5, metalness: 0.1 },
+    pod:   { color: 0xd9822b, roughness: 0.55 },
+  };
+  function materialFor(name) {
+    var n = name.toLowerCase();
+    if (/\bcap\b/.test(n)) return MATS.cap;
+    if (/stack|electronics/.test(n)) return MATS.stack;
+    if (/pod|sensor/.test(n)) return MATS.pod;
+    return MATS.pla;
+  }
 
   function b64(s, T) {
     var bin = atob(s), u = new Uint8Array(bin.length);
@@ -24,7 +40,9 @@
   // Forces are drawn on top of the hull (no depth test), so G stays visible inside the float.
   function onTop(obj) {
     obj.renderOrder = 10;
-    obj.traverse(function (o) { if (o.material) { o.material.depthTest = false; o.material.transparent = true; } });
+    obj.traverse(function (o) {
+      if (o.material) { o.material.depthTest = false; o.material.transparent = true; o.material.toneMapped = false; o.material.fog = false; }
+    });
     return obj;
   }
   function line(color, dashed) {
@@ -39,32 +57,90 @@
   }
 
   function buildScene(el) {
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    var renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.localClippingEnabled = true;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
     el.insertBefore(renderer.domElement, el.firstChild);
     renderer.domElement.setAttribute('role', 'img');
     renderer.domElement.setAttribute('aria-label', '3D model of the selected design floating at its waterline');
     var scene = new THREE.Scene();
     var camera = new THREE.PerspectiveCamera(30, 1, 1, 50000);
     camera.up.set(0, 0, 1);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7f75, 0.8));
-    var key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(900, -500, 900); scene.add(key);
-    var fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-500, 400, -300); scene.add(fill);
+    scene.environment = studioEnv(renderer);
+    scene.background = new THREE.Color(HORIZON);
+    scene.fog = new THREE.Fog(HORIZON, 1, 2);       // distances set per model in show()
+    scene.add(skyDome());
+    // The key light from the camera's side and above, as a studio would set it for this view.
+    var key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(900, -900, 1100); scene.add(key);
     var controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.enablePan = false;
     return { renderer: renderer, scene: scene, camera: camera, controls: controls };
   }
 
+  // The renders' studio: a dim room with soft-box panels, prefiltered for reflections (render.html's studioEnv).
+  function studioEnv(renderer) {
+    var env = new THREE.Scene();
+    env.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: 0x1a1d22, side: THREE.BackSide })));
+    function panel(w, h, pos, rot, k) {
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k) }));
+      m.position.set(pos[0], pos[1], pos[2]); m.rotation.set(rot[0], rot[1], rot[2]); env.add(m);
+    }
+    panel(10, 6, [0, 9.5, 0], [Math.PI / 2, 0, 0], 3.2);
+    panel(6, 8, [-9.5, 2, 2], [0, Math.PI / 2, 0], 1.6);
+    panel(4, 8, [9.5, 1, -3], [0, -Math.PI / 2, 0], 0.9);
+    panel(8, 2, [0, 0, -9.5], [0, 0, 0], 2.2);
+    return new THREE.PMREMGenerator(renderer).fromScene(env, 0.04).texture;
+  }
+  // The sky: pale blue overhead fading to the haze at the horizon, and the sea's deep colour below it.
+  function skyDome() {
+    var dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { zenith: { value: new THREE.Color(ZENITH) }, horizon: { value: new THREE.Color(HORIZON) },
+                  deep: { value: new THREE.Color(DEEP) } },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); ' +
+        'gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 zenith; uniform vec3 horizon; uniform vec3 deep; varying vec3 vDir; void main(){ ' +
+        'float h = vDir.z; vec3 c = h > 0.0 ? mix(horizon, zenith, smoothstep(0.0, 0.2, h)) ' +
+        ': mix(horizon, deep, smoothstep(0.0, 0.25, -h)); gl_FragColor = vec4(c, 1.0); }',
+    }));
+    dome.renderOrder = -1; dome.frustumCulled = false; dome.userData.sky = true;
+    return dome;
+  }
+  // A ripple normal map drawn once on a canvas: overlapping soft swells, tiling, for glints on the surface.
+  function rippleTexture() {
+    var n = 256, c = document.createElement('canvas'); c.width = c.height = n;
+    var g = c.getContext('2d'), img = g.createImageData(n, n), TAU = Math.PI * 2;
+    function hgt(x, y) {
+      return Math.sin(TAU * (x * 3 + y * 1) / n) * 0.5 + Math.sin(TAU * (x * -2 + y * 4) / n) * 0.35 +
+             Math.sin(TAU * (x * 5 - y * 3) / n) * 0.2 + Math.sin(TAU * (x * 1 + y * 7) / n) * 0.12;
+    }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var dx = hgt(x + 1, y) - hgt(x - 1, y), dy = hgt(x, y + 1) - hgt(x, y - 1), i = (y * n + x) * 4;
+      var v = new THREE.Vector3(-dx * 1.6, -dy * 1.6, 1).normalize();
+      img.data[i] = (v.x * 0.5 + 0.5) * 255; img.data[i + 1] = (v.y * 0.5 + 0.5) * 255; img.data[i + 2] = (v.z * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }
+  /* The sea: a glassy surface that tints what is under it, ripples catching the studio light, and its edge lost in the
+     haze; under it a faint body of water so the hull below the waterline reads as submerged from any angle. */
   function buildWater(scene) {
-    var surface = new THREE.Mesh(new THREE.CircleGeometry(1, 96),
-      new THREE.MeshBasicMaterial({ color: WATER, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide }));
-    var volume = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 96, 1, true),
-      new THREE.MeshBasicMaterial({ color: WATER, transparent: true, opacity: .08, depthWrite: false, side: THREE.BackSide }));
+    var ripples = rippleTexture();
+    var surface = new THREE.Mesh(new THREE.CircleGeometry(1, 128), new THREE.MeshPhysicalMaterial({
+      color: SEA, roughness: 0.18, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.12,
+      transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide,
+      normalMap: ripples, normalScale: new THREE.Vector2(0.22, 0.22), envMapIntensity: 0.45,
+    }));
+    var volume = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 96, 1, true), new THREE.MeshBasicMaterial({
+      color: DEEP, transparent: true, opacity: .14, depthWrite: false, side: THREE.BackSide,
+    }));
     volume.rotation.x = Math.PI / 2;
     surface.renderOrder = volume.renderOrder = 5;
     scene.add(surface, volume);
-    return { surface: surface, volume: volume };
+    return { surface: surface, volume: volume, ripples: ripples };
   }
 
   function buildForces(scene) {
@@ -80,24 +156,15 @@
   }
 
   function makeMeshes(model, keelMm, clip) {
-    var byKey = new Map(), meshes = [];
-    model.parts.forEach(function (p) {
+    return model.parts.map(function (p) {
       var g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(b64(p.verts, Float32Array), 3));
       g.setIndex(new THREE.BufferAttribute(b64(p.tris, Uint32Array), 1));
       g.translate(0, 0, -keelMm);
       g.computeVertexNormals();
-      var k = baseName(p.name) + '|' + p.volume_cm3;
-      if (!byKey.has(k)) byKey.set(k, p.volume_cm3);
-      meshes.push({ geometry: g, key: k });
-    });
-    // Colour by part size, as the standalone viewer does, so float, housing and hardware read apart.
-    var order = Array.from(byKey.entries()).sort(function (a, b) { return b[1] - a[1]; }).map(function (e) { return e[0]; });
-    return meshes.map(function (m) {
-      return new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({
-        color: PALETTE[order.indexOf(m.key) % PALETTE.length], roughness: .55, metalness: .08,
-        side: THREE.DoubleSide, clippingPlanes: [clip],
-      }));
+      var mat = new THREE.MeshPhysicalMaterial(Object.assign({ side: THREE.DoubleSide, clippingPlanes: [clip], envMapIntensity: 1.4 },
+                                                             materialFor(baseName(p.name))));
+      return new THREE.Mesh(g, mat);
     });
   }
 
@@ -118,8 +185,9 @@
     function frame() {
       var c = new THREE.Vector3(0, 0, cur.midZ);
       s3.controls.target.copy(c);
-      s3.camera.position.set(size * 2.3, -size * 0.7, cur.midZ + size * 0.38);
-      s3.camera.near = size / 100; s3.camera.far = size * 40; s3.camera.updateProjectionMatrix();
+      // A low, near-level eye, so the horizon and the sky sit in the frame behind the buoy.
+      s3.camera.position.set(size * 2.3, -size * 0.7, cur.midZ + size * 0.24);
+      s3.camera.near = size / 100; s3.camera.far = size * 80; s3.camera.updateProjectionMatrix();
       s3.controls.minDistance = size * 0.8; s3.controls.maxDistance = size * 8;
       s3.controls.update();
       home = { p: s3.camera.position.clone(), t: c.clone() };
@@ -142,8 +210,13 @@
       if (!w || !h) return;
       s3.renderer.setSize(w, h, false); s3.camera.aspect = w / h; s3.camera.updateProjectionMatrix();
     }
-    function loop() {
-      if (visible) { s3.controls.update(); s3.renderer.render(s3.scene, s3.camera); placeTags(); }
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function loop(now) {
+      if (visible) {
+        // The ripples drift slowly, so the surface reads as water; held still under reduced motion.
+        if (!still) water.ripples.offset.set((now || 0) * 0.000012, (now || 0) * 0.000007);
+        s3.controls.update(); s3.renderer.render(s3.scene, s3.camera); placeTags();
+      }
       requestAnimationFrame(loop);
     }
     new ResizeObserver(resize).observe(el);
@@ -172,9 +245,13 @@
         cur = { lowZ: lo[2] - keelMm, highZ: hi[2] - keelMm, midZ: 0 };
         this.float(draftIn);
         cur.midZ = (cur.lowZ + cur.highZ) / 2 - draftIn * IN;
-        var r = size * 4, depth = Math.max(draftIn * IN - cur.lowZ, 0) + size * 0.35;
+        var r = size * 30, depth = Math.max(draftIn * IN - cur.lowZ, 0) + size * 0.35;
         water.surface.scale.set(r, r, 1);
-        water.volume.scale.set(r, depth, r); water.volume.position.z = -depth / 2;
+        water.ripples.repeat.set(r / (size * 0.3), r / (size * 0.3));
+        water.volume.scale.set(size * 4, depth, size * 4); water.volume.position.z = -depth / 2;
+        // The sea runs out to the haze: fog starts beyond the buoy and swallows the surface's far edge.
+        s3.scene.fog.near = size * 4; s3.scene.fog.far = size * 32;
+        s3.scene.children.forEach(function (o) { if (o.userData.sky) o.scale.setScalar(size * 35); });
         [forces.g, forces.b].forEach(function (m) { m.scale.setScalar(size * 0.016); });
         frame();
       },

@@ -33,12 +33,16 @@ CSS = """/* ── Grid / bento ────────────────
   .sticky-split-head{position:sticky;top:calc(var(--topbar) + var(--space-8))}
 }
 
-/* ── Photograph overlays: the scrim and credit tag over a photograph (Science, scenes) ── */
+/* ── Photograph overlay: the scrim under a figure's caption (Science) ── */
 .pill-scrim{position:absolute;inset:0;z-index:1;
   background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--scrim-image) 62%,transparent))}
-.pill-credit{position:absolute;top:0.8rem;right:1rem;z-index:2;
-  color:var(--on-image);text-align:right;max-width:72%;font:var(--type-small);background:color-mix(in srgb,var(--scrim-image) 62%,transparent);padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm)}
-.pill-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* ── Credits: each photograph as a card, its place on the site, photographer and licence ── */
+.credit-grid{display:grid;gap:var(--space-8) var(--space-6);
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}
+.credit{margin:0}
+.credit-media{aspect-ratio:3/2;overflow:hidden;border-radius:var(--radius-md)}
+.credit-media img{width:100%;height:100%;object-fit:cover}
+.credit p{margin:0}
 /* ── Mechanical drawings (Buoy) — John's CAD prints, framed on the white ground ─── */
 .drawings{margin-top:var(--space-8)}
 .drawings-head{margin-bottom:var(--space-6)}

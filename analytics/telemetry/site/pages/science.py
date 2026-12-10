@@ -153,10 +153,10 @@ def _thermal() -> str:
 
 
 def _alerts(ctx: SiteContext) -> str:
-    media, credit = imagery.bleaching(ctx.base, ctx.img_dir)
+    media = imagery.bleaching(ctx.base, ctx.img_dir)
     figure = (
         '<figure class="hero-figure reveal stack-7 ratio-16-9">'
-        f'{media}<div class="pill-scrim"></div>{credit}'
+        f'{media}<div class="pill-scrim"></div>'
         "<figcaption>Bleached staghorn coral, Great Barrier Reef, 2017 — the kind of severe "
         "bleaching the thresholds above are meant to anticipate.</figcaption></figure>"
     ) if media else ""

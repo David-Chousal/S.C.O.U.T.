@@ -245,6 +245,29 @@ class Stability(unittest.TestCase):
                          ["Float", "Cap (SMA bulkhead)", "Electronics stack (Option C)",
                           "Sensor pod (Ribbed v9)"])
 
+    def test_the_stage_has_the_sites_corner(self):
+        css = (_STATIC / "explorer" / "explorer.css").read_text()
+        self.assertIn("border-radius:var(--radius-md,6px)", css)
+        self.assertNotIn("border-radius:2px", css)
+
+    def test_the_parts_wear_the_renders_materials(self):
+        # David, 2026-12-10: the buoy was green here and grey everywhere else. The stage uses the
+        # renders' colours, so it cannot drift from them.
+        stage = (_STATIC / "explorer" / "stage3d.js").read_text()
+        render = (_REPO / "scripts" / "buoy-renders" / "render.html").read_text()
+        for colour in ("0x3c4148", "0x9aa1a9", "0x2e6f6a", "0xd9822b"):
+            with self.subTest(colour=colour):
+                self.assertIn(colour, render)
+                self.assertIn(colour, stage)
+        self.assertNotIn("PALETTE", stage)
+
+    def test_the_scene_is_a_sky_over_a_sea_not_a_flat_plane(self):
+        stage = (_STATIC / "explorer" / "stage3d.js").read_text()
+        for part in ("function skyDome", "function rippleTexture", "new THREE.Fog(",
+                     "ACESFilmicToneMapping", "PMREMGenerator"):
+            with self.subTest(part=part):
+                self.assertIn(part, stage)
+
     def test_there_is_no_full_screen_page(self):
         # David, 2026-12-10: the "Open full screen" page is gone, with its link.
         self.assertFalse((_STATIC / "explorer" / "index.html").exists())
