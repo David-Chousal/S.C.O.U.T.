@@ -181,7 +181,7 @@ kept green after each. Steps 2 to 5 can overlap once step 1 lands.
 |---|---|---|---|
 | 0 | ADR-0021 and this plan (done in the PR's first commit) | — | S |
 | 1 | Foundations: image width variants and `srcset`, video pipeline (encode script, poster, pause control), the scene component, the motion kit, the word-budget test. **Built 2026-12-10** (below) | 0 | L |
-| 2 | Home as eight scenes, latest Updates, Hawaii countdown | 1 | M |
+| 2 | Home as eight scenes, latest Updates, Hawaii countdown. **Built 2026-12-10** (§4.2); the Updates tiles wait for step 5 | 1 | M |
 | 3 | Technology renamed Buoy at `/buoy/` with the forward page; exploded view, spec table, packet interactive, explorer promoted | 1 | L |
 | 4 | Science: DHW slider, reef listening (if licensed), figures | 1 | M |
 | 5 | About and the phase strip; the Updates page | 1 | M |
@@ -203,6 +203,24 @@ prototype deployment. Each step gets a Linear issue in the Phase 3 project.
 Budgets touched: the raw CSS ceiling rose from 40 to 44 KB (41.6 KB now); gzip stays under 9 KB
 (8.7 KB). It comes back down as steps 2 to 5 delete what scenes replace (David allowed removing
 elements such as the carousel where it is tasteful and on these principles, 2026-12-10).
+
+### 4.2 Step 2, as built (2026-12-10)
+
+Home is eight scenes in **245 words** (was 630; budget 450): the hero (its key now "See the
+buoy", since the site shows no data), the gap (split scene, coral photograph), four figures from
+facts.md (only 5,000 and 46 count up; the cost is labelled a target), the four signals, the data
+path in four lines, "Where it works" (a new 2400 px landscape crop of the Noemi Merz master,
+93 KB as AVIF), the count to Hawaii (`about.HAWAII_START`, corrected to the day in the browser)
+and the console band.
+
+Removed with it, as David allowed: the ten-photo carousel and its deferred loading, the photo
+cards, the slot rule on Home (Technology keeps it), and nine card photographs. The credits page
+now lists only photographs a visitor can see.
+
+Checked at 375 and 1440 px: no sideways scroll; figures and signals two by two on a phone; only
+the hero photograph loads eagerly. **CSS is 43.0 KB raw and 8.9 KB gzip, about 300 bytes under
+the gzip ceiling**: steps 3 to 5 must delete at least as much CSS as they add. The Updates tiles
+on Home come with the Updates page in step 5.
 
 ## 5. Decisions (David, 2026-12-10)
 
