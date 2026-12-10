@@ -218,16 +218,25 @@ def _hears(ctx: SiteContext) -> str:
     )
 
 
-def validation() -> tuple[int, int, float, list[tuple[float, float]]]:
-    """(clips, sessions, Pearson r, points) from the committed validation results: shore NDSI from
-    the full analysis against the buoy's 14-byte summary NDSI."""
-    rows = list(csv.DictReader(_VALIDATION_CSV.open()))
-    pts = [(float(r["NDSI"]), int(r["ndsi_e4"]) / 1e4) for r in rows]
+BOAT_NDSI = 0.5   # below this shore NDSI a clip is the passing boat, not the reef (validation doc)
+
+
+def _pearson(pts: list[tuple[float, float]]) -> float:
     n = len(pts)
     mx, my = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
     cov = sum((x - mx) * (y - my) for x, y in pts)
-    r = cov / math.sqrt(sum((x - mx) ** 2 for x, _ in pts) * sum((y - my) ** 2 for _, y in pts))
-    return n, len({row["session"] for row in rows}), r, pts
+    return cov / math.sqrt(sum((x - mx) ** 2 for x, _ in pts) * sum((y - my) ** 2 for _, y in pts))
+
+
+def validation() -> tuple[int, int, float, list[tuple[float, float]]]:
+    """(clips, sessions, Pearson r, points) from the committed validation results: shore NDSI from
+    the full analysis against the buoy's 14-byte summary NDSI. The r leaves out the one boat clip,
+    which on its own lifts r from 0.993 to 0.999 (acoustic-summary-validation.md), so the figure
+    does not lean on an outlier; the scatter still shows every clip."""
+    rows = list(csv.DictReader(_VALIDATION_CSV.open()))
+    pts = [(float(r["NDSI"]), int(r["ndsi_e4"]) / 1e4) for r in rows]
+    r = _pearson([p for p in pts if p[0] >= BOAT_NDSI])
+    return len(pts), len({row["session"] for row in rows}), r, pts
 
 
 def _scatter(pts: list[tuple[float, float]]) -> str:
@@ -257,8 +266,8 @@ def _scatter(pts: list[tuple[float, float]]) -> str:
         f'<text transform="translate(12 {py(0.5):.0f}) rotate(-90)">Buoy\'s 14-byte summary</text>'
         f'<g class="a" fill-opacity=".85">{dots}</g>'
         "</svg></div>"
-        '<figcaption class="subtle stack-3">Each dot is one minute of reef sound. On the dashed '
-        "line the two agree exactly."
+        '<figcaption class="subtle stack-3">Each dot is one minute of reef sound; on the dashed '
+        "line the two agree exactly. The dot low on the left is a passing boat, and both caught it."
         "</figcaption></figure>"
     )
 
@@ -270,7 +279,7 @@ def _checked() -> str:
         f'<div class="figure-cell"><dt>One-minute recordings</dt><dd class="fx-count">{clips}</dd></div>'
         f'<div class="figure-cell"><dt>Monthly sessions, Aug 2017 to Jul 2018</dt>'
         f'<dd class="fx-count">{sessions}</dd></div>'
-        f'<div class="figure-cell"><dt>Agreement with the full analysis (Pearson r)</dt>'
+        f'<div class="figure-cell"><dt>Agreement with the full analysis (Pearson r, boat clip aside)</dt>'
         f"<dd>{r:.3f}</dd></div></dl>"
     )
     return c.section(
@@ -278,7 +287,7 @@ def _checked() -> str:
         '<div class="overview-text reveal"><p class="eyebrow">Checked</p>'
         "<h2>The summary keeps the signal</h2>"
         '<p class="lead">Every recording was scored twice: by the full analysis on shore, and by '
-        "the buoy's own 14-byte summary. They agree.</p>"
+        "the buoy's own 14-byte summary. They move together.</p>"
         f'<p class="stack-5"><a class="textlink" href="{_DOC_VALIDATION}">The results, '
         "clip by clip</a></p></div>"
         f"{_scatter(pts)}</div>{figures}",

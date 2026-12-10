@@ -82,7 +82,7 @@ class Validation(unittest.TestCase):
     def test_the_figures_come_from_the_csv(self):
         n, sessions, r, pts = science.validation()
         self.assertEqual((n, sessions), (38, 8))
-        self.assertGreater(r, 0.99)
+        self.assertEqual(round(r, 3), 0.993)   # the boat clip aside, as the validation doc reports
         self.assertEqual(len(pts), n)
         self.assertEqual(HTML.count('r="3.6"/>'), n)
 

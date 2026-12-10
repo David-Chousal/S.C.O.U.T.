@@ -399,7 +399,8 @@ windows, figures drawn in `currentColor`, photographs as full scenes. It shows n
    (§5, question 5), so this is the plan's fallback. On a phone the image keeps a minimum height
    and crops time, never frequency, so the labels stay legible.
 5. **The summary keeps the signal.** Three figures counted up from the committed validation
-   results (38 one-minute recordings, 8 monthly sessions, r = 0.999) beside a scatter of the
+   results (38 one-minute recordings, 8 monthly sessions, r = 0.993 with the one boat clip set
+   aside, as the validation doc reports) beside a scatter of the
    buoy's 14-byte NDSI against the full analysis, with the line where they would agree.
 6. **What the data can't tell you yet.** Five limitations, one line each, then the two full
    methods and the references, collapsed.
