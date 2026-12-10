@@ -32,6 +32,14 @@ CSS = """/* ── Buttons ─────────────────�
    its normal sand only once it has scrolled past the photograph. Wide screens only: on a phone
    the header stays the sand bar, so its drop-down menu keeps dark type. Scoped to `.page-home` — every other page has a light ground under
    the header and must keep its dark type. */
+/* The coral fills the right; its empty dark water on the left carries the type (David,
+   2026-12-10, after SpaceX's hero). The layout follows the window's shape, not its width. In
+   portrait, as SpaceX's phone hero, the coral fills the top and fades into the dark ground, and
+   the type sits at the foot of the screen. In landscape the photograph fills the frame anchored
+   right and the type sits beside the coral (the orientation query after the scrim). */
+.hero .hero-figure img{object-position:72% 50%;
+  -webkit-mask-image:linear-gradient(180deg,var(--scrim-image) 50%,transparent 90%);
+          mask-image:linear-gradient(180deg,var(--scrim-image) 50%,transparent 90%)}
 @media(min-width:640px){.page-home .site-header{transition:background var(--dur-2) var(--ease-out),
   backdrop-filter var(--dur-3) var(--ease-out)}
 html.at-top .page-home .site-header{background:transparent;backdrop-filter:none;
@@ -66,13 +74,13 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
   --surface-sunken:color-mix(in srgb,var(--on-image) 14%,transparent);  /* .btn hover */
   --line:color-mix(in srgb,var(--on-image) 24%,transparent);  /* .btn bevel on the photograph */
   --focus:var(--on-image);  /* the console's night focus ring, visible on the scrim */
-  position:relative;isolation:isolate;padding-block:0;text-align:center;overflow:hidden;
+  position:relative;isolation:isolate;padding-block:0;text-align:left;overflow:hidden;
   /* Pulled up under the sticky header so the photograph runs to the very top of the page and
      the first screen is a true full viewport, not a viewport minus the nav. `.hero-body`
      carries the header's height back as padding so the type still optically centres. */
   margin-top:calc(var(--topbar) * -1);padding-top:var(--topbar);
   min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
-  justify-content:center;background:var(--scrim-image)}
+  justify-content:flex-end;background:var(--scrim-image)}
 /* GENERIC media figure. `.hero-figure` is NOT hero-only — Science's "Bleaching alert levels"
    section reuses the class for its bleaching photograph, so this block must keep describing a
    normal-flow, cover-cropped figure whose height comes from its ratio class (a fixed height as
@@ -88,24 +96,30 @@ html.at-top .page-home .site-header .nav-chat:hover{color:var(--on-image)}}
   background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--scrim-image) 50%,transparent));font:var(--type-small)}
 /* HERO ONLY: the figure stops being a banner and becomes the full-screen backdrop. */
 .hero .hero-figure{position:absolute;inset:0;height:auto;z-index:0;margin:0}
-/* Layered scrim: darkest through the middle where the title sits (so contrast is carried by
-   the gradient, not by luck about how bright the photo is there) and at the very bottom for
-   the caption, while the corners stay open so the reef is still legible as a reef. */
-/* The radial is sized and stepped to the *type column*, not to taste: each stop was set by
-   measuring the worst-case contrast on the real glyph boxes over the real photograph, since
-   the hero text is centred and its block boxes run far wider than its letters. Corners stay
-   near 0.45 alpha so the reef still reads as a reef. Re-measure if the photo is ever
-   replaced — a brighter frame moves every one of these numbers. */
+.hero .hero-figure{bottom:auto;height:62%;background:none}
+
+/* Scrim for the left-set type: a left-to-right shade over the empty water the title sits on,
+   a band at the top for the header and one at the foot, the coral on the right left open.
+   Measured against the coral photograph on 2026-12-10 over the real glyph boxes: the worst is the
+   eyebrow at 1024 x 768, 5.7:1 (11.7:1 at 1440 x 900); in portrait the type sits on the plain
+   ground (11.8:1). Re-measure if the photograph is ever replaced. */
 .hero-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:
-    radial-gradient(105% 88% at 50% 47%,color-mix(in srgb,var(--scrim-image) 72%,transparent) 0%,color-mix(in srgb,var(--scrim-image) 58%,transparent) 40%,
-      color-mix(in srgb,var(--scrim-image) 34%,transparent) 66%,color-mix(in srgb,var(--scrim-image) 10%,transparent) 85%,transparent 100%),
-    linear-gradient(180deg,color-mix(in srgb,var(--scrim-image) 62%,transparent) 0%,color-mix(in srgb,var(--scrim-image) 44%,transparent) 38%,
-      color-mix(in srgb,var(--scrim-image) 54%,transparent) 72%,color-mix(in srgb,var(--scrim-image) 88%,transparent) 100%)}
-.hero-body{position:relative;z-index:3;width:100%;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--scrim-image) 62%,transparent) 0%,transparent 24%)}
+/* Landscape: the coral sits beside the type, so the shade stops before it. */
+@media (orientation:landscape){
+  .hero{justify-content:center}
+  .hero .hero-figure{bottom:0;height:auto}
+  .hero .hero-figure img{object-position:100% 50%;-webkit-mask-image:none;mask-image:none}
+  .hero-scrim{background:
+    linear-gradient(90deg,color-mix(in srgb,var(--scrim-image) 80%,transparent) 0%,
+      color-mix(in srgb,var(--scrim-image) 72%,transparent) 45%,transparent 75%),
+    linear-gradient(180deg,color-mix(in srgb,var(--scrim-image) 62%,transparent) 0%,transparent 24%,
+      transparent 72%,color-mix(in srgb,var(--scrim-image) 54%,transparent) 100%)}
+}
+.hero-body{position:relative;z-index:3;width:100%;max-width:var(--content-wide);
   padding-block:var(--space-section)}
 .hero .eyebrow{margin-bottom:var(--space-6)}
-.hero .btn-row{justify-content:center;margin-top:var(--space-8)}
+.hero .btn-row{justify-content:flex-start;margin-top:var(--space-8)}
 .hero-title{color:var(--ink);
   margin:0;font:var(--type-brand-display);letter-spacing:var(--track-brand-display)}
 .hero-expand{

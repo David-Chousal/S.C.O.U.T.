@@ -433,9 +433,17 @@ the hero's text to the left edge is a composition change inside the existing tok
 proposed to David, not made here.
 
 David's answer (2026-12-10): a left-set hero only works because SpaceX's photograph is black on
-the left and carries its subject on the right, so the hero stays centred unless a photograph
-with that kind of empty side is found. None of the site's Ocean Image Bank photographs has one
-(the darkest, `open-water.jpg`, is a 900 × 1200 portrait, too small for a full-width hero).
+the left and carries its subject on the right. None of the site's Ocean Image Bank photographs
+had that empty side, so an Unsplash search was scored for one (a dark, quiet half beside the
+subject, at least 3840 px wide) and three were previewed as the hero. David chose Sandy
+Ravaloniaina's coral. The hero now follows SpaceX in both shapes: **landscape**, the coral fills
+the right and the type sits on the water at the left of `--content-wide` (about 80 px from the
+edge at 1440, against 200 px on `--content`); **portrait**, the coral fills the top and fades into
+the dark ground, and the type sits at the foot of the screen, as SpaceX's phone hero does. The
+layout switches on orientation, not width, because an 800 × 1000 window needs the portrait
+layout. Text contrast over the real glyph boxes: 11.7:1 at 1440 × 900, 5.7:1 at the worst case
+(the eyebrow at 1024 × 768), 11.8:1 on the plain ground in portrait. The hero image went from
+117 KB to 27 KB (AVIF).
 
 ### 7.5 Choices made while building, for review
 

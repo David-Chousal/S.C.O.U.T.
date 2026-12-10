@@ -29,6 +29,7 @@ class Photo:
     source: str = "Ocean Image Bank"
     source_url: str = "https://oceanimagebank.theoceanagency.org"
     file: str = ""  # basename under assets/img/, e.g. "reef-01.webp"; empty → not placed yet
+    licence: str = "the Ocean Image Bank licence"
 
 
 @dataclass(frozen=True)
@@ -78,8 +79,12 @@ CATALOG: tuple[Reef, ...] = (
 _BY_KEY = {r.key: r for r in CATALOG}
 
 # The Home hero photograph (wide 2:1). Falls back to the authored atmosphere if absent.
-HERO = Photo(photographer="Renata Romeo", file="hero.jpg")
-HERO_ALT = "A sunlit tropical coral reef alive with schooling fish."
+# Since 2026-12-10 (David): a coral branch on empty dark water, so the type sits on the left as
+# SpaceX sets it (ADR-0020 §11). Unsplash License: free use, credit given anyway.
+HERO = Photo(photographer="Sandy Ravaloniaina", source="Unsplash",
+             source_url="https://unsplash.com/photos/white-and-brown-coral-reef-WypxDkRH1Ns",
+             file="hero.jpg", licence="the Unsplash License")
+HERO_ALT = "A branch of pale coral against dark open water."
 
 # A single bleaching photograph for the Science "Bleaching alert levels" section. Optional:
 # if the file is absent the section simply shows the table with no figure.
@@ -128,7 +133,7 @@ def hero(base: str, img_dir: Path | None = None) -> tuple[str, str]:
     if _hero_available(img_dir):
         media = assets.picture(
             f'<img src="{base}assets/img/{html.escape(HERO.file)}" alt="{html.escape(HERO_ALT)}" '
-            'loading="eager" fetchpriority="high" decoding="async" width="1440" height="720">'
+            'loading="eager" fetchpriority="high" decoding="async" width="2400" height="1600">'
         )
         credit = (
             f'<p class="pill-credit">{html.escape(HERO.photographer)} / '
@@ -169,7 +174,7 @@ def credits_page_body(img_dir: Path | None) -> str:
     """Body HTML for assets/credits.html — lists real-photo attributions + the authored note."""
     entries: list[tuple[str, Photo]] = []
     if _hero_available(img_dir):
-        entries.append(("Home hero, sunlit coral reef", HERO))
+        entries.append(("Home hero, coral branch", HERO))
     if _bleaching_available(img_dir):
         entries.append(("Science, bleached staghorn coral", BLEACHING))
     entries += [(r.title, r.photo) for r in CATALOG if _photo_available(r, img_dir)]
@@ -179,7 +184,7 @@ def credits_page_body(img_dir: Path | None) -> str:
             f'<li><strong>{html.escape(label)}</strong> by '
             f'{html.escape(photo.photographer)} / '
             f'<a href="{photo.source_url}">{html.escape(photo.source)}</a>, '
-            f'used under the Ocean Image Bank licence.</li>'
+            f'used under {html.escape(photo.licence)}.</li>'
             for label, photo in entries
         ) + "</ul>"
     authored_note = (
@@ -194,8 +199,9 @@ def credits_page_body(img_dir: Path | None) -> str:
         '<section class="section"><div class="wrap narrow prose">'
         '<p class="eyebrow">Attribution</p><h1>Image credits</h1>'
         "<p class=\"lead\">S.C.O.U.T. uses free reef photography from the Ocean Image Bank "
-        "(The Ocean Agency) under its licence, which requires crediting each photographer. "
-        "Photographs are used for ocean conservation and education, as the licence intends.</p>"
+        "(The Ocean Agency) under its licence, which requires crediting each photographer, and "
+        "from Unsplash under the Unsplash License, whose photographers we credit too. "
+        "Photographs are used for ocean conservation and education.</p>"
         f"{rows}{authored_note}"
         '<p><a href="../">← Back to S.C.O.U.T.</a></p>'
         "</div></section>"
