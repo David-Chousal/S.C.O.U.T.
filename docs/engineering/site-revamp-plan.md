@@ -480,8 +480,13 @@ behind the open menu. The floating card becomes a full-screen sheet rising from 
 menu does, with the page behind held still and the notch and home bar respected. The starter
 questions are full-width ruled rows. Two real bugs went with it: the 14 px field made iOS zoom
 the page on focus (now 16 px), and opening Fred raised the keyboard over the greeting (focus now
-goes to the sheet's close key on a phone). Desktop is unchanged. CSS is 10.2 KB gzip, 35 bytes
-under the budget, so the next change to the site's CSS has to retire some first.
+goes to the sheet's close key on a phone). Desktop is unchanged.
+
+**Then nothing floats at all** (David: the floating button was still an eyesore): on a phone
+Fred's launcher is the header's own chat button, beside the burger and in its ink, as Apple and
+Linear keep a second action in the bar. It turns white over a dark hero with the rest of the
+header and returns with it on scroll up. The floating key, and the scroll padding that kept
+focus clear of it, are removed. CSS is 10.09 KB gzip.
 
 ## 5. Decisions (David, 2026-12-10)
 

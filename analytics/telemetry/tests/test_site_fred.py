@@ -21,13 +21,12 @@ def _body(selector: str) -> str:
 
 
 class Fred(unittest.TestCase):
-    def test_both_launchers_say_fred(self):
-        for html in (header("", "home"), chat_widget("")):
-            with self.subTest():
-                labels = re.findall(r'class="chat-toggle[^"]*"[^>]*aria-label="([^"]+)"', html)
-                self.assertTrue(labels)
-                for label in labels:
-                    self.assertIn("Fred", label)
+    def test_the_one_launcher_says_fred(self):
+        # One launcher, in the header at every width; the panel has no toggle of its own.
+        labels = re.findall(r'class="chat-toggle[^"]*"[^>]*aria-label="([^"]+)"', header("", "home"))
+        self.assertEqual(len(labels), 1)
+        self.assertIn("Fred", labels[0])
+        self.assertNotIn("chat-toggle", chat_widget(""))
         self.assertIn('<span class="nav-chat-label">Fred</span>', header("", "home"))
 
     def test_the_panel_is_a_console_surface_not_glass(self):
@@ -50,17 +49,19 @@ class PhaseTimeline(unittest.TestCase):
 
 
 class FredOnAPhone(unittest.TestCase):
-    """David, 2026-12-10: the phone Fred was a support bubble over a floating card. It is now a
-    quiet "Ask Fred" key and a full-screen sheet, like the phone menu."""
+    """David, 2026-12-10: the phone Fred was a support bubble over a floating card. It is now an
+    icon in the header beside the burger, opening a full-screen sheet like the phone menu."""
 
     def setUp(self):
         css = CSS
         self.phone = css[css.index("html:has(.chat-open){overflow:hidden}") - 40:]
 
-    def test_the_launcher_is_labelled_and_steps_aside_while_reading(self):
-        self.assertIn('<span aria-hidden="true">Ask Fred</span>', chat_widget(""))
-        self.assertIn("html.nav-away .chat-fab{opacity:0", CSS)
-        self.assertIn("html:has(.nav-toggle:checked) .chat-fab{display:none}", CSS)
+    def test_the_launcher_is_in_the_header_not_floating(self):
+        self.assertNotIn("chat-fab", chat_widget(""))
+        self.assertIn('class="chat-toggle nav-chat"', header("", "home"))
+        phone = CSS[CSS.index("@media(max-width:639px){.wrap{padding-inline"):]
+        self.assertIn(".nav-social{margin-left:auto}", phone)
+        self.assertIn(".nav-burger{order:1}", phone)
 
     def test_the_panel_is_a_full_screen_sheet_over_a_still_page(self):
         self.assertIn(".chat-panel{inset:0;width:auto;height:100dvh;border:0;border-radius:0", self.phone)

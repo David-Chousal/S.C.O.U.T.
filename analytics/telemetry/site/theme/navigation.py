@@ -77,7 +77,11 @@ html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40
   .nav-links a[aria-current=page]{color:var(--accent)}
   .nav-links .nav-mark{display:none}
   .nav-links .nav-ext svg{width:var(--space-4);height:var(--space-4);color:var(--ink-muted)}
-  .nav-social{display:none}
+  /* Fred sits in the bar beside the burger, in the burger's ink: nothing floats over the page
+     (David, 2026-12-10). GitHub and LinkedIn stay hidden here; the footer carries them. */
+  .nav-social{margin-left:auto}
+  .nav-burger{order:1}
+  .nav-chat{color:var(--ink)}
 }
 
 @media(min-width:1024px){

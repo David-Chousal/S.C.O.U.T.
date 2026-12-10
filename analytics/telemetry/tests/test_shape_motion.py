@@ -153,9 +153,11 @@ class LayoutTokens(unittest.TestCase):
         self.assertIn("z-index:var(--z-tooltip)", rules[".skip"])
         self.assertIn("z-index:var(--z-dialog)", rules[".chat"])
 
-    def test_focused_targets_scroll_clear_of_the_mobile_chat_button(self):
-        self.assertRegex(theme.styles(),
-                         r"@media\(max-width:639px\)\{html\{scroll-padding-bottom:")
+    def test_nothing_floats_over_the_page_on_a_phone(self):
+        # The floating chat button is gone (David, 2026-12-10), so no scroll padding is needed
+        # to keep focus clear of it.
+        self.assertNotIn("chat-fab", theme.styles())
+        self.assertNotIn("scroll-padding-bottom", theme.styles())
 
 
 if __name__ == "__main__":

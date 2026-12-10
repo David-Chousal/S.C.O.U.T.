@@ -7,30 +7,15 @@ is unchanged: chat.js posts only to CHAT_ENDPOINT.
 
 CSS = """/* ── Fred ─────────────────────────────────────────────────────────────────── */
 .chat{z-index:var(--z-dialog)}
-/* The phone launcher floats over the page; keep keyboard focus from landing underneath it
-   (WCAG 2.4.11 Focus Not Obscured). */
-@media(max-width:639px){html{scroll-padding-bottom:calc(var(--control-touch) + var(--space-8))}}
 .chat-toggle{border:none;background:none;cursor:pointer;color:inherit;padding:0;font:inherit}
-/* Header launcher: the chat icon, with Fred's name beside it from 1024 px (navigation.py). */
+/* The launcher, in the header at every width: the chat icon, with Fred's name beside it from
+   1024 px (navigation.py). On a phone it stands beside the burger. */
 .nav-chat{display:inline-flex;gap:var(--space-1);color:var(--ink-muted);
   transition:color var(--dur-2) var(--ease-out);min-width:var(--control-sm);min-height:var(--control-sm);
   align-items:center;justify-content:center}
 .nav-chat:hover,.chat.chat-open .nav-chat{color:var(--accent)}
 .nav-chat svg{width:var(--icon);height:var(--icon)}
 .nav-chat-label{display:none;font:var(--type-small-medium)}
-/* Floating launcher, phones only: a quiet frosted "Ask Fred" key, not a support bubble (David,
-   2026-12-10). It steps aside with the header while you read down the page and returns with it,
-   and stays behind the open menu. */
-.chat-fab{position:fixed;right:var(--space-4);bottom:var(--space-4);z-index:var(--z-dialog);
-  height:var(--control-touch);padding:0 var(--space-4) 0 var(--space-3);border:1px solid var(--line);
-  border-radius:var(--radius-full);background:color-mix(in srgb,var(--bg) 82%,transparent);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--ink);display:none;
-  align-items:center;gap:var(--space-2);font:var(--type-body-medium);box-shadow:var(--shadow-float);
-  transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out)}
-.chat-fab svg{width:var(--icon);height:var(--icon);color:var(--accent)}
-@media(max-width:639px){.chat-fab{display:flex}}
-.chat.chat-open .chat-fab,html.nav-away .chat-fab{opacity:0;transform:translateY(var(--space-2));pointer-events:none}
-html:has(.nav-toggle:checked) .chat-fab{display:none}
 /* The panel: one card above the page's corner. It never dims the page; it closes from its
    header or with Escape. */
 .chat-panel{position:fixed;right:var(--space-4);bottom:var(--space-4);z-index:var(--z-dialog);

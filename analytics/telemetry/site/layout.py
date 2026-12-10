@@ -79,9 +79,9 @@ _EXTERNAL_ICON = (
 
 
 def _nav_social(base: str) -> str:
-    # The chat launcher sits next to LinkedIn on desktop. On mobile the whole .nav-social row is
-    # hidden, so the floating .chat-fab (in chat_widget) takes over there — both open the same
-    # panel (#scout-chat-panel) and share the .chat-toggle hook wired by chat.js.
+    # Fred's launcher sits in the bar at every width: beside LinkedIn on desktop, and on a phone
+    # alone beside the burger (GitHub and LinkedIn are in the footer there). Nothing floats over
+    # the page (David, 2026-12-10). chat.js wires it through the .chat-toggle hook.
     return (
         '<div class="nav-social">'
         f'<a href="{REPO_URL}" aria-label="S.C.O.U.T. on GitHub">{assets.social_icon("github")}</a>'
@@ -197,8 +197,8 @@ def footer(base: str) -> str:
 
 def chat_widget(base: str) -> str:
     """Fred, drawn as the console's Fred panel (ADR-0020 §5): one card above the page's corner
-    that never dims or blocks the page. Launched from the header (labelled "Fred" from 1024 px)
-    or the floating button on phones. chat.js POSTs only to CHAT_ENDPOINT."""
+    that never dims or blocks the page; on a phone, a full-screen sheet. Launched from the header
+    at every width (labelled "Fred" from 1024 px). chat.js POSTs only to CHAT_ENDPOINT."""
     # Fred's avatar is the S.C.O.U.T. buoy mark on his accent-coloured disc (CSS whitens the
     # black artwork so it reads on the teal). Same-origin WebP-with-raster-fallback via picture().
     avatar = assets.picture(
@@ -217,9 +217,6 @@ def chat_widget(base: str) -> str:
     )
     return (
         f'<div id="scout-chat" class="chat" data-endpoint="{CHAT_ENDPOINT}">'
-        f'<button class="chat-toggle chat-fab" type="button" aria-expanded="false" '
-        f'aria-controls="scout-chat-panel" aria-label="Ask Fred about the project">{_CHAT_ICON}'
-        '<span aria-hidden="true">Ask Fred</span></button>'
         '<div class="chat-panel" id="scout-chat-panel" role="dialog" aria-label="Ask Fred about '
         'the S.C.O.U.T. project">'
         '<div class="chat-glass">'
