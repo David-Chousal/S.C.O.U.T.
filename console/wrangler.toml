@@ -25,7 +25,7 @@ html_handling = "auto-trailing-slash"
 APP_URL = "https://console.scoutscu.com"
 BOOTSTRAP_ADMIN_EMAIL = ""                              # first admin; only used while no users exist
 GITHUB_CLIENT_ID = ""
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "754006895956-mk68oivjkagvdi5c92ktjkrn287vnvhr.apps.googleusercontent.com"  # public; the secret is a Worker secret
 # Fred's questions a day per person (ADR-0013). Google changes the free tier's limits without
 # notice, so these are vars, not code. Members and admins share one cap; guests get a lower one.
 ASSISTANT_DAILY_CAP = "40"
