@@ -1,13 +1,15 @@
 """Buoy (was Technology, renamed by ADR-0021 §6): the buoy, told the way SpaceX tells a vehicle.
 
-A full-screen dark hero with the buoy drawn large, four figures, a pinned sequence that takes the
-buoy apart one part at a time, an overview beside the facts.md spec table, the water it works
+A full-screen dark hero with Test Assembly 10 rendered from its CAD, four figures, a pinned
+sequence that takes the real parts apart one at a time, an overview beside the facts.md spec table, the water it works
 in, the 46-byte packet and the stability explorer framed as product windows (after Linear), and
 John's drawings as blueprints. Budget: 800 words (``test_site_word_budget``); the engineering
 detail lives in the docs under "Further reading".
 """
 
 from __future__ import annotations
+
+import html
 
 from .. import assets, components as c, drawings, imagery
 from ..context import SiteContext
@@ -52,52 +54,39 @@ _ARROW = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wid
           'stroke-linejoin="round"/></svg>')
 
 
-# (class, name, what it does). The order is top to bottom, and the order the parts come apart.
+# The exploded view: Test Assembly 10's real parts, meshed from the repo's STEP files and rendered
+# from one orthographic camera (scripts/buoy_renders/), one transparent layer each, drawn apart
+# to scale. (layer, name, what it is). Order: top to bottom. On a view timeline each layer starts
+# where the part sits assembled (theme/scenes.py) and moves to its drawn place.
 _PARTS = (
-    ("ex-a", "Antenna", "915 MHz LoRa to shore"),
-    ("ex-b", "Lid", "O-ring sealed, cables through glands"),
-    ("ex-c", "Electronics housing", "4.4 in × 5 in: controller, radio, clock and log"),
-    ("ex-d", "Float", "Printed, holds it upright at the waterline"),
-    ("ex-e", "Sensor pod", "Temperature and turbidity, at one point"),
-    ("ex-f", "Mooring", "Fixed and reef-safe"),
+    ("cap", "Cap", "Three PG11 cable glands and an SMA bulkhead for the antenna; ten bolts hold it "
+                   "down"),
+    ("stack", "Electronics stack", "Controller, radio, clock and log in a harness that slides "
+                                   "into the housing, batteries at the bottom"),
+    ("float", "Float", "Printed in one piece: a 5.25 in housing compartment, eight fins, four "
+                       "loops and a waterline scale"),
+    ("pod", "Sensor pod", "The turbidity sensor in a ribbed, sealed pod that hangs below"),
 )
-
-_SHAPES = {
-    "ex-a": '<line x1="150" y1="30" x2="150" y2="120"/><circle cx="150" cy="26" r="5"/>',
-    "ex-b": '<rect x="105" y="150" width="90" height="14" rx="3"/>'
-            '<rect x="122" y="140" width="10" height="10"/><rect x="168" y="140" width="10" height="10"/>',
-    "ex-c": '<rect x="112" y="196" width="76" height="92" rx="4"/>'
-            '<line x1="100" y1="200" x2="200" y2="200"/>',
-    "ex-d": '<path d="M40 330 H260 L232 380 H68 Z"/>',
-    "ex-e": '<line x1="150" y1="380" x2="150" y2="440"/>'
-            '<rect x="132" y="440" width="36" height="46" rx="6"/>',
-    "ex-f": '<line x1="150" y1="486" x2="150" y2="560"/><rect x="118" y="560" width="64" height="18" rx="2"/>',
-}
+_RENDERS = "assets/img/buoy"
+_RENDER_CREDIT = ("Test Assembly 10, rendered from John Ryan Myrdal's CAD (float and cap exported "
+                  "2026-11-13).")
 
 
-def _drawing(cls: str, title: str) -> str:
-    """The buoy as line art, parts drawn apart (the exploded, resting state). ``cls`` styles it
-    for the hero (light lines on the deep) or the sequence (ink on white)."""
-    parts = "".join(f'<g class="ex-part {k}">{_SHAPES[k]}</g>' for k, _, _ in _PARTS)
-    return (
-        f'<svg class="{cls}" viewBox="0 0 300 600" role="img" aria-label="{title}">'
-        '<line class="ex-water" x1="0" y1="352" x2="300" y2="352"/>'
-        f"{parts}</svg>")
-
-
-_SCHEMATIC_TITLE = ("Schematic of the S.C.O.U.T. buoy, top to bottom: antenna, lid with cable "
-                    "glands, sealed electronics housing, printed float at the waterline, sensor pod "
-                    "on a line below, fixed mooring. Not to scale.")
-
-
-def _hero() -> str:
+def _hero(ctx: SiteContext) -> str:
+    src = f"{ctx.base}{_RENDERS}/ta10-hero"
+    art = (f'<img class="buoy-render" src="{src}.webp" srcset="{src}-1000.webp 1000w, '
+           f'{src}.webp 1569w" sizes="(min-width:1088px) 600px, 90vw" width="1569" '
+           'height="1365" alt="The S.C.O.U.T. buoy, Test Assembly 10: a printed float with '
+           'S.C.O.U.T. lettered on its side, four lifting loops, eight fins and a bolted cap." '
+           'fetchpriority="high" decoding="async">')
     return (
         '<section class="scene scene-full buoy-hero" id="top">'
-        f'<div class="scene-media buoy-hero-art">{_drawing("blueprint", _SCHEMATIC_TITLE)}</div>'
+        f'<div class="scene-media buoy-hero-art">{art}'
+        f'<p class="buoy-hero-credit">{_RENDER_CREDIT}</p></div>'
         '<div class="scene-inner wrap"><div class="scene-text reveal">'
         '<p class="eyebrow">S.C.O.U.T. · Buoy</p><h1>The buoy</h1>'
-        '<p class="scene-line">Sealed electronics on a printed float, one sensor of each type '
-        "below, and a radio that calls shore three times a day.</p>"
+        '<p class="scene-line">A printed float that carries a sealed electronics bay, one sensor '
+        "of each type below, and a radio that calls shore three times a day.</p>"
         '<div class="btn-row scene-action">'
         f'<a class="btn btn-primary" href="#build">How it is built {_ARROW}</a>'
         '<a class="btn" href="#packet">What it sends</a></div>'
@@ -120,17 +109,26 @@ def _figures() -> str:
     return c.section(f'<dl class="figures reveal">{cells}</dl>', cls="section-sm", sid="figures")
 
 
-def _sequence() -> str:
+def _sequence(ctx: SiteContext) -> str:
     steps = "".join(
         f'<li class="ex-step"><b>{name}</b><span>{what}</span></li>' for _, name, what in _PARTS)
+    src = f"{ctx.base}{_RENDERS}"
+    # Painted bottom to top so the float hides the stack while it sits inside it.
+    layers = "".join(
+        f'<img class="ex-layer ex-{key}" src="{src}/ta10-layer-{key}.webp" '
+        f'srcset="{src}/ta10-layer-{key}-550.webp 550w, {src}/ta10-layer-{key}.webp 1100w" '
+        'sizes="(min-width:1088px) 420px, 45vw" width="1100" height="2400" alt="" '
+        'loading="lazy" decoding="async">'
+        for key in ("pod", "stack", "float", "cap"))
     return (
         '<section class="explode-scroll" id="build"><div class="explode-stage wrap">'
         '<div class="explode-text">'
-        + c.head_block("How it is built", "Six parts, sealed above, sensing below")
+        + c.head_block("How it is built", "Four parts, sealed above, sensing below")
         + f'<ol class="ex-steps">{steps}</ol>'
-        '<p class="subtle">Schematic, not to scale.</p></div>'
-        f'<div class="explode-art">{_drawing("explode-svg", _SCHEMATIC_TITLE)}</div>'
-        "</div></section>"
+        '<p class="subtle">Rendered from the CAD, to scale; the pod\'s line is shortened.</p></div>'
+        '<div class="explode-art" role="img" aria-label="Test Assembly 10 drawn apart: the cap, '
+        'the electronics stack, the float and the sensor pod, top to bottom.">'
+        f"{layers}</div></div></section>"
     )
 
 
@@ -141,9 +139,8 @@ def _overview() -> str:
         '<div class="overview">'
         '<div class="overview-text reveal"><p class="eyebrow">At a glance</p>'
         "<h2>Overview</h2>"
-        '<p class="lead">It spends almost all of its life asleep. Every half hour it wakes, reads '
-        "its sensors and logs the result on board; three times a day it sends the latest reading "
-        "to shore.</p>"
+        '<p class="lead">It sleeps almost all the time. Every half hour it wakes, reads its '
+        "sensors and logs on board; three times a day it sends the latest reading to shore.</p>"
         f'<p class="subtle">Values from the <a href="{_REPO}/blob/main/docs/hub/facts.md">'
         "Knowledge Hub facts</a>; none is a field measurement yet.</p></div>"
         f'<dl class="spec-block spec spec-tight">{rows}</dl></div>',
@@ -168,84 +165,138 @@ def _water(ctx: SiteContext) -> str:
     )
 
 
-# The 46-byte v5 packet in reading order: (name, bytes, what it carries). Grouped from the shore
-# codec's struct format (shore/scout_shore/packet.py); test_site_buoy.py fails if the groups
-# stop adding up to it field by field.
+# The 46-byte v5 packet in reading order: (name, bytes, what it carries, decoded example). Grouped
+# from the shore codec's struct format (shore/scout_shore/packet.py). The example is the
+# reference packet CI checks the firmware and the shore decoder against
+# (scripts/check_packet_contract.py, CANONICAL), not a reading from the water (ADR-0020 §9);
+# test_site_buoy.py fails if the bytes or the decoded values drift from it.
+PACKET_EXAMPLE_HEX = (
+    "05 01 00 00 b5 84 6b 2a 00 00 00 54 0a 02 02 d0 0c 50 27 01 00 09 02 05 01 00 01 00 7c f0 "
+    "42 f4 d4 fb 1d fc f7 26 0a 00 18 00 74 e6 0a 59")
 PACKET_FIELDS = (
-    ("Version", 1, "which packet layout this is"),
-    ("Buoy", 2, "which buoy sent it"),
-    ("Time", 4, "when, in seconds, UTC"),
-    ("Record", 4, "a counter, so gaps show"),
-    ("Temperature", 2, "°C, to a hundredth"),
-    ("Turbidity", 2, "raw optical reading"),
-    ("Battery", 2, "millivolts"),
-    ("Uptime", 4, "seconds since boot"),
-    ("Events", 2, "what happened this cycle"),
-    ("Health", 1, "sensor and storage state"),
-    ("Audio", 1, "whether it recorded"),
-    ("Firmware", 3, "version, major.minor.patch"),
-    ("Reef sound", 14, "four band levels, NDSI, snaps, clipping"),
-    ("Settings", 2, "a check that settings arrived"),
-    ("CRC", 2, "drops a damaged packet"),
+    ("Version", 1, "which packet layout this is", "5"),
+    ("Buoy", 2, "which buoy sent it", "SCOUT-01"),
+    ("Time", 4, "when, UTC", "2027-03-01 00:00"),
+    ("Record", 4, "a counter, so gaps show", "42"),
+    ("Temperature", 2, "°C, to a hundredth", "26.44 °C"),
+    ("Turbidity", 2, "raw optical reading", "514"),
+    ("Battery", 2, "millivolts", "3,280 mV"),
+    ("Uptime", 4, "seconds since boot", "75,600 s"),
+    ("Events", 2, "what happened this cycle", "SD retry, low-battery skip"),
+    ("Health", 1, "sensor and storage state", "watchdog reset, SD init fail"),
+    ("Audio", 1, "whether it recorded", "yes"),
+    ("Firmware", 3, "version", "0.1.0"),
+    ("Reef sound", 14, "four band levels, NDSI, 10 snaps and 24 clipped samples", "NDSI 0.9975"),
+    ("Settings", 2, "a check that settings arrived", "0xE674"),
+    ("CRC", 2, "drops a damaged packet", "0x590A"),
 )
+_DEFAULT_FIELD = 4  # Temperature: the reading a visitor expects to find
 
 
-def _window(title: str, body: str, *, dark: bool = False) -> str:
-    """A product window (after Linear): a title bar over the thing itself."""
+def _field_ranges() -> list[tuple[int, int]]:
+    """(first byte, last byte) of each field, in order."""
+    out, at = [], 0
+    for _, size, _, _ in PACKET_FIELDS:
+        out.append((at, at + size - 1))
+        at += size
+    return out
+
+
+def _detail(i: int) -> str:
+    name, size, meaning, value = PACKET_FIELDS[i]
+    first, last = _field_ranges()[i]
+    span = f"byte {first}" if first == last else f"bytes {first}–{last}"
+    raw = " ".join(PACKET_EXAMPLE_HEX.split()[first:last + 1])
+    return (f'<p class="pk-name">{name}</p><p class="pk-value">{value}</p>'
+            f'<p class="pk-meta">{span} · {size} B · <code>{raw}</code></p>'
+            f'<p class="pk-meaning">{meaning}</p>')
+
+
+def _window(title: str, body: str, *, dark: bool = False, data: str = "", action: str = "",
+            foot: str = "") -> str:
+    """A product window (after Linear): a title bar over the thing itself, an optional action at
+    the bar's right and an optional footer."""
     tone = " window-dark" if dark else ""
-    return (f'<figure class="window{tone} reveal"><div class="window-bar" aria-hidden="true">'
-            f'<span class="window-dots"></span><span class="window-title">{title}</span></div>'
-            f'<div class="window-body">{body}</div></figure>')
+    attr = f" {data}" if data else ""
+    act = f'<span class="window-action">{action}</span>' if action else ""
+    foot_html = f'<div class="window-foot">{foot}</div>' if foot else ""
+    return (f'<figure class="window{tone} reveal"{attr}><div class="window-bar">'
+            f'<span class="window-dots" aria-hidden="true"></span>'
+            f'<span class="window-title">{title}</span>{act}</div>'
+            f'<div class="window-body">{body}</div>{foot_html}</figure>')
 
 
-def _packet() -> str:
+def _packet(ctx: SiteContext) -> str:
+    hexes = PACKET_EXAMPLE_HEX.split()
+    owner = [i for i, (a, b) in enumerate(_field_ranges()) for _ in range(a, b + 1)]
+
+    def on(i: int) -> str:
+        return " on" if i == _DEFAULT_FIELD else ""
+
+    keys = "".join(
+        f'<li class="pk pk-b{size}{on(i)}" data-f="{i}" tabindex="0" '
+        f'data-detail="{html.escape(_detail(i), quote=True)}">'
+        f'<span class="pk-label">{name}</span></li>'
+        for i, (name, size, _, _) in enumerate(PACKET_FIELDS))
     cells = "".join(
-        f'<li class="pk pk-b{size}" tabindex="0"><span class="pk-tip"><b>{name}</b> '
-        f"{size} byte{'s' if size > 1 else ''} · {meaning}</span></li>"
-        for name, size, meaning in PACKET_FIELDS)
-    ruler = "<span>0</span><span>46 B</span>"  # ends only: evenly spaced middle ticks sat in the wrong places
-    strip = (
-        '<div class="packet">'
-        f'<ol class="packet-strip" aria-label="The 46 bytes of a packet, in order">{cells}</ol>'
-        f'<div class="packet-ruler" aria-hidden="true">{ruler}</div>'
-        '<p class="packet-caption">Point at or tab to a field.</p></div>')
+        (f'<span class="pk-off">{at:02d}</span>' if at % 8 == 0 else "")
+        + f'<span class="pk-byte{on(owner[at])}" data-f="{owner[at]}">{h}</span>'
+        for at, h in enumerate(hexes))
+    body = (
+        '<div class="inspector">'
+        f'<div class="pk-detail" aria-live="polite">{_detail(_DEFAULT_FIELD)}</div>'
+        f'<div class="pk-hex" aria-hidden="true">{cells}</div>'
+        '<ol class="packet-strip" aria-label="The fields of a packet, in order; select one to '
+        f'inspect it">{keys}</ol>'
+        '<div class="packet-ruler" aria-hidden="true"><span>0</span><span>46 B</span></div></div>')
     return c.section(
         c.head_block("What it sends", "46 bytes, three times a day",
                      "Raw audio never leaves the buoy. Each packet carries the latest reading "
                      "and a 14-byte summary of the reef's sound.")
-        + '<div class="stack-7">' + _window("packet · v5 · 46 bytes", strip, dark=True) + "</div>"
+        + '<div class="stack-7">'
+        + _window("packet · v5 · reference vector", body, dark=True, data="data-packet")
+        + "</div>"
+        '<p class="subtle stack-4">The reference packet the firmware and the shore decoder are '
+        "both tested against, not a reading from the water.</p>"
         # On a phone a 1-byte field is a few pixels wide, too small to tap: the same fields as
         # a table are the equivalent control (WCAG 2.5.8).
         + '<details class="how-details stack-4"><summary>All 15 fields</summary>'
-        + c.spec([(name, f"{size} B · {meaning}") for name, size, meaning in PACKET_FIELDS])
+        + c.spec([(name, f"{size} B · {meaning} · {value}")
+                  for name, size, meaning, value in PACKET_FIELDS])
         + "</details>"
-        + c.slot_divider().replace('<div class="wrap">', "<div>", 1),
+        + c.slot_divider().replace('<div class="wrap">', "<div>", 1)
+        + f'<script defer src="{ctx.base}assets/js/packet.js"></script>',
         sid="packet",
     )
 
 
 def _stability(ctx: SiteContext) -> str:
-    """The stability stage (static/explorer/): pick a design, see it float in 3D, tilt it, read whether it comes back."""
+    """The stability stage (static/explorer/): pick a design, see it float in 3D, tilt it, read
+    whether it comes back. Framed as a product window: the full-screen link in its bar, the
+    method's three numbers in its footer."""
     base = f"{ctx.base}assets/explorer/"
+    facts = (
+        '<dl class="metrics">'
+        "<div><dt>3 mm</dt><dd>Each design\u2019s real CAD, filled with water in 3 mm cubes, finds "
+        "its waterline.</dd></div>"
+        "<div><dt>5\u00b0</dt><dd>It is tilted in 5\u00b0 steps, upright to upside down.</dd></div>"
+        "<div><dt>~1%</dt><dd>Against a plain cylinder, draft and stiffness agree to about "
+        "1%.</dd></div></dl>")
     return (
         '<div class="drawings sim">'
         '<div class="drawings-head reveal"><p class="eyebrow">Stability</p>'
         "<h2>Does it float upright?</h2>"
         '<p class="drawings-sub">Everything heavy sits above the waterline, so every design is '
         "floated in software before it is printed. Pick one, tilt it, and see whether it rights "
-        "itself. "
-        f'<a class="textlink" href="{base}index.html">Open full screen&nbsp;\u2197</a></p></div>'
+        "itself.</p></div>"
         f'<link rel="stylesheet" href="{base}explorer.css">'
-        + _window("stability explorer", f'<div class="xp" data-explorer data-base="{base}"></div>')
+        + _window("stability explorer · every design, floated and tilted",
+                  f'<div class="xp" data-explorer data-base="{base}"></div>',
+                  action=f'<a href="{base}index.html">Open full screen&nbsp;\u2197</a>',
+                  foot=facts)
         + f'<script defer src="{base}explorer.js"></script>'
         f'<script defer src="{base}explorer-ui.js"></script>'
-        '<div class="xp-facts reveal"><p class="xp-facts-head">How we know</p><dl>'
-        "<div><dt>3 mm</dt><dd>Each design\u2019s real CAD, filled with water in 3 mm cubes, finds "
-        "its waterline.</dd></div>"
-        "<div><dt>5\u00b0</dt><dd>It is tilted in 5\u00b0 steps, upright to upside down.</dd></div>"
-        "<div><dt>~1%</dt><dd>Against a plain cylinder, draft and stiffness agree to about "
-        "1%.</dd></div></dl></div>"
-        '<div class="prose reveal">'
+        '<div class="prose reveal stack-4">'
         '<details class="how-details"><summary>What it does not tell us yet</summary>'
         "<p>Many part masses are estimated from CAD, not weighed, and the model is still water "
         "only: no waves, wind or mooring pull. The 3D tilt shows direction; the curve gives the "
@@ -253,7 +304,6 @@ def _stability(ctx: SiteContext) -> str:
         f'<a class="textlink" href="{_REPO}/blob/main/mechanical/simulations/buoy-stability/README.md">README</a>.'
         "</p></details></div></div>"
     )
-
 
 
 def _parts(ctx: SiteContext) -> str:
@@ -289,12 +339,12 @@ def _reading() -> str:
 
 def body(ctx: SiteContext) -> str:
     return (
-        _hero()
+        _hero(ctx)
         + _figures()
-        + _sequence()
+        + _sequence(ctx)
         + _overview()
         + _water(ctx)
-        + _packet()
+        + _packet(ctx)
         + c.section(_stability(ctx), cls="section-sm", sid="stability")
         + _parts(ctx)
         + _reading()

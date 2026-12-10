@@ -63,29 +63,33 @@ CSS = """
   letter-spacing:var(--track-brand-title)}
 .countdown .lead{margin-inline:auto}
 /* ── Buoy (ADR-0021; after SpaceX's vehicle pages and Linear's product windows) ─────────── */
-/* Hero: the buoy drawn large in light lines over deep water, the title on its left. */
+/* Hero: Test Assembly 10, rendered from its CAD, on deep water with a soft light behind it. */
 .buoy-hero{align-items:center;background:linear-gradient(180deg,
-  color-mix(in srgb,var(--accent) 46%,var(--scrim-image)),var(--scrim-image) 72%)}
+  color-mix(in srgb,var(--accent) 40%,var(--scrim-image)),var(--scrim-image) 74%)}
 .buoy-hero .scene-media{display:flex;justify-content:flex-end;align-items:center;
   padding:var(--space-16) var(--space-8) var(--space-8)}
+.buoy-hero .scene-media::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(closest-side at 74% 50%,
+    color-mix(in srgb,var(--accent) 55%,transparent),transparent)}
 .buoy-hero h1{font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
-/* Narrow heroes (a phone) put the drawing in the top half and the text at the foot, so the
-   lines never run through the type. Measured on the hero itself, not the viewport. */
+.buoy-hero .scene-text{max-width:min(var(--measure),36rem)}
+.buoy-render{position:relative;width:auto;height:auto;max-height:min(72%,38rem);max-width:44%}
+.buoy-hero-credit{position:absolute;right:var(--space-6);bottom:var(--space-4);z-index:2;margin:0;
+  color:var(--ink-muted);font:var(--type-small)}
+/* Narrow heroes (a phone) put the render in the top half and the text at the foot. Measured on
+   the hero itself; the rules are scoped to beat the base ones above at any order. */
 .buoy-hero{container:buoy-hero/inline-size}
 @container buoy-hero (max-width:40rem){
   .buoy-hero .scene-inner{align-self:flex-end;padding-bottom:var(--space-8)}
   .buoy-hero .scene-media{justify-content:center;align-items:flex-start}
-  .buoy-hero .blueprint{height:50%;max-width:none}
+  .buoy-hero .buoy-render{max-height:42%;max-width:88%}
+  .buoy-hero .buoy-hero-credit{display:none}
 }
-.blueprint{height:min(80%,40rem);width:auto;max-width:60%;stroke:var(--on-image);
-  stroke-width:1.5;fill:none;opacity:.92}
-.blueprint .ex-c rect{fill:color-mix(in srgb,var(--on-image) 12%,transparent)}
-.blueprint .ex-water{stroke:var(--on-image-muted)}
-.ex-part *,.ex-water{vector-effect:non-scaling-stroke}
-.ex-water{stroke-dasharray:6 6}
-/* The pinned sequence: the stage holds still for a long scroll while the buoy comes apart one
-   part at a time and its line in the list lights. Two columns at every width (the list is
-   short), so the stage fits a phone's screen. Rests exploded with every line lit. */
+/* The pinned sequence: the stage holds still while Test Assembly 10 comes apart one part at a
+   time and its line in the list lights. The layers are renders of the real parts from one
+   orthographic camera, drawn apart to scale; each starts where the part sits assembled
+   (31.7% lower for the cap and stack, 13.8% higher for the pod: 230 mm and 100 mm). Rests
+   apart with every line lit. */
 .explode-scroll{height:260vh;view-timeline:--explode block}
 .explode-stage{position:sticky;top:var(--topbar);display:grid;align-content:center;
   gap:var(--space-6) var(--space-8);min-height:calc(100svh - var(--topbar));
@@ -93,13 +97,10 @@ CSS = """
 .explode-text{display:contents}
 .explode-text .head-block{grid-column:1/-1}
 .explode-text .subtle{grid-column:1;margin:0}
-.explode-art{grid-column:2;grid-row:2/4;align-self:center}
-.explode-svg{display:block;width:100%;max-height:60svh;overflow:visible;fill:none;
-  stroke:var(--ink);stroke-width:1.5}
-.explode-svg .ex-c rect{fill:var(--accent-soft)}
-.explode-svg .ex-d path{fill:var(--surface-sunken)}
-.explode-svg .ex-water{stroke:var(--accent)}
-.ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-4);counter-reset:part}
+.explode-art{grid-column:2;grid-row:2/4;align-self:center;position:relative;width:100%;
+  max-width:calc(68svh * 1100 / 2400);aspect-ratio:1100/2400;margin-inline:auto}
+.ex-layer{position:absolute;inset:0;width:100%;height:100%}
+.ex-steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-5);counter-reset:part}
 .ex-step{display:grid;grid-template-columns:var(--space-8) minmax(0,1fr)}
 .ex-step::before{counter-increment:part;content:"0" counter(part);grid-row:span 2;
   color:var(--accent);font:var(--type-label)}
@@ -107,22 +108,16 @@ CSS = """
 .ex-step span{color:var(--ink-muted);font:var(--type-small)}
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
-    .explode-svg .ex-part,.ex-step{animation:linear both;animation-timeline:--explode}
+    .ex-layer,.ex-step{animation:linear both;animation-timeline:--explode}
     .ex-step{animation-name:fx-step}
-    .explode-svg .ex-a{animation-name:ex-a}.explode-svg .ex-b{animation-name:ex-b}
-    .explode-svg .ex-c{animation-name:ex-c}.explode-svg .ex-e{animation-name:ex-e}
-    .explode-svg .ex-f{animation-name:ex-f}
-    .ex-a,.ex-step:nth-child(1){animation-range:contain 4% contain 16%}
-    .ex-b,.ex-step:nth-child(2){animation-range:contain 16% contain 28%}
-    .ex-c,.ex-step:nth-child(3){animation-range:contain 28% contain 40%}
-    .ex-step:nth-child(4){animation-range:contain 40% contain 52%}
-    .ex-e,.ex-step:nth-child(5){animation-range:contain 52% contain 64%}
-    .ex-f,.ex-step:nth-child(6){animation-range:contain 64% contain 76%}
-    @keyframes ex-a{from{transform:translateY(100px)}}
-    @keyframes ex-b{from{transform:translateY(72px)}}
-    @keyframes ex-c{from{transform:translateY(40px)}}
-    @keyframes ex-e{from{transform:translateY(-40px)}}
-    @keyframes ex-f{from{transform:translateY(-60px)}}
+    .ex-cap{animation-name:ex-cap}.ex-stack{animation-name:ex-stack}.ex-pod{animation-name:ex-pod}
+    .ex-cap,.ex-step:nth-child(1){animation-range:contain 6% contain 24%}
+    .ex-stack,.ex-step:nth-child(2){animation-range:contain 24% contain 44%}
+    .ex-step:nth-child(3){animation-range:contain 44% contain 60%}
+    .ex-pod,.ex-step:nth-child(4){animation-range:contain 60% contain 78%}
+    @keyframes ex-cap{from{transform:translateY(31.7%)}}
+    @keyframes ex-stack{from{transform:translateY(31.7%)}}
+    @keyframes ex-pod{from{transform:translateY(-13.8%)}}
   }
 }
 /* Overview beside the spec table, values right-aligned as SpaceX sets them. */
@@ -131,34 +126,54 @@ CSS = """
 .overview-text .lead{margin:var(--space-4) 0}
 .spec-tight .spec-row{grid-template-columns:minmax(0,1fr) auto}
 .spec-tight dd{text-align:right;color:var(--ink)}
-/* A product window (after Linear): a bar over the thing itself. Dark windows take the image
-   ground's tokens (shared with the hero in hero.py). */
+/* A product window (after Linear): a bar with an optional action over the thing itself, and an
+   optional footer. Dark windows take the image ground's tokens (shared in hero.py). */
 .window{margin:0;overflow:hidden;background:var(--surface);border:1px solid var(--line);
   border-radius:var(--radius-md);box-shadow:var(--shadow-float)}
 .window-dark{background:var(--bg)}
 .window-bar{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-2) var(--space-4);
   background:var(--surface-sunken);border-bottom:1px solid var(--line)}
 /* Three decorative dots, drawn as a graphic, not text. */
-.window-dots{width:calc(var(--space-3) * 3);height:var(--space-3);background:radial-gradient(
+.window-dots{flex:none;width:calc(var(--space-3) * 3);height:var(--space-3);background:radial-gradient(
   circle,var(--line-strong) 0 30%,transparent 36%) 0 50%/var(--space-3) var(--space-3) repeat-x}
-.window-title{color:var(--ink-muted);font:var(--type-mono)}
+.window-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--ink-muted);font:var(--type-mono)}
+.window-action{margin-left:auto;flex:none;font:var(--type-small-medium)}
 .window-body{padding:var(--space-6)}
-/* The packet, 46 bytes wide: each field as wide as its bytes, named on hover or focus. Every
-   name is in the markup, so a screen reader reads the whole packet in order. */
-.packet{position:relative;padding-top:var(--space-8)}
-.packet-strip{display:flex;gap:var(--space-0-5);list-style:none;margin:0;padding:0}
-.pk{flex:1;min-height:var(--control-touch);border-radius:var(--radius-sm);cursor:default;
-  background:var(--accent-soft);transition:background var(--dur-2) var(--ease-out)}
-.pk:nth-child(even){background:color-mix(in srgb,var(--accent) 46%,var(--bg))}
-.pk:is(:hover,:focus-visible){background:var(--accent)}
+.window-foot{padding:var(--space-5) var(--space-6);background:var(--surface-sunken);
+  border-top:1px solid var(--line)}
+.metrics{display:grid;gap:var(--space-4) var(--space-8);margin:0;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.metrics dt{color:var(--ink);font:var(--type-title)}
+.metrics dd{margin:var(--space-1) 0 0;color:var(--ink-muted);font:var(--type-small)}
+/* The packet inspector: the selected field's name, value and bytes beside the hex dump, the
+   proportional strip below. Each strip key names its field for assistive tech. */
+.inspector{display:grid;gap:var(--space-6) var(--space-8);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+.pk-name{margin:0;color:var(--ink-muted);font:var(--type-label);letter-spacing:var(--track-caps);
+  text-transform:uppercase}
+.pk-value{margin:var(--space-2) 0 var(--space-3);color:var(--ink);font:var(--type-brand-heading);
+  letter-spacing:var(--track-tight)}
+.pk-meta{margin:0;color:var(--ink-muted);font:var(--type-mono)}
+.pk-meta code{padding:0;background:none;color:var(--ink)}
+.pk-meaning{margin:var(--space-2) 0 0;color:var(--ink-muted);font:var(--type-small)}
+.pk-hex{display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr));align-content:start;
+  gap:var(--space-1);color:var(--ink-muted);font:var(--type-mono)}
+.pk-off{padding-right:var(--space-2);color:var(--ink-muted)}
+.pk-byte{text-align:center;border-radius:var(--radius-sm);
+  transition:background var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out)}
+.pk-byte.on{background:var(--accent);color:var(--on-accent)}
+.packet-strip{grid-column:1/-1;display:flex;gap:var(--space-0-5);list-style:none;margin:0;padding:0}
+.pk{flex:1;min-height:var(--control-touch);border-radius:var(--radius-sm);cursor:pointer;
+  background:color-mix(in srgb,var(--accent) 34%,var(--bg));
+  transition:background var(--dur-2) var(--ease-out)}
+.pk:nth-child(even){background:color-mix(in srgb,var(--accent) 22%,var(--bg))}
+.pk:is(:hover,:focus-visible){background:color-mix(in srgb,var(--accent) 60%,var(--bg))}
+.pk.on{background:var(--accent)}
 .pk-b2{flex:2}.pk-b3{flex:3}.pk-b4{flex:4}.pk-b14{flex:14}
-.pk-tip,.packet-caption{position:absolute;left:0;top:0;margin:0;font:var(--type-small);
-  transition:opacity var(--dur-2) var(--ease-out)}
-.pk-tip{opacity:0;color:var(--ink);pointer-events:none}
-.pk:is(:hover,:focus-visible) .pk-tip{opacity:1}
-.packet-caption{color:var(--ink-muted)}
-.packet:has(.pk:is(:hover,:focus-visible)) .packet-caption{opacity:0}
-.packet-ruler{display:flex;justify-content:space-between;margin-top:var(--space-2);
+.pk-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  white-space:nowrap}
+.packet-ruler{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:calc(var(--space-4) * -1);
   color:var(--ink-muted);font:var(--type-label)}
 /* John's drawings as blueprints: the sheets inverted, light lines on the deep. */
 .blueprints{padding-block:var(--space-section);background:var(--bg);color:var(--ink)}

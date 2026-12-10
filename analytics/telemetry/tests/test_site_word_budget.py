@@ -31,9 +31,14 @@ _HIDDEN = re.compile(r"<noscript>.*?</noscript>|<script.*?</script>|<style.*?</s
                      re.S)
 
 
+# A block hidden from assistive tech is a picture of data, not prose (the packet's hex dump):
+# its bytes are not words a reader reads.
+_ARIA_HIDDEN = re.compile(r'<(div|span|p)\b[^>]*aria-hidden="true"[^>]*>.*?</\1>', re.S)
+
+
 def words(body_html: str) -> int:
     """Words a reader sees in a page body."""
-    text = re.sub(r"<[^>]+>", " ", _HIDDEN.sub(" ", body_html))
+    text = re.sub(r"<[^>]+>", " ", _ARIA_HIDDEN.sub(" ", _HIDDEN.sub(" ", body_html)))
     return len(html.unescape(text).split())
 
 
@@ -50,7 +55,8 @@ class WordBudget(unittest.TestCase):
 
     def test_the_counter_skips_what_a_reader_does_not_read(self):
         sample = ("<p>Three plain words</p><script>var a = 1;</script>"
-                  "<noscript><p>copy copy</p></noscript><svg><text>label</text></svg>")
+                  "<noscript><p>copy copy</p></noscript><svg><text>label</text></svg>"
+                  '<div class="pk-hex" aria-hidden="true"><span>05</span><span>01</span></div>')
         self.assertEqual(words(sample), 3)
 
 

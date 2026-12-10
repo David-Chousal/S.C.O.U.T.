@@ -1,38 +1,48 @@
-"""The Buoy page (ADR-0021 §6, revamp plan step 3): a schematic, the packet, no carousel."""
+"""The Buoy page (ADR-0021 §6, revamp plan step 3): the real buoy, rendered; the packet, inspected."""
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import struct
 import sys
 import unittest
 from pathlib import Path
 
+from telemetry.site import theme
 from telemetry.site.context import SiteContext
 from telemetry.site.pages import buoy
 
 _REPO = Path(__file__).resolve().parents[3]
+_STATIC = _REPO / "analytics" / "telemetry" / "site" / "static"
 _CTX = SiteContext(base="../", fonts_present=False, img_dir=None, ribbon=None, banner=None)
+CSS = theme.styles()
 
 
-def _shore_field_sizes() -> list[int]:
-    """Byte size of every field the shore codec packs, in order, CRC last."""
+def _shore():
+    """The shore codec and CI's reference reading (scripts/check_packet_contract.py)."""
     sys.path.insert(0, str(_REPO / "shore"))
+    sys.path.insert(0, str(_REPO / "scripts"))
     try:
         from scout_shore import packet
+        spec = importlib.util.spec_from_file_location(
+            "check_packet_contract", _REPO / "scripts" / "check_packet_contract.py")
+        contract = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(contract)
     finally:
-        sys.path.pop(0)
-    codes = (packet._BODY_FORMAT + packet._CRC_FORMAT).replace("<", "")
-    return [struct.calcsize("<" + code) for code in codes]
+        del sys.path[:2]
+    return packet, contract.CANONICAL
 
 
 class Packet(unittest.TestCase):
     def test_the_fields_add_up_to_the_shore_codec_in_order(self):
-        """Each displayed group is one or more consecutive codec fields, so the strip cannot
+        """Each displayed group is one or more consecutive codec fields, so the inspector cannot
         drift from the packet the shore station decodes."""
-        sizes = _shore_field_sizes()
+        packet, _ = _shore()
+        codes = (packet._BODY_FORMAT + packet._CRC_FORMAT).replace("<", "")
+        sizes = [struct.calcsize("<" + code) for code in codes]
         self.assertEqual(sum(sizes), 46)
-        for name, size, _ in buoy.PACKET_FIELDS:
+        for name, size, _, _ in buoy.PACKET_FIELDS:
             taken = 0
             while taken < size:
                 taken += sizes.pop(0)
@@ -40,71 +50,110 @@ class Packet(unittest.TestCase):
                 self.assertEqual(taken, size)
         self.assertEqual(sizes, [])
 
-    def test_the_strip_names_every_field_for_assistive_tech(self):
+    def test_the_example_is_the_reference_packet_ci_checks(self):
+        packet, reading = _shore()
+        self.assertEqual(buoy.PACKET_EXAMPLE_HEX, packet.encode(reading).hex(" "))
+
+    def test_the_decoded_values_match_the_shore_decoder(self):
+        packet, reading = _shore()
+        decoded = packet.decode(bytes.fromhex(buoy.PACKET_EXAMPLE_HEX))
+        shown = {name: value for name, _, _, value in buoy.PACKET_FIELDS}
+        self.assertEqual(shown["Version"], str(decoded.schema_version))
+        self.assertEqual(shown["Buoy"], f"SCOUT-{decoded.buoy_id:02d}")
+        self.assertEqual(shown["Time"], decoded.timestamp.strftime("%Y-%m-%d %H:%M"))
+        self.assertEqual(shown["Record"], str(decoded.record_seq))
+        self.assertEqual(shown["Temperature"], f"{decoded.temp_c:.2f} °C")
+        self.assertEqual(shown["Turbidity"], str(decoded.turbidity_adc))
+        self.assertEqual(shown["Battery"], f"{round(decoded.battery_v * 1000):,} mV")
+        self.assertEqual(shown["Uptime"], f"{decoded.uptime_s:,} s")
+        self.assertEqual(shown["Firmware"], decoded.fw_version.lstrip("v"))
+        self.assertEqual(shown["Reef sound"], f"NDSI {decoded.ndsi_e4 / 10000:.4f}")
+        meaning = {name: what for name, _, what, _ in buoy.PACKET_FIELDS}["Reef sound"]
+        self.assertIn(f"{decoded.snap_count} snaps", meaning)
+        self.assertIn(f"{decoded.clip_count} clipped samples", meaning)
+        self.assertEqual(shown["Settings"], f"0x{decoded.settings_digest:04X}")
+        crc = int.from_bytes(bytes.fromhex(buoy.PACKET_EXAMPLE_HEX)[-2:], "little")
+        self.assertEqual(shown["CRC"], f"0x{crc:04X}")
+
+    def test_it_says_it_is_not_a_reading_from_the_water(self):
+        # ADR-0020 §9: the site shows no buoy data.
+        self.assertIn("not a reading from the water", buoy.body(_CTX))
+
+    def test_every_field_is_a_named_focusable_key_with_its_detail(self):
         html = buoy.body(_CTX)
         strip = re.search(r'<ol class="packet-strip".*?</ol>', html, re.S).group(0)
         self.assertEqual(strip.count('tabindex="0"'), len(buoy.PACKET_FIELDS))
-        for name, _, _ in buoy.PACKET_FIELDS:
-            self.assertIn(f"<b>{name}</b>", strip)
+        self.assertEqual(strip.count("data-detail="), len(buoy.PACKET_FIELDS))
+        for name, _, _, _ in buoy.PACKET_FIELDS:
+            self.assertIn(f'<span class="pk-label">{name}</span>', strip)
+
+    def test_the_hex_dump_maps_every_byte_to_its_field(self):
+        html = buoy.body(_CTX)
+        self.assertEqual(len(re.findall(r'class="pk-byte(?: on)?" data-f="\d+"', html)), 46)
 
     def test_the_fields_are_also_a_table_for_touch(self):
-        # A 1-byte field is 7 px wide at 375 px: the table is the equivalent control.
+        # A 1-byte field is a few pixels wide on a phone: the table is the equivalent control.
         html = buoy.body(_CTX)
-        table = re.search(r"<summary>All 15 fields</summary><dl class=\"spec\">.*?</dl>", html, re.S)
+        table = re.search(r'<summary>All 15 fields</summary><dl class="spec">.*?</dl>', html, re.S)
         self.assertIsNotNone(table)
         self.assertEqual(table.group(0).count("<dt>"), len(buoy.PACKET_FIELDS))
 
+    def test_the_script_is_loaded_and_selects_on_pointer_focus_and_keys(self):
+        self.assertIn('assets/js/packet.js"', buoy.body(_CTX))
+        js = (_STATIC / "js" / "packet.js").read_text()
+        for event in ('"pointerenter"', '"focus"', '"click"', '"ArrowRight"', '"ArrowLeft"'):
+            self.assertIn(event, js)
+
     def test_every_width_class_has_a_rule(self):
-        from telemetry.site import theme
-        css = theme.styles()
-        for size in {s for _, s, _ in buoy.PACKET_FIELDS} - {1}:
+        for size in {s for _, s, _, _ in buoy.PACKET_FIELDS} - {1}:
             with self.subTest(bytes=size):
-                self.assertIn(f".pk-b{size}{{flex:{size}}}", css)
+                self.assertIn(f".pk-b{size}{{flex:{size}}}", CSS)
 
 
-class Schematic(unittest.TestCase):
-    def test_it_is_described_and_says_it_is_not_to_scale(self):
+class Renders(unittest.TestCase):
+    def test_the_hero_shows_the_rendered_buoy_and_credits_the_cad(self):
         html = buoy.body(_CTX)
-        self.assertEqual(html.count('role="img" aria-label="Schematic of the S.C.O.U.T. buoy'), 2)
-        self.assertIn("Not to scale.", buoy._SCHEMATIC_TITLE)
-        self.assertIn("Schematic, not to scale.", html)
-        steps = re.search(r'<ol class="ex-steps">.*?</ol>', html, re.S).group(0)
+        self.assertIn('class="buoy-render" src="../assets/img/buoy/ta10-hero.webp"', html)
+        self.assertIn("rendered from John Ryan Myrdal's CAD", html)
+        for name in ("ta10-hero.webp", "ta10-hero-1000.webp"):
+            self.assertTrue((_STATIC / "img" / "buoy" / name).exists(), name)
+
+    def test_every_exploded_layer_exists_at_both_widths(self):
+        for key, _, _ in buoy._PARTS:
+            for suffix in ("", "-550"):
+                with self.subTest(layer=key, width=suffix or "1100"):
+                    self.assertTrue((_STATIC / "img" / "buoy" / f"ta10-layer-{key}{suffix}.webp")
+                                    .exists())
+
+    def test_every_moving_part_has_its_keyframes(self):
+        for key in ("cap", "stack", "pod"):     # the float is the fixed reference
+            with self.subTest(part=key):
+                self.assertIn(f"@keyframes ex-{key}{{", CSS)
+
+    def test_each_part_and_its_line_share_one_step_of_the_scroll(self):
+        for i, _ in enumerate(buoy._PARTS, start=1):
+            with self.subTest(step=i):
+                self.assertRegex(CSS, rf"\.ex-step:nth-child\({i}\)\{{animation-range:")
+
+    def test_the_steps_name_the_real_parts(self):
+        steps = re.search(r'<ol class="ex-steps">.*?</ol>', buoy.body(_CTX), re.S).group(0)
         for _, name, _ in buoy._PARTS:
             self.assertIn(f"<b>{name}</b>", steps)
 
-    def test_each_part_and_its_line_share_one_step_of_the_scroll(self):
-        from telemetry.site import theme
-        css = theme.styles()
-        for i, (cls, _, _) in enumerate(buoy._PARTS, start=1):
-            with self.subTest(part=cls):
-                self.assertRegex(css, rf"(\.{cls},)?\.ex-step:nth-child\({i}\)\{{animation-range:")
-
-    def test_every_moving_part_has_its_keyframes(self):
-        from telemetry.site import theme
-        css = theme.styles()
-        for cls, _, _ in buoy._PARTS:
-            if cls == "ex-d":       # the float is the fixed reference
-                continue
-            with self.subTest(part=cls):
-                self.assertIn(f"@keyframes {cls}{{", css)
-
 
 class Hero(unittest.TestCase):
-    def test_a_narrow_hero_moves_the_drawing_off_the_text(self):
-        # The narrow rule must beat the base .blueprint rule, which comes later in the CSS:
-        # at equal specificity it lost, and the drawing ran through the title on a phone.
-        from telemetry.site import theme
-        css = theme.styles()
-        narrow = re.search(r"@container buoy-hero \(max-width:40rem\)\{(.*?)\}\}", css, re.S)
+    def test_a_narrow_hero_moves_the_render_off_the_text(self):
+        # The narrow rules must beat the base ones whatever their order: at equal specificity an
+        # earlier pass lost and drew the buoy through the title on a phone.
+        narrow = re.search(r"@container buoy-hero \(max-width:40rem\)\{(.*?)\}\}", CSS, re.S)
         self.assertIsNotNone(narrow)
-        self.assertIn(".buoy-hero .blueprint{height:", narrow.group(1))
+        self.assertIn(".buoy-hero .buoy-render{", narrow.group(1))
 
 
 class Page(unittest.TestCase):
     def test_no_carousel_remains(self):
         self.assertNotIn("data-carousel", buoy.body(_CTX))
-        self.assertFalse((_REPO / "analytics" / "telemetry" / "site" / "static" / "js"
-                          / "carousel.js").exists())
+        self.assertFalse((_STATIC / "js" / "carousel.js").exists())
 
     def test_the_stale_once_a_day_line_is_gone(self):
         # The old operating-cycle table said "1 packet / day" against facts.md's three slots.
