@@ -60,3 +60,12 @@ from the Ocean Image Bank by the filenames below.
 | `coral-bommie-source-gabriel-barathieu.jpg` | Gabriel Barathieu | `OceanImageBank_GabrielBarathieu_09` (Coral Reef, Mayotte) | 7000×4667 |
 | `anthias-swarm-source-renata-romeo.jpg` | Renata Romeo | `OceanImageBank_RenataRomeo_61` (Coral reef, Sharm el Sheikh, Egypt) | 3648×5472 |
 | `anemonefish-source-dani-escayola.jpg` | Dani Escayola | `OceanImageBank_DaniEscayola_20` (Coral reef, Raja Ampat, Indonesia) | 7379×4919 |
+
+## Science scenes
+
+`static/img/coral-bommie-wide.jpg` is a 2400 px copy of `coral-bommie-source-gabriel-barathieu.jpg`
+(Gabriel Barathieu, Ocean Image Bank) for the Science page's opening scene: a reef crowded with fish,
+the counterpoint to the bleaching photograph further down. Made like the turtle: JPEG `-q:v 6`, AVIF
+with SVT-AV1 at CRF 50 (181 KB), WebP at q62, then `scripts/encode_site_images.py --variants`.
+Credited on the Credits page (`credits/`).
+

@@ -30,6 +30,8 @@ CSS = """
   background:linear-gradient(0deg,color-mix(in srgb,var(--scrim-image) 82%,transparent),
     transparent 64%)}
 .scene-full .scene-inner{position:relative;z-index:1;width:100%}
+/* Science: the bleached coral is white right under the type, so its scrim reaches higher. */
+#bleaching::after{background:linear-gradient(0deg,color-mix(in srgb,var(--scrim-image) 92%,transparent),transparent 80%)}
 .scene-full.scene-end .scene-text{margin-inline-start:auto}
 /* Looping video (ADR-0021 §1): the poster holds the frame until loop.js plays it. The pause key
    sits in the corner as a round console key, on the scene's own tokens. */
@@ -66,11 +68,13 @@ CSS = """
 /* Hero: Test Assembly 10, rendered from its CAD, on one flat dark ground (David found the
    tinted gradient and the glow behind the render tacky). Pulled up under the sticky header, as
    Home's hero is, so the header floats clear over it (theme/hero.py). */
-.buoy-hero{align-items:center;background:var(--scrim-image);
-  margin-top:calc(var(--topbar) * -1);padding-top:var(--topbar)}
+/* A page's opening scene, pulled up under the sticky header so the header floats clear over it
+   (Buoy, Science; Home's hero does the same in theme/hero.py). */
+.scene-top{margin-top:calc(var(--topbar) * -1);padding-top:var(--topbar)}
+.scene-top h1{font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
+.buoy-hero{align-items:center;background:var(--scrim-image)}
 .buoy-hero .scene-media{display:flex;justify-content:flex-end;align-items:center;
   padding:var(--space-16) var(--space-8) var(--space-8)}
-.buoy-hero h1{font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
 .buoy-hero .scene-text{max-width:min(var(--measure),36rem)}
 .buoy-render{position:relative;width:auto;height:auto;max-height:min(72%,38rem);max-width:44%}
 /* Narrow heroes (a phone) put the render in the top half and the text at the foot. Measured on
@@ -143,10 +147,49 @@ CSS = """
 .overview{display:grid;align-items:center;gap:var(--space-12) var(--space-16);
   grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
 .overview-text .lead{margin:var(--space-4) 0}
-.day-dial{margin:0;justify-self:center;width:min(100%,22rem);text-align:center;color:var(--ink-muted);font:var(--type-label)}
-.day-dial svg{display:block;width:100%;height:auto;overflow:visible}
-.day-dial text{stroke:none}
-.day-dial .a{color:var(--accent)}.day-dial .n{fill:var(--ink);font:var(--type-brand-heading)}
+/* A figure drawn in currentColor (the Buoy dial, the Science scatter): .a is the accent, .n ink. */
+.plot{margin:0;justify-self:center;width:min(100%,22rem);text-align:center;color:var(--ink-muted);font:var(--type-label)}
+.plot svg{display:block;width:100%;height:auto;overflow:visible}
+.plot text{stroke:none}
+.plot .a{color:var(--accent)}.plot .n{fill:var(--ink);font:var(--type-brand-heading)}
+/* ── Science (ADR-0021, plan step 4) ─────────────────────────────────────────── */
+/* Degree heating weeks: the sliders beside the result, the alert tiers in NOAA's colours below. */
+.dhw{display:grid;align-items:center;gap:var(--space-8) var(--space-12);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+.dhw-controls{display:grid;gap:var(--space-6)}
+.dhw-ctl{display:grid;grid-template-columns:1fr auto;gap:var(--space-2) var(--space-4);color:var(--ink-muted);font:var(--type-small)}
+.dhw-ctl output{color:var(--ink);font:var(--type-mono)}
+.dhw-ctl input{grid-column:1/-1}
+.dhw input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--space-6);margin:0;cursor:pointer;background:
+  linear-gradient(var(--accent),var(--accent)) 0 50%/50% 2px no-repeat,
+  linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.dhw input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-4);height:var(--space-4);border-radius:var(--radius-full);
+  background:var(--bg);border:2px solid var(--ink)}
+.dhw input::-moz-range-thumb{box-sizing:border-box;width:var(--space-4);height:var(--space-4);border-radius:var(--radius-full);
+  background:var(--bg);border:2px solid var(--ink)}
+.dhw-num{margin:0;color:var(--ink);font:var(--type-brand-title);letter-spacing:var(--track-brand-title)}
+.dhw-num small{color:var(--ink-muted);font:var(--type-small);letter-spacing:0}
+.dhw-level{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 0;color:var(--ink);font:var(--type-body-medium)}
+.dhw-swatch{width:var(--space-3);height:var(--space-3);border-radius:var(--radius-full)}
+.dhw-meaning{margin:var(--space-1) 0 0;color:var(--ink-muted);font:var(--type-small)}
+.dhw-scale{grid-column:1/-1;position:relative;padding-bottom:var(--space-6)}
+.dhw-tiers{display:flex;gap:var(--space-0-5);list-style:none;margin:0;padding:0}
+.dhw-tiers li{position:relative;flex:1;height:var(--space-2)}
+.dhw-tiers span{position:absolute;top:var(--space-3);color:var(--ink-muted);font:var(--type-label)}
+.dhw-mark{position:absolute;inset:calc(var(--space-1) * -1) 0 auto;height:var(--space-4);pointer-events:none;
+  transition:transform var(--dur-3) var(--ease-out)}
+.dhw-mark::before{content:"";position:absolute;width:2px;height:100%;transform:translateX(-50%);background:var(--ink)}
+[data-tier=alert-nostress]{background:var(--alert-nostress)}[data-tier=alert-watch]{background:var(--alert-watch)}
+[data-tier=alert-warning]{background:var(--alert-warning)}[data-tier=alert-alert1]{background:var(--alert-alert1)}
+[data-tier=alert-alert2]{background:var(--alert-alert2)}[data-tier=alert-alert3]{background:var(--alert-alert3)}
+[data-tier=alert-alert4]{background:var(--alert-alert4)}[data-tier=alert-alert5]{background:var(--alert-alert5)}
+/* What the buoy hears: the spectrogram with its three bands marked over it. */
+.spectro{position:relative;margin:0}
+.spectro img{display:block;width:100%;height:auto;min-height:calc(var(--space-24) * 2.5);object-fit:cover;border-radius:var(--radius-sm)}
+.spectro-bands{position:absolute;inset:0;width:100%;height:100%}
+/* Each label at the middle of its band (the image's aspect never changes; edges: science.BANDS). */
+.window-dark .band-label{position:absolute;right:var(--space-3);transform:translateY(-50%);padding:var(--space-0-5) var(--space-2);border-radius:var(--radius-full);background:color-mix(in srgb,var(--scrim-image) 72%,transparent);color:var(--on-image);font:var(--type-label)}
+.band-label:nth-of-type(1){top:25.2%}.band-label:nth-of-type(2){top:59.4%}.band-label:nth-of-type(3){top:87.2%}
 .spec-sheet{display:grid;gap:var(--space-8) var(--space-6);margin-top:var(--space-12);padding-top:var(--space-8);
   border-top:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
 .spec-group dl{display:grid;gap:var(--space-4);margin:0}

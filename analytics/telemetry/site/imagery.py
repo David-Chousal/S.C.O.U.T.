@@ -79,6 +79,14 @@ TURTLE_ALT = ("A green sea turtle swimming over a shallow coral reef just below 
               "Great Barrier Reef, Australia.")
 
 
+# The Science page's opening scene: a coral bommie crowded with fish under bright water, a healthy
+# reef at its loudest, the counterpoint to the bleaching photograph further down the page. A 2400 px
+# landscape copy of the Gabriel Barathieu master.
+CORAL_BOMMIE = Photo(photographer="Gabriel Barathieu", file="coral-bommie-wide.jpg")
+CORAL_BOMMIE_ALT = ("A coral bommie covered in hard and soft corals, surrounded by schools of small "
+                    "fish in clear blue water.")
+
+
 def scene_photo(photo: Photo, alt: str, base: str, img_dir: Path | None, *, sizes: str,
                 width: int, height: int) -> str:
     """The ``<picture>`` for a scene photograph, or an empty string when the file is not placed
@@ -145,6 +153,8 @@ def credited(img_dir: Path | None) -> list[tuple[str, str, Photo]]:
         out.append(("Home, built for the nearshore", NEARSHORE_ALT, NEARSHORE))
     if img_dir and (img_dir / TURTLE.file).exists():
         out.append(("Buoy, where it goes", TURTLE_ALT, TURTLE))
+    if img_dir and (img_dir / CORAL_BOMMIE.file).exists():
+        out.append(("Science, the opening photograph", CORAL_BOMMIE_ALT, CORAL_BOMMIE))
     if _bleaching_available(img_dir):
-        out.append(("Science, bleaching alert levels", BLEACHING_ALT, BLEACHING))
+        out.append(("Science, what bleaching looks like", BLEACHING_ALT, BLEACHING))
     return out

@@ -1,324 +1,317 @@
-"""Science — the reef methodology behind the numbers (thermal stress, turbidity, bioacoustics)."""
+"""Science — how S.C.O.U.T. reads a reef: heat stress, and the reef's sound (ADR-0021, plan step 4).
+
+Scenes, after the Buoy page: a full-screen reef; degree heating weeks as the page's one
+interactive, on NOAA Coral Reef Watch's method with illustrative numbers (the site shows no buoy
+data, ADR-0020 §9); what bleaching looks like; what the buoy hears, drawn from a real recording;
+how the buoy's summary was checked against the full analysis; what the data cannot tell you yet;
+the references. Everything else is in the methodology documents, linked as "The full method".
+"""
 
 from __future__ import annotations
 
-from .. import assets, components as c, docnav, imagery
+import csv
+import math
+from pathlib import Path
+
+from .. import assets, components as c, imagery
 from ..context import SiteContext
 from ..layout import CONSOLE_URL
 
 TITLE = "Science · S.C.O.U.T."
 DESCRIPTION = (
-    "The science behind S.C.O.U.T.: NOAA Coral Reef Watch thermal-stress metrics (HotSpot, Maximum "
-    "Monthly Mean, bleaching threshold, Degree Heating Weeks), turbidity anomaly detection, "
-    "reef bioacoustics (ACI, BI, NDSI, H, ADI and an Acoustic Quality Score), and Mann-Kendall "
-    "trends, with their limitations."
+    "How S.C.O.U.T. reads a reef: NOAA Coral Reef Watch degree heating weeks and bleaching alert "
+    "levels, and a 14-byte summary of the reef's sound, checked against the full bioacoustic "
+    "analysis of a published reef recording."
 )
-
-# (section id, sidebar label) — ids must match the `sid=` on each section below.
-_NAV = [
-    ("tracks", "What it tracks"),
-    ("thermal", "Thermal stress"),
-    ("alerts", "Alert levels"),
-    ("soundscape", "Soundscapes"),
-    ("pipeline", "Pipeline"),
-    ("caveats", "Limitations"),
-    ("references", "References"),
-]
 
 _REPO = "https://github.com/David-Chousal/S.C.O.U.T."
 _DOC_ACOUSTIC = f"{_REPO}/blob/main/docs/analysis/coral-bioacoustic-methodology.md"
 _DOC_ENV = f"{_REPO}/blob/main/docs/analysis/telemetry-methodology.md"
+_DOC_VALIDATION = f"{_REPO}/blob/main/docs/analysis/acoustic-summary-validation-results.csv"
+_VALIDATION_CSV = Path(__file__).resolve().parents[4] / "docs/analysis/acoustic-summary-validation-results.csv"
 
-_ALERT_ROWS = [
-    ["No Stress", "HotSpot ≤ 0", "At or below the climatological maximum"],
-    ["Bleaching Watch", "0 < HotSpot < 1 °C", "Warm, not yet stressful"],
-    ["Bleaching Warning", "HotSpot ≥ 1 °C, DHW < 4", "Risk of possible bleaching"],
-    ["Alert Level 1", "HotSpot ≥ 1 °C, 4 ≤ DHW < 8", "Risk of reef-wide bleaching"],
-    ["Alert Level 2", "HotSpot ≥ 1 °C, 8 ≤ DHW < 12",
-     "Reef-wide bleaching; heat-sensitive corals die"],
-    ["Alert Level 3", "HotSpot ≥ 1 °C, 12 ≤ DHW < 16", "Risk of multi-species mortality"],
-    ["Alert Level 4", "HotSpot ≥ 1 °C, 16 ≤ DHW < 20", "Severe mortality, over half of corals"],
-    ["Alert Level 5", "HotSpot ≥ 1 °C, DHW ≥ 20", "Near-complete mortality, over 80% of corals"],
-]
+# NOAA Coral Reef Watch bleaching alert levels (Skirving et al. 2020): (level, DHW from, meaning,
+# colour token). Warning and above need a HotSpot of at least 1 °C; DHW sets the level above that.
+ALERT_LEVELS = (
+    ("Bleaching Warning", 0, "Risk of possible bleaching", "alert-warning"),
+    ("Alert Level 1", 4, "Risk of reef-wide bleaching", "alert-alert1"),
+    ("Alert Level 2", 8, "Reef-wide bleaching; heat-sensitive corals die", "alert-alert2"),
+    ("Alert Level 3", 12, "Risk of multi-species mortality", "alert-alert3"),
+    ("Alert Level 4", 16, "Severe mortality, over half of corals", "alert-alert4"),
+    ("Alert Level 5", 20, "Near-complete mortality, over 80% of corals", "alert-alert5"),
+)
+NO_STRESS = ("No Stress", "At or below the warmest month's normal", "alert-nostress")
+WATCH = ("Bleaching Watch", "Warm, not yet stressful", "alert-watch")
+# The interactive's starting point, also what a reader without JavaScript sees.
+DEFAULT_HOTSPOT_C, DEFAULT_WEEKS = 1.5, 6
+DHW_SCALE_MAX = 24        # the tier strip runs 0–24 °C-weeks; past it, Level 5 continues
 
-_TRACK_ROWS = [
-    ["Water temperature", "Digital thermometer (DS18B20)",
-     "Daily mean, HotSpot, Degree Heating Weeks, bleaching alert level"],
-    ["Turbidity", "Optical transmittance sensor (Seeed Grove)",
-     "Daily median, relative anomaly events (runoff, resuspension, plumes)"],
-    ["Battery & power", "Bus voltage",
-     "Daily minimum, state-of-health, data completeness"],
-    ["Reef soundscape", "Hydrophone",
-     "ACI, BI, NDSI, H, ADI, an Acoustic Quality Score, and their trends"],
-    ["Dissolved oxygen · light · chlorophyll", "Roadmap",
-     "Planned additions to the modular sensing payload"],
-]
 
-_INDICES = [
-    ("sound", "ACI", "Acoustic Complexity Index",
-     "Captures the rapid intensity fluctuations typical of biological sound (fish and "
-     "invertebrate calls) while ignoring steady background noise."),
-    ("sound", "BI", "Bioacoustic Index",
-     "The acoustic energy in the biophony frequency band, a proxy for how much biological sound "
-     "the reef is producing."),
-    ("waves", "NDSI", "Soundscape Index",
-     "The balance between biological and anthropogenic frequency bands. A higher value means a "
-     "more natural soundscape."),
-    ("leaf", "H", "Acoustic Entropy",
-     "The evenness of acoustic energy across time and frequency. A richer, more even soundscape "
-     "scores higher."),
-    ("waves", "ADI", "Acoustic Diversity Index",
-     "The diversity of occupied frequency bands, a Shannon index computed across the spectrum."),
-    ("sound", "AQS", "Acoustic Quality Score",
-     "A single reef-health score per session, from a PCA that combines the five indices into "
-     "one number."),
-]
+def degree_heating_weeks(hotspot_c: float, weeks: int) -> float:
+    """DHW for a steady HotSpot held for ``weeks`` (within NOAA's 12-week window): only HotSpots of
+    1 °C or more count, so a smaller one accumulates nothing."""
+    return round(hotspot_c * min(weeks, 12), 1) if hotspot_c >= 1 else 0.0
 
-_REFS_THERMAL = [
-    ("Liu, G. et al. (2014). Reef-scale thermal stress monitoring of coral ecosystems: new "
-     "5-km global products from NOAA Coral Reef Watch. <em>Remote Sensing</em> 6(11).",
-     "https://doi.org/10.3390/rs61111579"),
-    ("Skirving, W. et al. (2020). CoralTemp and the Coral Reef Watch coral bleaching heat "
-     "stress product suite v3.1. <em>Remote Sensing</em> 12(23), 3856.",
-     "https://doi.org/10.3390/rs12233856"),
-    ("Hamed, K. H. &amp; Rao, A. R. (1998). A modified Mann-Kendall trend test for "
-     "autocorrelated data. <em>Journal of Hydrology</em> 204(1–4).",
-     "https://doi.org/10.1016/S0022-1694(97)00125-X"),
-    ("Iglewicz, B. &amp; Hoaglin, D. C. (1993). <em>How to Detect and Handle Outliers.</em> "
-     "ASQC Quality Press.", ""),
-]
 
-_REFS_ACOUSTIC = [
-    ("Sueur, J. et al. (2008). Rapid acoustic survey for biodiversity appraisal (Acoustic "
-     "Entropy). <em>PLoS ONE</em> 3(12), e4065.",
-     "https://doi.org/10.1371/journal.pone.0004065"),
-    ("Pieretti, N., Farina, A. &amp; Morri, D. (2011). A new methodology to infer the singing "
-     "activity of an avian community: the Acoustic Complexity Index. <em>Ecological "
-     "Indicators</em> 11(3).",
-     "https://doi.org/10.1016/j.ecolind.2010.11.005"),
+def alert_level(hotspot_c: float, dhw: float) -> tuple[str, str, str]:
+    """(level, meaning, colour token), by NOAA's rules."""
+    if hotspot_c <= 0:
+        return NO_STRESS
+    if hotspot_c < 1:
+        return WATCH
+    level = max((a for a in ALERT_LEVELS if dhw >= a[1]), key=lambda a: a[1])
+    return level[0], level[2], level[3]
+
+
+# The bands the buoy measures (facts.md; firmware/src/config.h) and where their edges fall on the
+# spectrogram, as a fraction of its height from the top (scripts/render_site_spectrogram.py
+# prints these; 50 Hz to 11 kHz on a log axis).
+BANDS = (
+    ("Reef life", "1–8 kHz", "Snapping shrimp, grazing fish", 0.059, 0.4446),
+    ("Fish choruses", "200 Hz–1 kHz", "Calls and choruses, some engine noise", 0.4446, 0.743),
+    ("Boats", "below 200 Hz", "Engines and swell", 0.743, 1.0),
+)
+# What the buoy sends instead of the audio: the 14-byte acoustic summary (facts.md).
+SUMMARY_BYTES = (
+    ("8 B", "Four sound levels: each band and the whole"),
+    ("2 B", "NDSI, the balance of reef life to boat noise"),
+    ("2 B", "Snaps, a count of snapping-shrimp clicks"),
+    ("2 B", "Clipped samples, a recording-quality check"),
+)
+
+_REFS = (
+    ("Skirving, W. et al. (2020). CoralTemp and the Coral Reef Watch coral bleaching heat stress "
+     "product suite v3.1. <em>Remote Sensing</em> 12(23), 3856.", "https://doi.org/10.3390/rs12233856"),
+    ("Liu, G. et al. (2014). Reef-scale thermal stress monitoring of coral ecosystems. "
+     "<em>Remote Sensing</em> 6(11).", "https://doi.org/10.3390/rs61111579"),
+    ("Lin, T.-H. et al. (2021). Exploring coral reef biodiversity via underwater soundscapes. "
+     "<em>Biological Conservation</em> 253, 108901.", "https://doi.org/10.1016/j.biocon.2020.108901"),
     ("Bertucci, F. et al. (2016). Acoustic indices provide information on the status of coral "
-     "reefs. <em>Scientific Reports</em> 6, 33326.",
-     "https://doi.org/10.1038/srep33326"),
+     "reefs. <em>Scientific Reports</em> 6, 33326.", "https://doi.org/10.1038/srep33326"),
     ("Kasten, E. P. et al. (2012). The remote environmental assessment laboratory's acoustic "
      "library (NDSI). <em>Ecological Informatics</em> 12.", ""),
-    ("Villanueva-Rivera, L. J. et al. (2011). A primer of acoustic analysis for landscape "
-     "ecologists (ADI). <em>Landscape Ecology</em> 26.", ""),
-    ("Boelman, N. T. et al. (2007). Multi-trophic invasion resistance in Hawaii: bioacoustics "
-     "(Bioacoustic Index). <em>Ecological Applications</em> 17(8).", ""),
-]
+    ("Hamed, K. H. &amp; Rao, A. R. (1998). A modified Mann-Kendall trend test for autocorrelated "
+     "data. <em>Journal of Hydrology</em> 204(1–4).", "https://doi.org/10.1016/S0022-1694(97)00125-X"),
+)
+
+_LIMITS = (
+    ("Day and night", "Satellites use night-time temperatures; a shallow buoy sees the afternoon "
+                      "warmth too, so its daily mean can run slightly high."),
+    ("Gaps", "Missing days add nothing to degree heating weeks, so gaps bias it low; every day's "
+             "coverage is reported."),
+    ("The baseline", "Everything rests on the reef's warmest normal month, read from NOAA for the "
+                     "deployment site."),
+    ("Turbidity", "Uncalibrated, so it marks unusual events rather than measuring clarity."),
+    ("Sound", "The indices track change at one reef; they are not an absolute measure of "
+              "biodiversity, and S.C.O.U.T. has not yet recorded its own."),
+)
 
 
-def _tracks() -> str:
-    inner = (
-        c.head_block("What S.C.O.U.T. tracks", "The signals and what we derive",
-                     "S.C.O.U.T. samples a small set of environmental signals and turns each into a "
-                     "reviewed metric. Temperature and turbidity transmit daily; the reef "
-                     "soundscape is recorded and analysed on board.")
-        + '<div class="stack-6">'
-        + c.data_table(
-            "Each signal, its sensor, and the metrics the pipeline produces.",
-            ["Signal", "Sensor", "What S.C.O.U.T. derives"], _TRACK_ROWS)
-        + "</div>"
-    )
-    return c.section(inner, sid="tracks", cls="section-sm")
-
-
-def _thermal() -> str:
-    return c.section(
-        c.head_block("Heat and bleaching", "Thermal stress metrics",
-                     "S.C.O.U.T. uses NOAA Coral Reef Watch's operational framework, the standard "
-                     "method for anticipating mass coral bleaching.")
-        + '<div class="bento stack-6 align-start">'
-        '<div class="col-3 prose">'
-        + c.spec([
-            ("MMM", "The Maximum Monthly Mean: the warmest of the site's climatological monthly "
-                    "mean temperatures, taken from a long baseline rather than the deployment. "
-                    "It is a required input."),
-            ("HotSpot", "max(0, daily SST − MMM), the amount by which a day is warmer than the "
-                        "climatological maximum."),
-            ("Threshold", "MMM + 1 °C. Sustained temperature above this drives stress."),
-            ("DHW", "The trailing 12-week sum of HotSpots ≥ 1 °C, in °C-weeks: "
-                    "Σ(HotSpot ≥ 1 over 84 days) ⁄ 7."),
-        ])
-        + "</div>"
-        '<figure class="figure-card col-3 reveal">'
-        + assets.dhw_svg()
-        + "<figcaption>When daily temperature crosses the bleaching threshold, the excess "
-        "accumulates as Degree Heating Weeks, a measure of the reef's heat exposure over "
-        "time.</figcaption></figure>"
-        "</div>",
-        cls="section-sm",
-        sid="thermal",
+# -- the scenes -----------------------------------------------------------------------------------
+def _hero(ctx: SiteContext) -> str:
+    media = imagery.scene_photo(imagery.CORAL_BOMMIE, imagery.CORAL_BOMMIE_ALT, ctx.base,
+                                ctx.img_dir, sizes=assets.SIZES_FULL, width=2400, height=1600)
+    media = media.replace('loading="lazy"', 'loading="eager" fetchpriority="high"') if media \
+        else assets.reef_atmosphere("sunlit", 140)
+    return (
+        # The sentinel marks a dark hero: the header floats clear over it, as on Home and Buoy.
+        '<section class="scene scene-full scene-top" id="top">'
+        '<span class="hero-sentinel" aria-hidden="true"></span>'
+        f'<div class="scene-media">{media}</div>'
+        '<div class="scene-inner wrap"><div class="scene-text reveal">'
+        '<p class="eyebrow">S.C.O.U.T. · Science</p><h1>Reading a reef from the surface</h1>'
+        '<p class="scene-line">Two signals warn of bleaching before it shows: how long the water '
+        "has run hot, and how alive the reef still sounds.</p>"
+        "</div></div></section>"
     )
 
 
-def _alerts(ctx: SiteContext) -> str:
-    media = imagery.bleaching(ctx.base, ctx.img_dir)
-    figure = (
-        '<figure class="hero-figure reveal stack-7 ratio-16-9">'
-        f'{media}<div class="pill-scrim"></div>'
-        "<figcaption>Bleached staghorn coral, Great Barrier Reef, 2017 — the kind of severe "
-        "bleaching the thresholds above are meant to anticipate.</figcaption></figure>"
-    ) if media else ""
-    return c.section(
-        c.head_block("Warning tiers", "Bleaching alert levels")
-        + '<div class="stack-6">'
-        + c.data_table(
-            "NOAA Coral Reef Watch bleaching alert levels. Warning and above require a current "
-            "HotSpot of at least 1 °C. If the water cools, accumulated DHW no longer raises the "
-            "alert.",
-            ["Level", "Condition", "Meaning"], _ALERT_ROWS)
-        + "</div>"
-        + figure,
-        cls="section-sm",
-        sid="alerts",
-    )
+def _tier_strip() -> str:
+    """The alert tiers as one strip, each 4 °C-weeks wide, in NOAA's own alert colours; dhw.js
+    moves the marker along it (hidden without JavaScript, where the level is still spelled out)."""
+    cells = "".join(f'<li data-tier="{a[3]}"><span>{a[1]}</span></li>' for a in ALERT_LEVELS)
+    return (f'<div class="dhw-scale" aria-hidden="true"><ol class="dhw-tiers">{cells}</ol>'
+            '<span class="dhw-mark" data-dhw-mark hidden></span></div>')
 
 
-def _soundscape() -> str:
-    # The six indices scroll past a heading that holds still; the two methodology columns below
-    # stay a full-width bento, since they are a different register from the index list and are
-    # not governed by its heading.
-    entries = "".join(c.feature_plain(g, k, t, b) for g, k, t, b in _INDICES)
-    return c.section(
-        '<div class="sticky-split">'
-        '<div class="sticky-split-head">'
-        + c.head_block("Reef soundscapes", "Listening to the reef",
-                       "A healthy reef is loud: snapping shrimp, fish choruses, and the movement "
-                       "of the reef itself. S.C.O.U.T. records the soundscape and reduces it to "
-                       "established bioacoustic indices, a biological signal that complements "
-                       "the temperature and turbidity record.")
-        + "</div>"
-        + f'<div class="sticky-split-body">{entries}</div>'
-        + "</div>"
-        # More air than the old card grid needed. The split's last entry ends on a plain
-        # baseline, so this gap has to beat the ~104px that separates two indices from each
-        # other — otherwise the methodology columns read as a seventh index.
-        + '<div class="bento stack-section align-start">'
-        '<div class="col-3 prose">'
-        "<h3>How the indices stay honest</h3>"
-        "<p>A <strong>three-zone frequency model</strong> carves out a 200–1000 Hz mixed band "
-        "and excludes it from NDSI, because the usual two-way split misclassified reef-fish "
-        "choruses as anthropogenic noise. <strong>Median aggregation</strong> and an "
-        "<strong>abiotic contamination filter</strong> keep the indices robust against wind- "
-        "and rain-affected recordings at 1.5 m depth.</p>"
-        "<p>Health scoring uses a PCA fit <strong>within each session</strong>, so scores are "
-        "not comparable across sessions; a separate global PCA drives longitudinal trend "
-        "detection with modified Mann-Kendall tests.</p>"
+def _heat(base: str) -> str:
+    dhw = degree_heating_weeks(DEFAULT_HOTSPOT_C, DEFAULT_WEEKS)
+    level, meaning, token = alert_level(DEFAULT_HOTSPOT_C, dhw)
+    body = (
+        '<div class="dhw">'
+        '<div class="dhw-controls">'
+        '<label class="dhw-ctl"><span>Above the warmest normal month</span>'
+        f'<output data-dhw-hot-out>{DEFAULT_HOTSPOT_C:.1f} °C</output>'
+        f'<input type="range" min="0" max="3" step="0.1" value="{DEFAULT_HOTSPOT_C}" data-dhw-hot></label>'
+        '<label class="dhw-ctl"><span>For</span>'
+        f'<output data-dhw-weeks-out>{DEFAULT_WEEKS} weeks</output>'
+        f'<input type="range" min="0" max="12" step="1" value="{DEFAULT_WEEKS}" data-dhw-weeks></label>'
         "</div>"
-        '<div class="col-3 prose">'
-        "<h3>Validation, and what stays on board</h3>"
-        "<p>The pipeline is validated on a published reef dataset from <strong>Sesoko Island, "
-        "Okinawa</strong>: eight monthly sessions from August 2017 to July 2018, a stand-in "
-        "until S.C.O.U.T. records its own audio.</p>"
-        '<p class="callout"><strong>Raw audio never leaves the buoy.</strong> Waveform data is '
-        "far too large for a 46-byte LoRa packet, so the buoy stores recordings on board and "
-        "transmits only a 14-byte summary of each one: three band levels, an NDSI estimate, a "
-        "snap count and a clip count.</p>"
-        f'<p><a class="textlink" href="{_DOC_ACOUSTIC}">Full bioacoustic methodology</a></p>'
-        "</div></div>",
-        cls="section-sm",
-        sid="soundscape",
+        '<div class="dhw-result" aria-live="polite">'
+        f'<p class="dhw-num"><span data-dhw-value>{dhw:g}</span> <small>°C-weeks</small></p>'
+        f'<p class="dhw-level"><i class="dhw-swatch" data-tier="{token}" data-dhw-swatch></i>'
+        f"<span data-dhw-level>{level}</span></p>"
+        f'<p class="dhw-meaning" data-dhw-meaning>{meaning}</p></div>'
+        + _tier_strip() + "</div>"
     )
-
-
-def _pipeline() -> str:
-    stages = [
-        ("cpu", "01 · Quality control", "Quality control",
-         "The pipeline reports completeness against the 30-minute cadence, along with gaps, "
-         "duplicates, and implausible readings. It does not drop or interpolate data."),
-        ("temp", "02 · Daily aggregation", "Daily aggregation",
-         "A day is given a mean temperature only if at least 50% of its samples are present. "
-         "Sparse days keep their place on the calendar but contribute no temperature."),
-        ("turbidity", "03 · Turbidity", "Turbidity",
-         "Because the sensor is uncalibrated, it reports relative events rather than NTU, using "
-         "an Iglewicz–Hoaglin modified z-score on the raw samples."),
-        ("waves", "04 · Trends", "Trends",
-         "A non-parametric, outlier-robust test for monotonic change, with an autocorrelation "
-         "correction when available. Statistical power is limited early in a deployment."),
-    ]
-    grid = "".join(
-        f'<div class="col-3">{c.feature_card(g, k, t, b)}</div>' for g, k, t, b in stages
+    foot = (
+        '<dl class="metrics">'
+        "<div><dt>MMM</dt><dd>The reef's warmest normal month, from a long satellite record.</dd></div>"
+        "<div><dt>HotSpot</dt><dd>How far a day runs above it.</dd></div>"
+        "<div><dt>DHW</dt><dd>HotSpots of 1 °C or more, added up over 12 weeks.</dd></div></dl>"
     )
+    every = c.spec([(name, f"DHW {start}+ · {what}") for name, start, what, _ in ALERT_LEVELS])
     return c.section(
-        c.head_block("Processing", "The analysis pipeline",
-                     "Every environmental stage runs on the Python standard library, so it "
-                     "runs anywhere Python 3 does, with nothing to install.")
-        + f'<div class="bento stack-6">{grid}</div>',
-        cls="section-sm",
-        sid="pipeline",
-    )
-
-
-def _caveats() -> str:
-    return c.section(
-        '<div class="bento align-start">'
-        '<div class="col-2">'
-        + c.head_block("Limitations", "What the data can't tell you")
+        c.head_block("Heat stress", "How heat becomes bleaching",
+                     "Corals bleach after weeks of water above their warmest normal month. NOAA "
+                     "measures that as degree heating weeks; try it.")
+        + '<div class="stack-7">'
+        + c.window("degree heating weeks · NOAA", body, dark=True,
+                   data="data-dhw", foot=foot)
         + "</div>"
-        '<div class="col-4 prose">'
-        "<p><strong>Diurnal bias.</strong> CRW builds daily SST from nighttime satellite "
-        "retrievals to suppress skin warming. A shallow surface buoy sees a real diurnal cycle, "
-        "so its daily mean can run slightly warm. The pipeline reports daily coverage so this "
-        "is auditable.</p>"
-        "<p><strong>Gap bias.</strong> DHW over a window with missing days sums only the days "
-        "present, which biases it low. The pipeline reports each day's window coverage.</p>"
-        "<p><strong>MMM dependency.</strong> Results are only as good as the supplied climatology. "
-        "For Hawaii, the MMM is read from the CRW 5 km product for the deployment cell.</p>"
-        "<p><strong>Uncalibrated turbidity.</strong> Output is in ADC counts, not NTU, so S.C.O.U.T. "
-        "reports relative events only. A calibration curve against turbidity standards is a "
-        "documented follow-up.</p>"
-        "<p><strong>Acoustic scores are relative.</strong> The indices track change within a "
-        "deployment rather than an absolute measure of biodiversity, and they are validated "
-        "against a single reference reef. S.C.O.U.T. has not yet recorded its own audio.</p>"
-        "</div></div>",
-        cls="section-sm",
-        sid="caveats",
+        '<p class="subtle stack-4">Illustrative numbers on NOAA\'s method, not a reading from the '
+        "water.</p>"
+        '<details class="how-details stack-4"><summary>All alert levels</summary>'
+        + every + "</details>"
+        + f'<script defer src="{base}assets/js/dhw.js"></script>',
+        sid="heat",
     )
 
 
-def _refs() -> str:
-    def render(items: list[tuple[str, str]]) -> str:
-        parts = []
-        for text, url in items:
-            link = f' <a href="{url}">{url.split("//")[-1]}</a>' if url else ""
-            parts.append(f"<li>{text}{link}</li>")
-        return "".join(parts)
+def _bleaching(ctx: SiteContext) -> str:
+    media = imagery.bleaching(ctx.base, ctx.img_dir) or assets.reef_atmosphere("reef", 150)
+    return c.scene(
+        eyebrow="What it looks like",
+        title="Bleached, not yet dead",
+        line="Staghorn coral on the Great Barrier Reef in 2017, white after a marine heatwave. "
+             "Bleached coral can recover if the water cools in time.",
+        media=media, layout="full", sid="bleaching")
 
+
+def _hears(ctx: SiteContext) -> str:
+    src = f"{ctx.base}assets/img/science/sesoko-spectrogram"
+    img = (f'<img src="{src}.webp" srcset="{src}-1000.webp 1000w, {src}.webp 1800w" '
+           'sizes="(min-width:1088px) 1000px, 100vw" width="1800" height="675" loading="lazy" '
+           'decoding="async" alt="A spectrogram of 20 seconds of reef sound: dense bright streaks '
+           'of snapping shrimp high in the frequency range, quieter fish calls below, a low hum at '
+           'the bottom.">')
+    # The band edges as dashed lines over the image, in a 100 × 100 view stretched to it; the
+    # labels sit at each band's middle (theme/scenes.py, from the same BANDS).
+    lines = "".join(f'<line x1="0" x2="100" y1="{100 * top:.2f}" y2="{100 * top:.2f}" '
+                    'vector-effect="non-scaling-stroke"/>' for _, _, _, top, _ in BANDS)
+    labels = "".join(f'<span class="band-label">{name} {hz}</span>' for name, hz, *_ in BANDS)
+    body = (f'<figure class="spectro">{img}<div aria-hidden="true">'
+            '<svg class="spectro-bands" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" '
+            'stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" stroke-opacity=".5">'
+            f'{lines}</svg>{labels}</div></figure>')
+    foot = '<dl class="metrics">' + "".join(
+        f"<div><dt>{size}</dt><dd>{what}</dd></div>" for size, what in SUMMARY_BYTES) + "</dl>"
     return c.section(
-        c.head_block("References", "The literature these methods rest on",
-                     "Thermal-stress and turbidity methods, then reef bioacoustics. Full "
-                     "citations with DOIs are in the methodology documents.")
-        + '<div class="bento stack-6 align-start">'
-        '<div class="col-3 prose"><h3>Thermal stress &amp; turbidity</h3>'
-        f'<ul class="refs">{render(_REFS_THERMAL)}</ul>'
-        f'<p><a class="textlink" href="{_DOC_ENV}">Environmental telemetry methodology</a></p>'
-        "</div>"
-        '<div class="col-3 prose"><h3>Reef bioacoustics</h3>'
-        f'<ul class="refs">{render(_REFS_ACOUSTIC)}</ul>'
-        f'<p><a class="textlink" href="{_DOC_ACOUSTIC}">Coral bioacoustic methodology</a></p>'
-        "</div></div>",
-        cls="section-sm",
-        sid="references",
+        c.head_block("What the buoy hears", "A reef, in 14 bytes",
+                     "A healthy reef is loud. Three times a day the buoy records a minute, reduces "
+                     "it to a 14-byte summary and keeps the audio on board.")
+        + '<div class="stack-7">'
+        + c.window("hydrophone · Sesoko, Okinawa", body, dark=True, foot=foot)
+        + "</div>"
+        '<p class="subtle stack-4">A published recording (Lin et al. 2021), the reef the analysis '
+        "was validated on; S.C.O.U.T. has not yet recorded its own.</p>",
+        sid="hears",
+    )
+
+
+def validation() -> tuple[int, int, float, list[tuple[float, float]]]:
+    """(clips, sessions, Pearson r, points) from the committed validation results: shore NDSI from
+    the full analysis against the buoy's 14-byte summary NDSI."""
+    rows = list(csv.DictReader(_VALIDATION_CSV.open()))
+    pts = [(float(r["NDSI"]), int(r["ndsi_e4"]) / 1e4) for r in rows]
+    n = len(pts)
+    mx, my = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
+    cov = sum((x - mx) * (y - my) for x, y in pts)
+    r = cov / math.sqrt(sum((x - mx) ** 2 for x, _ in pts) * sum((y - my) ** 2 for _, y in pts))
+    return n, len({row["session"] for row in rows}), r, pts
+
+
+def _scatter(pts: list[tuple[float, float]]) -> str:
+    """Buoy NDSI against shore NDSI, with the line where they would agree exactly. Drawn in
+    currentColor with SVG attributes, as the Buoy page's dial is."""
+    x0, y0, w = 40, 12, 248          # plot box in a 300 × 300 view
+
+    def px(v: float) -> float:
+        return x0 + v * w
+
+    def py(v: float) -> float:
+        return y0 + (1 - v) * w
+
+    dots = "".join(f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="3.6"/>' for x, y in pts)
+    ticks = "".join(
+        f'<text x="{px(v):.0f}" y="{y0 + w + 18}">{v:g}</text>'
+        f'<text x="{x0 - 8}" y="{py(v) + 4:.0f}" text-anchor="end">{v:g}</text>' for v in (0, 0.5, 1))
+    return (
+        '<figure class="scatter plot reveal"><div aria-hidden="true">'
+        '<svg viewBox="0 0 300 300" text-anchor="middle" fill="currentColor" stroke="currentColor" '
+        'stroke-width="0">'
+        f'<rect x="{x0}" y="{y0}" width="{w}" height="{w}" fill="none" stroke-width="1" stroke-opacity=".16"/>'
+        f'<line x1="{px(0)}" y1="{py(0)}" x2="{px(1)}" y2="{py(1)}" stroke-width="1" '
+        'stroke-dasharray="4 4" stroke-opacity=".45"/>'
+        f"{ticks}"
+        f'<g class="a" fill-opacity=".85">{dots}</g>'
+        "</svg></div>"
+        '<figcaption class="subtle stack-3">Each dot one minute of reef sound: the full analysis '
+        "(across) against the buoy's summary (up). On the dashed line they agree exactly."
+        "</figcaption></figure>"
+    )
+
+
+def _checked() -> str:
+    clips, sessions, r, pts = validation()
+    figures = (
+        '<dl class="figures figures-stack">'
+        f'<div class="figure-cell"><dt>One-minute recordings</dt><dd class="fx-count">{clips}</dd></div>'
+        f'<div class="figure-cell"><dt>Monthly sessions, Aug 2017 to Jul 2018</dt>'
+        f'<dd class="fx-count">{sessions}</dd></div>'
+        f'<div class="figure-cell"><dt>Agreement with the full analysis (Pearson r)</dt>'
+        f"<dd>{r:.3f}</dd></div></dl>"
+    )
+    return c.section(
+        '<div class="overview">'
+        '<div class="overview-text reveal"><p class="eyebrow">Checked</p>'
+        "<h2>The summary keeps the signal</h2>"
+        '<p class="lead">Every recording was scored twice: by the full analysis on shore, and by '
+        "the buoy's own 14-byte summary. They agree.</p>"
+        f'{figures}<p class="stack-5"><a class="textlink" href="{_DOC_VALIDATION}">The results, '
+        "clip by clip</a></p></div>"
+        f"{_scatter(pts)}</div>",
+        sid="checked",
+    )
+
+
+def _limits() -> str:
+    return c.section(
+        c.head_block("Limitations", "What the data can't tell you yet")
+        + '<div class="stack-6">' + c.spec(list(_LIMITS)) + "</div>",
+        cls="section-sm", sid="limits",
+    )
+
+
+def _references() -> str:
+    def cite(text: str, url: str) -> str:
+        link = f' <a href="{url}">{url.split("//")[-1]}</a>' if url else ""
+        return f"<li>{text}{link}</li>"
+
+    items = "".join(cite(text, url) for text, url in _REFS)
+    return c.section(
+        '<details class="how-details"><summary>References</summary>'
+        f'<ul class="refs">{items}</ul></details>'
+        f'<p class="stack-5"><a class="textlink" href="{_DOC_ENV}">The full method: heat stress</a></p>'
+        f'<p><a class="textlink" href="{_DOC_ACOUSTIC}">The full method: reef sound</a></p>',
+        cls="section-sm", sid="references",
     )
 
 
 def body(ctx: SiteContext) -> str:
-    content = (
-        c.page_header("Science",
-                      "The science behind the numbers",
-                      "S.C.O.U.T.'s readings only mean something in the context of established reef "
-                      "science. This page explains what it tracks, the thermal-stress and "
-                      "bioacoustic methods behind the numbers, and their limitations.")
-        + _tracks()
-        + _thermal()
-        + _alerts(ctx)
-        + _soundscape()
-        + _pipeline()
-        + _caveats()
-        + _refs()
+    return (
+        _hero(ctx) + _heat(ctx.base) + _bleaching(ctx) + _hears(ctx) + _checked() + _limits() + _references()
         + c.cta("See it live", "The metrics on live data",
                 f'<a class="btn btn-primary" href="{CONSOLE_URL}">Open the console</a>'
                 '<a class="btn" href="../buoy/">How the data gets there</a>')
     )
-    return docnav.page(title="Science", items=_NAV, content=content, base=ctx.base)
