@@ -97,7 +97,7 @@ describe("TeamBoard actions menu", () => {
 
   test("a member sees each role as plain text and no actions menu (audit 1, TM3)", async () => {
     renderBoard("member");
-    expect(await screen.findByText("Admin")).toBeDefined();
+    expect(within(await rowOf("Ada")).getAllByText("Admin").length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: /Actions for John/ })).toBeNull();
     expect(screen.queryByRole("combobox", { name: /Role for/ })).toBeNull();
   });
