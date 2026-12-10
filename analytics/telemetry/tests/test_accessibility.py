@@ -112,22 +112,17 @@ class HeaderOverHero(unittest.TestCase):
         # Measured as rgba(8,16,21,.62) under foam at .92; since 2026-12-10 the same stop on the
         # shared abyss scrim, and the nav at full --on-image, which only raises the contrast.
         self.assertIn("linear-gradient(180deg,color-mix(in srgb,var(--scrim-image) 62%,transparent) 0%", css)
-        self.assertRegex(css, r"\.nav-chat\{color:var\(--on-image\)\}")
+        self.assertRegex(css, r":is\(\.brand,\.nav-chat,\.nav-burger\)\{color:var\(--on-image\)\}")
 
-    def test_header_floats_over_the_hero_only_on_wide_screens(self):
-        # On a phone the header stays the default sand bar over the hero, so the open menu's
-        # links keep their dark type instead of inheriting the over-photo white.
+    def test_header_floats_over_the_hero_at_every_width_but_not_with_the_menu_open(self):
+        # David, 2026-12-10: a phone's header is clear over a dark hero, as on desktop. An open
+        # phone menu brings the sand bar back, so the drop-down's links keep their dark type.
         css = theme.styles()
-        start = css.index("@media(min-width:640px){body:has(.hero-sentinel) .site-header{")
-        depth, end = 0, start
-        for i in range(css.index("{", start), len(css)):
-            depth += {"{": 1, "}": -1}.get(css[i], 0)
-            if depth == 0:
-                end = i
-                break
-        outside = css[:start] + css[end:]
-        self.assertNotIn("html.at-top", outside)
-        self.assertIn("html.at-top body:has(.hero-sentinel) .site-header{background:transparent", css[start:end])
+        self.assertIn("html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked))"
+                      "{background:transparent", css)
+        start = css.index("@media(min-width:640px){html.at-top")
+        self.assertIn(":is(.nav-links a,.nav-social a)", css[start:start + 300])
+        self.assertNotRegex(css[:start], r"html\.at-top[^{]*\.nav-links a[,{]")
 
     def test_the_header_is_the_console_top_bar_the_hero_pulls_up_by(self):
         # One height at every width (ADR-0020 §5): the hero pulls up by exactly --topbar.

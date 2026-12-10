@@ -44,11 +44,11 @@ html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40
   .wrap,.doc{padding-inline:var(--space-4)}
   .nav{display:flex;justify-content:space-between;gap:var(--space-3);min-height:var(--topbar)}
   /* Hamburger button (a <label> driving the hidden checkbox). */
-  .nav-burger{display:inline-flex;position:relative;width:var(--control-touch);height:var(--control-touch);cursor:pointer;z-index:2}
+  .nav-burger{display:inline-flex;position:relative;width:var(--control-touch);height:var(--control-touch);cursor:pointer;z-index:2;color:var(--ink)}
   .nav-burger span{position:absolute;left:10px;right:10px;top:50%;height:2px;margin-top:calc(var(--space-0-5) * -1);
-    background:var(--ink);border-radius:var(--radius-full);transition:background var(--dur-2) var(--ease-out)}
+    background:currentColor;border-radius:var(--radius-full);transition:background var(--dur-2) var(--ease-out)}
   .nav-burger span::before,.nav-burger span::after{content:"";position:absolute;left:0;right:0;
-    height:2px;background:var(--ink);border-radius:var(--radius-full);
+    height:2px;background:currentColor;border-radius:var(--radius-full);
     transition:transform var(--dur-3) var(--ease-out),top var(--dur-3) var(--ease-out)}
   .nav-burger span::before{top:-6px}
   .nav-burger span::after{top:6px}

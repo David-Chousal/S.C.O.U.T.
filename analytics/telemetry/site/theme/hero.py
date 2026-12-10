@@ -29,8 +29,8 @@ CSS = """/* ── Buttons ─────────────────�
 /* Over the home hero the header floats on the photograph: no sand bar cutting the top of the
    frame. `html.at-top` is seeded by the inline head script before first paint (no sand flash
    on load), then kept by reveal.js from a sentinel spanning the hero, so the header fades to
-   its normal sand only once it has scrolled past the photograph. Wide screens only: on a phone
-   the header stays the sand bar, so its drop-down menu keeps dark type. Scoped to a page whose
+   its normal sand only once it has scrolled past the photograph. On a phone too (David,
+   2026-12-10); only an open phone menu brings the sand bar back, so its drop-down keeps dark type. Scoped to a page whose
    hero carries the `.hero-sentinel` (Home and Buoy, both dark): every other page has a light
    ground under the header and must keep its dark type. */
 /* The coral fills the right; its empty dark water on the left carries the type (David,
@@ -41,24 +41,22 @@ CSS = """/* ── Buttons ─────────────────�
 .hero .hero-figure img{object-position:72% 50%;
   -webkit-mask-image:linear-gradient(180deg,var(--scrim-image) 50%,transparent 90%);
           mask-image:linear-gradient(180deg,var(--scrim-image) 50%,transparent 90%)}
-@media(min-width:640px){body:has(.hero-sentinel) .site-header{transition:background var(--dur-2) var(--ease-out),
+body:has(.hero-sentinel) .site-header{transition:background var(--dur-2) var(--ease-out),
   backdrop-filter var(--dur-3) var(--ease-out),opacity var(--dur-3) var(--ease-out),
   transform var(--dur-3) var(--ease-out)}
-html.at-top body:has(.hero-sentinel) .site-header{background:transparent;backdrop-filter:none;
+/* At every width, as on desktop (David, 2026-12-10): clear over the hero, the wordmark, mark,
+   chat and the phone's menu button in white. An open phone menu brings the sand bar back, so
+   its drop-down keeps dark type on its light panel. */
+html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked)){background:transparent;backdrop-filter:none;
   -webkit-backdrop-filter:none}
-html.at-top body:has(.hero-sentinel) .site-header .brand,
-html.at-top body:has(.hero-sentinel) .site-header .nav-links a[aria-current=page]{color:var(--on-image)}
 /* The brand mark is black raster artwork, so `color` cannot reach it — it stayed dark against
    the photograph while every other header element inverted. Same whitening filter the chat
    avatar uses on the same asset. Transitioned so it changes with the header, not after it. */
 .brand .mark{transition:filter var(--dur-2) var(--ease-out)}
-html.at-top body:has(.hero-sentinel) .site-header .brand .mark{filter:brightness(0) invert(1)}
-html.at-top body:has(.hero-sentinel) .site-header .nav-links a,
-html.at-top body:has(.hero-sentinel) .site-header .nav-social a,
-html.at-top body:has(.hero-sentinel) .site-header .nav-chat{color:var(--on-image)}
-html.at-top body:has(.hero-sentinel) .site-header .nav-links a:hover,
-html.at-top body:has(.hero-sentinel) .site-header .nav-social a:hover,
-html.at-top body:has(.hero-sentinel) .site-header .nav-chat:hover{color:var(--on-image)}}
+html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked)) .brand .mark{filter:brightness(0) invert(1)}
+html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked)) :is(.brand,.nav-chat,.nav-burger){color:var(--on-image)}
+/* The inline links and the social icons only exist in the bar on wide screens. */
+@media(min-width:640px){html.at-top body:has(.hero-sentinel) .site-header :is(.nav-links a,.nav-social a){color:var(--on-image)}}
 /* The sentinel is a zero-height marker, never a visible element. */
 /* Spans the hero minus one header height, so it stays on screen exactly while the header is
    still over the photograph — not just for the first pixel of scroll. */
