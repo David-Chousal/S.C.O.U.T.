@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type Ref } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { Icon } from "@/components/ui/icon";
+import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { Role } from "@/lib/api/types";
 import { ROLE_LABEL } from "@/lib/session";
@@ -93,15 +94,25 @@ export function InviteForm() {
   );
 }
 
-/** /reset/ with no token: "Forgot your password?". Asks for a reset link by email; the reply reads
- * the same whether or not the email has an account. */
-export function ForgotPasswordForm() {
+interface ForgotPasswordFormProps {
+  /** Inside the sign-in card: turn the card back to sign-in. Without it (the /reset/ page), the way
+   * back is a link to /login/ and the form names the tab. */
+  onBack?: () => void;
+  /** The email field, so the card can move focus there when it turns. */
+  firstFieldRef?: Ref<HTMLInputElement>;
+}
+
+/** "Forgot your password?": a face of the sign-in card, and /reset/ with no token. Asks for a reset
+ * link by email; the reply reads the same whether or not the email has an account. */
+export function ForgotPasswordForm({ onBack, firstFieldRef }: ForgotPasswordFormProps = {}) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { document.title = "Reset your password · S.C.O.U.T. Console"; }, []);
+  useEffect(() => {
+    if (!onBack) document.title = "Reset your password · S.C.O.U.T. Console";
+  }, [onBack]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -126,14 +137,16 @@ export function ForgotPasswordForm() {
       {sent && <Banner tone="ok">{sent}</Banner>}
       <label className="sc-fieldset">
         <span className="sc-fieldset__label"><span className="sc-tag">Email</span></span>
-        <input className="sc-input" name="email" type="email" autoComplete="username" required value={email}
+        <input ref={firstFieldRef} className="sc-input" name="reset-email" type="email" autoComplete="username" required value={email}
           onChange={(event) => setEmail(event.target.value)} />
       </label>
       <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit" disabled={busy}>
         {busy ? "Sending…" : sent ? "Send again" : "Send reset link"} <Icon name="return" />
       </button>
       <span className="sc-help">Signed in with Google or GitHub? You don&rsquo;t need a password; use that button on the sign-in page.</span>
-      <a className="sc-link" href="/login/">Back to sign in</a>
+      {onBack
+        ? <Key className="sc-auth-form__back" icon="chevron-left" onClick={onBack}>Back to sign in</Key>
+        : <a className="sc-link" href="/login/">Back to sign in</a>}
     </form>
   );
 }
