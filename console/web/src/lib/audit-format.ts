@@ -20,6 +20,8 @@ const ACTIONS: Record<string, string> = {
   "user.enable": "Re-enabled",
   "user.reset_link": "Made reset link",
   "user.password_reset": "Reset password",
+  "user.reset_request": "Asked for reset link",
+  "reset.request": "Reset asked for unknown email",
   "user.link": "Linked sign-in",
   "user.bootstrap_admin": "First admin",
   "user.guest_signup": "Signed in as guest",

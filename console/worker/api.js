@@ -26,6 +26,7 @@ import { heatStressView } from "./heat-stress-view.js";
 import { setMmm } from "./mmm.js";
 import { listReadings, readingsQuery } from "./readings.js";
 import { sendLinkEmail } from "./mail.js";
+import { REQUEST_SENT, requestReset } from "./password-reset.js";
 import { createReport, download, listReports, newLink, REPORT_COLUMNS } from "./reports.js";
 import { configured } from "./oauth.js";
 import { can } from "./roles.js";
@@ -138,6 +139,11 @@ async function signedOut(request, env, path, body) {
       const result = await acceptInviteWithPassword(env.DB, token, String(body.name || "").trim(), String(body.password || ""));
       return result.user ? withSession(env, result.user) : apiError(result.error, 400);
     }
+  }
+  // "Forgot your password?": the same reply whether or not the email has an account.
+  if (path === "/api/resets" && request.method === "POST") {
+    const result = await requestReset(env, String(body.email || ""), clientIp(request), (kind, token) => link(env, kind, token));
+    return result.ok ? json({ message: REQUEST_SENT }) : apiError(result.error, result.status);
   }
   const reset = /^\/api\/resets\/([\w-]{1,64})$/.exec(path);
   if (reset) {

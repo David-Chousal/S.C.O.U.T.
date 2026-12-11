@@ -9,3 +9,11 @@ describe("InvalidLink", () => {
     expect(document.title).toBe("Invite not valid · S.C.O.U.T. Console");
   });
 });
+
+describe("InvalidLink with an action", () => {
+  test("offers the way to get a new link before the way back", () => {
+    render(<InvalidLink title="Link not valid" message="" next="Request a new link by email." action={{ href: "/reset/", label: "Request a new link" }} />);
+    expect(screen.getByRole("link", { name: "Request a new link" }).getAttribute("href")).toBe("/reset/");
+    expect(screen.getByRole("link", { name: "Go to sign in" })).toBeDefined();
+  });
+});

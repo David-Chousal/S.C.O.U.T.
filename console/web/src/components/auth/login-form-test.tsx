@@ -52,6 +52,11 @@ describe("LoginForm", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Sign in as guest" }));
   });
 
+  test("Forgot your password? opens the reset request page", () => {
+    renderForm();
+    expect(screen.getByRole("link", { name: "Forgot your password?" }).getAttribute("href")).toBe("/reset/");
+  });
+
   test("Escape in the guest view goes back too", async () => {
     renderForm();
     await userEvent.click(screen.getByRole("button", { name: "Sign in as guest" }));

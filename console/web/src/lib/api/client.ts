@@ -148,6 +148,7 @@ export const api = {
   invite: (token: string) => call<{ invite: Pick<Invite, "email" | "role"> }>("GET", `/api/invites/${encodeURIComponent(token)}`),
   acceptInvite: (token: string, name: string, password: string) =>
     call<{ ok: true }>("POST", `/api/invites/${encodeURIComponent(token)}/accept`, { name, password }),
+  requestReset: (email: string) => call<{ ok: true; message: string }>("POST", "/api/resets", { email }),
   resetValid: (token: string) => call<{ ok: true }>("GET", `/api/resets/${encodeURIComponent(token)}`),
   resetPassword: (token: string, password: string) =>
     call<{ ok: true }>("POST", `/api/resets/${encodeURIComponent(token)}`, { password }),
