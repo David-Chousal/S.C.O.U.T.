@@ -143,5 +143,29 @@ class DayOnTheBuoy(unittest.TestCase):
         self.assertNotIn('id="senses"', home.body(_CTX))
 
 
+
+class HomeRestPass(unittest.TestCase):
+    """David, 2026-12-11, taste pass on the rest of Home."""
+
+    def setUp(self):
+        self.html = home.body(_CTX)
+
+    def test_the_figures_do_not_repeat_the_day_chart(self):
+        figures = self.html[self.html.index('id="figures"'):]
+        figures = figures[:figures.index("</section>")]
+        self.assertNotIn("Per reading sent to shore", figures)
+        self.assertNotIn("Transmissions a day", figures)
+        self.assertIn("Lithium D cells, no solar panel", figures)
+
+    def test_only_the_hero_says_see_the_buoy(self):
+        self.assertEqual(self.html.count("See the buoy"), 1)
+        self.assertIn('href="buoy/#packet"', self.html)
+
+    def test_the_count_and_the_console_close_the_page_as_one_section(self):
+        close = self.html[self.html.index('id="hawaii"'):]
+        self.assertIn('id="live"', close[:close.index("</section>")])
+        self.assertNotIn("countdown center", self.html)
+
+
 if __name__ == "__main__":
     unittest.main()

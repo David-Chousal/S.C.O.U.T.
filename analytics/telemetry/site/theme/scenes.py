@@ -55,7 +55,7 @@ CSS = """
 .figures dd{order:1;margin:0;color:var(--ink);font:var(--type-brand-heading);
   letter-spacing:var(--track-tight);font-variant-numeric:tabular-nums}
 .figures dt{order:2;margin-top:var(--space-2);color:var(--ink-muted);font:var(--type-small)}
-/* Signals (Home): one icon, a name and a line each. */
+/* Signals: a name and a line each (About's advisors). */
 .signals{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-8) var(--space-6);
   grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
 .signal h3{margin-bottom:var(--space-1)}
@@ -63,7 +63,6 @@ CSS = """
 /* The count to Hawaii (Home). */
 .countdown-figure{margin:0 0 var(--space-4);color:var(--ink);font:var(--type-brand-title);
   letter-spacing:var(--track-brand-title)}
-.countdown .lead{margin-inline:auto}
 /* ── Buoy (ADR-0021; after SpaceX's vehicle pages and Linear's product windows) ─────────── */
 /* Hero: Test Assembly 10, rendered from its CAD, on one flat dark ground (David found the
    tinted gradient and the glow behind the render tacky). Pulled up under the sticky header, as

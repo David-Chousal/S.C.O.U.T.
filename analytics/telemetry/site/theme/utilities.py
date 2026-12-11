@@ -12,7 +12,7 @@ CSS = """
 .flush-x{padding-inline:0}
 .refs{overflow-wrap:anywhere}
 .cta-title{max-width:20ch;margin-inline:auto}
-.live-band{gap:var(--space-6) var(--space-8)}
+.live-band{gap:var(--space-6) var(--space-8);padding-top:var(--space-8);border-top:1px solid var(--line)}
 .live-note{margin:var(--space-2) 0 0}
 /* Coarse pointers: every target reaches 44 px. Keys keep their drawn size and gain an invisible
    skirt, as the console's; calls to action grow to the touch control; icon links grow too. */

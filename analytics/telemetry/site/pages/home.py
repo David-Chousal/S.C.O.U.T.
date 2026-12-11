@@ -73,12 +73,13 @@ def _gap(ctx: SiteContext) -> str:
     )
 
 
-# Values from docs/hub/facts.md. The cost is an engineering target, not a price claim.
+# Values from docs/hub/facts.md. The cost is an engineering target, not a price claim. The packet
+# size and the three sends a day left the band on 2026-12-11: the day chart below draws both.
 # Only the large numbers count up; a single digit climbing from 0 reads as a glitch.
 _FIGURES = (
     ("&lt;&#8202;$", "5,000", "", "Target system cost", True),
-    ("", "46", "&#8202;B", "Per reading sent to shore", True),
-    ("", "3", "", "Transmissions a day", False),
+    ("", "1+", "&#8202;yr", "Unattended, the target", False),
+    ("", "2", "", "Lithium D cells, no solar panel", False),
     ("~", "2", "&#8202;km", "Radio range, line of sight (datasheet)", False),
 )
 
@@ -146,7 +147,7 @@ def _day() -> str:
         + '<div class="day stack-7">'
         + f'<ol class="day-rows fx-steps">{rows}</ol>'
         + f'<div class="micro-mono day-axis" aria-hidden="true"><span>UTC</span><div>{hours}</div></div></div>'
-        + f'<p class="stack-6"><a class="textlink" href="buoy/">See the buoy {_ARROW}</a></p>',
+        + f'<p class="stack-6"><a class="textlink" href="buoy/#packet">What a packet carries {_ARROW}</a></p>',
         sid="how",
     )
 
@@ -178,7 +179,11 @@ def _latest(ctx: SiteContext) -> str:
     )
 
 
-def _countdown(today: date | None = None) -> str:
+def _close(today: date | None = None) -> str:
+    """The page's last beat: the count to Hawaii, then where the readings are. One left-set
+    section (David, 2026-12-11: a centred count followed by a left-set band read as two endings).
+    The site shows no buoy data or status, real or simulated (ADR-0020 §9): the console is the
+    one place that tells the buoy's story."""
     days = (HAWAII_START - (today or date.today())).days
     if days > 0:
         figure = (f'<span class="fx-count" data-countdown="{HAWAII_START.isoformat()}">'
@@ -187,26 +192,16 @@ def _countdown(today: date | None = None) -> str:
     else:
         figure, note = "On the water in Hawaii", "The live deployment began in March 2027."
     return c.section(
-        '<div class="countdown center reveal"><p class="eyebrow">Next</p>'
+        '<div class="countdown reveal"><p class="eyebrow">Next</p>'
         f'<p class="countdown-figure">{figure}</p><p class="lead">{note} '
-        '<a href="about/#roadmap">See the roadmap</a></p></div>',
-        cls="section-sm",
-        sid="hawaii",
-    )
-
-
-def _console_band() -> str:
-    """Where the readings are. The site shows no buoy data or status, real or simulated
-    (ADR-0020 §9): the console is the one place that tells the buoy's story."""
-    return c.section(
-        '<div class="bento align-center live-band">'
-        '<div class="col-4"><p class="eyebrow">The data</p>'
-        '<h2>Every reading lives in the team console</h2>'
+        '<a href="about/#roadmap">See the roadmap</a></p></div>'
+        '<div class="bento align-center live-band stack-7" id="live">'
+        '<div class="col-4"><h2>Every reading lives in the team console</h2>'
         '<p class="live-note">Guests can sign in to read them.</p></div>'
         '<div class="col-2"><div class="btn-row">'
         f'<a class="btn btn-primary" href="{CONSOLE_URL}">Open the console {_ARROW}</a></div></div>'
         "</div>",
-        sid="live",
+        sid="hawaii",
     )
 
 
@@ -218,6 +213,5 @@ def body(ctx: SiteContext) -> str:
         + _day()
         + _nearshore(ctx)
         + _latest(ctx)
-        + _countdown()
-        + _console_band()
+        + _close()
     )

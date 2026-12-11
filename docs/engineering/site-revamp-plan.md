@@ -539,6 +539,20 @@ wider than their true length so they can be seen. Narrow, measured on the chart 
 label sits above its strip. The hover that dimmed the other rows was dropped to stay under the
 CSS budget, along with three unused rules (`.narrow`, `.divider`, `.flush`). CSS is 10.0 KB gzip.
 
+### 4.10 Home, taste pass on the rest (2026-12-11)
+
+Three fixes after walking Home at 1440 and 375 px:
+
+- **The figures no longer repeat the chart.** "46 B per reading" and "3 transmissions a day" sat
+  directly above the day chart that draws both. They are replaced by "1+ yr unattended, the
+  target" and "2 lithium D cells, no solar panel" (`facts.md`), so the band says how long the
+  buoy lasts and on what.
+- **One "See the buoy".** The chart's link repeated the hero's button; it is now "What a packet
+  carries", to the Buoy page's packet section.
+- **One ending.** The page closed on a centred count to Hawaii and then a left-set console band:
+  two endings in two alignments. They are now one left-set section, the count first and the
+  console below a rule.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |
