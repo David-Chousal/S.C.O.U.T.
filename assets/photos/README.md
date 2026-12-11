@@ -84,3 +84,16 @@ the project's start. Both JPEG `-q:v 5`, AVIF at CRF 48, WebP at q62. The other 
 S.C.O.U.T.'s own figures at 3:2: `update-ta10.jpg` (the Test Assembly 10 render on the Buoy hero's
 ground) and `update-spectrogram.jpg` (a slice of the Science spectrogram). All are credited on the
 Credits page (`credits/`).
+
+Ten more Updates entries (2026-12-11, site revamp plan §4.12). Three use 1200 × 800 crops of
+image-bank masters, none showing the buoy: `update-kelp.jpg` (the top of
+`kelp-column-source-stefan-andrews.jpg`, Stefan Andrews), `update-sponge.jpg` (all of
+`sponge-garden-source-tracey-jennings.jpg`, Tracey Jennings) and `update-anthias.jpg` (a band of
+`anthias-swarm-source-renata-romeo.jpg`, Renata Romeo), JPEG `-q:v 5`. The other seven are
+S.C.O.U.T.'s own figures at 3:2: four renders cropped from
+`assets/diagrams/buoy-18-iterations-grid-2026-12-04.png` (`update-v1`, `update-v6-arm`,
+`update-wedge-assembly`, `update-printed-float`), the August stress plot
+`assets/diagrams/fea-floatation-side-load-von-mises-2026-08-17.png` (`update-fea`), and John's
+turbidity-housing and electronics-housing drawings set white on black
+(`update-turbidity-drawing`, `update-housing-drawing`), JPEG `-q:v 3`. AVIF with SVT-AV1 at CRF
+40, WebP at q78, then `scripts/encode_site_images.py --variants`.

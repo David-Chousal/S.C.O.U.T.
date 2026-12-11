@@ -101,6 +101,15 @@ OCEAN_SURFACE_ALT = "Seen from above, a wave breaks into white foam over dark bl
 RAJA_AMPAT = Photo(photographer="Dani Escayola", file="update-reef.jpg")
 RAJA_AMPAT_ALT = ("A reef in Raja Ampat: anemonefish among anemones, with red soft corals and "
                   "fish over blue water behind.")
+# Three more Updates entries (2026-12-11), 1200 × 800 crops of image-bank masters already in
+# assets/photos. None shows the buoy.
+KELP = Photo(photographer="Stefan Andrews", file="update-kelp.jpg")
+KELP_ALT = ("A red-and-white sergeant baker fish resting on sand among green and yellow seaweed "
+            "on Australia's Great Southern Reef.")
+SPONGE = Photo(photographer="Tracey Jennings", file="update-sponge.jpg")
+SPONGE_ALT = "Red and pink sponges and soft corals on a reef in the Solomon Islands."
+ANTHIAS = Photo(photographer="Renata Romeo", file="update-anthias.jpg")
+ANTHIAS_ALT = "A swarm of small orange anthias fish around a coral head in the Red Sea."
 
 
 def scene_photo(photo: Photo, alt: str, base: str, img_dir: Path | None, *, sizes: str,
@@ -175,7 +184,10 @@ def credited(img_dir: Path | None) -> list[tuple[str, str, Photo]]:
         out.append(("Science, what bleaching looks like", BLEACHING_ALT, BLEACHING))
     for where, alt, photo in (("About, the opening photograph", REEF_FLAT_ALT, REEF_FLAT),
                               ("Updates and Home, the radio test", OCEAN_SURFACE_ALT, OCEAN_SURFACE),
-                              ("Updates, the project's start", RAJA_AMPAT_ALT, RAJA_AMPAT)):
+                              ("Updates, the project's start", RAJA_AMPAT_ALT, RAJA_AMPAT),
+                              ("Updates, the first full bench run", KELP_ALT, KELP),
+                              ("Updates, battery power only", SPONGE_ALT, SPONGE),
+                              ("Updates, a week underwater", ANTHIAS_ALT, ANTHIAS)):
         if img_dir and (img_dir / photo.file).exists():
             out.append((where, alt, photo))
     return out

@@ -579,6 +579,20 @@ Three fixes after walking Home at 1440 and 375 px:
   waterproofing. A gap between windows keeps the last phase current; before kickoff nothing is
   in progress, and after 28 May 2027 everything is done.
 
+### 4.12 Updates: ten more entries (2026-12-11)
+
+David: the page is right, but it needs "significantly more updates". It grows from four entries
+to fourteen, one for each week from mid-August to mid-November where the Hub records a real
+milestone, each under 60 words and sourced in `pages/updates.py`: the sensor choice (and why not
+dissolved oxygen), the stress tests, the leaking housing, the drop test, the buoy that would
+have floated upside down, battery-only power, the single printed float, the first power-up, the
+first turbidity readings and the first full bench run. Weeks with nothing public (38, 48, 50)
+are skipped, and a business-strategy item was left out. Images are S.C.O.U.T.'s own figures
+where one fits (four renders cropped from the 18-iteration grid, the August stress plot, two of
+John's drawings set white on black) and three more Ocean Image Bank photographs already held in
+`assets/photos/`, credited on the Credits page. The list is now sorted by date in code, so an
+entry can be added anywhere.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

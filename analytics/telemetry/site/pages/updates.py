@@ -37,7 +37,8 @@ class Update:
     source: str           # where the fact is recorded, for whoever edits this list
 
 
-ENTRIES = (
+# Kept newest first by sorting, so an entry can be added anywhere in the list.
+ENTRIES = tuple(sorted((
     Update(date(2026, 12, 5), "108 readings sent, 108 received",
            "The whole chain now works on the bench: sensors on the buoy's board, the LoRa radio, "
            "the shore station and the team console. In a loss test the board sent 108 readings "
@@ -45,6 +46,21 @@ ENTRIES = (
            "radio's power draw, then its range outdoors.",
            imagery.OCEAN_SURFACE.file, imagery.OCEAN_SURFACE_ALT,
            "docs/hub/journal/2026-12-04.md, 2026-12-05.md (SCO-155)"),
+    Update(date(2026, 11, 17), "From the board to the screen",
+           "For the first time a reading made the whole trip on the bench: from the buoy's board "
+           "over the LoRa radio to the shore station, then over WiFi to the team console. All 16 "
+           "test messages arrived, and breathing on the leak sensor raised an alarm on the "
+           "console. Loss over a longer run and range came next.",
+           imagery.KELP.file, imagery.KELP_ALT,
+           "docs/hub/journal/2026-11-17.md (RR-32)"),
+    Update(date(2026, 11, 15), "A first look at murky water",
+           "The turbidity sensor, which judges how clear the water is, took its first readings. "
+           "Coffee read 16% lower than clear tap water, the direction expected for murkier "
+           "water. Coffee is mostly dye, though, so a test with particles in the water, such as "
+           "milk or flour, still has to confirm it.",
+           "update-turbidity-drawing.jpg", "An engineering drawing of the turbidity sensor's "
+           "housing, drawn in white lines on black: top, side and end views with dimensions.",
+           "docs/hub/journal/2026-11-15.md (RR-31)"),
     Update(date(2026, 11, 6), "It rights itself",
            "Tilted over in a test, the buoy came back upright on its own: the first check of "
            "the float's shape. The same week the first sealed housing let water in, so the "
@@ -60,6 +76,66 @@ ENTRIES = (
            "update-spectrogram.jpg", "A spectrogram of reef sound from Sesoko Island, Okinawa: "
            "dense bright streaks high up, quieter calls below.",
            "ADR-0010; docs/analysis/acoustic-summary-validation.md"),
+    Update(date(2026, 10, 29), "First power-up on the bench",
+           "The buoy's main board was switched on for the first time, with its water-temperature "
+           "probe, its leak sensor and its clock. All five bring-up checks passed. Its power draw "
+           "and the clock's backup battery were not tested yet.",
+           "update-housing-drawing.jpg", "An engineering drawing of the buoy's electronics "
+           "housing in white lines on black: a flanged tube in side view and in perspective.",
+           "docs/hub/journal/2026-11-03.md (RR-25, 2026-10-29)"),
+    Update(date(2026, 10, 14), "One printed float",
+           "With the solar panel gone, the buoy was redesigned around a single 3D-printed float "
+           "wrapped around the electronics housing, replacing foam-filled wedges and a weighted "
+           "stem. It is cheaper and simpler to build. The first stability check says it rights "
+           "itself, but only just when it is nearly upside down.",
+           "update-printed-float.jpg", "A render of a 3D-printed buoy float with a "
+           "mushroom-shaped profile, sitting at the waterline.",
+           "decision-log 2026-10-14; docs/hub/journal/2026-10-14.md, 2026-10-16.md"),
+    Update(date(2026, 10, 7), "Batteries only, no solar panel",
+           "The faculty advisors confirmed the buoy will run on batteries alone, with no solar "
+           "panel: two lithium D cells for margin, and every sensor on one 3.3-volt supply. The "
+           "goal is a buoy that runs for a year on those two cells.",
+           imagery.SPONGE.file, imagery.SPONGE_ALT,
+           "decision-log 2026-10-07; docs/hub/journal/2026-10-05.md, 2026-10-07.md"),
+    Update(date(2026, 9, 29), "It would have floated upside down",
+           "A stability model built from the CAD drawings found a problem: the buoy as designed "
+           "would float just as happily upside down. The fix was a 24-inch weighted arm under "
+           "the float, which the model showed rights it from any angle. A simpler design later "
+           "made the arm unnecessary.",
+           "update-v6-arm.jpg", "A render of an earlier buoy design: a short cylindrical float "
+           "at the waterline with a long weighted arm hanging below it.",
+           "docs/hub/journal/2026-09-29.md; decision-log (no lead ballast)"),
+    Update(date(2026, 9, 25), "Dropped, and not a dent",
+           "A printed section of the float was dropped in a test and showed no deformation, and "
+           "computer stress checks of the slimmer design all passed, so the team closed its "
+           "impact-survival task. One finding: the foam filling is needed for strength in the "
+           "5-metre pressure test.",
+           "update-wedge-assembly.jpg", "A render of the buoy design of September 2026: a "
+           "wide float built from printed wedges, with a tapered base, at the waterline.",
+           "docs/hub/journal/2026-09-25.md"),
+    Update(date(2026, 9, 12), "A week underwater, and a slow leak",
+           "The turbidity sensor's housing came out of about a week underwater with water "
+           "inside. It had been sealed with a 3D-printed ring as a shortcut, and still kept most "
+           "of the water out for most of the week. Further soak tests wait for real, "
+           "store-bought sealing rings.",
+           imagery.ANTHIAS.file, imagery.ANTHIAS_ALT,
+           "docs/hub/journal/2026-09-12.md"),
+    Update(date(2026, 8, 29), "The shackle would fail first",
+           "Computer stress tests put the design through survival-level waves, current and "
+           "wind, five metres of water pressure and a sudden jerk on its mooring line. The "
+           "structure passed every case. The team's summary: the metal shackle on the line "
+           "would fail before the buoy does.",
+           "update-fea.jpg", "A computer stress plot of a round float section: mostly blue, "
+           "with green where a side load presses on its wall.",
+           "docs/hub/journal/2026-08-29.md, 2026-08-31-scout-weekly.md"),
+    Update(date(2026, 8, 17), "Three sensors, and why not oxygen",
+           "The first buoy will measure water temperature, murkiness and underwater sound. "
+           "Dissolved oxygen was left out: NOAA has largely stopped using it for reef "
+           "monitoring, because a reading at one point says little about a whole reef. It would "
+           "also cost more, draw more power and foul faster.",
+           "update-v1.jpg", "A render of the first buoy concept: a flat, wide disc float at the "
+           "waterline with a small stem below.",
+           "decision-log 2026-08-17"),
     Update(date(2026, 8, 14), "A platform, not a one-off buoy",
            "S.C.O.U.T. starts with its scope: one low-cost buoy design that can carry many "
            "sensors, with coral-reef health as its first job. The team picks its board and radio, "
@@ -67,7 +143,7 @@ ENTRIES = (
            "Hawaii in spring 2027.",
            imagery.RAJA_AMPAT.file, imagery.RAJA_AMPAT_ALT,
            "ADR-0001; decision-log 2026-08-14"),
-)
+), key=lambda u: u.day, reverse=True))
 
 
 def anchor(u: Update) -> str:
