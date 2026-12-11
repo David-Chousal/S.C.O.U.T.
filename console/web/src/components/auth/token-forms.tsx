@@ -21,23 +21,27 @@ interface InvalidLinkProps {
   message: string;
   /** What the person can do about it (audit 2, P2-45). */
   next: string;
+  /** A link that does it, shown before the way back to sign in. */
+  action?: { href: string; label: string };
 }
 
 /** An invite or reset link that cannot be used: why, what to do next, and the way back. */
-export function InvalidLink({ title, message, next }: InvalidLinkProps) {
+export function InvalidLink({ title, message, next, action }: InvalidLinkProps) {
   useEffect(() => { document.title = `${title} · S.C.O.U.T. Console`; }, [title]);
   return (
     <div className="sc-auth-form">
       <div className="sc-auth-form__head"><h1>{title}</h1></div>
       {message && <Banner tone="failed">{message}</Banner>}
       <p className="sc-help">{next}</p>
+      {action && <a className="sc-key sc-key--primary" href={action.href}>{action.label}</a>}
       <a className="sc-link" href="/login/">Go to sign in</a>
     </div>
   );
 }
 
 const INVITE_NEXT = "Ask the person who invited you for a new link; invites last 7 days.";
-const RESET_NEXT = "Ask an admin for a new reset link.";
+const RESET_NEXT = "Request a new link by email; it works once, for 24 hours.";
+const RESET_AGAIN = { href: "/reset/", label: "Request a new link" };
 
 /** /invite/?token=…: join with a password, or with GitHub / Google under the invited email. */
 export function InviteForm() {
@@ -89,16 +93,69 @@ export function InviteForm() {
   );
 }
 
-/** /reset/?token=…: set a new password; every other session ends. */
+/** /reset/ with no token: "Forgot your password?". Asks for a reset link by email; the reply reads
+ * the same whether or not the email has an account. */
+export function ForgotPasswordForm() {
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => { document.title = "Reset your password · S.C.O.U.T. Console"; }, []);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      setSent((await api.requestReset(email.trim())).message);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "The link was not sent.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="sc-auth-form" onSubmit={onSubmit}>
+      <div className="sc-auth-form__head">
+        <h1>Reset your password</h1>
+        <span className="sc-help">Enter your team account&rsquo;s email and we&rsquo;ll send a link to choose a new password.</span>
+      </div>
+      {error && <Banner tone="failed">{error}</Banner>}
+      {sent && <Banner tone="ok">{sent}</Banner>}
+      <label className="sc-fieldset">
+        <span className="sc-fieldset__label"><span className="sc-tag">Email</span></span>
+        <input className="sc-input" name="email" type="email" autoComplete="username" required value={email}
+          onChange={(event) => setEmail(event.target.value)} />
+      </label>
+      <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit" disabled={busy}>
+        {busy ? "Sending…" : sent ? "Send again" : "Send reset link"} <Icon name="return" />
+      </button>
+      <span className="sc-help">Signed in with Google or GitHub? You don&rsquo;t need a password; use that button on the sign-in page.</span>
+      <a className="sc-link" href="/login/">Back to sign in</a>
+    </form>
+  );
+}
+
+/** /reset/: the request form without a token; with ?token=…, set a new password (every other
+ * session ends). */
 export function ResetForm() {
   const token = useToken();
+  return token ? <SetPasswordForm token={token} /> : <ForgotPasswordForm />;
+}
+
+interface SetPasswordFormProps {
+  token: string;
+}
+
+function SetPasswordForm({ token }: SetPasswordFormProps) {
   const router = useRouter();
   const [check, setCheck] = useState<Check>({ kind: "checking" });
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!token) return;
     api.resetValid(token).then(
       () => setCheck({ kind: "ok" }),
       (failure: unknown) => setCheck({ kind: "gone", message: failure instanceof Error ? failure.message : "This link is not valid." }),
@@ -115,9 +172,8 @@ export function ResetForm() {
     }
   }
 
-  if (!token) return <InvalidLink title="Link not valid" message="This link has no reset token in it." next={RESET_NEXT} />;
   if (check.kind === "checking") return <span className="sc-tag" aria-busy="true">Checking the link…</span>;
-  if (check.kind === "gone") return <InvalidLink title="Link not valid" message={check.message} next={RESET_NEXT} />;
+  if (check.kind === "gone") return <InvalidLink title="Link not valid" message={check.message} next={RESET_NEXT} action={RESET_AGAIN} />;
   return (
     <form className="sc-auth-form" onSubmit={onSubmit}>
       <div className="sc-auth-form__head"><h1>Set a new password</h1><span className="sc-help">Saving signs you out on every other device.</span></div>

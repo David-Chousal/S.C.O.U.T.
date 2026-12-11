@@ -198,15 +198,21 @@ export async function setDisabled(db, actor, userId, disabled) {
 export async function createResetLink(db, actor, userId) {
   const user = await db.prepare("SELECT * FROM users WHERE id = ?").bind(userId).first();
   if (!user) return { error: "No such user." };
+  const issued = await issueReset(db, user, actor.id);
+  await record(db, { actor, action: "user.reset_link", target: user.email });
+  return issued;
+}
+
+/** A fresh reset token for `user`, created by `createdBy` (an admin, or the user asking for their
+ * own). A new link replaces any earlier unused one for this user. The caller audits it. */
+export async function issueReset(db, user, createdBy) {
   const token = randomToken(24);
   const expiresAt = Date.now() + RESET_TTL_MS;
-  // A new link replaces any earlier unused one for this user.
   await db.batch([
-    db.prepare("DELETE FROM password_resets WHERE user_id = ? AND used_at IS NULL").bind(userId),
+    db.prepare("DELETE FROM password_resets WHERE user_id = ? AND used_at IS NULL").bind(user.id),
     db.prepare("INSERT INTO password_resets (token_hash, user_id, created_by, expires_at) VALUES (?, ?, ?, ?)")
-      .bind(await sha256Hex(token), userId, actor.id, expiresAt),
+      .bind(await sha256Hex(token), user.id, createdBy, expiresAt),
   ]);
-  await record(db, { actor, action: "user.reset_link", target: user.email });
   return { token, email: user.email, expiresAt };
 }
 
