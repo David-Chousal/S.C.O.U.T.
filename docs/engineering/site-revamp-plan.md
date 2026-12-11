@@ -513,6 +513,112 @@ while the menu is open, the sheet does not pass a scroll on (`overscroll-behavio
 and About at 375 px: the sheet is full height from the first frame and the page returns to its
 place. CSS is 10.08 KB gzip.
 
+### 4.8 Home hero, taste pass (2026-12-11)
+
+David asked for the hero to get the taste the other pages picked up. It already had the right
+photograph, scrim and phone layout; what it lacked was the scenes' rhythm. Every scene on About,
+Science and Buoy reads as eyebrow, title, one plain line; the hero read as eyebrow, title, a
+second caps label, and never said what S.C.O.U.T. is. On a phone its eyebrow also wrapped to
+leave "UNIVERSITY" alone on a line. Now the acronym's expansion is the eyebrow, and one line
+under the title says it: "A low-cost buoy that watches the health of nearshore reefs, built by
+students at Santa Clara University." The line is held to `38ch`, so at 1024 px it ends where the
+coral starts, still on the measured shade. `.hero-expand` is retired. Checked at 375, 1024 and
+1440 px; CSS is 9.81 KB gzip.
+
+### 4.9 Home: a day on the buoy (2026-12-11)
+
+David found the "What it measures" row generic: four line icons over a title and a sentence,
+the pattern every template ships. Mocked alternatives, in order: callouts on the buoy render,
+a photograph per signal, ruled type, cutting the section, a 24-hour chart and a large-type
+statement. He chose the chart. It replaces both the signal cards and the "How it works" steps
+with one section, "A day on the buoy": three rows on a shared 24-hour axis in UTC, a tick for
+each sensor wake every 30 minutes, a mark for each 60 s audio clip at 00:00, 08:00 and 16:00,
+and a dot for each 46-byte packet ten minutes later. Every mark is a scheduled event from
+`facts.md` and `config.h`, never a reading, so ADR-0020 §9 holds; clips and packets are drawn
+wider than their true length so they can be seen. Narrow, measured on the chart itself, each
+label sits above its strip. The hover that dimmed the other rows was dropped to stay under the
+CSS budget, along with three unused rules (`.narrow`, `.divider`, `.flush`). CSS is 10.0 KB gzip.
+
+### 4.10 Home, taste pass on the rest (2026-12-11)
+
+Three fixes after walking Home at 1440 and 375 px:
+
+- **The figures no longer repeat the chart.** "46 B per reading" and "3 transmissions a day" sat
+  directly above the day chart that draws both. They are replaced by "1+ yr unattended, the
+  target" and "2 lithium D cells, no solar panel" (`facts.md`), so the band says how long the
+  buoy lasts and on what.
+- **One "See the buoy".** The chart's link repeated the hero's button; it is now "What a packet
+  carries", to the Buoy page's packet section.
+- **One ending.** The page closed on a centred count to Hawaii and then a left-set console band:
+  two endings in two alignments. They are now one left-set section, the count first and the
+  console below a rule.
+
+### 4.11 About, taste pass (2026-12-11)
+
+- **Discipline tags take the console's corner.** The CSEN, GENG and ECEN tags on the team cards
+  were fully round pills; they now use `--radius-sm` and the tag's tighter padding, like the
+  site's `code` chips (David: the pills "do not follow our design guidelines").
+- **The roadmap is rebuilt on Home's strip chart** (David: "that schedule looks really really
+  bad"). The first drawing set mono labels over loose capsules, with a today line broken at
+  every row. Now each phase is a row: its name, then number, Linear window and state in words
+  ("done", "now", "planned"), and its window as a square-ended bar on a shared month grid. Done
+  bars are muted, the phase in progress is the accent, planned ones are the light hairline grey,
+  and one accent line marks today through every row, dated under the axis. It spans the
+  section's full width instead of a 30rem column. Home's chart and the roadmap share one helper
+  (`components.chart_strip`) and one set of `chart-*` rules.
+- **The affiliation line under the advisors is gone**; the hero already says Santa Clara and the
+  capstone.
+- **The feature card is retired.** `.card`, `.cards`, `.kicker`, `.hoverable`, `.card-glyph`,
+  `components.feature_card` and the line-icon glyphs were drawn by no page once Home's signal
+  row left; removing them paid for the roadmap. CSS is 9.98 KB gzip.
+- **The current phase follows the calendar, not Linear's project state** (David, same day: "the
+  current phase is the one we're on, the previous should be done"). Phase 2's window closed on
+  6 December while Linear still had it in progress, so its bar stopped short of today. Now the
+  phase in progress is the latest one whose window has started; every earlier phase is done and
+  every later one planned (`about.phase_states`). On 11 December that is Phase 3, enclosure and
+  waterproofing. A gap between windows keeps the last phase current; before kickoff nothing is
+  in progress, and after 28 May 2027 everything is done.
+
+### 4.12 Updates: ten more entries (2026-12-11)
+
+David: the page is right, but it needs "significantly more updates". It grows from four entries
+to fourteen, one for each week from mid-August to mid-November where the Hub records a real
+milestone, each under 60 words and sourced in `pages/updates.py`: the sensor choice (and why not
+dissolved oxygen), the stress tests, the leaking housing, the drop test, the buoy that would
+have floated upside down, battery-only power, the single printed float, the first power-up, the
+first turbidity readings and the first full bench run. Weeks with nothing public (38, 48, 50)
+are skipped, and a business-strategy item was left out. Images are S.C.O.U.T.'s own figures
+where one fits (four renders cropped from the 18-iteration grid, the August stress plot, two of
+John's drawings set white on black) and three more Ocean Image Bank photographs already held in
+`assets/photos/`, credited on the Credits page. The list is now sorted by date in code, so an
+entry can be added anywhere.
+
+The jump from "One printed float" (14 October, the mushroom render) to the 6 November entry
+(the Test Assembly 10 render) read as an unexplained redesign (David). What happened between was
+missing: the redesign was printed in two shapes, the mushroom and a straight-sided float; in salt
+water the straight one matched the model and the mushroom rode high and was set aside (RR-21);
+the straight one then righted itself (RR-29). The 14 October entry now names both shapes, and the
+6 November entry, retitled "Two floats in the water, one kept", tells the comparison over a
+render of the mushroom beside Test Assembly 10. It does not claim Test Assembly 10 descends from
+the tested float, only that every later design keeps straight sides, which the renders show.
+
+### 4.13 Science, taste pass (2026-12-11)
+
+Science already followed the scene pattern (photo hero, the heat-stress window, the bleaching
+scene, the 14-byte window, the check against the full analysis, the limitations). Its last
+defaults are fixed:
+
+- **References and Buoy's two "more" panels are labelled disclosures**, not the browser's
+  triangle: the summary is the site's mono label ("References · 6") with a + that becomes a −
+  when open, and it reaches the touch size on a coarse pointer. One `.how-details` rule serves
+  all three.
+- **The two "full method" links sit in one row with arrows**, as every other text link on the
+  site does, and "The results, clip by clip" gains its arrow.
+- **The scatter's caption is left-set**, the only centred body text the page had.
+- **The arrow icon is defined once** (`assets.ARROW`), not copied into each page.
+- **The 6-column "bento" grid is retired.** Its only use was Home's console row, now a flex
+  row; that paid for the disclosure rules and removed one breakpoint.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

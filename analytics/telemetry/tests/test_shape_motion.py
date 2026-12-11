@@ -85,7 +85,8 @@ class Shape(unittest.TestCase):
         # --radius-md for every surface (ADR-0020 §1.3, as tokens.json ships it).
         # .table-scroll and .figure-card left with the Science rebuild (2026-12-10): nothing on
         # the site draws a data table or a figure card any more.
-        for sel in (".card", ".drawing", ".member"):
+        # The feature card left on 2026-12-11 with Home's signal icons.
+        for sel in (".drawing", ".member"):
             with self.subTest(selector=sel):
                 self.assertIn("border-radius:var(--radius-md)", self.rules[sel])
 

@@ -289,7 +289,7 @@ def _checked() -> str:
         '<p class="lead">Every recording was scored twice: by the full analysis on shore, and by '
         "the buoy's own 14-byte summary. They move together.</p>"
         f'<p class="stack-5"><a class="textlink" href="{_DOC_VALIDATION}">The results, '
-        "clip by clip</a></p></div>"
+        f"clip by clip {assets.ARROW}</a></p></div>"
         f"{_scatter(pts)}</div>{figures}",
         sid="checked",
     )
@@ -306,10 +306,12 @@ def _limits() -> str:
     return c.section(
         c.head_block("Limitations", "What the data can't tell you yet")
         + '<div class="stack-6">' + c.spec(list(_LIMITS)) + "</div>"
-        + f'<p class="stack-6"><a class="textlink" href="{_DOC_ENV}">The full method: heat stress</a></p>'
-        f'<p class="stack-3"><a class="textlink" href="{_DOC_ACOUSTIC}">The full method: reef sound</a></p>'
-        '<details class="how-details stack-5" id="references"><summary>References</summary>'
-        f'<ul class="refs">{items}</ul></details>',
+        + '<p class="btn-row stack-6">'
+        f'<a class="textlink" href="{_DOC_ENV}">Full method: heat stress {assets.ARROW}</a>'
+        f'<a class="textlink" href="{_DOC_ACOUSTIC}">Full method: reef sound {assets.ARROW}</a></p>'
+        # A disclosure in the site's mono label, not the browser's triangle (David, 2026-12-11).
+        f'<details class="how-details stack-6" id="references"><summary class="micro-mono">'
+        f'References · {len(_REFS)}</summary><ul class="refs stack-4">{items}</ul></details>',
         cls="section-sm", sid="limits",
     )
 

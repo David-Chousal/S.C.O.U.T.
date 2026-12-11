@@ -63,14 +63,13 @@ html{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 @media (forced-colors:active){
   :focus-visible{outline-color:Highlight}
   [aria-current="page"]{outline:2px solid Highlight;outline-offset:-2px}
-  .btn,.card,.member,.drawing{border-color:CanvasText}
+  .btn,.member,.drawing{border-color:CanvasText}
 }
 .skip{position:absolute;left:-999px;top:0;z-index:var(--z-tooltip);padding:var(--space-2) var(--space-4);background:var(--ink);
   color:var(--bg);border-radius:0 0 var(--radius-sm) 0;font:var(--type-body-medium)}
 .skip:focus{left:0}
 
 .wrap{width:100%;max-width:var(--content);margin-inline:auto;padding-inline:var(--space-6)}
-.narrow{max-width:940px}
 .prose{max-width:var(--measure)}
 .prose p,.prose li{color:var(--ink-muted)}
 .prose strong{color:var(--ink)}
@@ -84,7 +83,6 @@ html{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .lead{color:var(--ink-muted);font:var(--type-lead)}
 .section{padding-block:var(--space-section)}
 .section-sm{padding-block:var(--space-section)}
-.divider{height:1px;background:var(--line)}
 .center{text-align:center}
 .center .lead{margin-inline:auto}
 

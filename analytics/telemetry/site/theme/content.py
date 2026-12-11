@@ -1,13 +1,6 @@
-"""Content components: bento grid, cards, photo overlays, drawings, steps, spec rows, tables, callouts, team, chips."""
+"""Content components: photo overlays, drawings, steps, spec rows, tables, callouts, team, chips."""
 
-CSS = """/* ── Grid / bento ─────────────────────────────────────────────────────────── */
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-6)}
-.bento>*{grid-column:span 6}
-@media(min-width:640px){
-  .col-2{grid-column:span 2}.col-4{grid-column:span 4}
-}
-.card-glyph{width:34px;height:34px;color:var(--accent);margin-bottom:var(--space-4)}
-/* ── Credits: each photograph as a card, its place on the site, photographer and licence ── */
+CSS = """/* ── Credits: each photograph as a card, its place on the site, photographer and licence ── */
 .credit-grid{display:grid;gap:var(--space-8) var(--space-6);
   grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}
 .credit{margin:0}
@@ -49,6 +42,39 @@ CSS = """/* ── Grid / bento ────────────────
 .step h3{margin-bottom:var(--space-2);font:var(--type-title)}
 .step p{color:var(--ink-muted);margin:0}
 
+/* ── A day on the buoy (Home) ─────────────────────────────────────────────── */
+/* One 24-hour chart of scheduled events, not readings (ADR-0020 §9). The rows share hour lines so
+   they read as one chart; each strip is a 0–1000 SVG stretched to its row, its strokes kept at
+   screen width. Narrow (measured on the chart, no new
+   breakpoint), each label sits above its strip. */
+.chart{container:chart/inline-size}
+.chart-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-strong)}
+.chart-row,.chart-axis{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:var(--space-8)}
+.chart-row{border-bottom:1px solid var(--line)}
+.chart-label{padding-block:var(--space-5)}
+.chart-label p{margin:0}
+.chart-verb{color:var(--accent)}
+.chart-verb span{color:var(--ink-muted)}
+.chart-label h3{margin:var(--space-1) 0}
+.chart-strip{display:block;width:100%;height:100%;min-height:var(--space-24);overflow:visible}
+.chart-strip line{vector-effect:non-scaling-stroke}
+.chart-grid{stroke:var(--line)}
+.day-wake,.day-clip{stroke:var(--accent)}
+.day-send{stroke:var(--ink)}
+/* About's roadmap on the same system: shorter rows, a bar per phase, one line at today. */
+.roadmap .chart-label{padding-block:var(--space-3)}
+.roadmap .chart-strip{min-height:var(--space-12)}
+.rm-done{stroke:var(--ink-muted)}.rm-now,.rm-today{stroke:var(--accent)}.rm-planned{stroke:var(--line)}
+.is-now h3,.chart-now{color:var(--accent)}
+.chart-axis{padding-top:var(--space-3)}
+.chart-axis div{display:flex;justify-content:space-between}
+@container chart (max-width:40rem){
+  .chart-row,.chart-axis{grid-template-columns:minmax(0,1fr);gap:0}
+  .chart-label{padding-bottom:var(--space-2)}
+  .chart-strip{min-height:var(--space-16)}
+  .chart-axis>span,.roadmap .chart-axis div span:nth-child(even){display:none}
+}
+
 /* ── Spec / definition rows ───────────────────────────────────────────────── */
 .spec{border-top:1px solid var(--line);margin:0}
 .spec-row{display:grid;grid-template-columns:minmax(9rem,14rem) minmax(0,1fr);gap:var(--space-2) var(--space-8);
@@ -86,9 +112,10 @@ CSS = """/* ── Grid / bento ────────────────
 .member-linkedin svg{width:19px;height:19px}
 .member h3{margin-bottom:var(--space-1);font:var(--type-title)}
 .member .role{color:var(--accent);margin-bottom:var(--space-4);font:var(--type-small-medium)}
+/* A discipline tag is the console's tag: its small corner, not a pill (David, 2026-12-11). */
 .member .disc{display:inline-block;
   text-transform:uppercase;color:var(--ink-muted);border:1px solid var(--line);
-  border-radius:var(--radius-full);padding:var(--space-1) var(--space-3);margin-bottom:var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
+  border-radius:var(--radius-sm);padding:var(--space-0-5) var(--space-2);margin-bottom:var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
 .member p{color:var(--ink-muted);margin:0;font:var(--type-body)}
 /* Footer email icon */
 .footer-social{display:flex;gap:var(--space-4);margin-top:var(--space-6)}

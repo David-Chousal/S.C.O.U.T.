@@ -34,7 +34,31 @@
     1600,
     2400
   ],
+  "update-anthias": [
+    640,
+    1200
+  ],
+  "update-fea": [
+    640,
+    1200
+  ],
+  "update-float-choice": [
+    640,
+    1200
+  ],
+  "update-housing-drawing": [
+    640,
+    1200
+  ],
+  "update-kelp": [
+    640,
+    1200
+  ],
   "update-ocean-surface": [
+    640,
+    1200
+  ],
+  "update-printed-float": [
     640,
     1200
   ],
@@ -44,7 +68,24 @@
   "update-spectrogram": [
     1011
   ],
-  "update-ta10": [
+  "update-sponge": [
+    640,
+    1200
+  ],
+  "update-turbidity-drawing": [
+    640,
+    1200
+  ],
+  "update-v1": [
+    640,
+    1200
+  ],
+  "update-v6-arm": [
+    640,
+    1200
+  ],
+  "update-wedge-assembly": [
+    640,
     1200
   ]
 }

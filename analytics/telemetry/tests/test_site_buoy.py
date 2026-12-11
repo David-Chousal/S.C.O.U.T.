@@ -94,7 +94,7 @@ class Packet(unittest.TestCase):
     def test_the_fields_are_also_a_table_for_touch(self):
         # A 1-byte field is a few pixels wide on a phone: the table is the equivalent control.
         html = buoy.body(_CTX)
-        table = re.search(r'<summary>All 15 fields</summary><dl class="spec">.*?</dl>', html, re.S)
+        table = re.search(r'<summary[^>]*>All 15 fields</summary><dl class="spec">.*?</dl>', html, re.S)
         self.assertIsNotNone(table)
         self.assertEqual(table.group(0).count("<dt>"), len(buoy.PACKET_FIELDS))
 

@@ -51,6 +51,7 @@ class InlineCss(unittest.TestCase):
         # for the Science rebuild (plan step 4): its interactive needs NOAA's eight alert colours;
         # the retired sticky-split, callout, table and figure-card rules paid for the rest. Lower
         # them when About drops the bento and doc-sidebar rules its scenes replace (step 5).
+        # The bento grid left on 2026-12-11 (Home's console row is a flex row now).
         css = self.css.encode()
         self.assertLessEqual(len(zlib.compress(css, 9)), 10 * 1024)
         self.assertLessEqual(len(css), 50 * 1024)

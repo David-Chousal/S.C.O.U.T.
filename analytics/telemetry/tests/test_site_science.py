@@ -96,5 +96,23 @@ class Honesty(unittest.TestCase):
         self.assertIn("Science, the opening photograph", [w for w, *_ in imagery.credited(_STATIC / "img")])
 
 
+
+class SciencePass(unittest.TestCase):
+    """David, 2026-12-11: a taste pass on Science. Its last defaults now follow the site."""
+
+    def test_the_references_are_a_labelled_disclosure_not_the_browser_triangle(self):
+        css = theme.styles()
+        self.assertIn(".how-details summary{list-style:none}", css)
+        self.assertIn("::-webkit-details-marker{display:none}", css)
+        self.assertIn('[open] summary::after{content:" \\2212"}', css)
+
+    def test_the_method_links_sit_in_one_row_with_arrows(self):
+        row = HTML[HTML.index('<p class="btn-row stack-6">'):]
+        row = row[:row.index("</p>")]
+        self.assertEqual(row.count('class="textlink"'), 2)
+        self.assertEqual(row.count("<svg"), 2)
+        self.assertIn('<summary class="micro-mono">References · ', HTML)
+
+
 if __name__ == "__main__":
     unittest.main()
