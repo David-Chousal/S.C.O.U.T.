@@ -181,6 +181,12 @@ _SOCIAL = {
 }
 
 
+# The right arrow on calls to action and text links, drawn in currentColor.
+ARROW = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" '
+         'aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" '
+         'stroke-linejoin="round"/></svg>')
+
+
 def social_icon(name: str) -> str:
     """A Feather-style social icon (stroke = ``currentColor``, sized by CSS)."""
     return (

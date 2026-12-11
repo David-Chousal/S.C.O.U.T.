@@ -49,9 +49,7 @@ SPEC = (
 
 
 
-_ARROW = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" '
-          'aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" '
-          'stroke-linejoin="round"/></svg>')
+_ARROW = assets.ARROW
 
 
 # The exploded view: Test Assembly 10's real parts, meshed from the repo's STEP files and rendered
@@ -321,7 +319,7 @@ def _packet(ctx: SiteContext) -> str:
         "both tested against, not a reading from the water.</p>"
         # On a phone a 1-byte field is a few pixels wide, too small to tap: the same fields as
         # a table are the equivalent control (WCAG 2.5.8).
-        + '<details class="how-details stack-4"><summary>All 15 fields</summary>'
+        + '<details class="how-details stack-4"><summary class="micro-mono">All 15 fields</summary>'
         + c.spec([(name, f"{size} B · {meaning} · {value}")
                   for name, size, meaning, value in PACKET_FIELDS])
         + "</details>"
@@ -356,7 +354,7 @@ def _stability(ctx: SiteContext) -> str:
         + f'<script defer src="{base}explorer.js"></script>'
         f'<script defer src="{base}explorer-ui.js"></script>'
         '<div class="prose reveal stack-4">'
-        '<details class="how-details"><summary>What it does not tell us yet</summary>'
+        '<details class="how-details"><summary class="micro-mono">What it does not tell us yet</summary>'
         "<p>Many part masses are estimated from CAD, not weighed, and the model is still water "
         "only: no waves, wind or mooring pull. The 3D tilt shows direction; the curve gives the "
         "numbers. Every estimate is listed in the simulator\u2019s "

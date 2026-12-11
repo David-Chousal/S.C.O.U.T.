@@ -24,9 +24,7 @@ DESCRIPTION = (
     "metrics. Santa Clara University Senior Design Capstone, 2026–2027."
 )
 
-_ARROW = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" '
-          'aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" '
-          'stroke-linejoin="round"/></svg>')
+_ARROW = assets.ARROW
 
 # Beside the text in a split scene: half the content width on wide screens.
 _SIZES_HALF = "(min-width:1088px) 520px, 100vw"
@@ -191,11 +189,10 @@ def _close(today: date | None = None) -> str:
         '<div class="countdown reveal"><p class="eyebrow">Next</p>'
         f'<p class="countdown-figure">{figure}</p><p class="lead">{note} '
         '<a href="about/#roadmap">See the roadmap</a></p></div>'
-        '<div class="bento align-center live-band stack-7" id="live">'
-        '<div class="col-4"><h2>Every reading lives in the team console</h2>'
+        '<div class="live-band align-center stack-7" id="live">'
+        '<div><h2>Every reading lives in the team console</h2>'
         '<p class="live-note">Guests can sign in to read them.</p></div>'
-        '<div class="col-2"><div class="btn-row">'
-        f'<a class="btn btn-primary" href="{CONSOLE_URL}">Open the console {_ARROW}</a></div></div>'
+        f'<a class="btn btn-primary" href="{CONSOLE_URL}">Open the console {_ARROW}</a>'
         "</div>",
         sid="hawaii",
     )

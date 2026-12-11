@@ -1,12 +1,6 @@
-"""Content components: bento grid, cards, photo overlays, drawings, steps, spec rows, tables, callouts, team, chips."""
+"""Content components: photo overlays, drawings, steps, spec rows, tables, callouts, team, chips."""
 
-CSS = """/* ── Grid / bento ─────────────────────────────────────────────────────────── */
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-6)}
-.bento>*{grid-column:span 6}
-@media(min-width:640px){
-  .col-2{grid-column:span 2}.col-4{grid-column:span 4}
-}
-/* ── Credits: each photograph as a card, its place on the site, photographer and licence ── */
+CSS = """/* ── Credits: each photograph as a card, its place on the site, photographer and licence ── */
 .credit-grid{display:grid;gap:var(--space-8) var(--space-6);
   grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}
 .credit{margin:0}

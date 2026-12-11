@@ -602,6 +602,23 @@ the straight one then righted itself (RR-29). The 14 October entry now names bot
 render of the mushroom beside Test Assembly 10. It does not claim Test Assembly 10 descends from
 the tested float, only that every later design keeps straight sides, which the renders show.
 
+### 4.13 Science, taste pass (2026-12-11)
+
+Science already followed the scene pattern (photo hero, the heat-stress window, the bleaching
+scene, the 14-byte window, the check against the full analysis, the limitations). Its last
+defaults are fixed:
+
+- **References and Buoy's two "more" panels are labelled disclosures**, not the browser's
+  triangle: the summary is the site's mono label ("References · 6") with a + that becomes a −
+  when open, and it reaches the touch size on a coarse pointer. One `.how-details` rule serves
+  all three.
+- **The two "full method" links sit in one row with arrows**, as every other text link on the
+  site does, and "The results, clip by clip" gains its arrow.
+- **The scatter's caption is left-set**, the only centred body text the page had.
+- **The arrow icon is defined once** (`assets.ARROW`), not copied into each page.
+- **The 6-column "bento" grid is retired.** Its only use was Home's console row, now a flex
+  row; that paid for the disclosure rules and removed one breakpoint.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |
