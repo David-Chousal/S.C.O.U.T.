@@ -571,6 +571,13 @@ Three fixes after walking Home at 1440 and 375 px:
 - **The feature card is retired.** `.card`, `.cards`, `.kicker`, `.hoverable`, `.card-glyph`,
   `components.feature_card` and the line-icon glyphs were drawn by no page once Home's signal
   row left; removing them paid for the roadmap. CSS is 9.98 KB gzip.
+- **The current phase follows the calendar, not Linear's project state** (David, same day: "the
+  current phase is the one we're on, the previous should be done"). Phase 2's window closed on
+  6 December while Linear still had it in progress, so its bar stopped short of today. Now the
+  phase in progress is the latest one whose window has started; every earlier phase is done and
+  every later one planned (`about.phase_states`). On 11 December that is Phase 3, enclosure and
+  waterproofing. A gap between windows keeps the last phase current; before kickoff nothing is
+  in progress, and after 28 May 2027 everything is done.
 
 ## 5. Decisions (David, 2026-12-10)
 

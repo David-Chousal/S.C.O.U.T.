@@ -77,12 +77,27 @@ class About(unittest.TestCase):
         self.assertNotIn("Hoeseok", html)
 
     def test_one_phase_is_in_progress_and_hawaii_is_phase_six(self):
-        self.assertEqual([p[0] for p in about.PHASES if p[4] == "active"], [2])
         self.assertEqual(about.PHASES[-1][2], about.HAWAII_START)
+
+    def test_the_current_phase_is_the_latest_started_and_the_ones_before_are_done(self):
+        # David, 2026-12-11: on 11 December Phase 2's window has closed and Phase 3's has opened.
+        states = about.phase_states(date(2026, 12, 11))
+        self.assertEqual([states[n] for n in range(7)],
+                         ["done", "done", "done", "now", "planned", "planned", "planned"])
+        self.assertEqual(about.current_phase(date(2026, 12, 11))[0], 3)
+
+    def test_a_gap_between_windows_keeps_the_last_phase_current(self):
+        self.assertEqual(about.current_phase(date(2027, 1, 16))[0], 3)
+
+    def test_before_and_after_the_project_nothing_is_in_progress(self):
+        self.assertIsNone(about.current_phase(date(2026, 8, 1)))
+        self.assertEqual(set(about.phase_states(date(2026, 8, 1)).values()), {"planned"})
+        self.assertIsNone(about.current_phase(date(2027, 6, 1)))
+        self.assertEqual(set(about.phase_states(date(2027, 6, 1)).values()), {"done"})
 
     def test_the_phase_windows_match_the_team_timeline(self):
         timeline = (_REPO / "docs" / "planning" / "team-timeline.md").read_text()
-        for n, _, start, end, _ in about.PHASES:
+        for n, _, start, end in about.PHASES:
             window = f"{start:%b} {start.day}"
             with self.subTest(phase=n):
                 self.assertIn(window, timeline)
@@ -101,7 +116,8 @@ class About(unittest.TestCase):
         html = about.timeline(date(2026, 12, 11))
         self.assertEqual(html.count('<li class="chart-row'), 7)
         self.assertEqual(html.count('class="chart-row is-now"'), 1)
-        self.assertIn("02 · Oct 22 – Dec 6 · now", html)
+        self.assertIn("02 · Oct 22 – Dec 6 · done", html)
+        self.assertIn("03 · Nov 30 – Jan 15 · now", html)
         self.assertIn("06 · Mar 22 – May 28 · planned", html)
         self.assertNotIn("<text", html)
 

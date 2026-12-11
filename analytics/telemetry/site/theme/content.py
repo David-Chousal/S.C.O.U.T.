@@ -70,7 +70,7 @@ CSS = """/* ── Grid / bento ────────────────
 /* About's roadmap on the same system: shorter rows, a bar per phase, one line at today. */
 .roadmap .chart-label{padding-block:var(--space-3)}
 .roadmap .chart-strip{min-height:var(--space-12)}
-.rm-done{stroke:var(--ink-muted)}.rm-active,.rm-today{stroke:var(--accent)}.rm-planned{stroke:var(--line)}
+.rm-done{stroke:var(--ink-muted)}.rm-now,.rm-today{stroke:var(--accent)}.rm-planned{stroke:var(--line)}
 .is-now h3,.chart-now{color:var(--accent)}
 .chart-axis{padding-top:var(--space-3)}
 .chart-axis div{display:flex;justify-content:space-between}

@@ -45,16 +45,16 @@ _ADVISORS = (
 # The first day of Phase 6, Hawaii live deployment. Home counts down to it.
 HAWAII_START = date(2027, 3, 22)
 
-# (number, name, start, end, state). State mirrors the phase's Linear project: "done", "active"
-# or "planned"; the dates are its Linear window (they overlap where Linear's do).
+# (number, name, start, end): each phase's Linear window (they overlap where Linear's do). Its
+# state is not stored: it follows the calendar (see phase_states).
 PHASES = (
-    (0, "Kickoff", date(2026, 8, 14), date(2026, 9, 20), "done"),
-    (1, "Subsystem bring-up", date(2026, 9, 7), date(2026, 10, 23), "done"),
-    (2, "System integration", date(2026, 10, 22), date(2026, 12, 6), "active"),
-    (3, "Enclosure &amp; waterproofing", date(2026, 11, 30), date(2027, 1, 15), "planned"),
-    (4, "Field prototype", date(2027, 1, 18), date(2027, 2, 26), "planned"),
-    (5, "Hawaii prep", date(2027, 3, 1), date(2027, 3, 19), "planned"),
-    (6, "Hawaii live deployment", HAWAII_START, date(2027, 5, 28), "planned"),
+    (0, "Kickoff", date(2026, 8, 14), date(2026, 9, 20)),
+    (1, "Subsystem bring-up", date(2026, 9, 7), date(2026, 10, 23)),
+    (2, "System integration", date(2026, 10, 22), date(2026, 12, 6)),
+    (3, "Enclosure &amp; waterproofing", date(2026, 11, 30), date(2027, 1, 15)),
+    (4, "Field prototype", date(2027, 1, 18), date(2027, 2, 26)),
+    (5, "Hawaii prep", date(2027, 3, 1), date(2027, 3, 19)),
+    (6, "Hawaii live deployment", HAWAII_START, date(2027, 5, 28)),
 )
 _AXIS_START, _AXIS_END = date(2026, 8, 1), date(2027, 6, 1)
 
@@ -120,10 +120,24 @@ def _team(base: str) -> str:
     )
 
 
-def current_phase() -> tuple[int, str]:
-    """The phase in progress (Linear's state), for the roadmap's line."""
-    n, name, *_ = next(p for p in PHASES if p[4] == "active")
-    return n, name
+def phase_states(today: date) -> dict[int, str]:
+    """Each phase's state on ``today`` (David, 2026-12-11: "the current phase is the one we're
+    on, the previous should be done"). The current phase is the latest one to have started;
+    every earlier phase is done and every later one planned, so an overrun or a gap between
+    windows never leaves two phases, or none, in progress. Before kickoff all are planned; after
+    the last window closes all are done."""
+    started = [n for n, _, start, _ in PHASES if start <= today]
+    if today > PHASES[-1][3]:
+        return {n: "done" for n, *_ in PHASES}
+    current = started[-1] if started else None
+    return {n: ("planned" if current is None or n > current else "now" if n == current else "done")
+            for n, *_ in PHASES}
+
+
+def current_phase(today: date) -> tuple[int, str] | None:
+    """The phase in progress on ``today``, for the roadmap's line; None before or after."""
+    states = phase_states(today)
+    return next(((n, name) for n, name, *_ in PHASES if states[n] == "now"), None)
 
 
 def _x(d: date) -> str:
@@ -141,9 +155,6 @@ def _months() -> list[date]:
     return months
 
 
-_STATE_WORD = {"done": "done", "active": "now", "planned": "planned"}
-
-
 def timeline(today: date) -> str:
     """The seven phases as a strip chart, the same system as Home's day (David, 2026-12-11: the
     first drawing was mono labels over loose capsules and a broken today line). Each row is a
@@ -153,15 +164,17 @@ def timeline(today: date) -> str:
     grid = [_x(m) for m in _months()]
     now = _x(today) if _AXIS_START <= today <= _AXIS_END else None
     rows = ""
-    for n, name, start, end, state in PHASES:
+    states = phase_states(today)
+    for n, name, start, end in PHASES:
+        state = states[n]
         bar = (f'<g class="rm-{state}" stroke-width="10"><line x1="{_x(start)}" '
                f'x2="{_x(end)}" y1="50" y2="50"/></g>')
         if now is not None:
             bar += f'<g class="rm-today" stroke-width="1.5"><line x1="{now}" x2="{now}" y1="0" y2="100"/></g>'
-        cls = ' class="chart-row is-now"' if state == "active" else ' class="chart-row"'
+        cls = ' class="chart-row is-now"' if state == "now" else ' class="chart-row"'
         rows += (f"<li{cls}><div class=\"chart-label\"><h3>{name}</h3>"
                  f'<p class="micro-mono">{n:02d} · {start:%b} {start.day} – {end:%b} {end.day} · '
-                 f"{_STATE_WORD[state]}</p></div>{c.chart_strip(grid, bar)}</li>")
+                 f"{state}</p></div>{c.chart_strip(grid, bar)}</li>")
     months = "".join(f"<span>{m:%b}</span>" for m in _months())
     today_note = (f'<p class="micro-mono chart-now stack-4">Today, {today.day} {today:%B %Y}</p>'
                   if now is not None else "")
@@ -175,11 +188,12 @@ def timeline(today: date) -> str:
 
 def _roadmap(today: date | None = None) -> str:
     today = today or date.today()
-    n, name = current_phase()
+    current = current_phase(today)
+    lead = "Seven phases, August 2026 to May 2027."
+    if current:
+        lead += f" In progress: Phase {current[0]}, {current[1].lower()}."
     return c.section(
-        c.head_block("Roadmap", "From a campus bench to a reef in Hawaii",
-                     f"Seven phases, August 2026 to May 2027. In progress: Phase {n}, "
-                     f"{name.lower()}.")
+        c.head_block("Roadmap", "From a campus bench to a reef in Hawaii", lead)
         + '<p class="stack-5"><a class="textlink" href="../updates/">What has happened so far</a></p>'
         + timeline(today),
         sid="roadmap",
