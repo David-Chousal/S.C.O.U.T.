@@ -525,6 +525,20 @@ students at Santa Clara University." The line is held to `38ch`, so at 1024 px i
 coral starts, still on the measured shade. `.hero-expand` is retired. Checked at 375, 1024 and
 1440 px; CSS is 9.81 KB gzip.
 
+### 4.9 Home: a day on the buoy (2026-12-11)
+
+David found the "What it measures" row generic: four line icons over a title and a sentence,
+the pattern every template ships. Mocked alternatives, in order: callouts on the buoy render,
+a photograph per signal, ruled type, cutting the section, a 24-hour chart and a large-type
+statement. He chose the chart. It replaces both the signal cards and the "How it works" steps
+with one section, "A day on the buoy": three rows on a shared 24-hour axis in UTC, a tick for
+each sensor wake every 30 minutes, a mark for each 60 s audio clip at 00:00, 08:00 and 16:00,
+and a dot for each 46-byte packet ten minutes later. Every mark is a scheduled event from
+`facts.md` and `config.h`, never a reading, so ADR-0020 §9 holds; clips and packets are drawn
+wider than their true length so they can be seen. Narrow, measured on the chart itself, each
+label sits above its strip. The hover that dimmed the other rows was dropped to stay under the
+CSS budget, along with three unused rules (`.narrow`, `.divider`, `.flush`). CSS is 10.0 KB gzip.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

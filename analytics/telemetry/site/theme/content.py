@@ -49,6 +49,34 @@ CSS = """/* ── Grid / bento ────────────────
 .step h3{margin-bottom:var(--space-2);font:var(--type-title)}
 .step p{color:var(--ink-muted);margin:0}
 
+/* ── A day on the buoy (Home) ─────────────────────────────────────────────── */
+/* One 24-hour chart of scheduled events, not readings (ADR-0020 §9). The rows share hour lines so
+   they read as one chart; each strip is a 0–1000 SVG stretched to its row, its strokes kept at
+   screen width. Narrow (measured on the chart, no new
+   breakpoint), each label sits above its strip. */
+.day{container:day/inline-size}
+.day-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-strong)}
+.day-row,.day-axis{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:var(--space-8)}
+.day-row{border-bottom:1px solid var(--line)}
+.day-label{padding-block:var(--space-5)}
+.day-label p{margin:0}
+.day-verb{color:var(--accent)}
+.day-verb span{color:var(--ink-muted)}
+.day-label h3{margin:var(--space-1) 0}
+.day-strip{display:block;width:100%;height:100%;min-height:var(--space-24);overflow:visible}
+.day-strip line{vector-effect:non-scaling-stroke}
+.day-grid{stroke:var(--line)}
+.day-wake,.day-clip{stroke:var(--accent)}
+.day-send{stroke:var(--ink)}
+.day-axis{padding-top:var(--space-3)}
+.day-axis div{display:flex;justify-content:space-between}
+@container day (max-width:40rem){
+  .day-row,.day-axis{grid-template-columns:minmax(0,1fr);gap:0}
+  .day-label{padding-bottom:var(--space-2)}
+  .day-strip{min-height:var(--space-16)}
+  .day-axis>span{display:none}
+}
+
 /* ── Spec / definition rows ───────────────────────────────────────────────── */
 .spec{border-top:1px solid var(--line);margin:0}
 .spec-row{display:grid;grid-template-columns:minmax(9rem,14rem) minmax(0,1fr);gap:var(--space-2) var(--space-8);

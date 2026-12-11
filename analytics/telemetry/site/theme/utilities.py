@@ -9,7 +9,7 @@ CSS = """
 .stack-4{margin-top:var(--space-4)}.stack-5{margin-top:var(--space-6)}
 .stack-6{margin-top:var(--space-8)}.stack-7{margin-top:var(--space-12)}
 .align-center{align-items:center}
-.flush{margin:0}.flush-x{padding-inline:0}
+.flush-x{padding-inline:0}
 .refs{overflow-wrap:anywhere}
 .cta-title{max-width:20ch;margin-inline:auto}
 .live-band{gap:var(--space-6) var(--space-8)}

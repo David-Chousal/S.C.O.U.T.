@@ -114,5 +114,34 @@ class HomeHero(unittest.TestCase):
         self.assertNotIn(".hero-expand", theme.styles())
 
 
+
+class DayOnTheBuoy(unittest.TestCase):
+    """David, 2026-12-11: Home's signal icons and four steps became one 24-hour chart of what the
+    buoy does and when. Every mark is a scheduled event from facts.md, never a reading."""
+
+    def setUp(self):
+        html = home.body(_CTX)
+        self.day = html[html.index('id="how"'):]
+        self.day = self.day[:self.day.index("</section>")]
+
+    def _marks(self, cls):
+        group = re.search(rf'<g class="{cls}"[^>]*>(.*?)</g>', self.day).group(1)
+        return re.findall(r'x1="([\d.]+)"', group)
+
+    def test_a_wake_every_thirty_minutes(self):
+        self.assertEqual(len(self._marks("day-wake")), 48)
+
+    def test_clips_at_midnight_eight_and_sixteen_and_a_send_ten_minutes_after_each(self):
+        hour = 1000 / 24
+        self.assertEqual([round(float(x) / hour, 2) for x in self._marks("day-clip")], [0, 8, 16])
+        self.assertEqual([round(float(x) / hour * 60) for x in self._marks("day-send")],
+                         [10, 490, 970])
+
+    def test_the_icons_and_steps_are_gone(self):
+        self.assertNotIn("card-glyph", self.day)
+        self.assertNotIn('class="steps', self.day)
+        self.assertNotIn('id="senses"', home.body(_CTX))
+
+
 if __name__ == "__main__":
     unittest.main()

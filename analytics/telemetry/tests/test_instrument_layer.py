@@ -29,12 +29,13 @@ def _facts_row(label: str) -> str:
 
 class SlotDivider(unittest.TestCase):
     def test_buoy_carries_the_schedule_rule(self):
-        # Home dropped its slot rule when it became scenes (ADR-0021); its data path says
-        # "three times a day" instead.
+        # Home dropped its slot rule when it became scenes (ADR-0021); since 2026-12-11 its day
+        # chart draws the three sends, ten minutes after the 00, 08 and 16 h clips.
         html = buoy.body(_ctx())
         self.assertIn('class="slot-divider"', html)
         self.assertIn("00:10 · 08:10 · 16:10 UTC", html)
-        self.assertIn("Three times a day", home.body(_ctx()))
+        sends = re.search(r'<g class="day-send"[^>]*>(.*?)</g>', home.body(_ctx())).group(1)
+        self.assertEqual(sends.count("<line"), 3)
 
     def test_the_marketing_rule_never_claims_a_packet_arrived(self):
         divider = re.search(r'<div class="slot-divider".*?</div>', buoy.body(_ctx()),

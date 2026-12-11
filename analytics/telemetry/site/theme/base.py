@@ -70,7 +70,6 @@ html{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .skip:focus{left:0}
 
 .wrap{width:100%;max-width:var(--content);margin-inline:auto;padding-inline:var(--space-6)}
-.narrow{max-width:940px}
 .prose{max-width:var(--measure)}
 .prose p,.prose li{color:var(--ink-muted)}
 .prose strong{color:var(--ink)}
@@ -84,7 +83,6 @@ html{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .lead{color:var(--ink-muted);font:var(--type-lead)}
 .section{padding-block:var(--space-section)}
 .section-sm{padding-block:var(--space-section)}
-.divider{height:1px;background:var(--line)}
 .center{text-align:center}
 .center .lead{margin-inline:auto}
 
