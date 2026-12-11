@@ -44,7 +44,7 @@ class PhaseTimeline(unittest.TestCase):
         html = about.body(ctx)
         self.assertNotIn('class="chip', html)
         self.assertNotIn('class="badge', html)
-        self.assertIn('class="roadmap plot', html)
+        self.assertIn('class="chart roadmap', html)
         self.assertNotIn(".chip", CSS)
 
 

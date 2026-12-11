@@ -168,27 +168,6 @@ def avatar_photo(src: str, name: str) -> str:
     )
 
 
-_GLYPHS = {
-    "temp": '<path d="M12 4a2 2 0 0 1 2 2v8.1a4 4 0 1 1-4 0V6a2 2 0 0 1 2-2z"/><path d="M12 14v3"/>',
-    "turbidity": '<path d="M12 3s6 6.5 6 10.5A6 6 0 0 1 6 13.5C6 9.5 12 3 12 3z"/>'
-    '<path d="M8.5 14a3.5 3.5 0 0 0 3.5 3.5" stroke-linecap="round"/>',
-    "battery": '<rect x="3" y="8" width="15" height="9" rx="2"/><path d="M21 11v3"/>'
-    '<path d="M7 12.5h5"/>',
-    "sound": '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6" stroke-linecap="round"/>',
-    "solar": '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M3 8h18M3 12h18M9 4v12M15 4v12"/>'
-    '<path d="M12 18v3M8 21h8"/>',
-    "radio": '<circle cx="12" cy="14" r="2.4"/><path d="M8 10a5.5 5.5 0 0 0 0 8M16 10a5.5 5.5 0 0 1 0 8" '
-    'stroke-linecap="round"/><path d="M5.5 7.5a9 9 0 0 0 0 13M18.5 7.5a9 9 0 0 1 0 13" stroke-linecap="round"/>',
-    "cpu": '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3'
-    'M2 10h3M2 14h3M19 10h3M19 14h3"/>',
-    "anchor": '<circle cx="12" cy="5" r="2.2"/><path d="M12 7v13M6 12a6 6 0 0 0 12 0M4 12h4M16 12h4" '
-    'stroke-linecap="round"/>',
-    "waves": '<path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0" '
-    'stroke-linecap="round"/>',
-    "leaf": '<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z"/><path d="M9 15c2-3 5-6 8-8" stroke-linecap="round"/>',
-}
-
-
 # Social icons (Feather line style), reused from the owner's portfolio. Sized by CSS.
 _SOCIAL = {
     "linkedin": '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 '
@@ -207,14 +186,5 @@ def social_icon(name: str) -> str:
     return (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
         f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{_SOCIAL[name]}</svg>'
-    )
-
-
-def glyph(name: str, cls: str = "card-glyph") -> str:
-    """A 24px line icon (stroke = ``currentColor``)."""
-    body = _GLYPHS.get(name, _GLYPHS["waves"])
-    return (
-        f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        f'stroke-width="1.6" aria-hidden="true">{body}</svg>'
     )
 

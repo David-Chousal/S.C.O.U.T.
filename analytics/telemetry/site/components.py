@@ -9,6 +9,8 @@ from __future__ import annotations
 import html
 import re
 
+from collections.abc import Iterable
+
 from . import assets
 
 
@@ -113,16 +115,6 @@ def page_header(eyebrow: str, title: str, lead: str) -> str:
     )
 
 
-def feature_card(glyph_name: str, kicker: str, title: str, body: str, *, cls: str = "") -> str:
-    return (
-        f'<article class="card hoverable reveal {cls}">'
-        f'{assets.glyph(glyph_name)}<div>'
-        f'<p class="kicker">{kicker}</p><h3>{title}</h3><p>{body}</p>'
-        "</div></article>"
-    )
-
-
-
 def steps(items: list[tuple[str, str]]) -> str:
     inner = "".join(
         f'<div class="step reveal"><h3>{t}</h3><p>{b}</p></div>' for t, b in items
@@ -194,3 +186,12 @@ def data_path() -> str:
         cls="section-sm",
         sid="how",
     )
+
+
+def chart_strip(grid: Iterable[str], marks: str) -> str:
+    """One row's track in a strip chart (Home's day, About's roadmap): a 0–1000 by 0–100 SVG
+    stretched to its row, with full-height grid lines at ``grid`` so the rows read as one chart.
+    Stroke widths sit on the mark groups (they inherit); the stylesheet only colours them."""
+    lines = "".join(f'<line x1="{x}" x2="{x}" y1="0" y2="100"/>' for x in grid)
+    return ('<svg class="chart-strip" viewBox="0 0 1000 100" preserveAspectRatio="none" '
+            f'aria-hidden="true"><g class="chart-grid" stroke-width="1">{lines}</g>{marks}</svg>')

@@ -114,9 +114,8 @@ def _team(base: str) -> str:
                      "Each leads the part of the system in their field.")
         + f'<div class="team stack-7">{cards}</div>'
         '<p class="eyebrow stack-7">Faculty advisors</p>'
-        f'<ul class="signals stack-4">{advisors}</ul>'
-        '<p class="subtle stack-6">Santa Clara University · School of Engineering · Senior Design '
-        "Capstone, 2026–27</p>",
+        # No closing affiliation line: the hero already says Santa Clara and the capstone.
+        f'<ul class="signals stack-4">{advisors}</ul>',
         cls="section-sm", sid="team",
     )
 
@@ -127,50 +126,50 @@ def current_phase() -> tuple[int, str]:
     return n, name
 
 
-def _x(d: date, width: float) -> float:
+def _x(d: date) -> str:
+    """A date on the roadmap's 0–1000 axis, clamped to it."""
     span = (_AXIS_END - _AXIS_START).days
-    return round(min(max((d - _AXIS_START).days, 0), span) / span * width, 1)
+    return f"{min(max((d - _AXIS_START).days, 0), span) / span * 1000:g}"
+
+
+def _months() -> list[date]:
+    """The first of each month on the axis, August 2026 to June 2027."""
+    months, d = [], _AXIS_START
+    while d <= _AXIS_END:
+        months.append(d)
+        d = date(d.year + d.month // 12, d.month % 12 + 1, 1)
+    return months
+
+
+_STATE_WORD = {"done": "done", "active": "now", "planned": "planned"}
 
 
 def timeline(today: date) -> str:
-    """The seven phases as bars on one time axis, drawn in currentColor like the Buoy dial: done
-    phases solid, the one in progress in the accent, planned ones as outlines, and a line at
-    today. The phase dates overlap where Linear's do."""
-    w, row = 320, 38
-    rows, marks = "", ""
-    nx = _x(today, w) if _AXIS_START <= today <= _AXIS_END else None
-    for i, (n, name, start, end, state) in enumerate(PHASES):
-        y = 28 + i * row
-        x0, x1 = _x(start, w), _x(end, w)
-        label_cls = ' class="a"' if state == "active" else ""
-        bar = {
-            "done": f'<rect x="{x0}" y="{y + 7}" width="{x1 - x0}" height="8" rx="4" fill-opacity=".55"/>',
-            "active": f'<rect class="a" x="{x0}" y="{y + 7}" width="{x1 - x0}" height="8" rx="4" fill="currentColor"/>',
-            "planned": f'<rect x="{x0 + 0.5}" y="{y + 7.5}" width="{x1 - x0 - 1}" height="7" rx="3.5" '
-                       'fill="none" stroke="currentColor" stroke-opacity=".5"/>',
-        }[state]
-        rows += f'<text x="0" y="{y}"{label_cls}>{n} · {name}</text>{bar}'
-        if nx is not None:   # today, across the bars only, so it never strikes through a name
-            marks += f'<line x1="{nx}" x2="{nx}" y1="{y + 4}" y2="{y + 18}"/>'
-    base = 28 + len(PHASES) * row - 10
-    ticks = "".join(
-        f'<text x="{_x(d, w)}" y="{base + 16}" text-anchor="{a}">{d:%b}</text>'
-        for d, a in ((date(2026, 8, 1), "start"), (date(2026, 11, 1), "middle"),
-                     (date(2027, 2, 1), "middle"), (date(2027, 5, 1), "middle")))
-    years = (f'<text x="0" y="{base + 30}" fill-opacity=".7">2026</text>'
-             f'<text x="{_x(date(2027, 1, 1), w)}" y="{base + 30}" fill-opacity=".7">2027</text>')
-    now = ""
-    if nx is not None:
-        now = (f'<g class="a" stroke="currentColor" stroke-width="1.5">{marks}</g>'
-               f'<text class="a" x="{nx}" y="8" text-anchor="middle">Today</text>')
-    label = ("Seven phases from August 2026 to May 2027: Phases 0 and 1 complete, Phase 2 in "
-             "progress, Phases 3 to 6 planned, ending with the Hawaii live deployment from 22 March "
-             "to 28 May 2027.")
+    """The seven phases as a strip chart, the same system as Home's day (David, 2026-12-11: the
+    first drawing was mono labels over loose capsules and a broken today line). Each row is a
+    phase: its name, number, Linear window and state as text, and its window as a bar on a
+    shared month grid; done bars are muted, the one in progress is the accent, planned ones are
+    light. One line marks today through every row. The windows overlap where Linear's do."""
+    grid = [_x(m) for m in _months()]
+    now = _x(today) if _AXIS_START <= today <= _AXIS_END else None
+    rows = ""
+    for n, name, start, end, state in PHASES:
+        bar = (f'<g class="rm-{state}" stroke-width="10"><line x1="{_x(start)}" '
+               f'x2="{_x(end)}" y1="50" y2="50"/></g>')
+        if now is not None:
+            bar += f'<g class="rm-today" stroke-width="1.5"><line x1="{now}" x2="{now}" y1="0" y2="100"/></g>'
+        cls = ' class="chart-row is-now"' if state == "active" else ' class="chart-row"'
+        rows += (f"<li{cls}><div class=\"chart-label\"><h3>{name}</h3>"
+                 f'<p class="micro-mono">{n:02d} · {start:%b} {start.day} – {end:%b} {end.day} · '
+                 f"{_STATE_WORD[state]}</p></div>{c.chart_strip(grid, bar)}</li>")
+    months = "".join(f"<span>{m:%b}</span>" for m in _months())
+    today_note = (f'<p class="micro-mono chart-now stack-4">Today, {today.day} {today:%B %Y}</p>'
+                  if now is not None else "")
     return (
-        f'<figure class="roadmap plot reveal" role="img" aria-label="{label}"><div aria-hidden="true">'
-        f'<svg viewBox="0 0 {w} {base + 36}" fill="currentColor" stroke-width="1">'
-        f'<line x1="0" x2="{w}" y1="{base}" y2="{base}" stroke="currentColor" stroke-opacity=".2"/>'
-        f"{rows}{ticks}{years}{now}</svg></div></figure>"
+        '<figure class="chart roadmap stack-7 reveal">'
+        f'<ol class="chart-rows">{rows}</ol>'
+        f'<div class="micro-mono chart-axis" aria-hidden="true"><span>2026–27</span>'
+        f"<div>{months}</div></div>{today_note}</figure>"
     )
 
 
@@ -178,14 +177,11 @@ def _roadmap(today: date | None = None) -> str:
     today = today or date.today()
     n, name = current_phase()
     return c.section(
-        '<div class="overview">'
-        '<div class="overview-text reveal"><p class="eyebrow">Roadmap</p>'
-        "<h2>From a campus bench to a reef in Hawaii</h2>"
-        f'<p class="lead">Seven phases, August 2026 to May 2027. In progress: Phase {n}, '
-        f"{name.lower()}.</p>"
-        '<p class="stack-5"><a class="textlink" href="../updates/">What has happened so far</a></p>'
-        "</div>"
-        f"{timeline(today)}</div>",
+        c.head_block("Roadmap", "From a campus bench to a reef in Hawaii",
+                     f"Seven phases, August 2026 to May 2027. In progress: Phase {n}, "
+                     f"{name.lower()}.")
+        + '<p class="stack-5"><a class="textlink" href="../updates/">What has happened so far</a></p>'
+        + timeline(today),
         sid="roadmap",
     )
 

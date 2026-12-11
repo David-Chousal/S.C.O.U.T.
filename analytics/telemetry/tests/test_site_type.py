@@ -32,7 +32,7 @@ class TypeTokens(unittest.TestCase):
 
     def test_labels_are_the_mono_label_token_in_caps(self):
         # Data-table headers left with the Science rebuild (2026-12-10): no page draws a table.
-        for selector in (".eyebrow", ".kicker", ".footer-col h4"):
+        for selector in (".eyebrow", ".footer-col h4"):  # .kicker left with the feature card, 2026-12-11
             with self.subTest(selector=selector):
                 body = re.search(rf"{re.escape(selector)}\{{([^}}]*)\}}", CSS).group(1)
                 self.assertIn("font:var(--type-label)", body)

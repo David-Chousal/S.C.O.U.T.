@@ -154,8 +154,6 @@ CSS = """
 [data-tier=alert-warning]{background:var(--alert-warning)}[data-tier=alert-alert1]{background:var(--alert-alert1)}
 [data-tier=alert-alert2]{background:var(--alert-alert2)}[data-tier=alert-alert3]{background:var(--alert-alert3)}
 [data-tier=alert-alert4]{background:var(--alert-alert4)}[data-tier=alert-alert5]{background:var(--alert-alert5)}
-/* About's roadmap: the phase timeline wider than the other drawn figures, for its labels. */
-.roadmap{width:min(100%,30rem)}
 /* Updates (ADR-0021 §4): each entry an image beside its date, headline and line, ruled apart;
    Home shows the newest three as tiles. The images are 3:2, so they hold their box before load. */
 .updates{display:grid;gap:var(--space-12)}

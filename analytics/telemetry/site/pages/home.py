@@ -112,11 +112,7 @@ def _x(minute: int) -> str:
 
 
 def _strip(marks: str) -> str:
-    grid = "".join(f'<line x1="{_x(h * 60)}" x2="{_x(h * 60)}" y1="0" y2="100"/>'
-                   for h in range(0, 25, _GRID_EVERY_H))
-    # Stroke widths sit on the groups (they inherit); the stylesheet only colours them.
-    return ('<svg class="day-strip" viewBox="0 0 1000 100" preserveAspectRatio="none" '
-            f'aria-hidden="true"><g class="day-grid" stroke-width="1">{grid}</g>{marks}</svg>')
+    return c.chart_strip((_x(h * 60) for h in range(0, 25, _GRID_EVERY_H)), marks)
 
 
 def _day_rows() -> tuple[tuple[str, str, str, str, str], ...]:
@@ -138,15 +134,15 @@ def _day_rows() -> tuple[tuple[str, str, str, str, str], ...]:
 
 def _day() -> str:
     rows = "".join(
-        f'<li class="day-row"><div class="day-label"><p class="micro-mono day-verb"><span>{n}</span> {verb}</p>'
+        f'<li class="chart-row"><div class="chart-label"><p class="micro-mono chart-verb"><span>{n}</span> {verb}</p>'
         f'<h3>{title}</h3><p class="micro-mono">{spec}</p></div>{_strip(marks)}</li>'
         for n, verb, title, spec, marks in _day_rows())
     hours = "".join(f"<span>{h:02d}</span>" for h in range(0, 25, 4))
     return c.section(
         c.head_block("How it works", "A day on the buoy")
-        + '<div class="day stack-7">'
-        + f'<ol class="day-rows fx-steps">{rows}</ol>'
-        + f'<div class="micro-mono day-axis" aria-hidden="true"><span>UTC</span><div>{hours}</div></div></div>'
+        + '<div class="chart stack-7">'
+        + f'<ol class="chart-rows fx-steps">{rows}</ol>'
+        + f'<div class="micro-mono chart-axis" aria-hidden="true"><span>UTC</span><div>{hours}</div></div></div>'
         + f'<p class="stack-6"><a class="textlink" href="buoy/#packet">What a packet carries {_ARROW}</a></p>',
         sid="how",
     )

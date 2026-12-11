@@ -6,7 +6,6 @@ CSS = """/* ── Grid / bento ────────────────
 @media(min-width:640px){
   .col-2{grid-column:span 2}.col-4{grid-column:span 4}
 }
-.card-glyph{width:34px;height:34px;color:var(--accent);margin-bottom:var(--space-4)}
 /* ── Credits: each photograph as a card, its place on the site, photographer and licence ── */
 .credit-grid{display:grid;gap:var(--space-8) var(--space-6);
   grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}
@@ -54,27 +53,32 @@ CSS = """/* ── Grid / bento ────────────────
    they read as one chart; each strip is a 0–1000 SVG stretched to its row, its strokes kept at
    screen width. Narrow (measured on the chart, no new
    breakpoint), each label sits above its strip. */
-.day{container:day/inline-size}
-.day-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-strong)}
-.day-row,.day-axis{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:var(--space-8)}
-.day-row{border-bottom:1px solid var(--line)}
-.day-label{padding-block:var(--space-5)}
-.day-label p{margin:0}
-.day-verb{color:var(--accent)}
-.day-verb span{color:var(--ink-muted)}
-.day-label h3{margin:var(--space-1) 0}
-.day-strip{display:block;width:100%;height:100%;min-height:var(--space-24);overflow:visible}
-.day-strip line{vector-effect:non-scaling-stroke}
-.day-grid{stroke:var(--line)}
+.chart{container:chart/inline-size}
+.chart-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-strong)}
+.chart-row,.chart-axis{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:var(--space-8)}
+.chart-row{border-bottom:1px solid var(--line)}
+.chart-label{padding-block:var(--space-5)}
+.chart-label p{margin:0}
+.chart-verb{color:var(--accent)}
+.chart-verb span{color:var(--ink-muted)}
+.chart-label h3{margin:var(--space-1) 0}
+.chart-strip{display:block;width:100%;height:100%;min-height:var(--space-24);overflow:visible}
+.chart-strip line{vector-effect:non-scaling-stroke}
+.chart-grid{stroke:var(--line)}
 .day-wake,.day-clip{stroke:var(--accent)}
 .day-send{stroke:var(--ink)}
-.day-axis{padding-top:var(--space-3)}
-.day-axis div{display:flex;justify-content:space-between}
-@container day (max-width:40rem){
-  .day-row,.day-axis{grid-template-columns:minmax(0,1fr);gap:0}
-  .day-label{padding-bottom:var(--space-2)}
-  .day-strip{min-height:var(--space-16)}
-  .day-axis>span{display:none}
+/* About's roadmap on the same system: shorter rows, a bar per phase, one line at today. */
+.roadmap .chart-label{padding-block:var(--space-3)}
+.roadmap .chart-strip{min-height:var(--space-12)}
+.rm-done{stroke:var(--ink-muted)}.rm-active,.rm-today{stroke:var(--accent)}.rm-planned{stroke:var(--line)}
+.is-now h3,.chart-now{color:var(--accent)}
+.chart-axis{padding-top:var(--space-3)}
+.chart-axis div{display:flex;justify-content:space-between}
+@container chart (max-width:40rem){
+  .chart-row,.chart-axis{grid-template-columns:minmax(0,1fr);gap:0}
+  .chart-label{padding-bottom:var(--space-2)}
+  .chart-strip{min-height:var(--space-16)}
+  .chart-axis>span,.roadmap .chart-axis div span:nth-child(even){display:none}
 }
 
 /* ── Spec / definition rows ───────────────────────────────────────────────── */
@@ -114,9 +118,10 @@ CSS = """/* ── Grid / bento ────────────────
 .member-linkedin svg{width:19px;height:19px}
 .member h3{margin-bottom:var(--space-1);font:var(--type-title)}
 .member .role{color:var(--accent);margin-bottom:var(--space-4);font:var(--type-small-medium)}
+/* A discipline tag is the console's tag: its small corner, not a pill (David, 2026-12-11). */
 .member .disc{display:inline-block;
   text-transform:uppercase;color:var(--ink-muted);border:1px solid var(--line);
-  border-radius:var(--radius-full);padding:var(--space-1) var(--space-3);margin-bottom:var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
+  border-radius:var(--radius-sm);padding:var(--space-0-5) var(--space-2);margin-bottom:var(--space-4);font:var(--type-label);letter-spacing:var(--track-caps)}
 .member p{color:var(--ink-muted);margin:0;font:var(--type-body)}
 /* Footer email icon */
 .footer-social{display:flex;gap:var(--space-4);margin-top:var(--space-6)}

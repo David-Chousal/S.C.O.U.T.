@@ -553,6 +553,25 @@ Three fixes after walking Home at 1440 and 375 px:
   two endings in two alignments. They are now one left-set section, the count first and the
   console below a rule.
 
+### 4.11 About, taste pass (2026-12-11)
+
+- **Discipline tags take the console's corner.** The CSEN, GENG and ECEN tags on the team cards
+  were fully round pills; they now use `--radius-sm` and the tag's tighter padding, like the
+  site's `code` chips (David: the pills "do not follow our design guidelines").
+- **The roadmap is rebuilt on Home's strip chart** (David: "that schedule looks really really
+  bad"). The first drawing set mono labels over loose capsules, with a today line broken at
+  every row. Now each phase is a row: its name, then number, Linear window and state in words
+  ("done", "now", "planned"), and its window as a square-ended bar on a shared month grid. Done
+  bars are muted, the phase in progress is the accent, planned ones are the light hairline grey,
+  and one accent line marks today through every row, dated under the axis. It spans the
+  section's full width instead of a 30rem column. Home's chart and the roadmap share one helper
+  (`components.chart_strip`) and one set of `chart-*` rules.
+- **The affiliation line under the advisors is gone**; the hero already says Santa Clara and the
+  capstone.
+- **The feature card is retired.** `.card`, `.cards`, `.kicker`, `.hoverable`, `.card-glyph`,
+  `components.feature_card` and the line-icon glyphs were drawn by no page once Home's signal
+  row left; removing them paid for the roadmap. CSS is 9.98 KB gzip.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

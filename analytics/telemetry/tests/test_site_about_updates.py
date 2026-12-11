@@ -88,8 +88,22 @@ class About(unittest.TestCase):
                 self.assertIn(window, timeline)
 
     def test_today_is_marked_only_inside_the_project(self):
-        self.assertIn(">Today</text>", about.timeline(date(2026, 12, 10)))
-        self.assertNotIn(">Today</text>", about.timeline(date(2027, 7, 1)))
+        inside = about.timeline(date(2026, 12, 10))
+        self.assertIn('class="rm-today"', inside)
+        self.assertIn("Today, 10 December 2026", inside)
+        outside = about.timeline(date(2027, 7, 1))
+        self.assertNotIn("rm-today", outside)
+        self.assertNotIn("Today,", outside)
+
+    def test_the_roadmap_is_a_strip_chart_with_its_state_in_words(self):
+        # David, 2026-12-11: the first drawing "looks really really bad". It is now Home's strip
+        # chart: a row per phase, the state written out, not only coloured.
+        html = about.timeline(date(2026, 12, 11))
+        self.assertEqual(html.count('<li class="chart-row'), 7)
+        self.assertEqual(html.count('class="chart-row is-now"'), 1)
+        self.assertIn("02 · Oct 22 – Dec 6 · now", html)
+        self.assertIn("06 · Mar 22 – May 28 · planned", html)
+        self.assertNotIn("<text", html)
 
 
 
