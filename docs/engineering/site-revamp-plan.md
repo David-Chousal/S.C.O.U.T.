@@ -501,6 +501,18 @@ resting state was already designed. All scroll-driven layers now share one block
 amends ADR-0021 §1 for phones; desktop keeps its motion. The phone menu fades in as one piece over
 `--dur-2`, with the header's ground fading with it. CSS is 10.06 KB gzip.
 
+**The menu under a scroll** (David: it broke when scrolling, showed in part and lagged). Two
+causes. On hero pages the header's blur eased out over `--dur-3` when the menu opened, and a
+`backdrop-filter` that is not `none` makes the header the containing block of a fixed child, so
+for that quarter second the sheet was clipped to the 52 px bar and then jumped. And iOS Safari
+scrolls the page through `overflow:hidden` on the root, so a swipe on the sheet dragged the page,
+moved the toolbars and resized the sheet mid-gesture. Now a phone's bar has no blur at all (solid
+once off a hero, still clear over one; also cheaper to repaint while scrolling), the bar is fixed
+while the menu is open, the sheet does not pass a scroll on (`overscroll-behavior:contain`), and
+`reveal.js` pins the body where it was and puts the page back on close. Checked on Home, Buoy
+and About at 375 px: the sheet is full height from the first frame and the page returns to its
+place. CSS is 10.08 KB gzip.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

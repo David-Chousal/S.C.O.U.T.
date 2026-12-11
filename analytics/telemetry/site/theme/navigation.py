@@ -56,14 +56,21 @@ html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40
   .nav-toggle:checked ~ .nav-burger span::after{top:0;transform:rotate(-45deg)}
   /* The menu is a full-screen sheet on the page's own ground (Apple, Linear, Cursor, SpaceX;
      David, 2026-12-10): large left-aligned links ruled apart, the
-     page in accent, the page behind held still. The header drops its blur while open: a
+     page in accent, the page behind held still. The bar has no blur on a phone: a
      backdrop-filter makes the header the containing block of a fixed child, which would trap
-     the sheet inside the bar. It opens as one piece, a short fade with the header's ground
+     the sheet inside the bar (so a phone's bar has none, below). It opens as one piece, a short fade with the header's ground
      changing in step; the links used to arrive one by one, which read as clunky (David). */
-  .site-header:has(.nav-toggle:checked){background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+  /* While open the bar is fixed to the screen, so the sheet hangs from a frame that never moves
+     as the page under it does; reveal.js holds the page itself still (iOS ignores overflow on
+     the root), and this overflow is the fallback without JavaScript. */
+  .site-header:has(.nav-toggle:checked){position:fixed;top:0;left:0;right:0}
+  /* No blur on a phone: a solid bar once off a hero (still clear over one). The blur was costly
+     to repaint while scrolling, and while it eased out on a hero page it trapped the opening
+     sheet inside the bar, so the menu showed in part and then jumped (David, 2026-12-10). */
+  header.site-header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
   html:has(.nav-toggle:checked){overflow:hidden}
   .nav-links{position:fixed;inset:var(--topbar) 0 0;z-index:1;flex-direction:column;align-items:stretch;gap:0;
-    padding:var(--space-4) var(--space-4) var(--space-16);overflow-y:auto;background:var(--bg);
+    padding:var(--space-4) var(--space-4) var(--space-16);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);
     opacity:0;visibility:hidden;transition:opacity var(--dur-2) var(--ease-out),visibility var(--dur-2)}
   .nav-toggle:checked ~ .nav-links{opacity:1;visibility:visible}
   .nav-links li+li{border-top:1px solid var(--line)}

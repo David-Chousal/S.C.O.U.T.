@@ -145,7 +145,15 @@ class HeaderOverHero(unittest.TestCase):
         phone = css[css.index("@media(max-width:639px){.wrap{padding-inline"):]
         self.assertIn(".nav-links{position:fixed;inset:var(--topbar) 0 0;", phone)
         self.assertIn("html:has(.nav-toggle:checked){overflow:hidden}", phone)
-        self.assertIn(".site-header:has(.nav-toggle:checked){background:var(--bg);backdrop-filter:none", phone)
+        self.assertIn(".site-header:has(.nav-toggle:checked){position:fixed;top:0;left:0;right:0}", phone)
+        # No blur on a phone's bar at all: easing it out trapped the opening sheet in the bar.
+        self.assertIn("header.site-header{background:var(--bg);backdrop-filter:none", phone)
+        self.assertIn("overscroll-behavior:contain", phone)
+        # iOS scrolls through overflow:hidden on the root, so reveal.js pins the body while open
+        # and puts the page back where it was on close (David, 2026-12-10).
+        js = (_JS / "reveal.js").read_text()
+        self.assertIn('body.style.position = "fixed"', js)
+        self.assertIn('window.scrollTo({ top: y, behavior: "instant" })', js)
         self.assertIn(".nav-links a[aria-current=page]{color:var(--accent)}", phone)
 
 

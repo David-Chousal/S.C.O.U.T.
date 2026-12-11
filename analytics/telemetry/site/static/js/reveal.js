@@ -25,6 +25,7 @@
       window.__scoutRevealWatchdog = null;
     }
     headerHidesOnScroll();
+    menuHoldsThePage();
 
     // A phone gets no scroll effects (David, 2026-12-10), as under reduced motion: everything is
     // simply there, and the counts keep the final value already in the HTML.
@@ -125,6 +126,34 @@
         last = y;
       });
     }, { passive: true });
+  }
+
+  /* While the phone menu is open the page under it holds still. iOS Safari scrolls the page
+   * through overflow:hidden on the root, which let a swipe on the sheet drag the page, collapse
+   * the toolbars and resize the sheet mid-gesture (David, 2026-12-10: it "breaks when I scroll").
+   * So the body is pinned where it was, and put back on close at the same place. The bar is fixed
+   * while open (navigation.py), so pinning the body does not take the header with it. */
+  function menuHoldsThePage() {
+    var toggle = document.getElementById("nav-toggle");
+    if (!toggle) return;
+    var body = document.body, y = 0;
+    function hold() {
+      y = window.scrollY || 0;
+      body.style.position = "fixed";
+      body.style.top = -y + "px";
+      body.style.left = body.style.right = "0";
+    }
+    function release() {
+      if (body.style.position !== "fixed") return;
+      body.style.position = body.style.top = body.style.left = body.style.right = "";
+      window.scrollTo({ top: y, behavior: "instant" });
+    }
+    toggle.addEventListener("change", function () { toggle.checked ? hold() : release(); });
+    // Leaving by a link and coming back (the back/forward cache) restores a closed menu.
+    window.addEventListener("pageshow", function () {
+      if (toggle.checked) { toggle.checked = false; }
+      release();
+    });
   }
 
   /* The home header floats transparent while it is over the hero photograph. Driven by a
