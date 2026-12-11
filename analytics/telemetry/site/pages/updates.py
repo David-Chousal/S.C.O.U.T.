@@ -61,13 +61,16 @@ ENTRIES = tuple(sorted((
            "update-turbidity-drawing.jpg", "An engineering drawing of the turbidity sensor's "
            "housing, drawn in white lines on black: top, side and end views with dimensions.",
            "docs/hub/journal/2026-11-15.md (RR-31)"),
-    Update(date(2026, 11, 6), "It rights itself",
-           "Tilted over in a test, the buoy came back upright on its own: the first check of "
-           "the float's shape. The same week the first sealed housing let water in, so the "
-           "electronics are now sealed in with epoxy instead of an O-ring.",
-           "update-ta10.jpg", "A render of the buoy's current design: a grey float with four "
-           "lifting eyes and S.C.O.U.T. moulded into its side, on a dark ground.",
-           "docs/hub/journal/2026-11-06.md (RR-29, RR-23); decision-log 2026-11-20"),
+    Update(date(2026, 11, 6), "Two floats in the water, one kept",
+           "Both printed floats went into salt water. The straight-sided one sat where the model "
+           "predicted, while the mushroom rode more than an inch high and was set aside. Tilted "
+           "over, the straight float came back upright on its own. Every design since keeps its "
+           "straight sides, now with lifting loops and fins (right).",
+           "update-float-choice.jpg", "Two renders side by side at the waterline: on the left "
+           "the dome-shaped mushroom float, on the right Test Assembly 10, a straight-sided float "
+           "with four lifting loops and fins around its base.",
+           "decision-log 2026-11-02 (RR-21), 2026-11-06 (RR-29); docs/hub/journal/2026-11-03.md; "
+           "mechanical/cad/floatation/test-assembly-10.md"),
     Update(date(2026, 10, 25), "A reef's sound in 14 bytes",
            "The buoy cannot send audio over its radio, so it will send a 14-byte summary of each "
            "minute it records. Checked against 38 published reef recordings, the summary moves "
@@ -86,11 +89,12 @@ ENTRIES = tuple(sorted((
     Update(date(2026, 10, 14), "One printed float",
            "With the solar panel gone, the buoy was redesigned around a single 3D-printed float "
            "wrapped around the electronics housing, replacing foam-filled wedges and a weighted "
-           "stem. It is cheaper and simpler to build. The first stability check says it rights "
-           "itself, but only just when it is nearly upside down.",
-           "update-printed-float.jpg", "A render of a 3D-printed buoy float with a "
-           "mushroom-shaped profile, sitting at the waterline.",
-           "decision-log 2026-10-14; docs/hub/journal/2026-10-14.md, 2026-10-16.md"),
+           "stem. It is cheaper and simpler to build. The team printed it in two shapes to "
+           "compare: this dome-shaped \u201cmushroom\u201d and a plainer, straight-sided float.",
+           "update-printed-float.jpg", "A render of a 3D-printed buoy float with a dome-shaped "
+           "mushroom profile, sitting at the waterline.",
+           "decision-log 2026-10-14; docs/hub/journal/2026-10-14.md, 2026-10-23-weekly.md; "
+           "docs/engineering/test-session-log-2026-11-02.md (the regular and mushroom floats)"),
     Update(date(2026, 10, 7), "Batteries only, no solar panel",
            "The faculty advisors confirmed the buoy will run on batteries alone, with no solar "
            "panel: two lithium D cells for margin, and every sensor on one 3.3-volt supply. The "

@@ -593,6 +593,15 @@ John's drawings set white on black) and three more Ocean Image Bank photographs 
 `assets/photos/`, credited on the Credits page. The list is now sorted by date in code, so an
 entry can be added anywhere.
 
+The jump from "One printed float" (14 October, the mushroom render) to the 6 November entry
+(the Test Assembly 10 render) read as an unexplained redesign (David). What happened between was
+missing: the redesign was printed in two shapes, the mushroom and a straight-sided float; in salt
+water the straight one matched the model and the mushroom rode high and was set aside (RR-21);
+the straight one then righted itself (RR-29). The 14 October entry now names both shapes, and the
+6 November entry, retitled "Two floats in the water, one kept", tells the comparison over a
+render of the mushroom beside Test Assembly 10. It does not claim Test Assembly 10 descends from
+the tested float, only that every later design keeps straight sides, which the renders show.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

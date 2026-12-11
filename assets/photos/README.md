@@ -82,7 +82,7 @@ middle of `open-water-source-kurt-arrigo.jpg` (Kurt Arrigo) for the radio test, 
 `static/img/update-reef.jpg` the top of `anemonefish-source-dani-escayola.jpg` (Dani Escayola) for
 the project's start. Both JPEG `-q:v 5`, AVIF at CRF 48, WebP at q62. The other two entries use
 S.C.O.U.T.'s own figures at 3:2: `update-ta10.jpg` (the Test Assembly 10 render on the Buoy hero's
-ground) and `update-spectrogram.jpg` (a slice of the Science spectrogram). All are credited on the
+ground; replaced on 2026-12-11 by `update-float-choice.jpg`, below) and `update-spectrogram.jpg` (a slice of the Science spectrogram). All are credited on the
 Credits page (`credits/`).
 
 Ten more Updates entries (2026-12-11, site revamp plan §4.12). Three use 1200 × 800 crops of
@@ -97,3 +97,7 @@ S.C.O.U.T.'s own figures at 3:2: four renders cropped from
 turbidity-housing and electronics-housing drawings set white on black
 (`update-turbidity-drawing`, `update-housing-drawing`), JPEG `-q:v 3`. AVIF with SVT-AV1 at CRF
 40, WebP at q78, then `scripts/encode_site_images.py --variants`.
+
+`update-float-choice.jpg` (2026-12-11) replaces `update-ta10.jpg` on the 6 November entry: the
+mushroom float and Test Assembly 10 cut from the same iteration grid, side by side on the grid's
+own sky (#f8f3ef) and water (#d1deeb), so the entry shows the shape the team moved from and to.

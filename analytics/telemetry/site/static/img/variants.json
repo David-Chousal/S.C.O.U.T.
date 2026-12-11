@@ -42,6 +42,10 @@
     640,
     1200
   ],
+  "update-float-choice": [
+    640,
+    1200
+  ],
   "update-housing-drawing": [
     640,
     1200
@@ -66,9 +70,6 @@
   ],
   "update-sponge": [
     640,
-    1200
-  ],
-  "update-ta10": [
     1200
   ],
   "update-turbidity-drawing": [
