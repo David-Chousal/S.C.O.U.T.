@@ -1,21 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import { GuestSignIn } from "./guest-sign-in";
 import { PasswordField } from "./password-field";
 import { ProviderLinks } from "./provider-links";
+import { ForgotPasswordForm } from "./token-forms";
 import { Icon } from "@/components/ui/icon";
 
-type View = "team" | "guest";
+type View = "team" | "guest" | "forgot";
 
-/** Sign in with GitHub, Google or a password, or look round as a guest. The two are the faces of one
- * card: "Sign in as guest" turns the whole card into the guest form in place (both faces share one
- * grid cell, so the card never grows and nothing opens below it), and "Back to sign in" or Escape
- * turns it back. The face out of view is inert. A message left by a failed OAuth round trip (kept
+/** Sign in with GitHub, Google or a password, ask for a reset link, or look round as a guest. The
+ * three are the faces of one card: "Sign in as guest" and "Forgot your password?" turn the whole card
+ * into that form in place (the faces share one grid cell, so the card never grows and nothing opens
+ * below it), and "Back to sign in" or Escape turns it back. A face out of view is inert. A message left by a failed OAuth round trip (kept
  * server-side in a one-time cookie, never in the URL) shows above the team's form. */
 export function LoginForm() {
   const router = useRouter();
@@ -26,6 +27,9 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const guestKey = useRef<HTMLButtonElement>(null);
   const guestField = useRef<HTMLInputElement>(null);
+  const forgotLink = useRef<HTMLAnchorElement>(null);
+  const forgotField = useRef<HTMLInputElement>(null);
+  const lastAway = useRef<Exclude<View, "team">>("guest");
   const turned = useRef(false);
 
   useEffect(() => {
@@ -35,21 +39,30 @@ export function LoginForm() {
       .catch(() => undefined);
   }, []);
 
-  // Focus follows the card once it has turned (not on first load): to the guest form's first field,
-  // or back to the key that opened it. preventScroll, so a phone does not jump mid-transition.
+  // Focus follows the card once it has turned (not on first load): to the open form's first field,
+  // or back to the control that opened it. preventScroll, so a phone does not jump mid-transition.
   useEffect(() => {
     if (!turned.current) return;
-    const target = view === "guest" ? guestField.current : guestKey.current;
+    const back = lastAway.current === "forgot" ? forgotLink.current : guestKey.current;
+    const target = view === "guest" ? guestField.current : view === "forgot" ? forgotField.current : back;
     target?.focus({ preventScroll: true });
   }, [view]);
 
   function turn(next: View) {
     turned.current = true;
+    if (next !== "team") lastAway.current = next;
     setView(next);
   }
 
+  // A plain click turns the card; a modified click (new tab, new window) still opens /reset/.
+  function openForgot(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    turn("forgot");
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape" && view === "guest") turn("team");
+    if (event.key === "Escape" && view !== "team") turn("team");
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -83,13 +96,18 @@ export function LoginForm() {
           <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"} <Icon name="return" />
           </button>
-          <a className="sc-link sc-help" href="/reset/">Forgot your password?</a>
+          <div className="sc-auth-form__links">
+            <a ref={forgotLink} className="sc-link" href="/reset/" onClick={openForgot}>Forgot your password?</a>
+          </div>
         </form>
         <div className="sc-auth-divider"><span className="sc-help">Not on the team?</span></div>
         <Key ref={guestKey} className="sc-auth-guest__open" icon="eye" onClick={() => turn("guest")}>Sign in as guest</Key>
       </div>
       <div className="sc-auth-card__face" data-pane="guest" inert={view !== "guest"} aria-hidden={view !== "guest"}>
         <GuestSignIn onBack={() => turn("team")} firstFieldRef={guestField} />
+      </div>
+      <div className="sc-auth-card__face" data-pane="forgot" inert={view !== "forgot"} aria-hidden={view !== "forgot"}>
+        <ForgotPasswordForm onBack={() => turn("team")} firstFieldRef={forgotField} />
       </div>
     </div>
   );
