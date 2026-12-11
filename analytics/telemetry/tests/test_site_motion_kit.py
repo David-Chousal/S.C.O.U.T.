@@ -17,8 +17,10 @@ _JS = Path(__file__).resolve().parents[1] / "site" / "static" / "js" / "reveal.j
 
 
 def _kit() -> str:
+    """The kit's own effects: the start of the scroll-driven block, up to the hero's parallax and
+    the Buoy sequence, which share the block (desktop only) but have their own ranges."""
     start = motion.CSS.index("@supports (animation-timeline:view())")
-    return motion.CSS[start:motion.CSS.index("/* Reduced motion keeps colour")]
+    return motion.CSS[start:motion.CSS.index("/* The hero photograph drifts")]
 
 
 class Css(unittest.TestCase):
@@ -39,6 +41,15 @@ class Css(unittest.TestCase):
         for rng in re.findall(r"animation-range:([^;}]+)", _kit()):
             self.assertTrue(rng.strip().endswith("cover 20%"), rng)
 
+    def test_no_scroll_effect_runs_on_a_phone(self):
+        # David, 2026-12-10: on a phone the site just scrolls; every scroll-driven layer sits in
+        # one block that needs a 640 px screen, and reveals are shown at once below it.
+        self.assertIn("@media (prefers-reduced-motion:no-preference) and (min-width:640px)", _kit())
+        self.assertEqual(motion.CSS.count("animation-timeline:"), motion.CSS[
+            motion.CSS.index("@supports (animation-timeline:view())"):].count("animation-timeline:"))
+        self.assertIn("@media (prefers-reduced-motion:reduce),(max-width:639px){\n  html.js-reveal .reveal{opacity:1",
+                      motion.CSS)
+
     def test_the_fill_copy_is_hidden_from_assistive_tech(self):
         self.assertIn('content:attr(data-text) / ""', _kit())
 
@@ -54,8 +65,10 @@ class CountUp(unittest.TestCase):
         self.js = _JS.read_text()
 
     def test_counts_only_when_motion_is_allowed_and_keep_the_written_value(self):
+        # Not under reduced motion, and not on a phone, where there are no scroll effects.
         before_count = self.js.index("countUp();")
-        self.assertLess(self.js.index("revealAll();\n      return;"), before_count)
+        self.assertLess(self.js.index("(prefers-reduced-motion: reduce), (max-width: 639px)"), before_count)
+        self.assertLess(self.js.index("revealAll();"), before_count)
         self.assertIn("k < 1 ? (target * eased)", self.js)
         self.assertIn(": text;", self.js)
 

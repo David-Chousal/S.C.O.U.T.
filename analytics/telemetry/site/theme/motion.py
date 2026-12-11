@@ -14,7 +14,9 @@ CSS = """/* ── Motion: scroll reveals and scroll-driven drama ────�
    page settling rather than as an effect. */
 html.js-reveal .reveal{opacity:0;transition:opacity var(--dur-arrive) var(--ease-out);will-change:opacity}
 html.js-reveal .reveal.is-in{opacity:1;will-change:auto}
-@media (prefers-reduced-motion:reduce){
+/* A phone gets no scroll effects at all (David, 2026-12-10: they made the site feel clunky), so
+   content there is simply present, as under reduced motion. */
+@media (prefers-reduced-motion:reduce),(max-width:639px){
   html.js-reveal .reveal{opacity:1;transition:none}
 }
 
@@ -46,33 +48,17 @@ html.js-reveal .reveal.is-in{opacity:1;will-change:auto}
   @keyframes hero-rise{from{opacity:0;transform:translate3d(0,var(--space-2),0)}to{opacity:1;transform:none}}
 }
 
-/* Scroll-driven layers. `animation-timeline` runs on the compositor and needs no JavaScript;
-   browsers without it simply get the static composition, which is why every `from` state here
-   is also a perfectly good resting state. */
-@supports (animation-timeline:scroll()){
-  @media (prefers-reduced-motion:no-preference){
-    /* The hero photograph drifts and deepens as the first screen leaves — the parallax that
-       makes the type feel like it is in front of the water rather than on top of it. */
-    .hero .hero-figure{animation:hero-parallax linear both;
-      animation-timeline:scroll(root);animation-range:0 100vh}
-    @keyframes hero-parallax{to{transform:translate3d(0,12%,0) scale(1.10)}}
-    /* The type and scrim fade as they pass, so the hand-off to the sand page is a dissolve
-       rather than a cut. */
-    .hero-body{animation:hero-depart linear both;
-      animation-timeline:scroll(root);animation-range:10vh 78vh}
-    @keyframes hero-depart{to{opacity:0;transform:translate3d(0,-40px,0)}}
-  }
-}
-
 /* ── Motion kit (ADR-0021 §1, revamp plan §3.3) ──────────────────────────────────
    Every effect is scrubbed by the scroll (a view timeline), animates only clip-path or
-   opacity, and sits behind @supports and no-preference. Each element's resting state is its
-   finished state, so a browser without view timelines, reduced motion, or no JavaScript shows
-   the content plainly. Ranges end by `cover 20%`, which every element reaches above the footer. */
+   opacity, and sits behind @supports, no-preference and a screen 640 px or wider (none on a
+   phone). Every scroll-driven layer is in this one block: the hero's parallax, the kit, and the
+   Buoy page's exploded sequence. Each element's resting state is its finished state, so a
+   phone, a browser without view timelines, reduced motion, or no JavaScript shows the content
+   plainly. Ranges end by `cover 20%`, which every element reaches above the footer. */
 /* Count-up figures keep one width per digit, so the climb does not shift the line. */
 .fx-count{font-variant-numeric:tabular-nums}
 @supports (animation-timeline:view()){
-  @media (prefers-reduced-motion:no-preference){
+  @media (prefers-reduced-motion:no-preference) and (min-width:640px){
     /* Heading fill (after Rogo): the ink sweeps across a muted copy of the headline. The
        sweep is a copy in ::after, hidden from assistive tech by the empty alt text. */
     .fx-fill{position:relative;color:color-mix(in srgb,var(--ink) 30%,transparent)}
@@ -87,6 +73,42 @@ html.js-reveal .reveal.is-in{opacity:1;will-change:auto}
     .fx-steps>*{animation:fx-step linear both;animation-timeline:view();
       animation-range:entry 20% cover 20%}
     @keyframes fx-step{from{opacity:.28}to{opacity:1}}
+
+    /* The hero photograph drifts and deepens as the first screen leaves — the parallax that
+       makes the type feel like it is in front of the water rather than on top of it. */
+    .hero .hero-figure{animation:hero-parallax linear both;
+      animation-timeline:scroll(root);animation-range:0 100vh}
+    @keyframes hero-parallax{to{transform:translate3d(0,12%,0) scale(1.10)}}
+    /* The type and scrim fade as they pass, so the hand-off to the sand page is a dissolve
+       rather than a cut. */
+    .hero-body{animation:hero-depart linear both;
+      animation-timeline:scroll(root);animation-range:10vh 78vh}
+    @keyframes hero-depart{to{opacity:0;transform:translate3d(0,-40px,0)}}
+    /* The Buoy page's exploded sequence (scenes.py holds its layout). */
+    /* The scroll it plays over; without the animation the stage is not pinned for nothing. */
+    .explode-scroll{height:260vh}
+    .ex-layer,.ex-step{animation:linear both;animation-timeline:--explode}
+    .ex-step{animation-name:fx-step}
+    .ex-cap{animation-name:ex-cap}.ex-stack{animation-name:ex-stack}.ex-pod{animation-name:ex-pod}
+    .ex-cap,.ex-step:nth-child(1){animation-range:contain 6% contain 24%}
+    .ex-stack,.ex-step:nth-child(2){animation-range:contain 24% contain 44%}
+    .ex-step:nth-child(3){animation-range:contain 44% contain 60%}
+    .ex-pod,.ex-step:nth-child(4){animation-range:contain 60% contain 78%}
+    @keyframes ex-cap{from{transform:translateY(31.7%)}}
+    @keyframes ex-stack{from{transform:translateY(31.7%)}}
+    @keyframes ex-pod{from{transform:translateY(-13.8%)}}
+    /* On a phone the four lines share one place and only the moving part's line shows, so the
+       stage fits the screen; the last one stays. */
+    @container explode (max-width:48rem){
+      .explode-scroll{height:220vh}
+      .ex-step{grid-area:1/1}
+      .ex-step:nth-child(1){animation-name:ex-line-first}
+      .ex-step:nth-child(2),.ex-step:nth-child(3){animation-name:ex-line}
+      .ex-step:nth-child(4){animation-name:ex-line-last}
+    }
+    @keyframes ex-line-first{0%,80%{opacity:1}100%{opacity:0}}
+    @keyframes ex-line{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
+    @keyframes ex-line-last{0%{opacity:0}20%,100%{opacity:1}}
   }
 }
 

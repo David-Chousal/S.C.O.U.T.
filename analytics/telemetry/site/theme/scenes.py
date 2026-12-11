@@ -114,34 +114,7 @@ CSS = """
   .explode-art{grid-row:2;max-width:calc(55svh * 1100 / 2400)}
   .ex-steps{grid-row:3}
 }
-@supports (animation-timeline:view()){
-  @media (prefers-reduced-motion:no-preference){
-    /* The scroll it plays over; without the animation the stage is not pinned for nothing. */
-    .explode-scroll{height:260vh}
-    .ex-layer,.ex-step{animation:linear both;animation-timeline:--explode}
-    .ex-step{animation-name:fx-step}
-    .ex-cap{animation-name:ex-cap}.ex-stack{animation-name:ex-stack}.ex-pod{animation-name:ex-pod}
-    .ex-cap,.ex-step:nth-child(1){animation-range:contain 6% contain 24%}
-    .ex-stack,.ex-step:nth-child(2){animation-range:contain 24% contain 44%}
-    .ex-step:nth-child(3){animation-range:contain 44% contain 60%}
-    .ex-pod,.ex-step:nth-child(4){animation-range:contain 60% contain 78%}
-    @keyframes ex-cap{from{transform:translateY(31.7%)}}
-    @keyframes ex-stack{from{transform:translateY(31.7%)}}
-    @keyframes ex-pod{from{transform:translateY(-13.8%)}}
-    /* On a phone the four lines share one place and only the moving part's line shows, so the
-       stage fits the screen; the last one stays. */
-    @container explode (max-width:48rem){
-      .explode-scroll{height:220vh}
-      .ex-step{grid-area:1/1}
-      .ex-step:nth-child(1){animation-name:ex-line-first}
-      .ex-step:nth-child(2),.ex-step:nth-child(3){animation-name:ex-line}
-      .ex-step:nth-child(4){animation-name:ex-line-last}
-    }
-    @keyframes ex-line-first{0%,80%{opacity:1}100%{opacity:0}}
-    @keyframes ex-line{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
-    @keyframes ex-line-last{0%{opacity:0}20%,100%{opacity:1}}
-  }
-}
+/* Its scroll-driven motion lives with the rest in motion.py (desktop only). */
 /* Overview: the line beside a dial of one day on the buoy (a tick for every wake, a mark for each
    send), then the spec sheet in labelled columns, SpaceX's way (David, 2026-12-10). */
 .overview{display:grid;align-items:center;gap:var(--space-12) var(--space-16);

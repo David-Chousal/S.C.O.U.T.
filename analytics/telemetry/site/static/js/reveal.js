@@ -26,12 +26,16 @@
     }
     headerHidesOnScroll();
 
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || !("IntersectionObserver" in window)) {
-      revealAll();
-      return;               // counts keep the final value already in the HTML
-    }
+    // A phone gets no scroll effects (David, 2026-12-10), as under reduced motion: everything is
+    // simply there, and the counts keep the final value already in the HTML.
+    var still = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 639px)").matches;
     countdown();
+    if (still || !("IntersectionObserver" in window)) {
+      revealAll();
+      headerOverHero();
+      return;
+    }
     countUp();
 
     var io = new IntersectionObserver(function (entries) {
@@ -106,6 +110,7 @@
   function headerHidesOnScroll() {
     var header = document.querySelector(".site-header");
     if (!header) return;
+    var phone = window.matchMedia("(max-width: 639px)");   // the header stays put on a phone
     var last = window.scrollY || 0, queued = false;
     window.addEventListener("scroll", function () {
       if (queued) return;
@@ -115,6 +120,7 @@
         var y = Math.max(0, window.scrollY || 0), step = y - last;
         if (Math.abs(step) < 6) return;     // ignore jitter and momentum tails
         var menuOpen = !!header.querySelector(".nav-toggle:checked");
+        if (phone.matches) { root.classList.remove("nav-away"); last = y; return; }   // stays put
         root.classList.toggle("nav-away", step > 0 && y > header.offsetHeight && !menuOpen);
         last = y;
       });

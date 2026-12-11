@@ -4,7 +4,8 @@ CSS = """/* ── Header / nav ────────────────
 .site-header{position:sticky;top:0;z-index:var(--z-sticky);
   background:color-mix(in srgb,var(--bg) 67%,transparent);
   backdrop-filter:saturate(1.3) blur(16px);-webkit-backdrop-filter:saturate(1.3) blur(16px);
-  transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out)}
+  transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out)}
 /* Scrolling down the page fades the header away; any scroll up brings it back (reveal.js sets
    `nav-away`; David, 2026-12-10). Focus inside it, from the keyboard, always shows it. */
 html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40%);pointer-events:none}
@@ -54,23 +55,18 @@ html.nav-away .site-header:not(:focus-within){opacity:0;transform:translateY(-40
   .nav-toggle:checked ~ .nav-burger span::before{top:0;transform:rotate(45deg)}
   .nav-toggle:checked ~ .nav-burger span::after{top:0;transform:rotate(-45deg)}
   /* The menu is a full-screen sheet on the page's own ground (Apple, Linear, Cursor, SpaceX;
-     David, 2026-12-10): large left-aligned links ruled apart, arriving one after another, the
+     David, 2026-12-10): large left-aligned links ruled apart, the
      page in accent, the page behind held still. The header drops its blur while open: a
      backdrop-filter makes the header the containing block of a fixed child, which would trap
-     the sheet inside the bar. Under reduced motion the global rule leaves no movement. */
+     the sheet inside the bar. It opens as one piece, a short fade with the header's ground
+     changing in step; the links used to arrive one by one, which read as clunky (David). */
   .site-header:has(.nav-toggle:checked){background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
   html:has(.nav-toggle:checked){overflow:hidden}
   .nav-links{position:fixed;inset:var(--topbar) 0 0;z-index:1;flex-direction:column;align-items:stretch;gap:0;
     padding:var(--space-4) var(--space-4) var(--space-16);overflow-y:auto;background:var(--bg);
-    opacity:0;visibility:hidden;transition:opacity var(--dur-3) var(--ease-out),visibility var(--dur-3)}
+    opacity:0;visibility:hidden;transition:opacity var(--dur-2) var(--ease-out),visibility var(--dur-2)}
   .nav-toggle:checked ~ .nav-links{opacity:1;visibility:visible}
-  .nav-links li{opacity:0;transform:translateY(-8px);
-    transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out)}
   .nav-links li+li{border-top:1px solid var(--line)}
-  .nav-toggle:checked ~ .nav-links li{opacity:1;transform:none}
-  .nav-links li:nth-child(n+2){transition-delay:calc(var(--dur-1) * .5)}.nav-links li:nth-child(n+3){transition-delay:var(--dur-1)}
-  .nav-links li:nth-child(n+4){transition-delay:calc(var(--dur-1) * 1.5)}.nav-links li:nth-child(n+5){transition-delay:var(--dur-2)}
-  .nav-links li:nth-child(n+6){transition-delay:calc(var(--dur-1) * 2.5)}
   .nav-links .opt{display:block}
   .nav-links a{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) 0;color:var(--ink);
     font:var(--type-brand-heading);letter-spacing:var(--track-tight)}
