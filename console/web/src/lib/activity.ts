@@ -35,6 +35,7 @@ const VERBS: Record<string, string> = {
   "user.enable": "re-enabled {target}",
   "user.reset_link": "made a reset link for {target}",
   "user.password_reset": "reset their password",
+  "user.reset_request": "asked for a password reset link",
   "user.link": "linked a sign-in",
   "user.bootstrap_admin": "became the first admin",
   "user.guest_signup": "signed in as a guest",

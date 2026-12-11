@@ -39,8 +39,9 @@ export function maskReply(value, ownEmail) {
   return value;
 }
 
-/** Count one more try against `key` in the window; true once it goes over `max`. */
-async function overLimit(db, key, max, now) {
+/** Count one more try against `key` in the window; true once it goes over `max`. Also used by the
+ * self-serve reset request (password-reset.js). */
+export async function overLimit(db, key, max, now) {
   await db.batch([
     db.prepare("INSERT INTO login_failures (key, at) VALUES (?, ?)").bind(key, now),
     db.prepare("DELETE FROM login_failures WHERE at < ?").bind(now - WINDOW_MS),

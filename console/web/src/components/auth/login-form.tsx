@@ -83,7 +83,7 @@ export function LoginForm() {
           <button className="sc-key sc-key--primary sc-auth-form__submit" type="submit" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"} <Icon name="return" />
           </button>
-          <span className="sc-help">Forgot it? Ask an admin for a reset link.</span>
+          <a className="sc-link sc-help" href="/reset/">Forgot your password?</a>
         </form>
         <div className="sc-auth-divider"><span className="sc-help">Not on the team?</span></div>
         <Key ref={guestKey} className="sc-auth-guest__open" icon="eye" onClick={() => turn("guest")}>Sign in as guest</Key>

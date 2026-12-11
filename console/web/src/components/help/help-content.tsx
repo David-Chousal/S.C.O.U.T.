@@ -127,7 +127,8 @@ export const PROBLEMS: readonly HelpProblem[] = [
       <>When an admin invites someone on <b>Team</b> or issues a reset link, the console emails the link from console@scoutscu.com and
         says “Email sent to …”. If it says “Couldn’t email”, or the person sees nothing (check spam), copy the link from the same card
         and send it yourself; it works the same way. Links are shown once, so if you closed it, revoke the invite and make a new one.
-        Each admin can send 20 emails a day, the whole console 50.</>
+        Each admin can send 20 emails a day, the whole console 50. If you forgot your own password, use <b>Forgot your password?</b> on
+        the sign-in page; the link arrives the same way.</>
     ),
   },
   {

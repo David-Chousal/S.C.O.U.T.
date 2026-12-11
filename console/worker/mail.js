@@ -53,6 +53,13 @@ async function sentToday(db, actorId, now) {
   return { total: Number(row.total), mine: Number(row.mine) };
 }
 
+/** Whether invite and reset emails are used up for today across the console. The self-serve reset
+ * request checks this before it looks the account up, so the answer says nothing about the account. */
+export async function linkEmailsSpent(env, now = Date.now()) {
+  const { total } = await sentToday(env.DB, "", now);
+  return total >= cap(env.EMAIL_DAILY_CAP_TOTAL, DEFAULT_CAP_TOTAL);
+}
+
 function inviteMessage({ inviter, role, link, expiresAt }) {
   const who = inviter.name ? `${inviter.name} (${inviter.email})` : inviter.email;
   const expires = formatExpiry(expiresAt);
@@ -113,6 +120,38 @@ function resetMessage({ inviter, link, expiresAt }) {
   };
 }
 
+function selfResetMessage({ link, expiresAt }) {
+  const expires = formatExpiry(expiresAt);
+  return {
+    subject: "Reset your S.C.O.U.T. Console password",
+    text: [
+      "Someone asked to reset the password for your S.C.O.U.T. Console account, on the sign-in page.",
+      "",
+      "Choose a new password here:",
+      link,
+      "",
+      `The link works once and expires on ${expires}. Setting a new password signs you out everywhere.`,
+      "If it wasn't you, ignore this email; your password stays the same.",
+    ].join("\n"),
+    html: emailHtml({
+      title: "Reset your password",
+      intro: ["Someone asked to reset the password for your S.C.O.U.T. Console account, on the sign-in page."],
+      facts: [["Expires", expires]],
+      action: { label: "Choose a new password", href: link },
+      notes: [
+        "The link works once. Setting a new password signs you out everywhere.",
+        "If it wasn't you, ignore this email; your password stays the same.",
+      ],
+    }),
+  };
+}
+
+const MESSAGES = {
+  invite: (actor, m) => inviteMessage({ inviter: actor, ...m }),
+  reset: (actor, m) => resetMessage({ inviter: actor, ...m }),
+  self_reset: (_actor, m) => selfResetMessage(m),
+};
+
 const RESEND_URL = "https://api.resend.com/emails";
 
 export function configured(env) {
@@ -139,12 +178,13 @@ export async function deliver(env, message) {
 
 /**
  * Email an invite or reset link. Never throws; returns { status, to } where status is one of
- * "sent", "failed", "not_configured" or "rate_limited".
- * @param {{ kind: "invite" | "reset", to: string, link: string, role?: string, expiresAt: number }} message
+ * "sent", "failed", "not_configured" or "rate_limited". `self_reset` is a person asking for their own
+ * link on the sign-in page (the actor is that person); it counts as a reset email against the caps.
+ * @param {{ kind: "invite" | "reset" | "self_reset", to: string, link: string, role?: string, expiresAt: number }} message
  */
 export async function sendLinkEmail(env, actor, { kind, to, link, role, expiresAt }, now = Date.now()) {
   if (!configured(env)) return { status: "not_configured", to };
-  const action = `${kind}.email`;
+  const action = kind === "invite" ? "invite.email" : "reset.email";
   const masked = maskEmail(to);
   const counts = await sentToday(env.DB, actor.id, now);
   if (counts.mine >= cap(env.EMAIL_DAILY_CAP_ADMIN, DEFAULT_CAP_PER_ADMIN)
@@ -152,9 +192,7 @@ export async function sendLinkEmail(env, actor, { kind, to, link, role, expiresA
     await record(env.DB, { actor, action, target: masked, after: { status: "rate_limited" } });
     return { status: "rate_limited", to };
   }
-  const content = kind === "invite"
-    ? inviteMessage({ inviter: actor, role, link, expiresAt })
-    : resetMessage({ inviter: actor, link, expiresAt });
+  const content = MESSAGES[kind](actor, { role, link, expiresAt });
   let status = "sent";
   let code;
   try {

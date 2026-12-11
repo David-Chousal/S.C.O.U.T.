@@ -3,6 +3,8 @@
 - **Status:** ✅ Accepted 2026-11-06 (David chose Resend so the account stays on Workers Free).
   Built on branch `console/invite-email`; not deployed. `scoutscu.com` verified in Resend and
   a local send accepted on 2026-11-06.
+- **Amended 2026-12-11** (David): people can ask for their own reset link from the sign-in page
+  ([below](#amendment-2026-12-11-forgot-your-password)).
 - **Date raised:** 2026-11-06 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Implements:** [SCO-300](https://linear.app/scout1/issue/SCO-300)
@@ -67,6 +69,17 @@ when it turned out to need Workers Paid, David asked for a free route and set up
   so the apex's records and GitHub Pages are untouched.
 - The key was first shared in a Claude session's chat on 2026-11-06; rotating it once email works
   keeps it out of any transcript.
+
+## Amendment 2026-12-11: "Forgot your password?"
+
+David asked why the sign-in page said "Ask an admin for a reset link" when the console already
+sends email. The sign-in page now links to `/reset/`, where a person types their email and is sent
+the same reset link an admin issues. To keep the form from listing the team, the reply reads the
+same whether or not the email has an account; the only refusals shown are ones that say nothing
+about the account (email off, 5 requests per network or 3 per address in 15 minutes, the day's
+emails used up). These emails count against the same 50-a-day console cap as invites and admin
+resets, so the console stays inside Resend's 100 a day. Removed accounts and self-signed-up guests
+get nothing. The admin's reset link stays as the fallback.
 
 ## Open
 

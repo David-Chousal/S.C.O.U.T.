@@ -120,7 +120,7 @@ none of that.
 | `/api/devices`, `/api/audit` | `/api/devices`, `/api/devices/:id/revoke`, `/api/devices/:id/wifi-setup` |
 | `/api/readings?buoy=&from=&to=&limit=`, `/api/tokens` | `/api/tokens`, `/api/tokens/:id/revoke` |
 | `/api/heat-stress` (every connected buoy, last 84 days) | `/api/settings/buoys/:id/mmm` (`{lookup: true, latitude, longitude}`, `{mmm_c, latitude?, longitude?}` or `{mmm_c: null}`) |
-| `/api/invites/:token`, `/api/resets/:token` | `/api/invites/:token/accept`, `/api/resets/:token` |
+| `/api/invites/:token`, `/api/resets/:token` | `/api/invites/:token/accept`, `/api/resets` (forgot password, `{email}`), `/api/resets/:token` |
 
 **REST API** (Phase B, [SCO-240](https://linear.app/scout1/issue/SCO-240)): `/api/v1/buoys`, `/api/v1/buoys/:id/readings`,
 `/api/v1/settings`, `/api/v1/heat-stress` and `/api/v1/buoys/:id/heat-stress` (scope `read:telemetry`; ADR-0017) and `POST /api/v1/buoys/:id/tx-count` (scope `write:settings`, owner
@@ -331,6 +331,16 @@ Claude cannot do steps 1–2; they need the Resend account and the Cloudflare da
 
 To turn email off, `npx wrangler secret delete RESEND_API_KEY`. If the key leaks, revoke it in
 Resend and put a new one.
+
+**Forgot your password?** (2026-12-11, `worker/password-reset.js`): the sign-in page links to
+`/reset/`, where a person types their email and gets the same reset link an admin would issue
+(single-use, 24 hours, a newer link voids the older one). The reply is the same whether or not the
+email has an account, so the form cannot list the team; only refusals that say nothing about the
+account are shown (email not set up, more than 5 requests in 15 minutes from one network or 3 for
+one address, or the day's 50 invite and reset emails used up). Removed accounts and self-signed-up
+guests get no link. Each request is audited: `user.reset_request` for a real account, `reset.request`
+with the address masked when there is none. The admin's **Reset link** on Team still works and
+is the fallback when email is off.
 
 **Local development:** put `RESEND_API_KEY=…` in `console/.dev.vars` (git-ignored) and
 `wrangler dev` **sends real email**; invite Resend's test inbox `delivered@resend.dev` instead
