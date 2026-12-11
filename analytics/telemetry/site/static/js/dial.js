@@ -11,7 +11,10 @@
   "use strict";
 
   var CENTRE = 150;
-  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // No first-view sweep under reduced motion or on a phone (no scroll effects there); the ring
+  // and the caption still update.
+  var still = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 639px)").matches;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function clock(minute) { return pad(Math.floor(minute / 60)) + ":" + pad(minute % 60); }

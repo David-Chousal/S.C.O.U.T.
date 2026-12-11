@@ -492,6 +492,15 @@ The chat icon is redrawn to the burger's geometry (David: it was out of proporti
 round-capped stroke on a 24-unit grid, a rounded bubble with a short tail, drawn at 24 px on a
 phone in the burger's ink, so the two read as a pair. Desktop keeps it at 16 px beside "Fred".
 
+**No scroll effects on a phone** (David: they made the site clunky; the menu's links arriving one
+by one too). Below 640 px the site simply scrolls: no fade-ins, heading fills, wipes, lit steps,
+hero parallax, pinned Buoy sequence (it rests apart with all four lines), count-ups or dial
+sweep, and the header no longer hides on scroll down. It is the reduced-motion path, so every
+resting state was already designed. All scroll-driven layers now share one block in
+`theme/motion.py` behind `(prefers-reduced-motion:no-preference) and (min-width:640px)`, which
+amends ADR-0021 §1 for phones; desktop keeps its motion. The phone menu fades in as one piece over
+`--dur-2`, with the header's ground fading with it. CSS is 10.06 KB gzip.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |
