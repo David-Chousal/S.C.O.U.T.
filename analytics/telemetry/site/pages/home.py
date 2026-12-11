@@ -41,9 +41,13 @@ def _hero(ctx: SiteContext) -> str:
         '<span class="hero-sentinel" aria-hidden="true"></span>'
         f'<figure class="hero-figure">{hero_media}<div class="hero-scrim"></div></figure>'
         '<div class="wrap hero-body">'
-        '<p class="eyebrow">Nearshore reef monitoring · Santa Clara University</p>'
+        # The same three beats as every scene: the name, the title, one plain line saying what
+        # it is (David, 2026-12-11). The acronym's expansion is the eyebrow, so the screen no
+        # longer carries two caps labels and a wrapped one on a phone.
+        '<p class="eyebrow">Santa Clara Oceanic Utilities Transmitter</p>'
         '<h1 class="hero-title">S.C.O.U.T.</h1>'
-        '<p class="hero-expand">Santa Clara Oceanic Utilities Transmitter</p>'
+        '<p class="scene-line">A low-cost buoy that watches the health of nearshore reefs, '
+        'built by students at Santa Clara University.</p>'
         '<div class="btn-row">'
         f'<a class="btn btn-primary" href="buoy/">See the buoy {_ARROW}</a>'
         f'<a class="btn" href="{CONSOLE_URL}">Open the console</a>'

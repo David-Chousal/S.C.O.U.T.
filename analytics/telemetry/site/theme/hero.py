@@ -71,7 +71,7 @@ html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked))
 .hero,.scene-full,.window-dark,.blueprints{
   --ink:var(--on-image);     /* h1, .btn text, .textlink */
   --bg:var(--scrim-image);
-  --ink-muted:var(--on-image-muted);  /* eyebrow, hero-expand: measured on the scrim */
+  --ink-muted:var(--on-image-muted);  /* eyebrow, scene-line: measured on the scrim */
   --line-strong:var(--on-image-muted);  /* .btn border */
   --surface-sunken:color-mix(in srgb,var(--on-image) 14%,transparent);  /* .btn hover */
   --line:color-mix(in srgb,var(--on-image) 24%,transparent);  /* .btn bevel on the photograph */
@@ -122,8 +122,7 @@ html.at-top body:has(.hero-sentinel) .site-header:not(:has(.nav-toggle:checked))
 .hero .btn-row{justify-content:flex-start;margin-top:var(--space-8)}
 .hero-title{color:var(--ink);
   margin:0;font:var(--type-brand-display);letter-spacing:var(--track-brand-display)}
-.hero-expand{
-  text-transform:uppercase;color:var(--ink-muted);margin:var(--space-4) 0 0;font:var(--type-label);letter-spacing:var(--track-caps)}
+.hero .scene-line{max-width:38ch}
 
 /* ── Section heading block ────────────────────────────────────────────────── */
 .head-block{max-width:56ch}

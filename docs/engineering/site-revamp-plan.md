@@ -513,6 +513,18 @@ while the menu is open, the sheet does not pass a scroll on (`overscroll-behavio
 and About at 375 px: the sheet is full height from the first frame and the page returns to its
 place. CSS is 10.08 KB gzip.
 
+### 4.8 Home hero, taste pass (2026-12-11)
+
+David asked for the hero to get the taste the other pages picked up. It already had the right
+photograph, scrim and phone layout; what it lacked was the scenes' rhythm. Every scene on About,
+Science and Buoy reads as eyebrow, title, one plain line; the hero read as eyebrow, title, a
+second caps label, and never said what S.C.O.U.T. is. On a phone its eyebrow also wrapped to
+leave "UNIVERSITY" alone on a line. Now the acronym's expansion is the eyebrow, and one line
+under the title says it: "A low-cost buoy that watches the health of nearshore reefs, built by
+students at Santa Clara University." The line is held to `38ch`, so at 1024 px it ends where the
+coral starts, still on the measured shade. `.hero-expand` is retired. Checked at 375, 1024 and
+1440 px; CSS is 9.81 KB gzip.
+
 ## 5. Decisions (David, 2026-12-10)
 
 | # | Question | Answer | Recorded |

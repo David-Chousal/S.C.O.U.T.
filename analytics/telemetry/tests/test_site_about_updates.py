@@ -92,5 +92,27 @@ class About(unittest.TestCase):
         self.assertNotIn(">Today</text>", about.timeline(date(2027, 7, 1)))
 
 
+
+class HomeHero(unittest.TestCase):
+    """David, 2026-12-11: the hero takes the scenes' three beats, the name, the title and one
+    plain line saying what it is, instead of two caps labels (one wrapping on a phone)."""
+
+    def setUp(self):
+        html = home.body(_CTX)
+        self.hero = html[:html.index("</section>")]
+
+    def test_eyebrow_title_and_one_line(self):
+        self.assertIn('<p class="eyebrow">Santa Clara Oceanic Utilities Transmitter</p>', self.hero)
+        self.assertIn('<h1 class="hero-title">S.C.O.U.T.</h1>', self.hero)
+        self.assertEqual(self.hero.count('class="scene-line"'), 1)
+        self.assertNotIn("hero-expand", self.hero)
+
+    def test_the_line_stays_on_the_dark_water(self):
+        # Wider and it runs onto the coral at 1024 px, past where the scrim was measured.
+        from telemetry.site import theme
+        self.assertIn(".hero .scene-line{max-width:38ch}", theme.styles())
+        self.assertNotIn(".hero-expand", theme.styles())
+
+
 if __name__ == "__main__":
     unittest.main()
