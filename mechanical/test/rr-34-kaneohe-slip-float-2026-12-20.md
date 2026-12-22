@@ -90,7 +90,8 @@ Locked on: 2026-10-07 in [SCO-180](https://linear.app/scout1/issue/SCO-180), as 
 | Stop and abort conditions | Not recorded |
 | Safety | Not recorded |
 
-Permission from the yacht club: Not recorded ([SCO-194](https://linear.app/scout1/issue/SCO-194) is still open).
+Permission: the boat owner approved it (reported by John, 2026-12-22). Approval from the yacht club is
+Not recorded ([SCO-194](https://linear.app/scout1/issue/SCO-194) is still open).
 
 ### A6a. Hazards, damage risks and failure modes
 
@@ -120,7 +121,7 @@ None: a float-and-look check with no measured variable.
 |---|---|---|---|
 | Not recorded | Not recorded | Not recorded | Not recorded |
 
-Open questions (owner John): which print it is; when it comes out; whether the yacht club approved it.
+Open questions (owner John): which print it is; when it comes out; whether the yacht club itself needs to approve it.
 
 ## Part B — Execution log (fill during the run)
 
