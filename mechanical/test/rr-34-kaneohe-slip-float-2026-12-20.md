@@ -90,7 +90,8 @@ Locked on: 2026-10-07 in [SCO-180](https://linear.app/scout1/issue/SCO-180), as 
 | Stop and abort conditions | Not recorded |
 | Safety | Not recorded |
 
-Permission: the boat owner approved it (reported by John, 2026-12-22). Approval from the yacht club is
+Permission: the boat owner approved it, treating the float as part of the boat (reported by John,
+2026-12-22). Approval from the yacht club is
 Not recorded ([SCO-194](https://linear.app/scout1/issue/SCO-194) is still open).
 
 ### A6a. Hazards, damage risks and failure modes
