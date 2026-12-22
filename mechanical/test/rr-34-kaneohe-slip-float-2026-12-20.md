@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Test ID / status** | RR-34 · Partial: floating upright in the photos; not yet retrieved or inspected |
-| **Date, duration, who** | 2026-12-20 (see the date note below), around midday, duration open, John Ryan Myrdal |
+| **Date, duration, who** | 2026-12-20, around midday, duration open, John Ryan Myrdal |
 | **Requirement tested** | R-17, floats at the modelled waterline (observation only; freeboard not measured) |
 | **Tracking issue** | Not recorded. Related: [SCO-180](https://linear.app/scout1/issue/SCO-180) (4-week float soak), not confirmed as this test |
 | **Record kind** | Retroactive (source: John's report and photos, 2026-12-22) |
@@ -34,7 +34,8 @@
 
 **Decision.** Blocked on retrieval and inspection.
 
-**Date note.** John reported on 2026-12-22 that the float went in "around noon yesterday" (2026-12-21). The camera metadata of the photos reads 2026-12-20, 11:14 HST. This record uses the photo date until John confirms.
+**Date note.** John first reported "around noon yesterday" (2026-12-21), then confirmed 2026-12-20, which matches
+the photo timestamps (11:14 HST).
 
 ---
 
@@ -117,7 +118,7 @@ None: a float-and-look check with no measured variable.
 |---|---|---|---|
 | Not recorded | Not recorded | Not recorded | Not recorded |
 
-Open questions (owner John): which date it went in; which print it is; when it comes out; whether it counts toward SCO-180; whether the yacht club approved it.
+Open questions (owner John): which print it is; when it comes out; whether it counts toward SCO-180; whether the yacht club approved it.
 
 ## Part B — Execution log (fill during the run)
 
