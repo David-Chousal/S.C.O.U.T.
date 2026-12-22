@@ -37,6 +37,27 @@ adjacent to the boat. This is option O5 in [Hawaii permitting](../research/hawai
 
 **Reported 2026-12-04 (John, [meeting notes](meeting-notes.md)):** after contact with DLNR, the Coast Guard and the Army Corps of Engineers, the approach is a float that never touches the seafloor, hung from four loops as a vertically suspended appendage of a registered vessel, with no navigation light at this size and place. The written replies are not filed here yet ([SCO-185](https://linear.app/scout1/issue/SCO-185)). John spoke of it for winter break and spring break. **Which route applies:** this one covers tests hung from a vessel with no seafloor contact. The CRIMP2 mooring path is not retired and still applies if the buoy goes on that mooring; which of the two the spring live deployment (from 2027-03-22) uses is not recorded.
 
+## Spring break test: hung from the boat (draft process)
+
+**Decided 2026-12-22 (John):** the spring break test hangs from John's boat. It does not use the CRIMP2
+mooring. The process below is a **draft**; its pass marks are proposals and are not locked.
+
+1. **Before travel:** the full buoy passes a soak, a pressure test and a 48 h end-to-end run; written
+   site permission is in hand; lithium cells ship as hazmat.
+2. **Bench check in Hawaii:** power on, sensors read, a packet reaches the shore station.
+3. **Pre-launch:** weigh, photograph, inspect seals, start the SD log.
+4. **Deploy:** hang from the boat with no seafloor contact; record time, GPS and depth.
+5. **First hour:** floating upright, packets on the dashboard.
+6. **Daily:** check packets, battery and internal humidity; look at the buoy and line.
+7. **Once:** snorkel the hydrophone near the reef and take 360° photos.
+8. **Abort if:** water or rising humidity inside, a damaged line, or unsafe weather.
+9. **Retrieve:** photograph fouling, rinse, dry, weigh, open, copy the SD card.
+
+**Proposed pass marks:** dry inside, at least 95% of packets received, no resets, temperature within
+±0.5 °C of a reference.
+
+**Open:** how long it stays in, who tends it afterward, and who covers electronics on site.
+
 ## Why California stands in for Hawaii
 
 The differences between the two sites, and which ones limit what a California test shows, are in
