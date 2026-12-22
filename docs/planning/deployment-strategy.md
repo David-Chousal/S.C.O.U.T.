@@ -58,6 +58,9 @@ mooring. The process below is a **draft**; its pass marks are proposals and are 
 
 **Open:** how long it stays in, who tends it afterward, and who covers electronics on site.
 
+**For the next team meeting:** how the shore station gets online at the yacht club (the WiFi may use a
+web sign-in page), where it sits with power, and a radio test from the boat to that spot.
+
 ## Why California stands in for Hawaii
 
 The differences between the two sites, and which ones limit what a California test shows, are in
