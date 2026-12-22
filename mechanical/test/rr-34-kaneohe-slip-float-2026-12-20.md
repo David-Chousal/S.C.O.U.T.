@@ -91,7 +91,8 @@ Locked on: 2026-10-07 in [SCO-180](https://linear.app/scout1/issue/SCO-180), as 
 | Safety | Not recorded |
 
 Permission: the boat owner approved it, treating the float as part of the boat (reported by John,
-2026-12-22). Approval from the yacht club is
+2026-12-22). John's account is that it therefore complies with the yacht club's slip rules; the rules
+were not checked for this record. A separate approval from the club is
 Not recorded ([SCO-194](https://linear.app/scout1/issue/SCO-194) is still open).
 
 ### A6a. Hazards, damage risks and failure modes
@@ -122,7 +123,7 @@ None: a float-and-look check with no measured variable.
 |---|---|---|---|
 | Not recorded | Not recorded | Not recorded | Not recorded |
 
-Open questions (owner John): which print it is; when it comes out; whether the yacht club itself needs to approve it.
+Open questions (owner John): which print it is; when it comes out.
 
 ## Part B — Execution log (fill during the run)
 
