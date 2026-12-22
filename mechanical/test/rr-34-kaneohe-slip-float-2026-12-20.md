@@ -1,21 +1,22 @@
-# Printed float — Kaneohe Yacht Club slip float, 2026-12-20
+# Printed float — 4-week salt-water soak at Kaneohe Yacht Club, 2026-12-20
 
 ## One-page summary
 
 | | |
 |---|---|
 | **Test ID / status** | RR-34 · Partial: floating upright in the photos; not yet retrieved or inspected |
-| **Date, duration, who** | 2026-12-20, around midday, duration open, John Ryan Myrdal |
+| **Date, duration, who** | 2026-12-20, around midday, 4 weeks planned (ends 2027-01-17), John Ryan Myrdal |
 | **Requirement tested** | R-17, floats at the modelled waterline (observation only; freeboard not measured) |
-| **Tracking issue** | Not recorded. Related: [SCO-180](https://linear.app/scout1/issue/SCO-180) (4-week float soak), not confirmed as this test |
+| **Tracking issue** | [SCO-180](https://linear.app/scout1/issue/SCO-180) |
 | **Record kind** | Retroactive (source: John's report and photos, 2026-12-22) |
 
-**Question.** Not recorded before the run. The float is coated, empty and tied beside a boat in salt water.
+**Question.** Does the coated, empty float with no foam stay dry and keep its mass and waterline over 4 weeks in salt water?
 
 **What we measured and the pass mark.**
 
 | Parameter (unit) | Instrument | Pass if | Measured | Verdict |
 |---|---|---|---|---|
+| Mass gain, leaks | Scale, inspection | No weight gain, no leaks (placeholder, [SCO-180](https://linear.app/scout1/issue/SCO-180)) | Not yet measured | Not measured |
 | Floats upright | Photos | Not recorded | Upright and near level at 11:14 | Not measured |
 | Freeboard (in) | None | Not recorded | Not measured | Not measured |
 | Water inside | None | Not recorded | Not yet opened | Not measured |
@@ -32,7 +33,7 @@
 - The waterline: nothing was measured, and the line across the top may hold the float.
 - Anything about the loaded buoy: it carried no electronics or ballast reported.
 
-**Decision.** Blocked on retrieval and inspection.
+**Decision.** Running. Weekly checks 2026-12-27, 01-03, 01-10 and 01-17.
 
 **Date note.** John first reported "around noon yesterday" (2026-12-21), then confirmed 2026-12-20, which matches
 the photo timestamps (11:14 HST).
@@ -41,7 +42,8 @@ the photo timestamps (11:14 HST).
 
 ## Part A — Plan (write and date before the run)
 
-No plan was written before the run. Fields that were not written down then are Not recorded.
+No full plan was written before the run. [SCO-180](https://linear.app/scout1/issue/SCO-180) set a placeholder pass mark and weekly checks on 2026-10-07;
+other fields not written down then are Not recorded.
 
 ### A1. Purpose and risk retired
 Not recorded.
@@ -67,9 +69,9 @@ Not recorded.
 
 | # | Metric | Check (Present · Plausible · Accurate vs reference · Other) | Pass if | Why this number | Source (spec, standard, model) |
 |---|---|---|---|---|---|
-| M1 | Not recorded | Not recorded | Not recorded | Not recorded | Not recorded |
+| M1 | Water-tightness over 4 weeks | Other | Internal humidity stable, no weight gain, no leaks (placeholder) | Baseline for the foam comparison | [SCO-180](https://linear.app/scout1/issue/SCO-180) |
 
-Not locked: no pass mark was written before the run.
+Locked on: 2026-10-07 in [SCO-180](https://linear.app/scout1/issue/SCO-180), as a placeholder. The empty float carries no humidity sensor reported.
 
 ### A6. Article, setup and sampling
 
@@ -118,7 +120,7 @@ None: a float-and-look check with no measured variable.
 |---|---|---|---|
 | Not recorded | Not recorded | Not recorded | Not recorded |
 
-Open questions (owner John): which print it is; when it comes out; whether it counts toward SCO-180; whether the yacht club approved it.
+Open questions (owner John): which print it is; when it comes out; whether the yacht club approved it.
 
 ## Part B — Execution log (fill during the run)
 
@@ -147,7 +149,7 @@ No procedure existed to deviate from.
 
 | Metric (from A5) | Measured | Margin | Verdict |
 |---|---|---|---|
-| M1 | Not measured | Not recorded | Not measured |
+| M1 | Not yet measured | Not recorded | Not measured |
 
 **Overall:** Partial: it floats upright; leak and waterline results are open.
 
@@ -169,13 +171,13 @@ None.
 | Good enough to stop redesigning? | No: nothing has been measured |
 | Design change driven by this test | None yet |
 | Re-run needed? | Not recorded |
-| Next test | Retrieve, dry the outside, weigh, open and check inside |
-| Issues filed | None |
+| Next test | Weekly: weigh, measure draft and freeboard, inspect seams; open at the end |
+| Issues filed | None; tracked in [SCO-180](https://linear.app/scout1/issue/SCO-180) |
 
 ### C5. Evidence and traceability
 
 - Photos: `rr-34-kaneohe-slip-float-2026-12-20-01.jpg` (close up), `rr-34-kaneohe-slip-float-2026-12-20-02.jpg` (beside the boat); location metadata removed
 - Data files, CAD, reports: Not recorded
-- Requirement → this test → tracking issue → related records: R-17 → RR-34 → Not recorded → [RR-17](rr-17-assembled-buoy-bin-float-2026-10-16.md)
+- Requirement → this test → tracking issue → related records: R-17 → RR-34 → [SCO-180](https://linear.app/scout1/issue/SCO-180) → [RR-17](rr-17-assembled-buoy-bin-float-2026-10-16.md)
 
 ![RR-34 float beside the boat](rr-34-kaneohe-slip-float-2026-12-20-02.jpg)
