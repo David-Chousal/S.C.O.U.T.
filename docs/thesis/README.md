@@ -6,6 +6,10 @@
 
 ---
 
+**Chapter structure:** the SCU CSEN template chapters in the LaTeX source take priority (decided 2026-12-28; see the
+[outline](../planning/thesis-outline.md#chapter-structure-scu-csen-template-decided-2026-12-28)). The chapter files below still
+follow the earlier 11-chapter outline and have not been moved over.
+
 ## How to write here
 
 - Write in the chapter file; keep headings exactly as in the outline.

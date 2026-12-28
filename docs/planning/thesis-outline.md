@@ -13,6 +13,23 @@
 
 ---
 
+## Chapter structure: SCU CSEN template (decided 2026-12-28)
+
+The chapters of the SCU CSEN template in [`docs/thesis/latex/`](../thesis/latex/README.md) take priority over the
+11-chapter outline below. The outline and the Markdown drafts remain source material to move into these chapters:
+
+1. Introduction
+2. User Research
+3. Design and Rationale
+4. Technologies
+5. System Evaluation
+6. Implementation Plan
+7. Constraints and Standards
+8. Societal Issues
+9. Conclusion
+
+Acknowledgments, References and Appendices follow.
+
 ## Where the working file is
 
 The Word file is `SCOUT-Thesis-Outline-Final.docx`. It is not in the repo, because Word files

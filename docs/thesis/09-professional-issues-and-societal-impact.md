@@ -1,7 +1,7 @@
 # Chapter 9: Professional Issues and Societal Impact
 
 > **Summary** — Working draft of thesis chapter 9, Professional Issues and Societal Impact. Write here; the structure follows
-> [Thesis Outline](../planning/thesis-outline.md). Status: not started.
+> [Thesis Outline](../planning/thesis-outline.md). Status: 9.6 drafted; the rest not started.
 
 **Source material in the repo:** docs/research/ (permitting, biofouling), docs/hub/facts.md
 

@@ -1,7 +1,7 @@
 # Chapter 3: Requirements and Specifications
 
 > **Summary** — Working draft of thesis chapter 3, Requirements and Specifications. Write here; the structure follows
-> [Thesis Outline](../planning/thesis-outline.md). Status: not started.
+> [Thesis Outline](../planning/thesis-outline.md). Status: 3.3 and 3.4.2 drafted; the rest not started.
 
 **Source material in the repo:** docs/hub/facts.md, docs/planning/ (requirements and benchmarks), docs/research/hawaii-deployment-permitting.md
 

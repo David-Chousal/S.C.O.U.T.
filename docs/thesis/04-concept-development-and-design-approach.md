@@ -1,7 +1,7 @@
 # Chapter 4: Concept Development and Design Approach
 
 > **Summary** — Working draft of thesis chapter 4, Concept Development and Design Approach. Write here; the structure follows
-> [Thesis Outline](../planning/thesis-outline.md). Status: not started.
+> [Thesis Outline](../planning/thesis-outline.md). Status: 4.2.3 drafted; the rest not started.
 
 **Source material in the repo:** docs/decisions/, docs/hub/decision-log.md, docs/research/systems-decision-matrix.md, docs/engineering/engineering-design-document.md
 
