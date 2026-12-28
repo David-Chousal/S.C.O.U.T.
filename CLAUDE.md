@@ -234,6 +234,14 @@ naming any new file.
 
 ---
 
+## Senior design thesis
+
+The thesis uses the **SCU CSEN template's nine chapters** (decided 2026-12-28). Before any thesis work, update to `main`
+and read the status table in [docs/thesis/README.md](docs/thesis/README.md), then update that table in the same PR. The
+11-chapter outline is superseded.
+
+---
+
 ## Linear conventions
 
 Workspace `S.C.O.U.T.` · one team, `S.C.O.U.T.`, issue key **`SCO`** (issues read `SCO-12`).

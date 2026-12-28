@@ -1,7 +1,8 @@
 # Senior Design Thesis Outline
 
-> **Summary** — The **current running outline** of the S.C.O.U.T. senior design thesis: every
-> chapter and subsection heading, the required formatting, and where the working Word file lives.
+> **Summary** — **The current chapters are the SCU CSEN template's** (first section below; status in the
+> [Thesis Working Draft](../thesis/README.md)). The rest of this page holds the formatting requirements and the earlier
+> 11-chapter outline, kept for reference only: every chapter and subsection heading, the required formatting, and where the working Word file lives.
 > This page is the source of truth for the thesis *structure*. Update it in the same PR whenever
 > a heading is added, renamed, or removed.
 >
@@ -58,7 +59,7 @@ as `\chapter`/`\section` headings with `\tableofcontents`, `\listoffigures`, and
 | Length | 50–80 pages including figures |
 | References | IEEE, through a reference manager (Zotero, Mendeley, or EndNote); no footnote references |
 
-## Outline
+## Earlier 11-chapter outline (superseded 2026-12-28)
 
 **Front matter:** Signature Page · Title Page · Abstract (≤ 250 words) · Acknowledgments ·
 Table of Contents · List of Figures · List of Tables · List of Abbreviations and Symbols
