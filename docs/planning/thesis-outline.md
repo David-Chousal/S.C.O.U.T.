@@ -16,17 +16,18 @@
 ## Chapter structure: SCU CSEN template (decided 2026-12-28)
 
 The chapters of the SCU CSEN template in [`docs/thesis/latex/`](../thesis/latex/README.md) take priority over the
-11-chapter outline below. The outline and the Markdown drafts remain source material to move into these chapters:
+11-chapter outline below. The Markdown drafts in [`docs/thesis/`](../thesis/README.md) follow these chapters. Sections the template lacks
+(legal and regulatory, budget, team roles, conclusion subsections) are kept as extra sections:
 
-1. Introduction
-2. User Research
-3. Design and Rationale
-4. Technologies
-5. System Evaluation
-6. Implementation Plan
-7. Constraints and Standards
-8. Societal Issues
-9. Conclusion
+1. Introduction: Problem Statement, Background or Related Work, Objectives, Our Approach
+2. User Research: Methods, Stakeholder Needs, User Stories
+3. Design and Rationale: Design, Use Case Overview, Use Case Descriptions, Use Case Diagrams, Class Diagram, Sequence Diagram, State Diagram, Component Diagram, Functional Requirements, Non-functional Requirements, Rationale
+4. Technologies: System Components
+5. System Evaluation: Internal Testing, External Testing, Unit Testing, Integration Tests
+6. Implementation Plan: Timeline, Agile Software Development, Project Risks, Budget, Team Roles and Contributions
+7. Constraints and Standards: Constraints, Standards
+8. Societal Issues: Ethical, Social, Political, Economic, Health and Safety, Manufacturability, Sustainability, Environmental Impact, Legal and Regulatory Compliance, Usability, Lifelong Learning, Compassion
+9. Conclusion: Summary of Contributions, Requirements Met, Lessons Learned, Future Work and Recommendations
 
 Acknowledgments, References and Appendices follow.
 

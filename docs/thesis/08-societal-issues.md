@@ -1,33 +1,60 @@
-# Chapter 9: Professional Issues and Societal Impact
+# Chapter 8: Societal Issues
 
-> **Summary** — Working draft of thesis chapter 9, Professional Issues and Societal Impact. Write here; the structure follows
-> [Thesis Outline](../planning/thesis-outline.md). Status: 9.6 drafted; the rest not started.
+> **Summary** — Working draft of thesis chapter 8, Societal Issues, in the SCU CSEN template structure ([Thesis Outline](../planning/thesis-outline.md)). Status: legal and regulatory compliance drafted; the rest not started.
 
 **Source material in the repo:** docs/research/ (permitting, biofouling), docs/hub/facts.md
 
 ---
 
-## 9.1 Ethics
+## Ethical
+
+### Ethics
 
 _Draft here._
 
-## 9.2 Safety
+### Ethical, Legal, and Societal Implications
 
 _Draft here._
 
-## 9.3 Sustainability and Life-Cycle Impact
+## Social
+
+### Broader Societal and Global Impact
 
 _Draft here._
 
-## 9.4 Equity, Accessibility, and Usability
+## Political
 
 _Draft here._
 
-## 9.5 Economic Impact and Manufacturability
+## Economic
 
 _Draft here._
 
-## 9.6 Legal and Regulatory Compliance
+## Health and Safety
+
+### Safety
+
+_Draft here._
+
+## Manufacturability
+
+### Economic Impact and Manufacturability
+
+_Draft here._
+
+## Sustainability
+
+### Sustainability and Life-Cycle Impact
+
+_Draft here._
+
+## Environmental Impact
+
+_Draft here._
+
+## Legal and Regulatory Compliance
+
+### Legal and Regulatory Compliance
 
 **Why this was researched.** The advisors asked for permit requirements to be known before the design is frozen, because a
 regulator can force a design change (a lead ban, a line-length limit, a marking scheme). The research is in
@@ -59,10 +86,24 @@ reading of public rules, **not legal advice**, and every claim there is tagged a
 **Open.** Written determinations from the Corps, Coast Guard and Coastal Commission ([SCO-222](https://linear.app/scout1/issue/SCO-222)),
 the host decision, and Monterey's question about which structure the buoy would tether to.
 
-## 9.7 Broader Societal and Global Impact
+## Usability
+
+### Equity, Accessibility, and Usability
 
 _Draft here._
 
-## 9.8 Alignment with SCU Jesuit Values
+## Lifelong Learning
+
+### Personal and Professional Growth
+
+_Draft here._
+
+### Lessons Learned and Skills Gained
+
+_Draft here._
+
+## Compassion
+
+### Alignment with SCU Jesuit Values
 
 _Draft here._
