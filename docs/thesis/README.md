@@ -31,6 +31,8 @@ Update this table in the same PR as any thesis edit.
 
 **The repo LaTeX is now ahead of Overleaf.** Do not overwrite it with an Overleaf download; merge the two by hand.
 
+**Filling in Chapters 1 to 3:** use the [framework](framework-chapters-1-3.md).
+
 ## How to write here
 
 - Write in the chapter file; keep `##` headings exactly as in the template.
