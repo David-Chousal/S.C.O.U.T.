@@ -3,7 +3,7 @@
 \chapter{Introduction}\label{ch:intro} % --- Introduction --- Introduction --- Introduction --- Introduction --- Introduction --- Introduction --- Introduction --- 
 %       --- Introduction --- Introduction --- Introduction --- Introduction --- Introduction --- Introduction --- Introduction --- Introduction --- 
 
-Coral reefs are in steep decline. Global coverage of living coral has fallen by half since the 1950s, and catches of reef fish have been declining since 2002 even as fishing effort keeps rising \cite{eddy2021}. Record sea temperatures in 2015--2016 caused the third global mass bleaching event since the 1980s, and on the Great Barrier Reef, earlier bleaching did not make reefs any less vulnerable the next time \cite{hughes2017}. Sediment and nutrient runoff from the land adds stress to reefs close to shore \cite{fabricius2005}. Reef managers can only respond to the stress that they can see, making measuring the water around a reef the starting point of any protection effort.
+Coral reefs are in steep decline. Global coverage of living coral has fallen by half since the 1950s, and catches of reef fish have been declining since 2002 even as fishing effort keeps rising \cite{eddy2021}. Record sea temperatures in 2015--2016 caused the third global mass bleaching event since the 1980s, and on the Great Barrier Reef, earlier bleaching did not make reefs any less vulnerable the next time \cite{hughes2017}. Sediment and nutrient runoff from the land adds stress to reefs close to shore \cite{fabricius2005}. Reef managers can only respond to the stress that they can see, so measuring the water around a reef is the starting point of any protection effort.
 
 Today, most of that measuring is done from space. NOAA Coral Reef Watch uses satellite sea-surface temperature to warn of bleaching across the world's reefs \cite{liu2014}. Satellites cover the globe, but they are least reliable in shallow nearshore water, where land, the sea floor and coastal mixing distort the signal \cite{margaritis2025}. That nearshore water is exactly where many reefs live. In-water instruments close this gap, but many are expensive, and the data they record often reaches researchers only when someone travels out to collect the instrument.
 
@@ -46,7 +46,7 @@ Table~\ref{tab:platforms} summarizes the options the team reviewed. Low price al
 \hline
 \textbf{Option} & \textbf{Cost} & \textbf{Data and limits} \\ \hline
 Self-recording loggers & Hundreds of dollars & Data are read after a diver recovers the logger \\ \hline
-Advanced buoys & Tens of thousands of dollars & --- \\ \hline
+Advanced buoys & Tens of thousands of dollars & Cost cited in the interviews; features not reviewed \\ \hline
 Sofar Spotter & Under \$5{,}000 & Commercial; dashboard and programming interface; optional sensor modules \cite{sofarprice,sofarplatform} \\ \hline
 Aqualink & Donated & Sofar buoy provided for reef heat-stress monitoring \cite{aqualink} \\ \hline
 OLB & About \$100 to \$115 & Open source; LoRa; drifting platform \cite{rabault2026} \\ \hline
@@ -59,7 +59,7 @@ Three earlier senior design theses at Santa Clara University address related pro
 \begin{itemize}
     \item \textbf{IRIS} (Integrated Reef Information System, 2026) developed a reef sensor buoy and validated it requirement by requirement \cite{iris2026}. It is the closest of the three to this project.
 
-    \textbf{[TEAM INPUT NEEDED: from the IRIS thesis, what its buoy measured and how it reported, and why it does not meet the criteria of Section~\ref{sec:problem}]}
+    \textbf{[TEAM INPUT NEEDED: a team member must read the IRIS thesis \cite{iris2026} and state what its buoy measured, how it reported data, and which criteria of Section~\ref{sec:problem} it does not meet]}
     \item \textbf{MANTARAY} (2026) developed an autonomous ocean profiler and tested its ballast and center of gravity on a scaled model \cite{mantaray2026}. A profiler is built to sample through the water column, not to stay moored beside a reef and report for a year.
     \item \textbf{Marine Robot Sample Retrieving System} (2022) developed a sampling arm for a remotely operated vehicle \cite{marinerobot2022}. It collects samples during an operated dive and does not monitor a site over time.
 \end{itemize}
@@ -101,7 +101,7 @@ The team's approach rests on one idea: if the buoy uses very little energy and n
 
 \textbf{Low-cost, widely available parts.} The buoy is built around an Adafruit Feather M0 board with an RFM95 LoRa radio, a DS18B20 digital temperature sensor and an optical turbidity sensor. These are inexpensive parts with public documentation, so a damaged buoy can be repaired or copied without a specialist supplier. The hull and housings are 3D-printed, which needs no molds and lets the team change the design between tests.
 
-\textbf{Sleep most of the time.} The buoy spends nearly all of its life asleep. About every 30 minutes it wakes, takes its readings, saves them and goes back to sleep. The turbidity sensor is switched off completely between readings. This is why the working design can use two non-rechargeable lithium D cells in place of the solar panel and rechargeable battery of earlier designs. A life of at least one year is calculated from estimated currents and has not been measured, and the choice of power source is still under review.
+\textbf{Sleep most of the time.} The buoy spends nearly all of its life asleep. About every 30 minutes it wakes, takes its readings, saves them and goes back to sleep. The turbidity sensor is designed to be switched off completely between readings. This is why the working design can use two non-rechargeable lithium D cells in place of the solar panel and rechargeable battery of earlier designs. A life of at least one year is calculated from estimated currents and has not been measured, and the choice of power source is still under review.
 
 \textbf{Send summaries, not raw data.} The buoy keeps its full record on a memory card and sends only a 46-byte summary over the radio, three times a day. LoRa radio was chosen because it covers kilometers on very little power (Section~\ref{sec:background}). Small, infrequent packets keep the radio's share of the energy budget very low and need no cellular network or license fees.
 

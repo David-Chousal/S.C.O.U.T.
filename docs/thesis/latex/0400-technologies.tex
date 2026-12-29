@@ -17,15 +17,18 @@ This chapter lists the technologies used to build the system. Chapter~\ref{ch:de
 \caption{Buoy and shore station hardware}\label{tab:hardware}\\
 \hline
 \textbf{Component} & \textbf{Part} & \textbf{Status} \\ \hline
+\endfirsthead
+\hline
+\textbf{Component} & \textbf{Part} & \textbf{Status} \\ \hline
 \endhead
 Processor and radio & Adafruit Feather M0 with RFM95 LoRa module (915 MHz) & In use \\ \hline
 Storage and clock & Adalogger FeatherWing: microSD card and PCF8523 real-time clock & In use \\ \hline
 Temperature & DS18B20 digital sensor, waterproof probe & Bench tested \\ \hline
 Turbidity & Seeed Grove 101020752 analog sensor & Bench tested \\ \hline
 Housing humidity & SHT40 sensor on I\textsuperscript{2}C & Bench tested \\ \hline
-Hydrophone & Aquarian H2dM, with a custom two-stage preamplifier & Planned; not bought \\ \hline
-Sensor power switching & P-channel MOSFETs (DMG2305UX for turbidity) & In design \\ \hline
-Power source & Two Li-SOCl\textsubscript{2} D cells (working choice) & Planned \\ \hline
+Hydrophone & Aquarian H2dM, with a custom two-stage preamplifier (MCP6002) & Planned; order pending \\ \hline
+Sensor power switching & P-channel MOSFETs (Vishay Si2301CDS) & In design \\ \hline
+Power source & Two Li-SOCl\textsubscript{2} D cells (working choice), with MAX40200 ideal diodes & Planned \\ \hline
 Circuit assembly & Protoboard first, then a custom printed circuit board & Planned \\ \hline
 Shore station & Adafruit ESP32-S3 Feather with LoRa FeatherWing & Bench tested \\ \hline
 \end{longtable}}
@@ -39,6 +42,9 @@ The buoy and shore station firmware is written in C and C++ with the Arduino fra
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}}
 \caption{Firmware libraries}\label{tab:libraries}\\
+\hline
+\textbf{Library} & \textbf{Use} \\ \hline
+\endfirsthead
 \hline
 \textbf{Library} & \textbf{Use} \\ \hline
 \endhead
@@ -74,4 +80,4 @@ FreeRTOS & Radio and WiFi tasks on the shore station \\ \hline
 
 \subsection{Development Tools}
 
-The source code, design files and documentation are versioned in Git on GitHub, where automated workflows run the tests and check each change before it is merged. Work is tracked in Linear.
+The source code, design files and documentation are versioned in Git on GitHub, where automated workflows run the tests, check each change before it is merged and deploy the console. Work is tracked in Linear.

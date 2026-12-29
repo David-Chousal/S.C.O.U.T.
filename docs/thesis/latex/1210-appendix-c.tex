@@ -23,7 +23,7 @@ Seawater density & 1025 kg/m³ & Standard \\ \hline
 
 Every input is tagged by provenance (measured, exact relation, literature, assumption) so each number can be defended.
 
-\textbf{Source.} Force Budget, Structural Load Framework.
+
 
 \subsubsection*{C.1.2 Load equations (structural load framework)}
 
@@ -73,7 +73,7 @@ All runs used a custom PETG material profile (E 2240 MPa, ν 0.38, yield 35 MPa)
 
 \subsubsection*{C.2.1 Floatation side load, 2026-08-17 \textbf{(wedge design)}}
 
-\textbf{Purpose.} First structural pass on the bolted-wedge floatation with bottom caps. \textbf{Load.} 300 N static side load. \textbf{Result.} Minimum safety factor 25.4 and 0.23 mm maximum displacement, against a provisional criterion of SF ≥ 4. \textbf{Impact.} Showed the design was far from its limit; later read as over-engineered, which led to thinning the walls. \textbf{Source.} Record.
+\textbf{Purpose.} First structural pass on the bolted-wedge floatation with bottom caps. \textbf{Load.} 300 N static side load. \textbf{Result.} Minimum safety factor 25.4 and 0.23 mm maximum displacement, against a provisional criterion of SF ≥ 4. \textbf{Impact.} Showed the design was far from its limit; later read as over-engineered, which led to thinning the walls.
 
 \subsubsection*{C.2.2 Mooring and structural load cases LC2 to LC9, 2026-08-29 \textbf{(wedge design)}}
 
@@ -95,7 +95,7 @@ LC8 hydrostatic & 50 kPa & 9.98 & 0.40 mm \\ \hline
 LC9 snap & 810 N at 37° & 1.49 & 0.109 mm \\ \hline
 \end{longtable}}
 
-\textbf{Reading.} The buoy structure passed every case. The low factors in LC6, LC7 and LC9 sit at the contact interface of the stand-in ring, which pivots about one small bonded face. They are a model artifact, confirmed by examining the reports, and the PETG around the ring stayed low-stress. LC7 was exercised by hand instead: the worst of four 1/4-20 bolts carries 774 N, giving 38 MPa in the bolt (SF \textgreater{} 5), 3.2 MPa washer bearing on PETG (SF ≈ 11) and 2.6 MPa pull-through shear (SF ≈ 7.7). \textbf{Source.} Results.
+\textbf{Reading.} The buoy structure passed every case. The low factors in LC6, LC7 and LC9 sit at the contact interface of the stand-in ring, which pivots about one small bonded face. They are a model artifact, confirmed by examining the reports, and the PETG around the ring stayed low-stress. LC7 was exercised by hand instead: the worst of four 1/4-20 bolts carries 774 N, giving 38 MPa in the bolt (SF \textgreater{} 5), 3.2 MPa washer bearing on PETG (SF ≈ 11) and 2.6 MPa pull-through shear (SF ≈ 7.7).
 
 \subsubsection*{C.2.3 v5 re-check, 2026-09-25 \textbf{(wedge design)}}
 
@@ -127,25 +127,25 @@ safety factor on yield                SF = 35 / 4.77 = 7.3
 free-ring buckling                    p_cr = E / (4 (1 - nu^2)) x (t/R)^3 = 770 Pa
 \end{lstlisting}
 
-\textbf{Result.} Strength is comfortable foam-backed (SF 7.3). Bare, buckling governs. It also found a design-for-manufacturing issue: thin open walls flex on the print bed, so an internal bracing web became mandatory. \textbf{Source.} Check.
+\textbf{Result.} Strength is comfortable foam-backed (SF 7.3). Bare, buckling governs. It also found a design-for-manufacturing issue: thin open walls flex on the print bed, so an internal bracing web became mandatory.
 
 \subsubsection*{C.3.2 Ring external-pressure buckling, 2026-09-09 \textbf{(wedge design)}}
 
-\textbf{Method.} Bending stiffness per unit width \texttt{D = E t³ /\allowbreak{} (12 (1 − ν²)) = 3.07 N·m}, edge-supported curved-panel buckling, and a foam elastic-foundation term for the backed case. \textbf{Result.} Bare 0.095 in wall: SF ≈ 0.2–0.7 against 50.3 kPa. Foam-backed: SF ≈ 3–5. This confirmed and quantified the rule ``foam in before submersion''. \textbf{Source.} Check.
+\textbf{Method.} Bending stiffness per unit width \texttt{D = E t³ /\allowbreak{} (12 (1 − ν²)) = 3.07 N·m}, edge-supported curved-panel buckling, and a foam elastic-foundation term for the backed case. \textbf{Result.} Bare 0.095 in wall: SF ≈ 0.2–0.7 against 50.3 kPa. Foam-backed: SF ≈ 3–5. This confirmed and quantified the rule ``foam in before submersion''.
 
 \subsubsection*{C.3.3 Impact and boat-strike survivability \textbf{(wedge design)}}
 
-\textbf{Method.} Energy balance for two events, a low-speed boat strike at the waterline and a handling drop. Kinetic energy is compared with the buoy's absorption capacity and converted to an equivalent static load. \textbf{Result.} A drifting boat at 1–2 m/s transfers a few hundred joules, which the compliant mooring and the buoy's own inertia absorb. A direct strike above about 1.5–2 m/s gives several kN to one wedge face and cracks the 0.095 in shell. The design accepted that, since foam kept the buoyancy and a wedge was field-replaceable. \textbf{Bench check:} one printed wedge was dropped on 2026-09-25 with no deformation, which closed the impact work. \textbf{Source.} Analysis, drop test.
+\textbf{Method.} Energy balance for two events, a low-speed boat strike at the waterline and a handling drop. Kinetic energy is compared with the buoy's absorption capacity and converted to an equivalent static load. \textbf{Result.} A drifting boat at 1–2 m/s transfers a few hundred joules, which the compliant mooring and the buoy's own inertia absorb. A direct strike above about 1.5–2 m/s gives several kN to one wedge face and cracks the 0.095 in shell. The design accepted that, since foam kept the buoyancy and a wedge was field-replaceable. \textbf{Bench check:} one printed wedge was dropped on 2026-09-25 with no deformation, which closed the impact work.
 
 \subsubsection*{C.3.4 Sensor-pod dry-chamber wall \textbf{(printed float)}}
 
-\textbf{Method.} Closed-form external-pressure buckling of the dry chamber. \textbf{Result.} A 2.0 mm solid wall gives SF ≈ 4.7 at 50.3 kPa (5 m) with no foam. It is not FEA-validated, and the cutout for the probe shaft is not bounded by the check. \textbf{Source.} Sensor Pod Packing Budget §6.
+\textbf{Method.} Closed-form external-pressure buckling of the dry chamber. \textbf{Result.} A 2.0 mm solid wall gives SF ≈ 4.7 at 50.3 kPa (5 m) with no foam. It is not FEA-validated, and the cutout for the probe shaft is not bounded by the check.
 
 \subsection*{C.4 Buoyancy, mass and freeboard}\addcontentsline{toc}{subsection}{C.4 Buoyancy, mass and freeboard}
 
 \subsubsection*{C.4.1 Mass and buoyancy budget}
 
-\textbf{Purpose.} A mass and displacement figure for every printed part. \textbf{Method.} Slicer-measured weights for all five parts of the v4 set, which retired a 1.178× calibration factor used for parts without slicer data. \textbf{Source.} Budget, print weights.
+\textbf{Purpose.} A mass and displacement figure for every printed part. \textbf{Method.} Slicer-measured weights for all five parts of the v4 set, which retired a 1.178× calibration factor used for parts without slicer data.
 
 \subsubsection*{C.4.2 Whole-buoy mass, displacement and freeboard model}
 
@@ -168,7 +168,7 @@ v4 (2026-08-29) & 8.40 kg & \textasciitilde{}309 N & 2.69 in & 7.31 in & 4.75:1 
 v5 (2026-09-09, lean wedge bottom later) & 7.59 kg, then 7.75 kg & \textasciitilde{}212 N & 2.50 in, then 2.53 in & \textasciitilde{}5.0 in & 3.84:1 \\ \hline
 \end{longtable}}
 
-A mass-sensitivity sweep and two failure cases from the design review were also run: a flooded chassis and one wedge lost. In both the buoy stays afloat, so the design was judged substantially over-floated. \textbf{Source.} Model.
+A mass-sensitivity sweep and two failure cases from the design review were also run: a flooded chassis and one wedge lost. In both the buoy stays afloat, so the design was judged substantially over-floated.
 
 \subsection*{C.5 Stability}\addcontentsline{toc}{subsection}{C.5 Stability}
 
@@ -184,16 +184,16 @@ GM = KB + BM - KG
 T_roll = 2 pi k / sqrt(g GM)                  (small amplitude, undamped)
 \end{lstlisting}
 
-\textbf{Result (v5).} GM 9.56 in, very stiff, with a roll period of about 0.6 s, roughly ten times shorter than the 6 s design wave, so no resonance. Losing one wedge lists the buoy about 3°. \textbf{Source.} Stability Analysis.
+\textbf{Result (v5).} GM 9.56 in, very stiff, with a roll period of about 0.6 s, roughly ten times shorter than the 6 s design wave, so no resonance. Losing one wedge lists the buoy about 3°.
 
 \subsubsection*{C.5.2 Large-angle stability and capsize \textbf{(wedge design)}}
 
-\textbf{Method.} The hull taken from the committed STEP files and meshed (gmsh and OpenCASCADE). The righting arm \texttt{GZ(φ)} is computed at constant displacement by voxel integration on a 2 mm grid from 0° to 180°. It reproduces \texttt{GM sin φ} at small angles. Submerged appendages enter at net-down weight, weight minus their own buoyancy. \textbf{Result.} For the nominal 8.19 kg buoy, GM is 7.12 in, maximum GZ 2.46 in at about 40°, and the vanishing angle is about 90°. The buoy was stable upside down. \textbf{Impact.} This found the capsize problem, which led to the 24 in ballast arm (about 2.6 kg of encapsulated lead) and 1.5 in wedge-bottom caps, and a v6 assembly that self-rights from any angle. The lead was dropped on 2026-10-16 with the move to the printed float. \textbf{Source.} §12, Ballast Arm and Mount.
+\textbf{Method.} The hull taken from the committed STEP files and meshed (gmsh and OpenCASCADE). The righting arm \texttt{GZ(φ)} is computed at constant displacement by voxel integration on a 2 mm grid from 0° to 180°. It reproduces \texttt{GM sin φ} at small angles. Submerged appendages enter at net-down weight, weight minus their own buoyancy. \textbf{Result.} For the nominal 8.19 kg buoy, GM is 7.12 in, maximum GZ 2.46 in at about 40°, and the vanishing angle is about 90°. The buoy was stable upside down. \textbf{Impact.} This found the capsize problem, which led to the 24 in ballast arm (about 2.6 kg of encapsulated lead) and 1.5 in wedge-bottom caps, and a v6 assembly that self-rights from any angle. The lead was dropped on 2026-10-16 with the move to the printed float.
 
 \subsubsection*{C.5.3 Parametric studies \textbf{(wedge design)}}
 \begin{itemize}
 \item \textbf{Ballast depth, cap comparison, housing-height sweep and regression check} against the earlier hand calculation. Results are dated in \texttt{mechanical/\allowbreak{}simulations/\allowbreak{}buoy-stability/\allowbreak{}results/\allowbreak{}2026-09-29/\allowbreak{}}.
-\item \textbf{Mooring attachment height, 2026-10-08.} Quasi-static heel against attachment height on the arm. The righting moment barely changes (about 21–22 N·m) but the heeling lever does. Attaching at the bottom of the stem is knocked down by 34–48 N, while a collar 2.5 in below the keel needs about 215 N. Static hydrostatics only. Study.
+\item \textbf{Mooring attachment height, 2026-10-08.} Quasi-static heel against attachment height on the arm. The righting moment barely changes (about 21–22 N·m) but the heeling lever does. Attaching at the bottom of the stem is knocked down by 34–48 N, while a collar 2.5 in below the keel needs about 215 N. Static hydrostatics only.
 \item \textbf{Interactive stability explorer} for every iteration, and true cross-sections of each iteration sliced from the STEP files. Calculator.
 \end{itemize}
 
@@ -212,7 +212,7 @@ GM & 1.43 in & 1.47 in \\ \hline
 Max righting arm & 41 mm at 75° & 40 mm at \textasciitilde{}70° \\ \hline
 \end{longtable}}
 
-It still self-rights, but the margin near inverted is thin (GZ about 1 mm at 178° for v8), and the hull shape, not the mass, drives that. Lowering the pod raises GM from 1.20 in (at the keel) to 1.96 in (13.5 in below). Adding 2 kg still leaves 2.1 in of freeboard. A physical tilt test from 180° is the follow-up. \textbf{Source.} Explorer README.
+It still self-rights, but the margin near inverted is thin (GZ about 1 mm at 178° for v8), and the hull shape, not the mass, drives that. Lowering the pod raises GM from 1.20 in (at the keel) to 1.96 in (13.5 in below). Adding 2 kg still leaves 2.1 in of freeboard. A physical tilt test from 180° is the follow-up.
 
 \subsubsection*{C.5.5 Mushroom float concept, 2026-10-18 to 10-19 \textbf{(concept)}}
 
@@ -242,7 +242,7 @@ Electronics housing (2026-09-02) & AS568-043 & 22.9\% squeeze, 75\% fill, bolts 
 Electronics housing (2026-10-16) & AS568-247 (ID 4.609 in, cross-section 0.139 in) & Flange-style housing \\ \hline
 \end{longtable}}
 
-A run that failed (RR-15) used a ring with a 4.76 mm cross-section in a groove cut for 2.62 mm, which is why the sizing is checked against the actual part. \textbf{Source.} Sensor housing README, coupon record.
+A run that failed (RR-15) used a ring with a 4.76 mm cross-section in a groove cut for 2.62 mm, which is why the sizing is checked against the actual part.
 
 \subsubsection*{C.6.2 Submersion test series \textbf{(supports C.6.1)}}
 
@@ -257,7 +257,7 @@ A run that failed (RR-15) used a ring with a 4.76 mm cross-section in a groove c
 2026-10-21 & Pod, PETG, inserts pressed in from the bottom, design 2.5 & \textbf{Passed 24 hr} in fresh water (dry paper towel); salt water and pressure not yet tested \\ \hline
 \end{longtable}}
 
-\textbf{Finding.} Printing in PETG, and pressing the heat-set inserts from the bottom so they do not deform the flange face and uneven the clamping, made the difference. \textbf{Source.} PETG pass, register.
+\textbf{Finding.} Printing in PETG, and pressing the heat-set inserts from the bottom so they do not deform the flange face and uneven the clamping, made the difference.
 
 \subsubsection*{C.6.3 Packing budgets}
 \begin{itemize}
@@ -324,7 +324,7 @@ Validity checks, both flagged:
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize,breaklines=true]
 Ursell number   Ur = H L^2 / d^3 = 1.2 x 25.55^2 / 2^3 = 97.9
    far above ~26, so linear theory is outside its comfortable range. It is kept as a mildly
-   conservative first pass; a Stokes second-order recheck is left for the final report.
+   conservative first pass; a Stokes second-order recheck has not been done.
 Miche limit     H_max = 0.142 L tanh(kd) = 0.142 x 25.55 x 0.4555 = 1.65 m
    design H = 1.2 m < 1.65 m, so the wave does not break at 2 m depth.
 \end{lstlisting}

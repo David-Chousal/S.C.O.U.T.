@@ -1,10 +1,10 @@
 %        --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
-\chapter{Implementation Plan} % --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
+\chapter{Implementation Plan}\label{ch:plan} % --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
 %        --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
 
 %       --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
 
-This chapter gives the schedule, the working method and the project risks.
+This chapter gives the schedule, the working method, the project risks, the budget and the team roles.
 
 \section{Timeline} % --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
 %       --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
@@ -15,6 +15,9 @@ The project runs from 14 August 2026 to 28 May 2027 in seven phases (Table~\ref{
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.340\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-2\tabcolsep\relax}}
 \caption{Project phases}\label{tab:phases}\\
+\hline
+\textbf{Phase} & \textbf{Window} & \textbf{State on 28 December 2026} \\ \hline
+\endfirsthead
 \hline
 \textbf{Phase} & \textbf{Window} & \textbf{State on 28 December 2026} \\ \hline
 \endhead
@@ -64,13 +67,26 @@ The project runs from 14 August 2026 to 28 May 2027 in seven phases (Table~\ref{
 
 The team uses agile software development: working increments are built, tested and revised in short iterations. The design changes in response to test results, advisor feedback and research findings, and user feedback from field use is planned to feed changes in the same way. It has already changed, for example from a foam-filled wedge ring to a single printed float, and from solar charging to primary cells.
 
-Work is tracked in Linear. Each phase is a project divided into milestones. Each task has an owner, a discipline label, acceptance criteria and a status that states why it is not moving (blocked, waiting on a decision or waiting on parts). The team meets weekly and also meets the advisors weekly. Code and documents reach the main branch only through reviewed pull requests with automated checks.
+Work is tracked in Linear. Each phase is a project divided into milestones. Each task has an owner, a discipline label, acceptance criteria and a status that states why it is not moving (blocked, waiting on a decision or waiting on parts). The team plans week by week within these milestones, meets weekly and also meets the advisors weekly. Code and documents reach the main branch only through reviewed pull requests with automated checks; more than 400 had been merged by 28 December 2026.
 
-Responsibilities follow discipline: Isabella Rodriguez (ECEN) owns the electrical design and power system; John Ryan Myrdal (GENG) owns the buoy structure and deployment; David Chousal Cantu (CSEN) owns the firmware, data pipeline and shore station.
+Table~\ref{tab:tasks} shows example tasks and the user story of Section~\ref{sec:stories} that each serves.
 
-A typical task is ``TEST: run the standby duty-cycle loop unattended for 24 hr on the bench'' (SCO-160), assigned to David Chousal Cantu in Phase 2 and blocked until the flight firmware is validated on the controller board (SCO-25).
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.120\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.500\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.240\linewidth-2\tabcolsep\relax}}
+\caption{Example tasks}\label{tab:tasks}\\
+\hline
+\textbf{Story} & \textbf{Task} & \textbf{Owner} & \textbf{State, 28 December} \\ \hline
+\endfirsthead
+\hline
+\textbf{Story} & \textbf{Task} & \textbf{Owner} & \textbf{State, 28 December} \\ \hline
+\endhead
+US-1 & SCO-319: take several sensor readings at each 30-minute wake & David & To do \\ \hline
+US-1 & SCO-278: 48 h bench run from buoy to shore station to dashboard & David & Blocked \\ \hline
+US-1 & SCO-182: integrated test of the floating buoy with a packet received at the shore & John & To do \\ \hline
+US-5 & SCO-204: calibrate the leak sensor against a known amount of water & Isabella & Open \\ \hline
+\end{longtable}}
 
-\textbf{[TEAM INPUT NEEDED: whether the team works in two-week sprints tied to the user stories; if so, sprint length, how stories are split into tasks, and one example sprint]}
+\textbf{[TEAM INPUT NEEDED: whether the team wants this weekly cycle described as sprints. The template expects two-week sprints, and the records show weekly planning within phase milestones, not two-week sprints]}
 
 %       --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
 \section{Project Risks} % --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
@@ -84,6 +100,9 @@ Table~\ref{tab:risks} lists the main risks and their mitigations.
 \caption{Project risks and mitigations}\label{tab:risks}\\
 \hline
 \textbf{Risk} & \textbf{Mitigation} \\ \hline
+\endfirsthead
+\hline
+\textbf{Risk} & \textbf{Mitigation} \\ \hline
 \endhead
 No permission to deploy in Hawaii & Hang from an already authorized structure or an attended boat; no anchor of the team's own (Section~\ref{sec:legal}) \\ \hline
 Water enters the housing or pod & Coupon and soak tests before electronics go in; humidity sensor inside the housing; SD card keeps a local copy of the data \\ \hline
@@ -92,6 +111,47 @@ Radio range over water is too short & Measure the link at each site; log all rea
 Current float does not self-right or float as modelled & Re-run the stability analysis on the current geometry; tank and open-water tests \\ \hline
 Biofouling degrades readings & Copper-free antifouling coating; drift screen in the telemetry pipeline. No fouling test is defined yet \\ \hline
 Schedule slips & Phases with exit milestones; if time runs out, cut the integrated repeat of the earlier float and pressure tests before cutting the long soak \\ \hline
-Funding does not cover planned parts & Prioritized purchase list (Section~\ref{sec:economic}); lab stock where available \\ \hline
+Funding does not cover planned parts & Prioritized purchase list (Section~\ref{sec:budget}); lab stock where available \\ \hline
 Untested firmware update disables a deployed buoy & Signed images, two firmware slots and rollback; bench testing required before reliance \\ \hline
 \end{longtable}}
+
+\section{Budget}\label{sec:budget}
+The project is funded by a Senior Design grant and by the members' own money; the team did not borrow. Table~\ref{tab:budget} gives the recorded figures. Appendix~A lists the parts.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.62\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}}
+\caption{Budget as recorded}\label{tab:budget}\\
+\hline
+\textbf{Item} & \textbf{Amount} \\ \hline
+\endfirsthead
+\hline
+\textbf{Item} & \textbf{Amount} \\ \hline
+\endhead
+Budget proposal, total & \$3,661.05 \\ \hline
+Amount requested from the Senior Design grant & \$3,538.15 \\ \hline
+Grant awarded (12 November 2026) & \$1,500.00 \\ \hline
+Requested amount not covered & About \$2,038 \\ \hline
+Parts bought by the members before the grant, shared three ways & \$224.40 \\ \hline
+\end{longtable}}
+
+Purchases from the grant are ranked by priority. Primary cells, power protection parts, antennas and waterproofing supplies come first.
+
+\textbf{[TEAM INPUT NEEDED: total spent through the grant. Quartzy orders are not logged after 18 November 2026]}
+
+\section{Team Roles and Contributions}\label{sec:roles}
+Responsibilities follow discipline (Table~\ref{tab:roles}).
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+\caption{Team roles}\label{tab:roles}\\
+\hline
+\textbf{Member} & \textbf{Responsibility} \\ \hline
+\endfirsthead
+\hline
+\textbf{Member} & \textbf{Responsibility} \\ \hline
+\endhead
+David Chousal Cantu (CSEN) & Firmware, data pipeline, shore station and console \\ \hline
+Isabella Rodriguez (ECEN) & Electrical design, power system, circuit board and electronics bench tests \\ \hline
+John Ryan Myrdal (GENG) & Researcher interviews, buoy structure, sealing, mechanical analysis and deployment \\ \hline
+\end{longtable}}
+

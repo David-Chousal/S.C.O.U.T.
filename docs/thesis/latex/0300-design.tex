@@ -69,7 +69,7 @@ S.C.O.U.T.\ has three parts. The \emph{buoy} floats at the reef, measures the wa
 \label{fig:c4-container}
 \end{figure}
 
-In operation, the buoy is deployed and left unattended. It wakes about every 30 minutes, records a reading and sleeps. Three times a day it transmits its latest reading to the shore station. The memory card holds the full record. Reading it on recovery requires opening the sealed housing; the procedure is not yet defined.
+In operation, the buoy is deployed and left unattended. It wakes about every 30 minutes, records a reading and sleeps. Three times a day it transmits its latest reading to the shore station. The memory card holds the full record. Reading it on recovery requires opening the sealed housing; how to open it is not yet defined (Use Case~6).
 
 \subsection{Design Environment and Load Definition}
 \label{sec:environment}
@@ -79,6 +79,9 @@ Every structural, buoyancy and stability check needs the same worst case, or the
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.50\linewidth}}
 \caption{Survival design environment}\label{tab:environment}\\
+\hline
+\textbf{Parameter} & \textbf{Survival value} & \textbf{Basis} \\ \hline
+\endfirsthead
 \hline
 \textbf{Parameter} & \textbf{Survival value} & \textbf{Basis} \\ \hline
 \endhead
@@ -104,9 +107,17 @@ where $F_b$ is the buoyant force, $\rho = 1025$ kg/m\textsuperscript{3} is the d
 \subsubsection{Flotation and Hull Structure}
 \label{sec:float}
 
-\textbf{Current design.} A single 3D-printed PETG float surrounds the electronics housing. The current geometry, Test Assembly 10 (2026-11-11), is 9.79 in across its eight drag fins and 7.48 in tall, with four hanging loops at 45 degrees. It was reported printed and coated with Flex Seal on 2026-12-04; no weight is recorded. Its draft of 2.93 in and metacentric height (GM) of 1.30 in are estimates, not results of the full solver. The damping benefit of the fins has not been established.
+\textbf{Current design.} A single 3D-printed PETG float surrounds the electronics housing. The current geometry, Test Assembly 10 (2026-11-11), is 9.79 in across its eight drag fins and 7.48 in tall, with four hanging loops at 45 degrees. It was reported printed and coated with Flex Seal on 2026-12-04; no weight is recorded. Its draft of 2.93 in and metacentric height (GM) of 1.30 in are estimates, not results of the full solver. The damping benefit of the fins has not been established: the simulation with and without fins was not a clean comparison, and the estimated benefit is at best about 2\% of critical damping.
 
-\textbf{Wedge-design analyses.} Fig.~\ref{fig:assembly} shows the earlier design, and Table~\ref{tab:wedge-analyses} lists what each analysis changed.
+On 20 December 2026 an empty float with two coats of Flex Seal was tied beside a boat at Kaneohe Yacht Club for a four-week salt-water soak (RR-34, Fig.~\ref{fig:kaneohe}). It sat upright in calm water. It has not yet been weighed, opened or measured for freeboard, so the soak has no result.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\linewidth,height=0.35\textheight,keepaspectratio]{pictures/float-kaneohe-slip-2026-12-20.jpg}
+\caption{Printed float at the start of its salt-water soak, Kaneohe Yacht Club, 20 December 2026. It carries no electronics.}
+\label{fig:kaneohe}
+\end{figure}
+
+\textbf{Wedge-design analyses.} Fig.~\ref{fig:assembly} shows the earlier design in CAD, Fig.~\ref{fig:wedge-print} shows its printed parts, and Table~\ref{tab:wedge-analyses} lists what each analysis changed.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.6\linewidth,height=0.35\textheight,keepaspectratio]{pictures/buoy-assembly-cable-routing-2026-09-21.png}
@@ -114,9 +125,18 @@ where $F_b$ is the buoyant force, $\rho = 1025$ kg/m\textsuperscript{3} is the d
 \label{fig:assembly}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=0.45\linewidth,height=0.35\textheight,keepaspectratio]{pictures/wedge-ring-printed-2026-10-06.jpg}
+\caption{Printed sections of the wedge design during assembly, 2026-10-06}
+\label{fig:wedge-print}
+\end{figure}
+
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}}
 \caption{Structural and buoyancy analyses of the wedge design}\label{tab:wedge-analyses}\\
+\hline
+\textbf{Step} & \textbf{Analysis} & \textbf{Result} & \textbf{What it changed} \\ \hline
+\endfirsthead
 \hline
 \textbf{Step} & \textbf{Analysis} & \textbf{Result} & \textbf{What it changed} \\ \hline
 \endhead
@@ -149,7 +169,18 @@ The electronics housing is 4.4 in inside diameter by 5 in tall, sized from a pac
 
 A leak ends a deployment. The seal design targets 5 m of seawater, while the site may be up to 8 m deep and the test protocol calls for an 8 m equivalent pressure test. The team has not yet settled which depth the seals must meet.
 
-The face seal took several iterations, sized for 20 to 30\% squeeze and about 75\% gland fill (Appendix C.6.1). A pod with a printed flexible ring failed after about a week (RR-07). Three later coupon runs were damp, leaked or flooded (RR-12, RR-14, RR-15), because the flange flexed between bolts and the ring did not match its groove. With the groove matched to the ring (RR-16), bottom-pressed inserts and PETG, a pod passed 24 hours in fresh water (RR-18). That test was shallow and had no sensor fitted, so it did not validate the 5 m target. The pod wall (2.0 mm) has a calculated buckling safety factor of about 4.7 at 5 m and has not been checked by FEA.
+The face seal took several iterations, sized for 20 to 30\% squeeze and about 75\% gland fill (Appendix C.6.1). A pod with a printed flexible ring failed after about a week (RR-07). Three later coupon runs were damp, leaked or flooded (RR-12, RR-14, RR-15), because the flange flexed between bolts and the ring did not match its groove. Fig.~\ref{fig:seals}(a) shows the gap that remained in the second run, even with a stiffened cap. A coupon with a groove matched to the ring was then supplied but not immersed (RR-16). A later pod, printed in PETG with the inserts pressed from below, passed 24 hours in fresh water (RR-18). That test was shallow and had no sensor fitted, so it did not validate the 5 m target. Fig.~\ref{fig:seals}(b) shows that pod. The pod wall (2.0 mm) has a calculated buckling safety factor of about 4.7 at 5 m and has not been checked by FEA.
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.47\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{pictures/seal-coupon-seam-gap-2026-10-06.jpg}\\ (a)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{pictures/sensor-pod-petg-pass-2026-10-21.jpg}\\ (b)
+\end{minipage}
+\caption{Seal iteration: (a) coupon that leaked, with a seam gap between cap and body (RR-14, 2026-10-06); (b) PETG pod that passed, opened with its paper towel dry (RR-18, 2026-10-21)}
+\label{fig:seals}
+\end{figure}
 
 The first cap and gland test on the electronics housing failed when the housing took on 595 g of water (RR-23). A redesigned cap passed a four-day soak on 2026-11-09 (reported but not formally recorded). The epoxy seal that replaced the O-ring has not been validated at 5 m. The main lesson was that flange stiffness, ring fit and print material mattered more than the ring itself (Appendix D.7).
 
@@ -161,6 +192,9 @@ The buoy is unattended, so it must right itself after a wave roll or capsize (re
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}}
 \caption{Modeled stability of the printed float}\label{tab:float-stability}\\
+\hline
+\textbf{Quantity} & \textbf{v8 (1154 g float)} & \textbf{v9 (992 g float)} \\ \hline
+\endfirsthead
 \hline
 \textbf{Quantity} & \textbf{v8 (1154 g float)} & \textbf{v9 (992 g float)} \\ \hline
 \endhead
@@ -181,31 +215,23 @@ The model rights itself from every angle, but with little margin near inverted: 
 \subsection{Electrical and Power Design}
 \label{sec:electrical}
 
-The buoy is built on an Adafruit Feather M0 board with an RFM95 LoRa radio and an Adalogger FeatherWing, which adds a microSD card and a PCF8523 real-time clock. Fig.~\ref{fig:electrical} shows the connections defined by the firmware and the Rev B drawing set. Each switched sensor is powered through a P-channel MOSFET that holds it off during sleep.
+The buoy is built on an Adafruit Feather M0 board with an RFM95 LoRa radio and an Adalogger FeatherWing, which adds a microSD card and a PCF8523 real-time clock. Fig.~\ref{fig:electrical} shows the connections defined by the firmware and the electrical drawings. Each switched sensor is powered through a P-channel MOSFET that holds it off during sleep.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}
-  \node[blk, text width=34mm, minimum height=42mm, very thick] (mcu) at (0,0) {\textbf{Feather M0 + RFM95}\\ with Adalogger\\ (microSD, PCF8523)};
-  \node[blk, text width=34mm] (temp) at (-6.3,2) {DS18B20 temperature};
-  \node[blk, text width=34mm] (turb) at (-6.3,0) {Turbidity sensor, switched (in pod)};
-  \node[blk, text width=34mm] (hyd) at (-6.3,-2) {Hydrophone and preamplifier, switched (planned)};
-  \node[blk, text width=28mm] (sht) at (6,2) {SHT40 housing humidity};
-  \node[blk, text width=28mm] (ant) at (6,0) {915 MHz antenna};
-  \node[blk, text width=28mm] (bat) at (6,-2) {Battery: two Li-SOCl\textsubscript{2} D cells (working choice)};
-  \draw[flow] (temp.east) -- node[lbl,above]{1-Wire, D12} (temp.east -| mcu.west);
-  \draw[flow] (turb.east) -- node[lbl,above]{A1; switch D11} (mcu.west);
-  \draw[flow] (hyd.east) -- node[lbl,above]{A2; switch A3} (hyd.east -| mcu.west);
-  \draw[flow] (sht.west) -- node[lbl,above]{I\textsuperscript{2}C} (sht.west -| mcu.east);
-  \draw[flow] (mcu.east) -- (ant.west);
-  \draw[flow] (bat.west) -- node[lbl,above]{sense A7} (bat.west -| mcu.east);
-\end{tikzpicture}
-\caption{Electrical block diagram of the buoy}
+\includegraphics[width=\linewidth]{pictures/buoy-wiring-block-diagram-2026-10-27.png}
+\caption{Pin-to-pin wiring block diagram of the buoy, 2026-10-27. The hydrophone, battery pack and outdoor antenna shown are planned; bench tests use coil antennas. The fuse and keyed battery plug are not drawn.}
 \label{fig:electrical}
 \end{figure}
 
-\textbf{[TEAM INPUT NEEDED: current Rev B wiring schematic exported as a figure; the Rev A KiCad schematic is superseded and places the temperature sensor on the wrong pin]}
+The electronics were brought up one part at a time (Fig.~\ref{fig:bench}). On 29 October 2026 the processor, temperature probe, humidity sensor and clock passed all five bench checks (RR-25). The turbidity sensor was first read on 15 November (RR-31), wired directly to 3.3 V without its power switch.
 
-The working power source is two non-rechargeable lithium thionyl chloride (Li-SOCl\textsubscript{2}) D cells in parallel, with the processor in standby between readings and no solar panel. The decision is still open. The Feather's built-in lithium polymer charger must never be able to charge these cells, since charging a primary lithium cell is a fire hazard. The planned protections are removal of the charger chip, a one-way element and a fuse at the cell, and a keyed disconnect.
+\begin{figure}[H]\centering
+\includegraphics[width=0.45\linewidth,height=0.35\textheight,keepaspectratio]{pictures/bench-wiring-2026-10-29.jpg}
+\caption{First bench wiring of the controller stack and temperature probe, 29 October 2026 (RR-25)}
+\label{fig:bench}
+\end{figure}
+
+The working power source is two non-rechargeable lithium thionyl chloride (Li-SOCl\textsubscript{2}) D cells in parallel, with the processor in standby between readings and no solar panel. The decision is still open. The Feather's built-in lithium polymer charger must never be able to charge these cells, since charging a primary lithium cell is a fire hazard. The planned protections are removal of the charger chip, two ideal diodes and a fuse for each cell, and a keyed disconnect.
 
 Battery life is calculated from estimated currents and has not been measured. Each cell is assumed to deliver 11.9 Ah. With three 60 s audio clips a day, the best estimate of consumption is 16.2 mAh/day, about four years on two cells. The pessimistic estimate is 37.7 mAh/day, about 20.7 months. The sleeping board and idle memory card dominate the best estimate.
 
@@ -215,6 +241,8 @@ Battery life is calculated from estimated currents and has not been measured. Ea
 The firmware targets the Arduino SAMD21 core. Its hardware drivers are thin wrappers, and its scheduling, packet, settings and acoustic logic are separate libraries that are tested on a computer. Fig.~\ref{fig:state} shows the duty cycle. A watchdog timer restarts the buoy if a cycle hangs. A record counter and the settings survive a restart in retained memory, and the settings are also kept in flash.
 
 Three battery-voltage modes reduce the load as the cells drain. NORMAL runs every function. CONSERVE, below 3.2 V by default, stops audio and transmits once a day. CRITICAL, below 3.1 V, only measures temperature and logs it. These thresholds are provisional.
+
+The firmware currently takes one temperature and one turbidity reading at each wake. Following advisor advice, the team plans to try several. The proposed starting point is the median of 30 turbidity reads and of 3 temperature reads; the number will be chosen from measured battery drain.
 
 The system is designed to let a user change eight settings remotely: transmit count, slot phase, reading interval, audio clip length, the two voltage thresholds, the transmit spacing in CONSERVE and the humidity alert level. The shore station sends them in a signed frame during a 1 s listening window after each packet, and the buoy applies all of them or none. The firmware also accepts signed updates over the air, with automatic rollback. This update path is built but has never run on hardware.
 
@@ -228,6 +256,9 @@ Raw audio is never sent over the radio. The buoy sends a 46-byte packet holding 
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.62\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}}
 \caption{Packet contents (schema version 5)}\label{tab:packet}\\
+\hline
+\textbf{Fields} & \textbf{Bytes} \\ \hline
+\endfirsthead
 \hline
 \textbf{Fields} & \textbf{Bytes} \\ \hline
 \endhead
@@ -244,12 +275,26 @@ The radio runs at 915 MHz, 500 kHz bandwidth, spreading factor 12, coding rate 4
 
 The shore station is an Adafruit ESP32-S3 Feather with a LoRa FeatherWing. It runs FreeRTOS, so that one task listens to the radio while another uses WiFi. It checks each packet, discards repeats and queues readings until the console accepts them. Where several stations can hear a buoy, at most one is chosen to answer it. A Python program on a computer connected by USB provides a fallback path. The chain from buoy radio to console has run on the bench (Section~\ref{sec:integration-testing}). The listening window, the retry queue and operation at range have not been exercised.
 
+The 14-byte summary was checked in software before any hydrophone was bought. The test used 38 one-minute clips from a public reef recording set from Sesoko Island, Japan \cite{lin2021}. Each clip was processed by the summary code and by the full shore pipeline (Fig.~\ref{fig:acoustic}). The buoy's index of biological against human-made sound (NDSI) followed the shore value closely (Spearman $\rho = 0.90$). The loudness of the biological band followed the shore bioacoustic index only loosely ($\rho = 0.43$). The summary is therefore a live trend indicator, and the recordings on the memory card remain the reference. The test covers one site, at midnight, and does not cover the buoy's own analog chain.
+
+\begin{figure}[H]\centering
+\includegraphics[width=1\linewidth,height=0.35\textheight,keepaspectratio]{pictures/acoustic-summary-validation.png}
+\caption{Buoy acoustic summary against shore indices for 38 one-minute recordings}
+\label{fig:acoustic}
+\end{figure}
+
 \subsection{Console and Analytics}
 \label{sec:console}
 
 The console is a Cloudflare Worker with a D1 database, serving a web application built with Next.js. It accepts readings from shore stations through a device interface and serves them to signed-in users. There are three account roles: a guest views everything and changes nothing, a member also changes buoy settings, and an administrator also manages people and devices. Member and administrator accounts are invite-only. Anyone may open a view-only guest account with an email address. The public website shows no buoy data.
 
-Deployed features include dashboards, buoy and station management, the transmit-count setting, CSV export, a printable report and programming access. Several features are built but were not deployed at the time of writing: the other seven remote settings, email alerts, the heat-stress display, the assistant, the report builder with PDF download, email delivery of invitations and password resets, and the automatic choice of answering station. Heat stress follows NOAA Coral Reef Watch Degree Heating Weeks \cite{liu2014}, computed from the buoy's temperatures against a site maximum monthly mean. A separate Python pipeline performs quality control, trend tests and turbidity anomaly detection. Acoustic indices are to be computed on shore from recovered recordings.
+The console is live, and merged changes are deployed automatically. Its features include dashboards, buoy and station management, remote settings, CSV export, a report builder with PDF download, email alerts, a heat-stress display, programming access and an assistant. Email and the assistant depend on outside service keys and have not been verified with data from a deployed buoy. Fig.~\ref{fig:dashboard} shows the dashboard during the first bench run of the full chain. Heat stress follows NOAA Coral Reef Watch Degree Heating Weeks \cite{liu2014}, computed from the buoy's temperatures against a site maximum monthly mean. A separate Python pipeline performs quality control, trend tests and turbidity anomaly detection. Acoustic indices are to be computed on shore from recovered recordings.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth,height=0.35\textheight,keepaspectratio]{pictures/console-dashboard-2026-11-17.png}
+\caption{Console dashboard receiving bench data over LoRa and WiFi, 17 November 2026 (RR-32). No heat stress is shown because no site mean was set.}
+\label{fig:dashboard}
+\end{figure}
 
 \subsection{Subsystem Integration}
 \label{sec:integration}
@@ -259,6 +304,9 @@ Table~\ref{tab:interfaces} lists what each block needs from and provides to the 
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}}
 \caption{Subsystem interfaces}\label{tab:interfaces}\\
+\hline
+\textbf{Block} & \textbf{Needs} & \textbf{Provides} \\ \hline
+\endfirsthead
 \hline
 \textbf{Block} & \textbf{Needs} & \textbf{Provides} \\ \hline
 \endhead
@@ -279,6 +327,9 @@ The use cases cover the tasks that the system supports for four actors (Table~\r
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}}
 \caption{Actors and use cases}\label{tab:actors}\\
+\hline
+\textbf{Actor} & \textbf{Description} & \textbf{Use cases} \\ \hline
+\endfirsthead
 \hline
 \textbf{Actor} & \textbf{Description} & \textbf{Use cases} \\ \hline
 \endhead
@@ -305,7 +356,7 @@ Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
             \item The viewer opens the readings of one buoy.
         \end{enumerate}
         \textbf{Alternate Flow:} If a buoy is overdue, the system marks it late or silent.\\
-        \textbf{Postconditions:} The viewer knows the latest conditions and the buoy's status. The heat-stress display is not yet deployed.
+        \textbf{Postconditions:} The viewer knows the latest conditions and the buoy's status.
     \end{tcolorbox}
     \caption{Use Case 1: View readings and history}
     \label{fig:uc1}
@@ -323,7 +374,7 @@ Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
             \item The system emails the member once and re-arms when the value clears.
         \end{enumerate}
         \textbf{Alternate Flow:} If a daily email limit is reached, no further alert is sent that day.\\
-        \textbf{Postconditions:} The member is informed. This feature is built but not yet deployed.
+        \textbf{Postconditions:} The member is informed. Delivery has not been verified with a deployed buoy.
     \end{tcolorbox}
     \caption{Use Case 2: Receive an alert}
     \label{fig:uc2}
@@ -343,7 +394,7 @@ Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
             \item The system shows the change as confirmed.
         \end{enumerate}
         \textbf{Alternate Flow:} If the buoy does not hear or rejects the frame, the change stays pending or is reported as rejected.\\
-        \textbf{Postconditions:} The buoy runs the new setting. Only the transmit-count setting is deployed, and the radio path is not verified on hardware.
+        \textbf{Postconditions:} The buoy runs the new setting. The radio path for settings is not verified on hardware.
     \end{tcolorbox}
     \caption{Use Case 3: Change a buoy setting remotely}
     \label{fig:uc3}
@@ -362,7 +413,7 @@ Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
             \item The system shows when first contact is made.
         \end{enumerate}
         \textbf{Alternate Flow:} If WiFi is unavailable, a computer connected by USB forwards the readings.\\
-        \textbf{Postconditions:} Readings from the buoy appear in the console. The first-contact check of step 4 is not yet deployed.
+        \textbf{Postconditions:} Readings from the buoy appear in the console.
     \end{tcolorbox}
     \caption{Use Case 4: Connect a shore station and add a buoy}
     \label{fig:uc4}
@@ -380,7 +431,7 @@ Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
             \item The viewer downloads a PDF or prints the report.
         \end{enumerate}
         \textbf{Alternate Flow:} A member may instead export the readings as a CSV file.\\
-        \textbf{Postconditions:} The viewer holds a copy of the selected data. The PDF download is not yet deployed.
+        \textbf{Postconditions:} The viewer holds a copy of the selected data.
     \end{tcolorbox}
     \caption{Use Case 5: Export a report}
     \label{fig:uc5}
@@ -393,8 +444,8 @@ Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
         \textbf{Preconditions:} The buoy has been deployed.\\
         \textbf{Main Flow:}
         \begin{enumerate}
-            \item A staff member recovers the buoy and inspects it for damage and water.
-            \item The staff member opens the sealed housing and removes the memory card (procedure not yet defined).
+            \item A staff member retrieves the buoy, photographs any fouling, then rinses, dries and weighs it.
+            \item The staff member opens the sealed housing, checks for water and copies the memory card.
             \item The import tool merges the card's records with those received by radio.
         \end{enumerate}
         \textbf{Alternate Flow:} Rows that cannot be read are skipped and listed for the staff member.\\
@@ -404,7 +455,9 @@ Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
     \label{fig:uc6}
 \end{figure}
 
-\textbf{[TEAM INPUT NEEDED: deployment and recovery procedure for UC6, including how the epoxy-sealed, one-time-use housing is opened to reach the memory card]}
+This procedure is a draft written for a spring-break test in which the buoy hangs from a team member's boat, with no contact with the seafloor. Before travel, the buoy must pass a soak, a pressure test and a 48-hour end-to-end run. In Hawaii, the team checks that a packet reaches the shore station, weighs and inspects the buoy, launches it and then checks packets, battery and internal humidity daily. The test is aborted if water enters, the line is damaged or the weather is unsafe.
+
+\textbf{[TEAM INPUT NEEDED: how the epoxy-sealed, one-time-use housing is opened to copy the memory card, and whether it is resealed or replaced]}
 
 %       --- Use Case Diagram ---
 \section{Use Case Diagram(s)}
@@ -579,11 +632,14 @@ Fig.~\ref{fig:component} shows the main software components and their interfaces
 \label{sec:functional}
 %       --- Functional requirements ---
 
-The requirements in Table~\ref{tab:functional} are restated from the objectives of Section~\ref{sec:objectives} and the team's requirements test matrix, whose identifiers (R and S) link each one to its test. Test results belong to Chapter 5.
+The requirements in Table~\ref{tab:functional} are restated from the objectives of Section~\ref{sec:objectives} and the team's requirements test matrix, whose identifiers (R and S) link each one to its test. Chapter~\ref{ch:eval} reports the test results.
 
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}}
 \caption{Functional requirements}\label{tab:functional}\\
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Verification} \\ \hline
+\endfirsthead
 \hline
 \textbf{ID} & \textbf{Requirement} & \textbf{Verification} \\ \hline
 \endhead
@@ -608,6 +664,9 @@ FR-11 & The console must export readings and reports and send opt-in alerts. & S
 {\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.53\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}}
 \caption{Non-functional requirements}\label{tab:nonfunctional}\\
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Verification} \\ \hline
+\endfirsthead
 \hline
 \textbf{ID} & \textbf{Requirement} & \textbf{Verification} \\ \hline
 \endhead
@@ -649,6 +708,9 @@ Table~\ref{tab:trades} summarizes the three choices that changed the design most
 \caption{Main design trade studies}\label{tab:trades}\\
 \hline
 \textbf{Choice} & \textbf{Criteria} & \textbf{Options} & \textbf{Decision} & \textbf{Reason} \\ \hline
+\endfirsthead
+\hline
+\textbf{Choice} & \textbf{Criteria} & \textbf{Options} & \textbf{Decision} & \textbf{Reason} \\ \hline
 \endhead
 Float construction & Self-righting, field repair, permitting, mass and part count & Six-wedge bolted ring (about 7.75 kg); single printed float (2.87 kg, modeled); mushroom-shaped float, candidate N03 (about 2.61 kg, GM 2.29 in) & Single printed float & The wedge ring needed lead ballast to right itself and foam for its thin walls; lead was a possible permit objection and foam sourcing was on hold \\ \hline
 Power source & Service life, exposed parts, design effort & Solar with a rechargeable cell; one D cell with a timer that switches the board off; two Li-SOCl\textsubscript{2} D cells with standby & Two D cells (working choice) & Sealed, nothing above the waterline, suits the 3.3 V regulator and needs no timer or restart logic \\ \hline
@@ -679,13 +741,13 @@ At the chosen settings, the radio carries about 732 bit/s, so one minute of audi
 \subsubsection{Mooring and Anchoring}
 \label{sec:rationale-mooring}
 
-The current deployment route hangs the buoy from a boat or an authorized structure, with no anchor of its own; the route for the whole live deployment is not yet decided (Section~\ref{sec:legal}). The mushroom anchor applies only where anchoring is permitted. It was chosen because it sets without being dragged across the bottom; a screw anchor holds better but needs an installation tool.
+The current deployment route hangs the buoy from a boat or an authorized structure, with no anchor of its own. On 22 December 2026 the team decided that the spring-break test will hang from a boat. The route for the whole live deployment is not yet decided (Section~\ref{sec:legal}). The mushroom anchor applies only where anchoring is permitted. It was chosen because it sets without being dragged across the bottom; a screw anchor holds better but needs an installation tool.
 
 \subsubsection{Coating}
 
 Flex Seal spray was bought as the closest available substitute for the selected rubber spray and applied to the prototypes. It was not among the scored options, is not rated for continuous submersion and has not been tested for reef safety. For biofouling, a separate copper-free antifouling coating (Sea Hawk Smart Solution) was chosen.
 
-\textbf{[TEAM INPUT NEEDED: final coating decision for the deployment buoy and the result of any coupon soak]}
+\textbf{[TEAM INPUT NEEDED: whether Flex Seal is the final coating for the deployment buoy, and the result of any coating coupon soak, for which no record is filed]}
 
 \subsubsection{Software Platform}
 
