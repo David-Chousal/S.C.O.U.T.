@@ -16,23 +16,20 @@ follow them; the earlier drafts were moved in on 2026-12-28.
 [`latex/`](latex/README.md)). The earlier 11-chapter files were removed; do not recreate them. Work from an up-to-date `main`.
 Update this table in the same PR as any thesis edit.
 
-| Part | Markdown draft | LaTeX (snapshot 2026-10-26) |
-|---|---|---|
-| Front matter | Not written | Signature and title pages filled in |
-| 1 Introduction | Empty | Problem Statement, Objectives, Our Approach written |
-| 2 User Research | Empty | Template text |
-| 3 Design and Rationale | Partial: design environment, mechanical design, flotation rationale | Template text |
-| 4 Technologies | Empty | Template text |
-| 5 System Evaluation | Empty | Template text |
-| 6 Implementation Plan | Empty | Template text |
-| 7 Constraints and Standards | Partial: environmental and regulatory constraints | Template text |
-| 8 Societal Issues | Partial: legal and regulatory compliance | Template text |
-| 9 Conclusion | Empty | Template text |
-| Appendix C, calculations | First draft, mechanical only | Not written |
-| Appendix D, test logs | First draft, stops at RR-18 | Not written |
-| Appendices A, B, E to H | Not written | Not written |
+| Part | LaTeX (2026-12-28) |
+|---|---|
+| Front matter | Signature and title pages filled in; abstract not written |
+| 1 Introduction | Written except Background or Related Work |
+| 2 User Research | Template text |
+| 3 Design and Rationale | Partial: design environment, mechanical design, flotation rationale |
+| 4 Technologies, 5 System Evaluation, 6 Implementation Plan | Template text |
+| 7 Constraints and Standards | Partial: environmental and regulatory constraints |
+| 8 Societal Issues | Partial: legal and regulatory compliance |
+| 9 Conclusion | Template text |
+| Appendix C, calculations | First draft, mechanical only |
+| Appendix D, test logs | First draft, stops at RR-18 |
 
-The Overleaf project may be newer than the repo snapshot; check it before editing Chapter 1.
+**The repo LaTeX is now ahead of Overleaf.** Do not overwrite it with an Overleaf download; merge the two by hand.
 
 ## How to write here
 

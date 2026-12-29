@@ -7,6 +7,12 @@
 
 ---
 
+## Changes since the snapshot (2026-12-28)
+
+The partial drafts for Chapters 3, 7 and 8 and Appendices C and D (`1210-appendix-c.tex`, `1220-appendix-d.tex`) were
+added here from the Markdown drafts. **This folder is now ahead of Overleaf**, so merge any Overleaf download by hand.
+The sections below describe the 2026-10-26 snapshot.
+
 ## What is in it
 
 Chapter 1 (Introduction, 1.1 Problem Statement, 1.3 Objectives, 1.4 Our approach) is written,
