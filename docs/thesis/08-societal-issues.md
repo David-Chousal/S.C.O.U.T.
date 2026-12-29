@@ -72,12 +72,11 @@ reading of public rules, **not legal advice**, and every claim there is tagged a
 | Lowest-burden candidates (not confirmed permit-free) | Sensors lowered from an attended boat and retrieved the same day, or connecting to a site someone already has authorization for. Both depend on agency determinations and host consent, and a host's authorization may need amending to cover the buoy |
 | Is the buoy design approved by anyone? | No. Regulators review footprint, anchor, leachable materials, marking and the removal plan, not engineering |
 | Monterey Bay | The sanctuary coordinator said tethered monitoring buoys likely need no sanctuary permit, but anchoring needs an application and discharge is prohibited, subject to the regulation's exceptions (15 CFR 922.132) |
-| Lead time | Reported at 3 months to 1 year after a full submission (unverified), so filing is planned by 2026-12-01 for the 2027-03-22 deployment |
+| Lead time | Reported at 3 months to 1 year after a full submission (unverified), so filing was planned by 2026-12-01 for the 2027-03-22 deployment; no filing is on record |
 
 **How it changed the design and the plan.**
 
-1. **Route (decided 2026-10-16):** connect to or hang from an existing authorized structure, starting with the CRIMP2
-   mooring through HIMB, with no anchor of our own. Written answers from the agencies are still pending.
+1. **Route:** on 2026-10-16 the team chose to connect to or hang from an existing authorized structure, starting with the CRIMP2 mooring through HIMB, with no anchor of our own. On 2026-12-22 it decided that the spring break test hangs from a team member's boat instead of the CRIMP2 mooring. The route for the rest of the live deployment is not yet decided. No written answers from the agencies are on file.
 2. **Materials:** copper-free antifouling (Sea Hawk Smart Solution) and, from the printed-float redesign, no lead.
 3. **Fallback:** attended deployments from a boat still satisfy the MVP if no host or permit path exists by the
    2026-11-15 decision gate.

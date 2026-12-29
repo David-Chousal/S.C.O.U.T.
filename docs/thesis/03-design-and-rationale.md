@@ -76,7 +76,7 @@ rule that foam is structural, not optional. That rule, plus the stability result
 [Stability and Self-Righting Ballast](03-design-and-rationale.md#stability-and-self-righting-ballast), is what drove the 2026-10-14 switch to a single printed float. The
 printed float (v9, 992 g, 2026-10-16) floats at 2.56 in draft with 3.94 in of freeboard at 2.87 kg total
 ([C.5.4](appendix-c-calculations.md#c54-printed-float-stability-study-and-tip-explorer-2026-10-14-to-10-16-printed-float)).
-The current geometry is Test Assembly 10 (2026-11-11), not yet printed or weighed.
+The current geometry is Test Assembly 10 (2026-11-11), with eight drag fins and four hanging loops at 45 degrees. It was reported printed and coated with Flex Seal on 2026-12-04; no weight is recorded for it. The damping benefit of the fins has not yet been established ([SCO-309](https://linear.app/scout1/issue/SCO-309)).
 
 #### Chassis, Load Path, and Mooring
 
@@ -99,13 +99,12 @@ printed float was checked statically in RR-20 (2026-10-30).
 
 #### Electronics Housing, Sensor Pod, and Sealing
 
-**Concept.** Static face seals using purchased AS568 O-rings, with the housing and pod printed in PETG and the heat-set
-inserts pressed in from the bottom.
+**Concept.** The housing and pod are printed in PETG with the heat-set inserts pressed in from the bottom. The sensor pod uses a static face seal. The electronics housing is one-time-use: it is sealed with epoxy and coated with Flex Seal (confirmed 2026-11-20). It was first designed with a purchased O-ring face seal, and the iteration below records that history.
 
 **Context.** A leak ends a deployment, and the target is 5 m (50.3 kPa). Early 3D-printed rings and PLA parts were
 porous along layer lines, so purchased off-the-shelf rings were chosen and the groove was sized from the ring:
 `squeeze = (CS − groove depth)/CS` for 20 to 30%, and gland fill near 75%
-([C.6.1](appendix-c-calculations.md#c61-o-ring-face-seal-sizing)).
+([C.6.1](appendix-c-calculations.md#c61-o-ring-face-seal-sizing)). The 5 m target is less than the 8 m maximum deployment depth, and the test protocol calls for a pressure test at 8 m equivalent; the team has not yet settled which depth the seals must meet.
 
 **Iteration.** The seal took several rounds. A pod run with a TPU-printed ring failed after about a week (RR-07); three
 coupon runs failed in October (RR-12 slightly damp, RR-14 leaked, RR-15 flooded) because the flange flexed between bolts
@@ -118,7 +117,7 @@ budget of real component dimensions
 because the probe's mounting ears span 44 mm. The pod wall (2.0 mm) has a closed-form safety factor of about 4.7 at 5 m,
 not yet FEA-validated. The first cap-and-gland test on the housing (RR-23, Stage 1) **failed**: the housing
 took on water (+595 g). The redesigned v2 cap then passed a 4-day soak (reported by John on 2026-11-09, [SCO-296](https://linear.app/scout1/issue/SCO-296);
-numbers and test record are still to be filed).
+numbers and test record are still to be filed). The O-ring seal on the electronics housing was then replaced by the epoxy seal, which has not been validated at the 5 m target.
 
 **Impact.** The test series moved the seal from "a ring in a groove" to a **joint** problem: flange stiffness, ring fit
 and print material mattered more than the ring itself ([D.7](appendix-d-test-procedures-and-logs.md#d7-lessons-from-the-test-program)).
@@ -274,12 +273,11 @@ foam sourcing was put on hold, so on 2026-10-14 to 10-16 the team moved to **a s
 lead**. A mushroom-shaped float was also studied (2026-10-18 to 10-19, candidate N03: about 2.61 kg, 4.80 in draft, GM
 2.29 in) but its two stability results are not yet reconciled.
 
-**Result and impact.** In the v9 model the printed float is lighter (2.87 kg modeled total against about 7.75 kg for v5) and self-rights in the stability study. The current geometry (Test Assembly 10) has not been weighed or re-analyzed for stability, and R-18 is still open. The design also removes the
+**Result and impact.** In the v9 model the printed float is lighter (2.87 kg modeled total against about 7.75 kg for v5) and self-rights in the stability study. The current geometry (Test Assembly 10), reported printed and coated on 2026-12-04, has no recorded weight and has not been re-analyzed for stability, and R-18 is still open. The design also removes the
 foam and lead supply questions. Calculations and results: [Flotation and Hull Structure](03-design-and-rationale.md#flotation-and-hull-structure)
 and [Stability and Self-Righting Ballast](03-design-and-rationale.md#stability-and-self-righting-ballast).
 
 **Mooring and anchoring** ([ADR-0004](../decisions/0004-reef-safe-anchoring-and-mooring.md), 2026-08-17). A marked site
-connects directly by line; an unmarked site gets one mushroom anchor placed next to, never on, coral. Since 2026-10-16 the
-chosen route is to connect to a structure that already has authorization, which avoids a new seabed footprint.
+connects directly by line; an unmarked site gets one mushroom anchor placed next to, never on, coral. On 2026-10-16 the team chose to connect to a structure that already has authorization. For the spring break test, decided on 2026-12-22, the buoy instead hangs from a team member's boat with no seafloor contact. The mooring route for the rest of the live deployment is not yet decided.
 
 #### Sensing Payload

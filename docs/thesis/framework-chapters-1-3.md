@@ -52,21 +52,21 @@ conflicts (C10). Where no owner is shown below, the repo names none. Owners show
 
 ## Resolve before filling
 
-These disagree in the repo. None is settled here.
+Status of each disagreement found in the repo, as of 2026-12-28.
 
-| # | Conflict | Affects |
-|---|---|---|
-| C1 | `0100-introduction.tex` says a 44-byte packet; [facts](../hub/facts.md) says 46 bytes | 1, 3 |
-| C2 | `0100-introduction.tex` calls the microphone a later addition; [ADR-0005](../decisions/0005-v1-sensing-payload.md) puts the hydrophone in the V1 payload (not bought yet) | 1, 3 |
-| C3 | Mooring: [ADR-0004](../decisions/0004-reef-safe-anchoring-and-mooring.md) anchors; the 2026-10-16 route ties to an authorized structure; the 2026-12-04 meeting reports a float hung from a registered vessel, with no written replies filed | 1, 3 |
-| C4 | Depth and pressure: deployment 2 to 8 m ([facts](../hub/facts.md)); seal target 5 m (EDD); test protocol 8 m equivalent | 1, 3 |
-| C5 | EDD section 2 still says one transmission and six samples a day, LiFePO4 and solar. Do not copy it into requirements | 3 |
-| C6 | Power source: two lithium D cells is the working direction; [ADR-0007](../decisions/0007-primary-cell-power-source.md) is still open and the one-year life is calculated, not measured | 1, 3 |
-| C7 | Cost: Chapter 1 uses under $5,000 as a criterion and a selling point; [Market Analysis](../research/market-analysis.md) says it is not a differentiator; the 2026-11-04 meeting mentions a sponsor target under $30,000 a unit. `0100-introduction.tex` also says the interviewed researchers named $5,000 as the practical limit; [the interview summary](../research/stakeholder-interviews.md) records only "A target cost below $5,000 was discussed", in the Dr. Barkley section | 1, 2, 3 |
-| C8 | The Chapter 3 draft stops at Test Assembly 10 as not yet printed or weighed. It does not mention its fins or four hanging loops, or the later Flex Seal coating. The TA10 status needs checking: [facts](../hub/facts.md) says not printed or weighed, while [status](../hub/status.md) reports a finned prototype printed and coated on 2026-12-04 | 3 |
-| C9 | The Chapter 3 draft describes O-ring face seals; the [decision log](../hub/decision-log.md) (2026-11-20) says the electronics housing is now epoxy-sealed, one-time-use, and the O-ring seal is superseded | 3 |
-| C10 | Chapter 1 owner: [meeting notes](../planning/meeting-notes.md), 2026-10-21 action items, give SCO-206 (problem statement, introduction and background) to John; [John's weekly itinerary](../planning/john-weekly-itinerary-2026-10-27.md), updated 2026-10-28, says "SCO-206 (thesis intro) is Isabella's". Neither shows who wrote the text | 1 |
-| C11 | Fin damping: the 2026-12-02 meeting notes say about 4 to 8 percent; the repo says the Test Assembly 10 roll-decay run is not a clean measurement and estimates about 2 percent of critical at best (SCO-309). Write neither as fact | 3 |
+| # | Conflict | Status | Affects |
+|---|---|---|---|
+| C1 | Packet was given as 44 bytes | **Resolved.** 46 bytes ([facts](../hub/facts.md), [ADR-0010](../decisions/0010-acoustic-summary-over-lora.md)). Chapter 1 fixed | 1, 3 |
+| C2 | Microphone called a later addition | **Resolved.** The hydrophone is in the V1 payload, chosen, not bought ([ADR-0005](../decisions/0005-v1-sensing-payload.md), [facts](../hub/facts.md)). Chapter 1 fixed | 1, 3 |
+| C3 | Mooring: anchor, authorized structure or hung from a boat | **Resolved for the spring break test:** it hangs from John's boat ([decision log](../hub/decision-log.md), 2026-12-22). [ADR-0004](../decisions/0004-reef-safe-anchoring-and-mooring.md) remains the design approach. **Open:** the route for the rest of the live deployment (team) | 1, 3 |
+| C4 | Depth: deployment 2 to 8 m ([facts](../hub/facts.md)); seal target 5 m (EDD); test protocol 8 m equivalent | **Open.** The team must say which depth the seals must meet. Chapter 3 says so plainly | 1, 3 |
+| C5 | EDD section 2 still says one transmission and six samples a day, LiFePO4 and solar | **Resolved.** A superseded note is now on EDD section 2. Do not copy that section into requirements. Sampling and power rows of the EDD still need the owners' rewrite | 3 |
+| C6 | Power source and one-year life | **Resolved in wording:** two lithium D cells is the working direction and the life is calculated, not measured ([facts](../hub/facts.md)). **Open:** [ADR-0007](../decisions/0007-primary-cell-power-source.md) itself (Isabella, with Dr. Shoba Krishnan's review) | 1, 3 |
+| C7 | Cost: $5,000 described as a limit named by researchers and a selling point | **Resolved.** It is the team's engineering target, not a differentiator; one interview records only that it was discussed ([interviews](../research/stakeholder-interviews.md), [Market Analysis](../research/market-analysis.md)). Chapter 1 and [facts](../hub/facts.md) fixed. The sponsor's under-$30,000 remark (2026-11-04) is not used in the thesis | 1, 2, 3 |
+| C8 | Test Assembly 10 given as not printed or weighed | **Resolved.** Reported printed and coated 2026-12-04, no weight recorded ([journal](../hub/journal/2026-12-04.md)). Chapter 3 and [facts](../hub/facts.md) fixed | 3 |
+| C9 | O-ring face seals described as current | **Resolved.** The electronics housing is epoxy-sealed, one-time-use; the O-ring design is history; the pod keeps a face seal ([decision log](../hub/decision-log.md), 2026-11-20). Chapter 3 and C.6.1 fixed | 3 |
+| C10 | Chapter 1 owner: the [meeting notes](../planning/meeting-notes.md) (2026-10-21) give SCO-206 to John; [John's itinerary](../planning/john-weekly-itinerary-2026-10-27.md) (2026-10-28) says it is Isabella's | **Open.** John and Isabella decide | 1 |
+| C11 | Fin damping: 4 to 8 percent (2026-12-02 meeting) against about 2 percent of critical at best ([SCO-309](https://linear.app/scout1/issue/SCO-309)) | **Open.** No clean run is filed. John files a test or analysis; until then the thesis states no percentage | 3 |
 
 ---
 
@@ -86,10 +86,7 @@ The chapter opens with a short unnumbered introduction, already written.
 | Problem and criteria (as written) | Six numbered criteria; they should trace to 2.2 and 3.9 | `docs/research/stakeholder-interviews.md`, `docs/hub/facts.md` |
 | **[Addition]** Technical and societal significance (earlier outline 1.2) | Figure: a reef or deployment-context photo with credit | `assets/photos/README.md`, `docs/hub/research/sources.md` |
 
-**Gaps:** Fix C2, C4 and C7 wording. The cost criterion in `latex/0100-introduction.tex` ("the figure the interviewed
-researchers named as the practical limit") overstates the record, which says only that a target cost below $5,000 was
-discussed (Dr. Barkley section). A person must reword the sentence or confirm it with the interviewees. Cite the
-interviews and confirm the three researchers agree to be named.
+**Gaps:** C4 is open. Cite the interviews and confirm the three researchers agree to be named.
 
 ### 1.2 Background or Related Work
 
@@ -105,7 +102,7 @@ programs that will use the work; which systems exist and why they are inadequate
 | Past SCU and related projects | IRIS, MANTARAY, marine robot theses | `docs/hub/research/sources.md` (senior design thesis references) |
 | Programs that would use the data | NOAA Coral Reef Watch; satellite ground-truthing | `docs/research/stakeholder-interviews.md`, `docs/analysis/telemetry-methodology.md` |
 | Low-power radio over water | LoRa-at-sea literature | `docs/hub/research/notes/` (jovalekic, parri, gutierrez-gomez) |
-| Coral reef bioacoustics | Short; depends on C2 | `docs/analysis/coral-bioacoustic-methodology.md`, `docs/analysis/reef-noise-profile.md` |
+| Coral reef bioacoustics | Short; the hydrophone is in the V1 payload | `docs/analysis/coral-bioacoustic-methodology.md`, `docs/analysis/reef-noise-profile.md` |
 | Gaps this project addresses | One closing paragraph that leads into Objectives | Market analysis, interviews |
 
 **Optional [Addition] subsections** from the earlier outline: governing principles, patents, additive manufacturing for
@@ -143,7 +140,7 @@ to May 2027; the permit route is marked undecided (recent planning commits, SCO-
 | Design principles (as written) | **Figure:** one-picture system overview (buoy, shore station, console) | `assets/diagrams/system-block-diagram-2026-10-14.svg` |
 | **[Addition]** Thesis organization (earlier outline 1.5) | One paragraph naming Chapters 2 to 9 | `docs/thesis/README.md` |
 
-**Gaps:** Fix C1, C2 and C6. The block diagram date must be checked against the current design before use.
+**Gaps:** The power source is still open (C6, ADR-0007). The block diagram date must be checked against the current design before use.
 
 ---
 
@@ -248,7 +245,7 @@ Sequence Diagram, State Diagram, Component Diagram, Functional requirements, Non
 | Overview | **Figure:** C4 system context. **Figure:** C4 containers (buoy firmware, shore firmware, console worker and database, web app) | `firmware/README.md`, `console/README.md`, `docs/engineering/shore-station.md` | Empty. No C4 diagram exists. David |
 | **[Addition]** Concept of operations | Figure: deploy, sample, transmit, view, recover | `docs/engineering/integration-runbook.md` | Empty |
 | **[Addition]** Design environment and load definition | Table of survival values (drafted) | `latex/0300-design.tex`, `docs/engineering/buoy-structural/structural-load-framework.md` | Written. John |
-| **[Addition]** Mechanical design: float; chassis, load path, mooring; housing, pod, seals; stability | Figures: assembly, current float, housing flange, GZ curve, FEA stress plot, packing diagram. Tables: iteration and result | `docs/thesis/appendix-c-calculations.md`, `appendix-d-test-procedures-and-logs.md`, `mechanical/`, `assets/diagrams/` | Partial (C3, C8, C9). John |
+| **[Addition]** Mechanical design: float; chassis, load path, mooring; housing, pod, seals; stability | Figures: assembly, current float, housing flange, GZ curve, FEA stress plot, packing diagram. Tables: iteration and result | `docs/thesis/appendix-c-calculations.md`, `appendix-d-test-procedures-and-logs.md`, `mechanical/`, `assets/diagrams/` | Partial (C4, C11 open). John |
 | **[Addition]** Electrical and power | **Figure:** schematic. **Figure:** electrical block diagram. **Table:** daily energy budget | `hardware/schematics/scout-reva-schematic.pdf` (Rev A, check it is current), `docs/engineering/drawings/`, `docs/engineering/power-budget-update-2026-10-05.md` | Empty. Isabella |
 | **[Addition]** Firmware | Duty cycle, sleep, fault recovery, over-the-air updates. Diagram goes in 3.7 | `firmware/src/main.cpp`, `firmware/README.md`, `docs/engineering/ota-firmware-update-design.md` | Empty. David |
 | **[Addition]** Communications and shore station | **Table:** radio settings. **Table:** packet layout. Link budget, FCC limits | `docs/engineering/data-schema.md`, `docs/research/fcc-915-mhz-compliance.md`, `docs/engineering/shore-station.md` | Empty. David |
@@ -373,7 +370,7 @@ Chapter 5.
 | Quality | Basis (confirm the number) | Sources |
 |---|---|---|
 | Endurance, one year or more | facts; R-09 | `docs/hub/facts.md` |
-| Cost ceiling | C7. The record says a target below $5,000 "was discussed" (Dr. Barkley section), not that the researchers set a limit; reword or confirm | `docs/research/stakeholder-interviews.md` |
+| Cost ceiling | Below $5,000, the team's engineering target (C7) | `docs/research/stakeholder-interviews.md` |
 | Waterproof to a stated depth | C4; R-12, R-13 | Requirements matrix |
 | Survival and self-righting | R-15 to R-19 | Matrix, Appendix C |
 | Reliability and recovery | R-10, R-21 | Matrix |
@@ -409,7 +406,7 @@ Goes before the trade studies. Keeps the heading already in `docs/thesis/03-desi
 | Microcontroller and radio | **Table:** options | `docs/decisions/0001-mcu-and-radio-selection.md`, `docs/research/systems-decision-matrix.md` (taxonomy only; its tracking columns are not filled in) | Empty |
 | Sensing payload | Why these sensors (turbidity: the Grove 101020752), single point, no dissolved oxygen; turbidity cost tiers | ADR-0003, ADR-0005, `docs/engineering/sensor-selection.md` | Empty |
 | Data delivery: summaries, not raw data | Bandwidth argument | `docs/decisions/0010-acoustic-summary-over-lora.md`, `docs/analysis/acoustic-summary-validation.md` | Empty. David |
-| Mooring and anchoring | Options; resolve C3 first | ADR-0004, `docs/research/hawaii-deployment-permitting.md` | Partial (in Markdown draft under flotation). John |
+| Mooring and anchoring | Options; say the live route after spring break is undecided | ADR-0004, `docs/research/hawaii-deployment-permitting.md` | Partial (in Markdown draft under flotation). John |
 | Coating | **Table:** criteria, weights, ranking (seven coatings plus a do-nothing baseline, 8 criteria, sensitivity check) | `docs/engineering/coating-alternatives-analysis/` (`README.md`, `scores.csv`) | Empty in the thesis; analysis in progress, picks no winner. John |
 | Software platform choices (console, shore station) | Short table | `docs/decisions/0012-authenticated-console.md`, `0018-one-answering-shore-station-per-buoy.md` | Empty. David |
 
@@ -449,7 +446,7 @@ This is comfortably over half of the 20 required for the whole report. Pick from
 3. What were the interview dates, method and questions, and may the interviewees be named?
 4. Which stakeholders are priority and which are out of scope?
 5. What is MVP, target and stretch?
-6. How are conflicts C1 to C10 settled?
+6. How are C3 (live route), C4, C6 (ADR-0007) and C11 settled?
 7. Who owns Chapter 1 (SCO-206), John or Isabella?
 8. Who writes Chapter 2? The repo names no one.
 9. What did the original template red boxes say for Problem Statement, Objectives and Our approach?

@@ -109,6 +109,11 @@ All raw data is stored locally while summarized environmental data is transmitte
 
 ## 2. System Requirements
 
+> **Superseded in part (noted 2026-12-28). Do not copy this section into requirements.** It still says one
+> transmission and six samples a day, LiFePO₄ and solar. Current values are in
+> [facts](../hub/facts.md): up to three transmit slots a day, and two primary lithium D cells with no solar as
+> the working direction ([ADR-0007](../decisions/0007-primary-cell-power-source.md), still open).
+
 ### Functional Requirements
 
 The S.C.O.U.T. buoy shall:
