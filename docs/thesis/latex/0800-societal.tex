@@ -76,7 +76,21 @@ The system cost target is under \$5,000. It is an engineering limit, not a marke
 
 The team paid for early parts itself and did not borrow. A Senior Design grant of \$1,500 covers less than half of the \$3,538.15 requested (Section~\ref{sec:budget}), so purchases are ranked by priority. On 12 October 2026 the prototype electronics were estimated at about \$555 to \$705 in total, well within the system target. Design choices also reflect cost, such as cable glands taken from lab stock and a single sensor of each type.
 
-\textbf{[TEAM INPUT NEEDED: the as-built cost of one complete buoy]}
+Table~\ref{tab:unitcost} estimates the parts cost of one complete buoy. It is an estimate built from the recorded orders and budget lines, not a measured as-built cost. It excludes the shore station, mooring hardware and labor.
+
+{\footnotesize
+\begin{longtable}{p{0.66\linewidth}p{0.2\linewidth}}
+\caption{Estimated parts cost of one buoy}\label{tab:unitcost}\\ \hline
+\textbf{Group} & \textbf{Estimate} \\ \hline
+Controller, radio, storage and sensors other than sound & \$100 \\ \hline
+Two D cells and power protection parts & \$85 \\ \hline
+Hydrophone and preamplifier parts (planned) & \$255 \\ \hline
+Outdoor antenna, deployment memory card and sensor cable & \$70 \\ \hline
+Printing filament, heat-set inserts and stainless fasteners & \$100 \\ \hline
+Seals, epoxy, sealant, coating and wiring consumables & \$120 \\ \hline
+Shipping and tax, about 15\% & \$110 \\ \hline
+\textbf{Total with hydrophone (without: about \$550)} & \textbf{about \$840} \\ \hline
+\end{longtable}}
 
 %       --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety ---
 \section{Health and Safety} % --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety ---
@@ -102,7 +116,7 @@ Work from piers and boats: drowning, falls, weather & No lone testing; life jack
 
 For other water users, the buoy carries no navigation light under the current working assumption, which still needs written agency confirmation. The mooring line is twisted nylon, chosen so that it fouls rather than is cut by a propeller.
 
-\textbf{[TEAM INPUT NEEDED: the rooms used for printing, sanding, epoxy work and water tanks; the signed hazard form still shows placeholders for some of them]}
+Printing, sanding, epoxy work and water-tank tests have so far been done in a team member's dormitory room. This arrangement is provisional and may change. Sanding and epoxy curing need ventilation, and a ventilated laboratory or shop is preferable.
 
 %       --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability ---
 \section{Manufacturability} % --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability ---
@@ -114,15 +128,15 @@ A mushroom-profile float printed in October 2026 used about \$15 of filament, us
 
 The observed problems are process problems: a small printer failed to print a large part, printed seams and seal faces leaked, undersized holes in one cap forced screws to cut their own threads, and one slicer weight estimate differed from another by about 31\%. Repeat production would need controlled print settings, dimensional inspection of seal faces and a leak test of every unit. The electronics are wired on development boards; a custom sensor board is planned, and a smaller ESP32-C3 and SX1262 board is documented for future production.
 
-\textbf{[TEAM INPUT NEEDED: print time and hands-on assembly time for one buoy of the current design (Test Assembly 10)]}
+Printing one buoy takes about 26 to 28 hours. Assembly takes about one hour of hands-on work, plus about 48 hours of drying between coats.
 
 %       --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability ---
 \section{Sustainability} % --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability ---
 %       --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability ---
 
-In the narrow sense, the buoy should stay useful and repairable. Standard modules, open documentation and remote settings support this. Signed over-the-air updates are implemented but untested on hardware. The epoxy seal trades repairability for a more dependable closure: the electronics housing is single-use, so a failed internal part means a new housing. The cells are not rechargeable and must be replaced.
+In the narrow sense, the buoy should stay useful and repairable. Standard modules, open documentation and remote settings support this. Signed over-the-air updates are implemented but untested on hardware. The electronics housing opens at its O-ring seal, so parts inside it can be repaired or replaced. The turbidity pod is sealed with epoxy and used once, which trades repairability for a more dependable closure. The cells are not rechargeable; they are exchanged by opening the housing.
 
-\textbf{[TEAM INPUT NEEDED: where the two cells sit relative to the one-time-use housing and how they are replaced]}
+
 
 In the broad sense, inexpensive local monitoring can support the management of reef resources. The project does not claim that effect, which depends on who adopts the data and for how long.
 
@@ -135,7 +149,7 @@ The design aims to limit harm to the reef: it places no anchor on coral and spec
 
 The buoy still adds material to the sea: printed PETG, coatings including Flex Seal, sealant, stainless hardware, nylon line and a copper-free biocide. Its lithium cells are hazardous waste at end of life and go to Environment, Health and Safety for disposal. Loss at sea is the main risk, because the buoy would then become debris. Retrieval at the end of each deployment is planned. The draft spring break procedure hangs the buoy from a boat, records its GPS position at launch, checks the buoy and line daily, and ends with retrieval, fouling photographs and inspection. The buoy has no position beacon of its own.
 
-\textbf{[TEAM INPUT NEEDED: what happens to the printed hull and the sealed electronics at end of life, and what the team will do if the buoy breaks free]}
+At end of life the buoy is retrieved and removed from the water. The current design cannot locate a buoy that breaks free; adding a tracker for that case is a proposed extension.
 
 %       --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability ---
 \section{Usability} % --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability ---

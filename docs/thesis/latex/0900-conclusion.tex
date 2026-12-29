@@ -15,17 +15,19 @@ No criterion of Section~\ref{sec:problem} is yet fully demonstrated under deploy
 
 \textbf{Software tests are not system tests (objectives 3, 5 and 7).} The software could be tested automatically long before the hardware was ready, but passing those tests does not show that the buoy works in water.
 
-\textbf{Expect rework in sealing (objective 6).} Several O-ring test articles leaked, including the first electronics housing, before the team moved that housing to an epoxy seal.
+\textbf{Expect rework in sealing (objective 6).} Several O-ring test articles leaked, including the first electronics housing, before the housing cap was redesigned.
 
 \textbf{Record test conditions (objective 7).} The tilt test passed, but without release angles or a release count it cannot close the self-righting requirement. Likewise, a reported pressure test without a record cannot be counted. Writing the pass mark before the run turns an observation into a result.
 
 \textbf{[TEAM INPUT NEEDED: each member's own lessons, including teamwork across the three disciplines]}
 
-\textbf{Advantages and disadvantages.} The design's strengths are its inexpensive public parts, its in-water measurements at the reef, its independence from cellular coverage at the buoy and its full on-board record. It also has clear weaknesses. It measures at a single point, has no stated turbidity accuracy and has no tested protection against fouling. The sealed housing cannot be reopened for service. The shore station must be within radio range of the buoy and depends on a WiFi or computer connection. Price alone does not set the design apart (Section~\ref{sec:background}).
+\textbf{Advantages and disadvantages.} The design's strengths are its inexpensive public parts, its in-water measurements at the reef, its independence from cellular coverage at the buoy and its full on-board record. It also has clear weaknesses. It measures at a single point, has no stated turbidity accuracy and has no tested protection against fouling. The turbidity pod cannot be reopened for service. The shore station must be within radio range of the buoy and depends on a WiFi or computer connection. Price alone does not set the design apart (Section~\ref{sec:background}).
 
 \section{Future Work and Recommendations}\label{sec:future}
 The first task is to measure sleep and active currents, which decide whether two cells are enough. The team then plans to complete an integrated sealed flotation test, choose the seal test depth and run the pressure test, measure radio range over salt water, install the hydrophone, and build a printed circuit board, with boards expected by March 2027. A four-week float soak in salt water began on 20 December 2026 and is due to end on 17 January 2027. Deployment in Hawaii is planned for spring 2027, subject to permitting; its temperature record should be compared with NOAA data.
 
 Open problems that extend past this project are turbidity calibration, fouling over a year of exposure and validation of the user stories. Later versions could move to the documented production board (ESP32-C3 with an SX1262 radio), add sensors at several depths and reconsider dissolved oxygen.
+
+A further extension is a tracker that would locate the buoy if it breaks free.
 
 \textbf{[TEAM INPUT NEEDED: update this chapter with winter and spring test and deployment results]}

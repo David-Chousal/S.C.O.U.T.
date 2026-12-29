@@ -69,7 +69,7 @@ S.C.O.U.T.\ has three parts. The \emph{buoy} floats at the reef, measures the wa
 \label{fig:c4-container}
 \end{figure}
 
-In operation, the buoy is deployed and left unattended. It wakes about every 30 minutes, records a reading and sleeps. Three times a day it transmits its latest reading to the shore station. The memory card holds the full record. Reading it on recovery requires opening the sealed housing; how to open it is not yet defined (Use Case~6).
+In operation, the buoy is deployed and left unattended. It wakes about every 30 minutes, records a reading and sleeps. Three times a day it transmits its latest reading to the shore station. The memory card holds the full record. On recovery, the electronics housing is opened at its O-ring seal to copy the card and replace the cells (Use Case~6).
 
 \subsection{Design Environment and Load Definition}
 \label{sec:environment}
@@ -159,7 +159,7 @@ The printed float provides integral holes and, in Test Assembly 10, loops for ha
 \subsubsection{Electronics Housing, Sensor Pod and Sealing}
 \label{sec:sealing}
 
-The electronics housing is 4.4 in inside diameter by 5 in tall, sized from a packing budget of real component dimensions (Appendix C.6.3, Fig.~\ref{fig:flange}). It is one-time-use: it is sealed with epoxy and coated with Flex Seal. The sensor pod sits below the float and uses a static face seal; its sensor leads are potted in epoxy. Both are printed in PETG, and heat-set inserts are pressed in from the bottom so that the sealing faces stay flat.
+The electronics housing is 4.4 in inside diameter by 5 in tall, sized from a packing budget of real component dimensions (Appendix C.6.3, Fig.~\ref{fig:flange}). It closes with a static O-ring face seal, so it can be opened to exchange the memory card and the cells. The turbidity sensor pod sits below the float; it is sealed with epoxy and used once. Both are printed in PETG, and heat-set inserts are pressed in from the bottom so that the sealing faces stay flat.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.7\linewidth,height=0.35\textheight,keepaspectratio]{pictures/electronics-housing-flange-on-chassis-2026-10-06.jpg}
@@ -182,7 +182,7 @@ The face seal took several iterations, sized for 20 to 30\% squeeze and about 75
 \label{fig:seals}
 \end{figure}
 
-The first cap and gland test on the electronics housing failed when the housing took on 595 g of water (RR-23). A redesigned cap passed a four-day soak on 2026-11-09 (reported but not formally recorded). The epoxy seal that replaced the O-ring has not been validated at 5 m. The main lesson was that flange stiffness, ring fit and print material mattered more than the ring itself (Appendix D.7).
+The first cap and gland test on the electronics housing failed when the housing took on 595 g of water (RR-23). A redesigned cap passed a four-day soak on 2026-11-09 (reported but not formally recorded). The O-ring seal on the electronics housing has not been validated at 5 m. The main lesson was that flange stiffness, ring fit and print material mattered more than the ring itself (Appendix D.7).
 
 \subsubsection{Stability and Self-Righting}
 \label{sec:stability}
@@ -445,11 +445,11 @@ Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
         \textbf{Main Flow:}
         \begin{enumerate}
             \item A staff member retrieves the buoy, photographs any fouling, then rinses, dries and weighs it.
-            \item The staff member opens the sealed housing, checks for water and copies the memory card.
+            \item The staff member opens the electronics housing at its O-ring seal, checks for water and copies the memory card.
             \item The import tool merges the card's records with those received by radio.
         \end{enumerate}
         \textbf{Alternate Flow:} Rows that cannot be read are skipped and listed for the staff member.\\
-        \textbf{Postconditions:} The stored record is as complete as the card. The one-time-use epoxy seal means that step 2 requires opening the sealed housing.
+        \textbf{Postconditions:} The stored record is as complete as the card. The cells can be exchanged while the housing is open.
     \end{tcolorbox}
     \caption{Use Case 6: Recover the buoy and import its record}
     \label{fig:uc6}
@@ -457,7 +457,7 @@ Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
 
 This procedure is a draft written for a spring-break test in which the buoy hangs from a team member's boat, with no contact with the seafloor. Before travel, the buoy must pass a soak, a pressure test and a 48-hour end-to-end run. In Hawaii, the team checks that a packet reaches the shore station, weighs and inspects the buoy, launches it and then checks packets, battery and internal humidity daily. The test is aborted if water enters, the line is damaged or the weather is unsafe.
 
-\textbf{[TEAM INPUT NEEDED: how the epoxy-sealed, one-time-use housing is opened to copy the memory card, and whether it is resealed or replaced]}
+
 
 %       --- Use Case Diagram ---
 \section{Use Case Diagram(s)}
@@ -747,7 +747,7 @@ The current deployment route hangs the buoy from a boat or an authorized structu
 
 Flex Seal spray was bought as the closest available substitute for the selected rubber spray and applied to the prototypes. It was not among the scored options, is not rated for continuous submersion and has not been tested for reef safety. For biofouling, a separate copper-free antifouling coating (Sea Hawk Smart Solution) was chosen.
 
-\textbf{[TEAM INPUT NEEDED: whether Flex Seal is the final coating for the deployment buoy, and the result of any coating coupon soak, for which no record is filed]}
+Flex Seal is the final coating for this prototype.
 
 \subsubsection{Software Platform}
 
