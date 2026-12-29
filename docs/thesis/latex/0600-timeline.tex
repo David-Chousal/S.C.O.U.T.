@@ -1,54 +1,97 @@
 %        --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
-\chapter{Implementation Plan - example middle chapter} % --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
+\chapter{Implementation Plan} % --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
 %        --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
 
 %       --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
+
+This chapter gives the schedule, the working method and the project risks.
+
 \section{Timeline} % --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
 %       --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Introduce the planned timeline for the work.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:timeline}
+The project runs from 14 August 2026 to 28 May 2027 in seven phases (Table~\ref{tab:phases}, Fig.~\ref{fig:gantt}). The schedule was reset on 14 August 2026 because the summer deliverables had not been completed. The fall goal was a sealed floating buoy that reads temperature and turbidity and delivers a packet to the shore station and console. A spring break test in Hawaii will hang the buoy from a team member's boat.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.340\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-2\tabcolsep\relax}}
+\caption{Project phases}\label{tab:phases}\\
+\hline
+\textbf{Phase} & \textbf{Window} & \textbf{State on 28 December 2026} \\ \hline
+\endhead
+0 Kickoff & 14 August to 20 September 2026 & Completed \\ \hline
+1 Subsystem bring-up & 7 September to 23 October 2026 & Closed 30 October 2026; open bench work carried into Phase 2 \\ \hline
+2 System integration & 22 October to 6 December 2026 & In progress (not closed) \\ \hline
+3 Enclosure and waterproofing & 30 November 2026 to 15 January 2027 & Current window \\ \hline
+4 Field prototype deployment & 18 January to 26 February 2027 & Planned \\ \hline
+5 Hawaii deployment preparation & 1 to 19 March 2027 & Planned \\ \hline
+6 Hawaii live deployment & 22 March to 28 May 2027 & Planned, subject to site permission \\ \hline
+\end{longtable}}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\scriptsize]
+\draw[gray!40] (0.00,0.3) -- (0.00,-3.3);
+\node[above] at (0.00,0.3) {14 August};
+\draw[gray!40] (2.77,0.3) -- (2.77,-3.3);
+\node[above] at (2.77,0.3) {1 November};
+\draw[gray!40] (4.90,0.3) -- (4.90,-3.3);
+\node[above] at (4.90,0.3) {1 January};
+\draw[gray!40] (6.97,0.3) -- (6.97,-3.3);
+\node[above] at (6.97,0.3) {1 March};
+\draw[gray!40] (10.05,0.3) -- (10.05,-3.3);
+\node[above] at (10.05,0.3) {28 May};
+\node[left] at (-0.1,-0.00) {0 Kickoff};
+\fill[gray!70] (0.00,-0.15) rectangle (1.30,0.15);
+\node[left] at (-0.1,-0.50) {1 Subsystem bring-up};
+\fill[gray!70] (0.84,-0.65) rectangle (2.45,-0.35);
+\node[left] at (-0.1,-1.00) {2 System integration};
+\fill[gray!70] (2.42,-1.15) rectangle (3.99,-0.85);
+\node[left] at (-0.1,-1.50) {3 Enclosure and waterproofing};
+\fill[gray!70] (3.78,-1.65) rectangle (5.39,-1.35);
+\node[left] at (-0.1,-2.00) {4 Field prototype};
+\fill[gray!70] (5.50,-2.15) rectangle (6.86,-1.85);
+\node[left] at (-0.1,-2.50) {5 Hawaii preparation};
+\fill[gray!70] (6.97,-2.65) rectangle (7.60,-2.35);
+\node[left] at (-0.1,-3.00) {6 Hawaii deployment};
+\fill[gray!70] (7.70,-3.15) rectangle (10.05,-2.85);
+\draw[dashed,thick] (4.76,0.3) -- (4.76,-3.3) node[below] {28 December 2026};
+\end{tikzpicture}
+\caption{Planned phase windows, August 2026 to May 2027}\label{fig:gantt}
+\end{figure}
 
 %       --- Agile software development --- Agile software development --- Agile software development --- Agile software development --- Agile software ---
 \section{Agile software development} % --- Agile software development --- Agile software development --- Agile software development --- Agile software ---
 %       --- Agile software development --- Agile software development --- Agile software development --- Agile software development --- Agile software ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Repeat that we are using agile software development methods--the final system design will change in response to user feedback. Describe how in each two-week sprint, we work towards on one or more of the user stories. In the sprints, these are broken down into tasks that are assigned to specific team members. Show an example of what such tasks look like. 
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The team uses agile software development: working increments are built, tested and revised in short iterations. The design changes in response to test results, advisor feedback and research findings, and user feedback from field use is planned to feed changes in the same way. It has already changed, for example from a foam-filled wedge ring to a single printed float, and from solar charging to primary cells.
+
+Work is tracked in Linear. Each phase is a project divided into milestones. Each task has an owner, a discipline label, acceptance criteria and a status that states why it is not moving (blocked, waiting on a decision or waiting on parts). The team meets weekly and also meets the advisors weekly. Code and documents reach the main branch only through reviewed pull requests with automated checks.
+
+Responsibilities follow discipline: Isabella Rodriguez (ECEN) owns the electrical design and power system; John Ryan Myrdal (GENG) owns the buoy structure and deployment; David Chousal Cantu (CSEN) owns the firmware, data pipeline and shore station.
+
+A typical task is ``TEST: run the standby duty-cycle loop unattended for 24 hr on the bench'' (SCO-160), assigned to David Chousal Cantu in Phase 2 and blocked until the flight firmware is validated on the controller board (SCO-25).
+
+\textbf{[TEAM INPUT NEEDED: whether the team works in two-week sprints tied to the user stories; if so, sprint length, how stories are split into tasks, and one example sprint]}
 
 %       --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
 \section{Project Risks} % --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
 %       --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Briefly discuss any risks to the project and how you will mitigate them.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:risks}
+Table~\ref{tab:risks} lists the main risks and their mitigations.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.640\linewidth-2\tabcolsep\relax}}
+\caption{Project risks and mitigations}\label{tab:risks}\\
+\hline
+\textbf{Risk} & \textbf{Mitigation} \\ \hline
+\endhead
+No permission to deploy in Hawaii & Hang from an already authorized structure or an attended boat; no anchor of the team's own (Section~\ref{sec:legal}) \\ \hline
+Water enters the housing or pod & Coupon and soak tests before electronics go in; humidity sensor inside the housing; SD card keeps a local copy of the data \\ \hline
+Battery does not last a year & Measure sleep current before the power source is final; reduced-power firmware modes \\ \hline
+Radio range over water is too short & Measure the link at each site; log all readings on the buoy for later retrieval \\ \hline
+Current float does not self-right or float as modelled & Re-run the stability analysis on the current geometry; tank and open-water tests \\ \hline
+Biofouling degrades readings & Copper-free antifouling coating; drift screen in the telemetry pipeline. No fouling test is defined yet \\ \hline
+Schedule slips & Phases with exit milestones; if time runs out, cut the integrated repeat of the earlier float and pressure tests before cutting the long soak \\ \hline
+Funding does not cover planned parts & Prioritized purchase list (Section~\ref{sec:economic}); lab stock where available \\ \hline
+Untested firmware update disables a deployed buoy & Signed images, two firmware slots and rollback; bench testing required before reliance \\ \hline
+\end{longtable}}

@@ -18,16 +18,11 @@ Update this table in the same PR as any thesis edit.
 
 | Part | LaTeX (2026-12-28) |
 |---|---|
-| Front matter | Signature and title pages filled in; abstract not written |
-| 1 Introduction | Written except Background or Related Work |
-| 2 User Research | Template text |
-| 3 Design and Rationale | Partial: design environment, mechanical design, flotation rationale |
-| 4 Technologies, 5 System Evaluation, 6 Implementation Plan | Template text |
-| 7 Constraints and Standards | Partial: environmental and regulatory constraints |
-| 8 Societal Issues | Partial: legal and regulatory compliance |
-| 9 Conclusion | Template text |
+| Abstract, Chapters 1 to 9, Acknowledgments | Drafted by AI writer agents from repo records; needs team review. Visible `TEAM INPUT NEEDED` lines mark gaps |
 | Appendix C, calculations | First draft, mechanical only |
 | Appendix D, test logs | First draft, stops at RR-18 |
+
+The LaTeX is the current text. The chapter Markdown files here are older and no longer mirror it.
 
 **The repo LaTeX is now ahead of Overleaf.** Do not overwrite it with an Overleaf download; merge the two by hand.
 

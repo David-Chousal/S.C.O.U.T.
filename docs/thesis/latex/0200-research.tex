@@ -1,80 +1,110 @@
 %              --- User Research --- User Research --- User Research --- User Research --- User Research --- User Research --- User Research ---
-\chapter{User Research - example middle chapter} % --- User Research --- User Research --- User Research --- User Research --- User Research ---
+\chapter{User Research}\label{ch:research} % --- User Research --- User Research --- User Research --- User Research --- User Research ---
 %              --- User Research --- User Research --- User Research --- User Research --- User Research --- User Research --- User Research ---
 
 %       --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods 
-\section{Methods} % --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods 
+\section{Methods}\label{sec:methods} % --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods 
 %       --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods 
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Describe what methods you have used to identify user needs. This can include methods such as storyboards and interviews and surveys with target users. Describe how you analyze the data you collect. Include an example. 
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The team used three methods: interviews with researchers, a review of published literature and existing products, and research into permitting.
+
+\subsection{Interviews}
+The team held discussions with three NOAA researchers in the summer of 2026 (Table~\ref{tab:interviews}). Their purpose was to establish monitoring needs, gaps, operating problems and the value of a low-cost reef platform. The team did not use surveys or storyboards.
+
+\begin{table}[H]
+\caption{Interviewees and main topics.}
+\label{tab:interviews}
+\centering
+\begin{tabular}{|p{0.25\linewidth}|p{0.65\linewidth}|}
+\hline
+\textbf{Interviewee} & \textbf{Main topics} \\ \hline
+Dr.\ Andy Shantz & Reef acoustics, turbidity and sediment, sensor priorities, biofouling \\ \hline
+Dr.\ Hannah Barkley & In-water temperature, nearshore gaps, data access, maintenance, cost \\ \hline
+Thomas Oliver & Water quality, cost and scale, satellite validation, stakeholders, mooring \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{[TEAM INPUT NEEDED: interviewer, interview dates, format, questions asked, how notes were taken, and the interviewees' consent to be named]}
+
+\subsection{Analysis}
+Each discussion was summarized into major themes and key takeaways. The themes were then compared across the three interviews, and the candidate measurements and capabilities were ranked (Table~\ref{tab:priority}).
+
+\begin{table}[H]
+\caption{Priorities drawn from the interviews.}
+\label{tab:priority}
+\centering
+\begin{tabular}{|p{0.15\linewidth}|p{0.75\linewidth}|}
+\hline
+\textbf{Priority} & \textbf{Items} \\ \hline
+High & Temperature, turbidity, water quality, low-cost deployment, data access \\ \hline
+Medium & Acoustics, chlorophyll, temperature at several depths \\ \hline
+Low & pH, carbonate chemistry, nutrients, dissolved oxygen \\ \hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:trace} follows one finding through to a design criterion.
+
+\begin{table}[H]
+\caption{Worked example of the analysis.}
+\label{tab:trace}
+\centering
+\begin{tabular}{|p{0.2\linewidth}|p{0.7\linewidth}|}
+\hline
+Finding & Some monitoring programs retrieve their data only every several years (Barkley), which limits event detection and response. \\ \hline
+Need & Measurements must arrive while the event is still happening (N1). \\ \hline
+User story & US-1 (Section~\ref{sec:stories}). \\ \hline
+Criterion & Data reach a shore station at least once a day (Section~\ref{sec:problem}, criterion 3). \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Literature, Market and Permitting Research}
+The literature and product review is summarized in Section~\ref{sec:background}. The team also researched deployment permits in Hawaii; government agencies act mainly as a source of constraints. The team contacted the Department of Land and Natural Resources, the Coast Guard and the Army Corps of Engineers but had received no written clearance.
 
 %       --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs ---
-\section{Stakeholder needs} % --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs ---
+\section{Stakeholder needs}\label{sec:needs} % --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs ---
 %       --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Who are the stakeholders for this system? Provide a short description of what you know (so far) about each of the stakeholders and their needs. Highlight cases where their needs may differ. Personas could be appropriate here.
-    
-    Describe whose needs your system will prioritize. It is ok to state that a potential stakeholder is out of scope for the project. For example, a virtual tour of the SCU campus might target prospective students, but choose \textit{not} optimize for their parents (who are also potential stakeholders/viewers, but have different needs).
+Table~\ref{tab:stakeholders} lists the stakeholders identified so far. Only researchers were interviewed; the needs of the other groups are inferred or not yet known.
 
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\begin{table}[H]
+\caption{Stakeholders and needs.}
+\label{tab:stakeholders}
+\centering
+\begin{tabular}{|p{0.22\linewidth}|p{0.5\linewidth}|p{0.18\linewidth}|}
+\hline
+\textbf{Stakeholder} & \textbf{Needs} & \textbf{Priority} \\ \hline
+Reef researchers & Timely in-water temperature and turbidity (N1, N2); affordable, low-maintenance instruments (N3); data comparable with satellite products (N4) & Primary \\ \hline
+Deploying and servicing staff & Long intervals between visits; warning of failure or leaks (N5) & Primary \\ \hline
+Coastal and municipal agencies, environmental organizations, public health and tourism groups & Water-quality information, named by Oliver as potential users; not interviewed & Secondary \\ \hline
+Restoration groups, resorts, governments & Possible users; needs not studied & Secondary \\ \hline
+Permitting agencies, boaters, host site & A lawful and safe installation that does not damage the reef & Constraint \\ \hline
+\end{tabular}
+\end{table}
+
+The design serves researchers first, because the problem and criteria come from their interviews, and the people who service the buoy, because maintenance decides whether it stays in the water.
+
+\textbf{[TEAM INPUT NEEDED: confirm the priority ranking and state which stakeholders are out of scope]}
+
+Needs differ in two places. First, the interviewees differed on acoustics: Shantz saw a unique ecological record, while Oliver cautioned that many fish are quiet, the data are biased and processing is difficult. The design keeps the hydrophone but sends only a summary of each recording. Second, researchers value more sensors and more depths, while cost and power favor fewer. The first version carries one sensor of each type.
 
 %       --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
-\section{User stories} % --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
+\section{User stories}\label{sec:stories} % --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
 %       --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    For each stakeholder that you choose to prioritize, describe one or more user stories that your system will support, e.g., "As a prospective student, I want to find a social group at SCU so that I have friends to hang out with."
-    
-    Based on our user research and the priority stakeholders, we formulate the following user stories to guide system design. Each story captures a specific goal from a stakeholder's perspective and informs both feature planning and testing.
-    
-    \subsubsection*{Prospective Students}
-    \begin{itemize}
-      \item \textbf{As a prospective student,} I want to take a virtual tour of SCU’s dorms, \textbf{so that} I can compare housing options before visiting campus.
-      \item \textbf{As a prospective student,} I want to preview clubs and student groups, \textbf{so that} I can plan how to get involved socially.
-    \end{itemize}
-    
-    \subsubsection*{Parents of Prospective Students}
-    \begin{itemize}
-      \item \textbf{As a parent,} I want to access safety and health information during the tour, \textbf{so that} I feel confident in my child’s well-being on campus.
-      \item \textbf{As a parent,} I want to know about academic support services, \textbf{so that} I can trust the school’s ability to help my child succeed.
-    \end{itemize}
-    
-    \subsubsection*{Admissions Officers}
-    \begin{itemize}
-      \item \textbf{As an admissions officer,} I want to update featured content on the tour, \textbf{so that} we can highlight new programs each quarter.
-      \item \textbf{As an admissions officer,} I want to track which parts of the tour are most visited, \textbf{so that} I can refine our outreach strategy.
-    \end{itemize}
-    
-    \subsubsection*{Student Tour Guides}
-    \begin{itemize}
-      \item \textbf{As a student ambassador,} I want to record guided walkthroughs of campus spots, \textbf{so that} I can offer a personal touch remotely.
-    \end{itemize}
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The stories below were written by the team from the interview findings and the planned features. No stakeholder has reviewed them yet.
+
+\subsubsection*{Reef Researchers}
+\begin{itemize}
+  \item \textbf{US-1.} As a reef researcher, I want to see temperature and turbidity within a day of measurement, so that I can respond while an event is happening.
+  \item \textbf{US-2.} As a reef researcher, I want to see the heat stress accumulated at my site, so that I can judge bleaching risk.
+  \item \textbf{US-3.} As a reef researcher, I want an alert when a threshold is crossed or a buoy falls silent, so that I do not have to watch the data constantly.
+  \item \textbf{US-4.} As a reef researcher, I want to export the data, so that I can analyze it with other records.
+\end{itemize}
+
+\subsubsection*{Deploying and Servicing Staff}
+\begin{itemize}
+  \item \textbf{US-5.} As the person maintaining a buoy, I want to be warned of a leak or a failing buoy, so that I visit only when needed.
+  \item \textbf{US-6.} As the person maintaining a buoy, I want to change its settings remotely, so that I do not have to recover it.
+\end{itemize}
+
+\textbf{[TEAM INPUT NEEDED: review of these stories by at least one real user]}

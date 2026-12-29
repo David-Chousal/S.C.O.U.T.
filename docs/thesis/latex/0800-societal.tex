@@ -2,234 +2,153 @@
 \chapter{Societal Issues} % --- Societal Issues --- Societal Issues --- Societal Issues --- Societal Issues --- Societal Issues --- Societal Issues ---
 %       --- Societal Issues --- Societal Issues --- Societal Issues --- Societal Issues --- Societal Issues --- Societal Issues --- Societal Issues ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    If you do not think an issue, such as ethics for example, has any relation to your project, you can say so, but you should justify this. 
-    \vspace{15pt}
-    
-    \textbf{SELECT AT LEAST FIVE OF THESE ISSUES TO ADDRESS IN AT LEAST ONE PARAGRAPH EACH}
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
 
 %       --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical ---
+
+This chapter addresses the societal issues raised by the project.
+
 \section{Ethical} % --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical ---
 %       --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical --- Ethical ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Ethical conduct is what one ought to do in working with others. It is the right thing to do, the moral action. It is not surprising that virtually all of our professional societies and groups, in all professions, have codes of ethical conduct. Professions realize that there are good and bad ways of working with others, and we need to make the distinction. Sometimes it can be difficult to know what is the right thing to do. What ethical questions were or could be raised about your project?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:ethical}
+The main ethical duty is honest reporting. A buoy that fails or drifts can mislead a reader, so the team screens for drift and shows gaps and stale data as such. Turbidity is reported as a raw count or voltage until the sensor is calibrated, and no accuracy is claimed for it. The public website shows no buoy readings.
+
+The team also handles other people's information. The console requires each guest to prove an email address, masks other users' addresses from guests, and publishes a privacy page and terms of use. Settings and firmware sent to the buoy are signed. One known weakness is accepted for the capstone only: the shore station's WiFi setup network is open.
 
 %       --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social ---
-\section{Social} % --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social ---
+\section{Social}\label{sec:social} % --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social ---
 %       --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social --- Social ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Engineering is done within a social context, within a community of other people. Sometimes that community is defined very narrowly, sometimes very broadly. A focus on social issues allows us to consider the impact of our work on society. If we develop this product, or implement this system, what will be the effect? All of our human developments, in engineering and elsewhere, have unanticipated consequences, some good, some bad. We have an obligation to reflect on these consequences as well as we are able.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The project aims to give people who study and manage nearshore water a continuous local record that satellite products and occasional visits do not provide. View-only guest accounts let others see the data without joining the team. A buoy in shared water also affects other users of that water: it must not damage the reef, foul a propeller or obstruct navigation, and it needs the consent of the host whose structure it uses.
+
+The team also rejected Starlink as the link to shore, so that the system does not depend on a single commercial provider. Such a service also has a surveillance and privacy dimension.
+
+Unintended effects are possible. A lost buoy would become marine debris, and an audio recorder near people could capture boat activity or voices above the water.
+
+\textbf{[TEAM INPUT NEEDED: the team position on recording audio near people and on recovering a lost buoy]}
 
 %       --- Political --- Political --- Political --- Political --- Political --- Political --- Political --- Political --- Political --- Political ---
 \section{Political} % --- Political --- Political --- Political --- Political --- Political --- Political --- Political --- Political --- Political ---
 %       --- Political --- Political --- Political --- Political --- Political --- Political --- Political --- Political --- Political --- Political ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Many of our projects are very political in nature, requiring us to take into consideration the will of the general public, usually through elected representatives. Engineers who work on public projects need to understand the political processes that make such work possible. What is the potential impact of your project or this type of project on society?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+Environmental monitoring depends on public funding and public permission. The enacted FY2026 budget of the whole U.S. Integrated Ocean Observing System was \$56 million, and recent budget requests proposed eliminating or sharply cutting it before Congress restored the funds \cite{crsif13024,agu2025}. A low-cost, openly documented buoy could lower the cost of local monitoring, but it does not replace calibrated public observing systems. Deployment in state and federal waters also depends on several public agencies (Section~\ref{sec:legal}).
+
+\subsection{Legal and Regulatory Compliance}
+\label{sec:legal}
+\textbf{Why this was researched.} The advisors asked for permit requirements to be known before the design is frozen, because a regulator can force a design change (a lead ban, a line-length limit, a marking scheme). The team researched Hawaii and Monterey Bay requirements in October 2026. The findings are a student team's reading of public rules, \textbf{not legal advice}.
+
+\textbf{Findings.} Table~\ref{tab:permits} summarizes them.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.468\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.532\linewidth-2\tabcolsep\relax}}
+\caption{Permitting findings}\label{tab:permits}\\
+\hline
+\textbf{Question} & \textbf{Answer} \\ \hline
+\endhead
+Does the team hold a permit? & No. The University of Hawaii group that advised the team holds none that could cover the buoy \\ \hline
+Who has authority over a moored buoy in Kāneʻohe Bay? & Eleven agencies and bodies. The ones that matter most: the Army Corps (Rivers and Harbors Act section 10), the state land and conservation offices (DLNR OCCL and Land Division), DOBOR for mooring rules, and the Coast Guard for navigation marking \\ \hline
+What decides the burden? & How long it stays, whether anything touches the bottom, and whose structure it hangs from \\ \hline
+Lowest-burden candidates (not confirmed permit-free) & Sensors lowered from an attended boat and retrieved the same day, or connecting to a site someone already has authorization for. Both depend on agency determinations and host consent, and a host's authorization may need amending to cover the buoy \\ \hline
+Is the buoy design approved by anyone? & No. Regulators review footprint, anchor, leachable materials, marking and the removal plan, not engineering \\ \hline
+Monterey Bay & The sanctuary coordinator said tethered monitoring buoys likely need no sanctuary permit, but anchoring needs an application and discharge is prohibited, subject to the regulation's exceptions (15 CFR 922.132) \\ \hline
+Lead time & Reported at 3 months to 1 year after a full submission (unverified), so filing was planned by 1 December 2026 for the 22 March 2027 deployment; the team has not yet filed \\ \hline
+\end{longtable}}
+
+\textbf{Effect on the design and plan.}
+\begin{enumerate}
+\item \textbf{Route.} On 16 October 2026 the team chose to connect to or hang from an authorized structure, with no anchor of its own. After contact with state and federal agencies, the approach reported on 4 December 2026 is a float that never touches the seafloor, hung from a registered vessel, without a navigation light. On 22 December 2026 the team decided that the spring break test hangs from a team member's boat instead of the CRIMP2 research mooring. The route for the rest of the live deployment is not decided, and the team has not received written agency replies.
+\item \textbf{Materials.} The design uses copper-free antifouling (Sea Hawk Smart Solution) and, since the printed-float redesign, no lead. The Flex Seal spray on the prototypes has not been assessed (Section~\ref{sec:env-impact}).
+\item \textbf{Fallback.} Attended deployments from a boat remain possible if no host or permit path exists.
+\item \textbf{Radio.} FCC rules fixed the radio bandwidth, power and antenna (Section~\ref{sec:constraints}).
+\end{enumerate}
+
+\textbf{Open items.} Written determinations from the Army Corps, Coast Guard and California Coastal Commission, the choice of host, and the Monterey sanctuary's question about which structure the buoy would tether to.
 
 %       --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic ---
 \section{Economic} % --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic ---
 %       --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic --- Economic ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Economic considerations in engineering concern the costs of the various steps in the project. Such costs are usually dependent on the engineering decisions that are made during the design phase. Alternative approaches may offer cost options. We also need to consider the cost of money. How do we pay for the cost of a product development? If we must borrow significant amounts of money how do we account for the cost of the loan in the pricing of the product? What economic considerations arose in your project?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:economic}
+The system cost target is under \$5,000. It is an engineering limit, not a market advantage, since products and open designs already sell below it (Table~\ref{tab:platforms}).
+
+The project is funded by a Senior Design grant of \$1,500, against \$3,538 requested, and by the members' own money; the team did not borrow. The budget proposal totalled \$3,661.05, and about \$2,038 of the amount requested from the grant is not covered. Parts bought before the grant cost \$224.40, shared three ways. On 12 October 2026 the prototype electronics were estimated at about \$555 to \$705 in total. Design choices also reflect cost, such as cable glands taken from lab stock and a single sensor of each type.
+
+\textbf{[TEAM INPUT NEEDED: total actual spending to date, including purchases made through the grant, and the unit cost of one complete buoy]}
 
 %       --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety ---
 \section{Health and Safety} % --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety ---
 %       --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety --- Health and Safety ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    We develop our products for the use of the public. Hence we must consider health and safety issues related to our product. How safe does a product have to be? Are there laws that determine this? Are there related ethical issues? What health effects are relevant? What health and safety issues arose in your project?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The team completed the university's student project hazard assessment, signed by the members and approved by the faculty advisor, department chairs and lab director between October and November 2026. Table~\ref{tab:hazards} lists the main hazards and controls.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.640\linewidth-2\tabcolsep\relax}}
+\caption{Main hazards and controls}\label{tab:hazards}\\
+\hline
+\textbf{Hazard} & \textbf{Control} \\ \hline
+\endhead
+Lithium thionyl chloride cells: short, puncture or charging can vent toxic gas or ignite & Bench supply during development; no charging path; insulated tools; safety glasses and gloves; extinguisher nearby; used cells handed to Environment, Health and Safety \\ \hline
+Soldering, printing, sanding and sealing: burns, fumes, dust, cuts & Ventilation and fume extraction; lead-free solder; safety glasses, gloves and dust mask; wet or HEPA cleanup \\ \hline
+Water tanks and powered electronics: shock, slips, heavy loads & Spill containment; ground-fault outlet; electronics powered only when sealed; two-person lifts \\ \hline
+Work from piers and boats: drowning, falls, weather & No lone testing; life jackets; weather check; host approval first \\ \hline
+915 MHz radio exposure & FCC separation distance of 20 cm; no transmission without an antenna \\ \hline
+\end{longtable}}
+
+For other water users, the buoy carries no navigation light under the current working assumption, which still needs written agency confirmation. The mooring line is twisted nylon, chosen so that it fouls rather than is cut by a propeller.
+
+\textbf{[TEAM INPUT NEEDED: the approved rooms for printing, sanding, epoxy work and water tanks, which the hazard form leaves to be confirmed]}
 
 %       --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability ---
 \section{Manufacturability} % --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability ---
 %       --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability --- Manufacturability ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Manufacturability issues are of great importance. Can the product be built? Is there an easier way to build this product than first imagined? What development time issues arise? What are the cost issues? Could your project be manufactured? What problems might arise?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The buoy can be built with desktop fused-filament printers, hand tools and off-the-shelf electronics. The structure is printed in PETG, with ASA identified as a material for scale-up. The single printed float replaced a multi-part wedge ring, which removed foam filling, ballast and many joints.
+
+The observed problems are process problems: a small printer failed to print a large part, printed seams and seal faces leaked, undersized holes in one cap forced screws to cut their own threads, and one slicer weight estimate differed from another by about 31\%. Repeat production would need controlled print settings, dimensional inspection of seal faces and a leak test of every unit. The electronics are wired on development boards; a custom sensor board is planned, and a smaller ESP32-C3 and SX1262 board is documented for future production.
+
+\textbf{[TEAM INPUT NEEDED: print time and assembly time for one complete buoy]}
 
 %       --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability ---
 \section{Sustainability} % --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability ---
 %       --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability --- Sustainability ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Sustainability means two things in engineering; one is a narrow sense, one broad sense. In the former sense sustainability refers to the degree to which a product that is developed can continue to be viable and useful for a reasonable amount of time. A product that fails soon after it is built and cannot be repaired or updated or modified to fit new needs is not a sustainable product. In the broader sense a community or region or a world, perhaps, that uses its resources effectively so that it can sustain its life for a long time is said to be sustainable. We say that such a community has a sustainable economy. Engineering can help develop sustainable economies. What sustainability issues arise?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+In the narrow sense, the buoy should stay useful and repairable. Standard modules, open documentation and remote settings support this. Signed over-the-air updates are implemented but untested on hardware. The epoxy seal trades repairability for a more dependable closure: the electronics housing is single-use, so a failed internal part means a new housing. The cells are not rechargeable and must be replaced.
+
+\textbf{[TEAM INPUT NEEDED: how cells are replaced in the one-time-use housing]}
+
+In the broad sense, inexpensive local monitoring can support the management of reef resources. The project does not claim that effect, which depends on who adopts the data and for how long.
 
 %       --- Environmental Impact --- Environmental Impact --- Environmental Impact --- Environmental Impact --- Environmental Impact ---
 \section{Environmental Impact} % --- Environmental Impact --- Environmental Impact --- Environmental Impact --- Environmental Impact ---
 %       --- Environmental Impact --- Environmental Impact --- Environmental Impact --- Environmental Impact --- Environmental Impact ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    All of our products and systems have some environmental impact, in the uses of valuable resources, or in the production of pollution, or in other changes in our surroundings. The engineer is obliged to consider such impacts, and to point them out where they arise, or are a threat. What are the environmental issues related to your product?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:env-impact}
+The design aims to limit harm to the reef: it places no anchor on coral and specifies a copper-free antifouling coating (Section~\ref{sec:constraints}). The prototypes are also coated with Flex Seal spray, which is not rated for continuous submersion and has not been tested for reef safety (Section~\ref{sec:sealing}). The earlier lead ballast and foam fill were dropped in the printed-float design.
+
+The buoy still adds material to the sea: printed PETG, coatings including Flex Seal, sealant, stainless hardware, nylon line and a copper-free biocide. Its lithium cells are hazardous waste at end of life and go to Environment, Health and Safety for disposal. Loss at sea is the main risk, because the buoy would then become debris. Retrieval at the end of each deployment is planned.
+
+\textbf{[TEAM INPUT NEEDED: end-of-life plan for the printed hull and electronics, and the recovery plan if the buoy breaks free]}
 
 %       --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability ---
 \section{Usability} % --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability ---
 %       --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability --- Usability ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Usability refers to what is sometimes called “user-friendliness.” Is the device straightforward, easily learned and easily used by the end user. Is your product usable?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The buoy is meant to run without attention. A user sets up the shore station's WiFi from a phone, and reads data in a web console that shows each buoy's status as live, late or silent with both a symbol and text. Members can change settings; guests can view but not change them. Deploying and retrieving the buoy still require a team member with knowledge of the hardware.
+
+Ease of use is a design intent and not yet a result (Section~\ref{sec:external-testing}).
 
 %       --- Lifelong learning --- Lifelong learning --- Lifelong learning --- Lifelong learning --- Lifelong learning --- Lifelong learning ---
-\section{Legal and Regulatory Compliance}
-\textbf{Why this was researched.} The advisors asked for permit requirements to be known before the design is frozen, because a regulator can force a design change (a lead ban, a line-length limit, a marking scheme). The research is in Hawaii Deployment Permitting (2026-10-08) and Monterey Bay Sanctuary Permitting (2026-10-16). It is a student team's reading of public rules, \textbf{not legal advice}, and every claim there is tagged as read in the source, secondary, or not found.
-
-\textbf{Findings.}
-
-{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.468\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.532\linewidth-2\tabcolsep\relax}}
-\hline
-\textbf{Question} & \textbf{Answer} \\ \hline
-\endhead
-Does the team hold a permit? & No. The UH group that advised us holds none that could cover the buoy \\ \hline
-Who can touch a moored buoy in Kāneʻohe Bay? & Eleven bodies. The ones that matter most: the Army Corps (Rivers and Harbors Act section 10), the state land and conservation offices (DLNR OCCL and Land Division), DOBOR for mooring rules, and the Coast Guard for navigation marking \\ \hline
-What decides the burden? & How long it stays, whether anything touches the bottom, and whose structure it hangs from \\ \hline
-Lowest-burden candidates (not confirmed permit-free) & Sensors lowered from an attended boat and retrieved the same day, or connecting to a site someone already has authorization for. Both depend on agency determinations and host consent, and a host's authorization may need amending to cover the buoy \\ \hline
-Is the buoy design approved by anyone? & No. Regulators review footprint, anchor, leachable materials, marking and the removal plan, not engineering \\ \hline
-Monterey Bay & The sanctuary coordinator said tethered monitoring buoys likely need no sanctuary permit, but anchoring needs an application and discharge is prohibited, subject to the regulation's exceptions (15 CFR 922.132) \\ \hline
-Lead time & Reported at 3 months to 1 year after a full submission (unverified), so filing was planned by 2026-12-01 for the 2027-03-22 deployment; no filing is on record \\ \hline
-\end{longtable}}
-
-\textbf{How it changed the design and the plan.}
-\begin{enumerate}
-\item \textbf{Route:} on 2026-10-16 the team chose to connect to or hang from an existing authorized structure, starting with the CRIMP2 mooring through HIMB, with no anchor of our own. On 2026-12-22 it decided that the spring break test hangs from a team member's boat instead of the CRIMP2 mooring. The route for the rest of the live deployment is not yet decided. No written answers from the agencies are on file.
-\item \textbf{Materials:} copper-free antifouling (Sea Hawk Smart Solution) and, from the printed-float redesign, no lead.
-\item \textbf{Fallback:} attended deployments from a boat still satisfy the MVP if no host or permit path exists by the 2026-11-15 decision gate.
-\item \textbf{Radio:} FCC 47 CFR 15.247 compliance fixed the LoRa bandwidth, power and antenna (facts.md).
-\end{enumerate}
-
-\textbf{Open.} Written determinations from the Corps, Coast Guard and Coastal Commission (\href{https://linear.app/scout1/issue/SCO-222}{SCO-222}), the host decision, and Monterey's question about which structure the buoy would tether to.
-
 \section{Lifelong learning} % --- Lifelong learning --- Lifelong learning --- Lifelong learning --- Lifelong learning --- Lifelong learning ---
 %       --- Lifelong learning --- Lifelong learning --- Lifelong learning --- Lifelong learning --- Lifelong learning --- Lifelong learning ---
 
-\begin{tcolorbox}[
-    boxrule=0pt,    % Sets the border thickness to zero
-    colback=white,
-    coltext=red
-]
-    Lifelong learning is a necessary part of all professions. You wouldn’t want to have a doctor who did not know the latest procedures and medications to protect your life. And you wouldn’t want an engineer who didn’t know the analysis tools that had been developed since graduation, or the cost-effective materials that had just come along. We just have to keep up. Learning never stops. Did this project help prepare you for the time when you will have to learn on your own, or did it inspire you to study new material?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The project required each member to learn material outside the set courses, including radio compliance, marine permitting, seal design, finite-element analysis of printed parts and low-power firmware. Several lessons came from failure: a seal groove must match the actual ring, and an analysis result must be rechecked when the geometry changes.
+
+\textbf{[TEAM INPUT NEEDED: one short paragraph per member on what they had to learn on their own and how it will shape later work]}
 
 %       --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion ---
 \section{Compassion} % --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion ---
 %       --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion --- Compassion ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    One definition for compassion is an awareness of and sympathy for the suffering of another. Compassion means to recognize the suffering of another. But let’s look at a broader definition. Let’s define compassion as “the awareness of and sympathy for the suffering of another, and the desire to relieve that suffering.” What does that have to do with engineering? Simple! One of the things that engineers can choose to do in life is to look for and try to relieve suffering where they find it. Perhaps it means replacing an ancient water supply system that is leading to disease in some tiny village, or designing a communication system to protect seniors with illnesses, or designing prosthetic devices for crippled children. Even if we do not decide to make the relieving of suffering the focus of our life’s work, it is still critically important to our fullness as a human being that we feel compassion for the suffering. It is a part of the education that we hope you acquired at Santa Clara.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The reef decline described in Chapter~\ref{ch:intro} falls on people who depend on reefs. A monitoring buoy does not relieve that harm by itself. It can help those who care for a reef see stress sooner and argue from local measurements.
+
+\textbf{[TEAM INPUT NEEDED: the team's own reflection on whose hardship this project speaks to and how it connects to what was learned at Santa Clara]}

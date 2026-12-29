@@ -1,21 +1,77 @@
-%               --- Technologies --- Technologies --- Technologies --- Technologies --- Technologies --- Technologies --- Technologies ---
-\chapter{Technologies - example middle chapter} % --- Technologies --- Technologies --- Technologies --- Technologies --- Technologies ---
-%               --- Technologies --- Technologies --- Technologies --- Technologies --- Technologies --- Technologies --- Technologies ---
+%       --- Technologies ---
+\chapter{Technologies}
+\label{ch:technologies}
+%       --- Technologies ---
 
-%       --- System Components --- System Components --- System Components --- System Components --- System Components --- System Components ---
-\section{System Components} % --- System Components --- System Components --- System Components --- System Components --- System Components ---
-%       --- System Components --- System Components --- System Components --- System Components --- System Components --- System Components ---
+%       --- System Components ---
+\section{System Components}
+\label{sec:components}
+%       --- System Components ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
+This chapter lists the technologies used to build the system. Chapter~\ref{ch:design} describes how they fit together and why the main ones were chosen.
 
-    Describe the technologies you will use to build the system.
+\subsection{Buoy Electronics}
 
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}}
+\caption{Buoy and shore station hardware}\label{tab:hardware}\\
+\hline
+\textbf{Component} & \textbf{Part} & \textbf{Status} \\ \hline
+\endhead
+Processor and radio & Adafruit Feather M0 with RFM95 LoRa module (915 MHz) & In use \\ \hline
+Storage and clock & Adalogger FeatherWing: microSD card and PCF8523 real-time clock & In use \\ \hline
+Temperature & DS18B20 digital sensor, waterproof probe & Bench tested \\ \hline
+Turbidity & Seeed Grove 101020752 analog sensor & Bench tested \\ \hline
+Housing humidity & SHT40 sensor on I\textsuperscript{2}C & Bench tested \\ \hline
+Hydrophone & Aquarian H2dM, with a custom two-stage preamplifier & Planned; not bought \\ \hline
+Sensor power switching & P-channel MOSFETs (DMG2305UX for turbidity) & In design \\ \hline
+Power source & Two Li-SOCl\textsubscript{2} D cells (working choice) & Planned \\ \hline
+Circuit assembly & Protoboard first, then a custom printed circuit board & Planned \\ \hline
+Shore station & Adafruit ESP32-S3 Feather with LoRa FeatherWing & Bench tested \\ \hline
+\end{longtable}}
+
+The custom circuit board is to be reviewed in the first week of the winter quarter and ordered by the end of January 2027, with boards expected in March.
+
+\subsection{Embedded Software}
+
+The buoy and shore station firmware is written in C and C++ with the Arduino framework and built with PlatformIO. Unit tests use the Unity framework and run on the development computer.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}}
+\caption{Firmware libraries}\label{tab:libraries}\\
+\hline
+\textbf{Library} & \textbf{Use} \\ \hline
+\endhead
+RadioHead & LoRa radio driver \\ \hline
+OneWire and DallasTemperature & Temperature sensor \\ \hline
+RTClib & Real-time clock \\ \hline
+SD & Memory card \\ \hline
+Arduino Low Power and Adafruit SleepyDog & Standby sleep and watchdog \\ \hline
+FlashStorage & Settings kept in flash \\ \hline
+Monocypher & Signature check of firmware updates \\ \hline
+FreeRTOS & Radio and WiFi tasks on the shore station \\ \hline
+\end{longtable}}
+
+\subsection{Shore, Console and Analysis Software}
+
+\begin{itemize}
+    \item \textbf{Shore software:} Python, using only the standard library at run time, for the USB bridge and the memory-card import.
+    \item \textbf{Console front end:} TypeScript, React and Next.js, exported as a static site; react-pdf for report downloads.
+    \item \textbf{Console back end:} Cloudflare Workers, with a D1 database and R2 file storage.
+    \item \textbf{Console services:} Google and GitHub sign-in, Resend for email and Google Gemini for the assistant.
+    \item \textbf{Analysis:} Python with NumPy, pandas, SciPy, Matplotlib and seaborn; scikit-maad for acoustic indices and pymannkendall for trend tests.
+\end{itemize}
+
+\subsection{Mechanical Design and Manufacturing}
+
+\begin{itemize}
+    \item \textbf{CAD and analysis:} Onshape for parts, and Autodesk Fusion for assemblies and finite-element analysis.
+    \item \textbf{Stability and hydrodynamics:} a Python righting-arm solver written for the project, with Capytaine and OpenFOAM for hull motion studies.
+    \item \textbf{Fabrication:} fused-filament 3D printing on a Bambu Lab P1S printer. The buoy is printed in PETG; ASA is the candidate for a scaled-up version.
+    \item \textbf{Sealing and coating:} epoxy and Flex Seal for the electronics housing, PG11 cable glands, and heat-set inserts.
+    \item \textbf{Marine hardware:} 316 stainless steel fasteners, 3/8 in three-strand twisted nylon line and a mushroom anchor where an anchor is permitted.
+\end{itemize}
+
+\subsection{Development Tools}
+
+The source code, design files and documentation are versioned in Git on GitHub, where automated workflows run the tests and check each change before it is merged. Work is tracked in Linear.
