@@ -185,6 +185,11 @@ class Hero(unittest.TestCase):
         self.assertIsNotNone(narrow)
         self.assertIn(".buoy-hero .buoy-render{", narrow.group(1))
 
+    def test_the_render_is_never_cropped(self):
+        # .scene-full .scene-media img fills its box with object-fit:cover, which cut off the
+        # lifting loops and the keel; this rule has to out-rank it.
+        self.assertIn(".buoy-hero .scene-media .buoy-render{width:auto;height:auto;object-fit:contain}",
+                      CSS)
 
     def test_the_hero_is_one_flat_ground(self):
         # David found the tinted gradient and the glow behind the render tacky (2026-12-10).
