@@ -1,54 +1,157 @@
 %        --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
-\chapter{Implementation Plan - example middle chapter} % --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
+\chapter{Implementation Plan}\label{ch:plan} % --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
 %        --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
 
 %       --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
+
+This chapter gives the schedule, the working method, the project risks, the budget and the team roles.
+
 \section{Timeline} % --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
 %       --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Introduce the planned timeline for the work.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:timeline}
+The project runs from 14 August 2026 to 28 May 2027 in seven phases (Table~\ref{tab:phases}, Fig.~\ref{fig:gantt}). The schedule was reset on 14 August 2026 because the summer deliverables had not been completed. The fall goal was a sealed floating buoy that reads temperature and turbidity and delivers a packet to the shore station and console. A spring break test in Hawaii will hang the buoy from a team member's boat.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.340\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-2\tabcolsep\relax}}
+\caption{Project phases}\label{tab:phases}\\
+\hline
+\textbf{Phase} & \textbf{Window} & \textbf{State on 28 December 2026} \\ \hline
+\endfirsthead
+\hline
+\textbf{Phase} & \textbf{Window} & \textbf{State on 28 December 2026} \\ \hline
+\endhead
+0 Kickoff & 14 August to 20 September 2026 & Completed \\ \hline
+1 Subsystem bring-up & 7 September to 23 October 2026 & Closed 30 October 2026; open bench work carried into Phase 2 \\ \hline
+2 System integration & 22 October to 6 December 2026 & In progress (not closed) \\ \hline
+3 Enclosure and waterproofing & 30 November 2026 to 15 January 2027 & Current window \\ \hline
+4 Field prototype deployment & 18 January to 26 February 2027 & Planned \\ \hline
+5 Hawaii deployment preparation & 1 to 19 March 2027 & Planned \\ \hline
+6 Hawaii live deployment & 22 March to 28 May 2027 & Planned, subject to site permission \\ \hline
+\end{longtable}}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\scriptsize]
+\draw[gray!40] (0.00,0.3) -- (0.00,-3.3);
+\node[above] at (0.00,0.3) {14 August};
+\draw[gray!40] (2.77,0.3) -- (2.77,-3.3);
+\node[above] at (2.77,0.3) {1 November};
+\draw[gray!40] (4.90,0.3) -- (4.90,-3.3);
+\node[above] at (4.90,0.3) {1 January};
+\draw[gray!40] (6.97,0.3) -- (6.97,-3.3);
+\node[above] at (6.97,0.3) {1 March};
+\draw[gray!40] (10.05,0.3) -- (10.05,-3.3);
+\node[above] at (10.05,0.3) {28 May};
+\node[left] at (-0.1,-0.00) {0 Kickoff};
+\fill[gray!70] (0.00,-0.15) rectangle (1.30,0.15);
+\node[left] at (-0.1,-0.50) {1 Subsystem bring-up};
+\fill[gray!70] (0.84,-0.65) rectangle (2.45,-0.35);
+\node[left] at (-0.1,-1.00) {2 System integration};
+\fill[gray!70] (2.42,-1.15) rectangle (3.99,-0.85);
+\node[left] at (-0.1,-1.50) {3 Enclosure and waterproofing};
+\fill[gray!70] (3.78,-1.65) rectangle (5.39,-1.35);
+\node[left] at (-0.1,-2.00) {4 Field prototype};
+\fill[gray!70] (5.50,-2.15) rectangle (6.86,-1.85);
+\node[left] at (-0.1,-2.50) {5 Hawaii preparation};
+\fill[gray!70] (6.97,-2.65) rectangle (7.60,-2.35);
+\node[left] at (-0.1,-3.00) {6 Hawaii deployment};
+\fill[gray!70] (7.70,-3.15) rectangle (10.05,-2.85);
+\draw[dashed,thick] (4.76,0.3) -- (4.76,-3.3) node[below] {28 December 2026};
+\end{tikzpicture}
+\caption{Planned phase windows, August 2026 to May 2027}\label{fig:gantt}
+\end{figure}
 
 %       --- Agile software development --- Agile software development --- Agile software development --- Agile software development --- Agile software ---
 \section{Agile software development} % --- Agile software development --- Agile software development --- Agile software development --- Agile software ---
 %       --- Agile software development --- Agile software development --- Agile software development --- Agile software development --- Agile software ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Repeat that we are using agile software development methods--the final system design will change in response to user feedback. Describe how in each two-week sprint, we work towards on one or more of the user stories. In the sprints, these are broken down into tasks that are assigned to specific team members. Show an example of what such tasks look like. 
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+The team uses agile software development: working increments are built, tested and revised in short iterations. The design changes in response to test results, advisor feedback and research findings, and user feedback from field use is planned to feed changes in the same way. It has already changed, for example from a foam-filled wedge ring to a single printed float, and from solar charging to primary cells.
+
+Work is tracked in Linear. Each phase is a project divided into milestones. Each task has an owner, a discipline label, acceptance criteria and a status that states why it is not moving (blocked, waiting on a decision or waiting on parts). The team plans week by week within these milestones, meets weekly and also meets the advisors weekly. Code and documents reach the main branch only through reviewed pull requests with automated checks; more than 400 had been merged by 28 December 2026.
+
+Table~\ref{tab:tasks} shows example tasks and the user story of Section~\ref{sec:stories} that each serves.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.120\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.500\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.240\linewidth-2\tabcolsep\relax}}
+\caption{Example tasks}\label{tab:tasks}\\
+\hline
+\textbf{Story} & \textbf{Task} & \textbf{Owner} & \textbf{State, 28 December} \\ \hline
+\endfirsthead
+\hline
+\textbf{Story} & \textbf{Task} & \textbf{Owner} & \textbf{State, 28 December} \\ \hline
+\endhead
+US-1 & SCO-319: take several sensor readings at each 30-minute wake & David & To do \\ \hline
+US-1 & SCO-278: 48 h bench run from buoy to shore station to dashboard & David & Blocked \\ \hline
+US-1 & SCO-182: integrated test of the floating buoy with a packet received at the shore & John & To do \\ \hline
+US-5 & SCO-204: calibrate the leak sensor against a known amount of water & Isabella & Open \\ \hline
+\end{longtable}}
+
+\textbf{[TEAM INPUT NEEDED: whether the team wants this weekly cycle described as sprints. The template expects two-week sprints, and the records show weekly planning within phase milestones, not two-week sprints]}
 
 %       --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
 \section{Project Risks} % --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
 %       --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Briefly discuss any risks to the project and how you will mitigate them.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:risks}
+Table~\ref{tab:risks} lists the main risks and their mitigations.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.640\linewidth-2\tabcolsep\relax}}
+\caption{Project risks and mitigations}\label{tab:risks}\\
+\hline
+\textbf{Risk} & \textbf{Mitigation} \\ \hline
+\endfirsthead
+\hline
+\textbf{Risk} & \textbf{Mitigation} \\ \hline
+\endhead
+No permission to deploy in Hawaii & Hang from an already authorized structure or an attended boat; no anchor of the team's own (Section~\ref{sec:legal}) \\ \hline
+Water enters the housing or pod & Coupon and soak tests before electronics go in; humidity sensor inside the housing; SD card keeps a local copy of the data \\ \hline
+Battery does not last a year & Measure sleep current before the power source is final; reduced-power firmware modes \\ \hline
+Radio range over water is too short & Measure the link at each site; log all readings on the buoy for later retrieval \\ \hline
+Current float does not self-right or float as modelled & Re-run the stability analysis on the current geometry; tank and open-water tests \\ \hline
+Biofouling degrades readings & Copper-free antifouling coating; drift screen in the telemetry pipeline. No fouling test is defined yet \\ \hline
+Schedule slips & Phases with exit milestones; if time runs out, cut the integrated repeat of the earlier float and pressure tests before cutting the long soak \\ \hline
+Funding does not cover planned parts & Prioritized purchase list (Section~\ref{sec:budget}); lab stock where available \\ \hline
+Untested firmware update disables a deployed buoy & Signed images, two firmware slots and rollback; bench testing required before reliance \\ \hline
+\end{longtable}}
+
+\section{Budget}\label{sec:budget}
+The project is funded by a Senior Design grant and by the members' own money; the team did not borrow. Table~\ref{tab:budget} gives the recorded figures. Appendix~A lists the parts.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.62\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}}
+\caption{Budget as recorded}\label{tab:budget}\\
+\hline
+\textbf{Item} & \textbf{Amount} \\ \hline
+\endfirsthead
+\hline
+\textbf{Item} & \textbf{Amount} \\ \hline
+\endhead
+Budget proposal, total & \$3,661.05 \\ \hline
+Amount requested from the Senior Design grant & \$3,538.15 \\ \hline
+Grant awarded (12 November 2026) & \$1,500.00 \\ \hline
+Requested amount not covered & About \$2,038 \\ \hline
+Parts bought by the members before the grant, shared three ways & \$224.40 \\ \hline
+\end{longtable}}
+
+Purchases from the grant are ranked by priority. Primary cells, power protection parts, antennas and waterproofing supplies come first.
+
+Spending is only partly logged, so the total is an estimate. The members' \$224.40 is recorded. The first tier of grant requests, listed on 18 November 2026, totals \$657, and about \$40 of filament was ordered through the department. If all of these were placed, total spending is about \$920; orders after that date are not logged.
+
+\section{Team Roles and Contributions}\label{sec:roles}
+Responsibilities follow discipline (Table~\ref{tab:roles}).
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+\caption{Team roles}\label{tab:roles}\\
+\hline
+\textbf{Member} & \textbf{Responsibility} \\ \hline
+\endfirsthead
+\hline
+\textbf{Member} & \textbf{Responsibility} \\ \hline
+\endhead
+David Chousal Cantu (CSEN) & Firmware, data pipeline, shore station and console \\ \hline
+Isabella Rodriguez (ECEN) & Electrical design, power system, circuit board and electronics bench tests \\ \hline
+John Ryan Myrdal (GENG) & Researcher interviews, buoy structure, sealing, mechanical analysis and deployment \\ \hline
+\end{longtable}}
+

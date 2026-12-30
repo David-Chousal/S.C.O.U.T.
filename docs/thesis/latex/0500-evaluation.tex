@@ -1,90 +1,133 @@
 %          --- System Evaluation --- System Evaluation --- System Evaluation --- System Evaluation --- System Evaluation --- System Evaluation ---
-\chapter{System Evaluation - example middle chapter} % --- System Evaluation --- System Evaluation --- System Evaluation --- System Evaluation ---
+\chapter{System Evaluation}\label{ch:eval} % --- System Evaluation --- System Evaluation --- System Evaluation --- System Evaluation ---
 %          --- System Evaluation --- System Evaluation --- System Evaluation --- System Evaluation --- System Evaluation --- System Evaluation ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Describe how you will evaluate the system you create. In particular, you need to have a plan for how to evaluate your functional and non-functional design requirements. And how you do unit and integration testing.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
 
 %       --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing ---
+
+This chapter gives the plan for testing the requirements of the design and the results recorded by 28 December 2026. Testing is layered: coupons and bench sensors first, then subsystems, then the integrated buoy, then field deployment. A stage starts when the stage below it has passed, except where a parallel run is noted. For new tests, the pass mark is written before the test runs; some earlier records were written afterwards from photos, reports and accounts, and are marked as retroactive. Each test has an identifier (RR-NN) and a record with its plan, execution log and result. Appendix~D holds the test procedures and the test log.
+
 \section{Internal Testing} % --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing ---
 %       --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing --- Internal Testing ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    How will test the system with internal users? That is, how will you and the team evaluate it yourself? This is also called \verb$https://en.wikipedia.org/wiki/Eating_your_own_dog_food$.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:internal-testing}
+The team is the first user of the system: it builds the buoy, the shore station and the web console, and will deploy them. Its own use of the console during tests and deployments will serve as internal trial use (dogfooding). A requirements test matrix links every core requirement to a measured parameter, a pass mark, a method and a tracking task. Table~\ref{tab:req-status} summarizes it. Most pass marks are provisional.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.220\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.340\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.440\linewidth-2\tabcolsep\relax}}
+\caption{Requirements verification status, 28 December 2026}\label{tab:req-status}\\
+\hline
+\textbf{Requirement} & \textbf{Pass mark} & \textbf{Status} \\ \hline
+\endfirsthead
+\hline
+\textbf{Requirement} & \textbf{Pass mark} & \textbf{Status} \\ \hline
+\endhead
+R-01, R-02 Water temperature & Within $\pm$0.5 °C of a reference; then against a field reference logger & Partial. The probe logged at 1 Hz without dropouts (RR-26, RR-28). The ice-point check is still open: the ice bath did not reach 0~°C, and the lowest settled reading was about 1.35~°C (RR-28). Field comparison not run \\ \hline
+R-03, R-04 Turbidity & Clear water reads higher than turbid; 50 readings vary under 1\%; settles within 1 s & Partial. Readings held within 0.41\% in clear water (RR-31). Dilution series and switching not run. No accuracy mark is set \\ \hline
+R-05 Leak warning & Internal humidity stable for 4 weeks or more & Not run. The 70\% relative humidity alert threshold is a placeholder \\ \hline
+R-06 Underwater sound & 1,323,000 samples per 60 s clip, none dropped & Not run. The hydrophone is not yet bought \\ \hline
+R-07 to R-10 Power and autonomy & 3.3 V $\pm$3\%; sleep at or below 500 $\mu$A; 48 wakes and 3 transmissions in 24 h; 7 days on cells extrapolates to 12 months & Not run. Battery life is calculated, not measured \\ \hline
+R-11 Link to shore & 46-byte packets, loss under 1\%, transmit current at or below 100 mA, range of 500 m or more & Partial. Bench loss passed; current and range not measured (Section~\ref{sec:integration-testing}) \\ \hline
+R-12 to R-14 Watertightness & Dry after 24 h and 1 week in salt water; dry after 24 h at 8 m equivalent & Partial. The sensor pod passed in fresh water (RR-18). Earlier pod runs and one housing run failed (RR-07, RR-12, RR-14, RR-15, RR-23). A 24 h housing pressure test was reported as passed on 1 December 2026, but it has no test record, so it is not counted \\ \hline
+R-15, R-16 Structure & Safety factor of 4 or more (strength), 2 or more (buckling) & Analysis only: studies of the earlier wedge design and a hang-hole study of the printed float (RR-20). No physical load test \\ \hline
+R-17, R-18 Float and self-righting & Freeboard within $\pm$0.5 in of the model; rights itself unaided & Partial. An earlier foam-version buoy floated but leaked at its seams (RR-17). An earlier printed body self-righted (RR-29). Under a 429 g load in salt water, an earlier float matched the modelled freeboard to within 0.16 in; a mushroom-profile float differed by 1.12 in, and the cause is not known (RR-21). The current float sat upright in calm water; its freeboard is not measured (RR-34) \\ \hline
+R-19 Impact & No cracks after a recorded drop & Partial. One wedge sample, height not recorded (RR-10) \\ \hline
+R-20 Biofouling & No pass mark written & Gap \\ \hline
+R-21 to R-24 Sealed soak, integrated buoy, ocean, Hawaii & 95\% or more of packets received, no resets, no leaks, waterline as modelled & Not run. A 4-week float soak without electronics started on 20 December 2026 (RR-34) \\ \hline
+\end{longtable}}
+
+Table~\ref{tab:req-map} maps the functional and non-functional requirements (Tables~\ref{tab:functional} and~\ref{tab:nonfunctional}) to these tests. Identifiers S-01 to S-06 are the automated software suites of Section~\ref{sec:unit-testing}. NFR-2 (cost), NFR-7 (radio compliance) and NFR-8 (reef harm) have no test; they are checked by the bill of materials, a configuration review and a design review.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.300\linewidth-2\tabcolsep\relax}}
+\caption{Tests for each requirement}\label{tab:req-map}\\
+\hline
+\textbf{Requirement} & \textbf{Tests} & \textbf{Requirement} & \textbf{Tests} \\ \hline
+\endfirsthead
+\hline
+\textbf{Requirement} & \textbf{Tests} & \textbf{Requirement} & \textbf{Tests} \\ \hline
+\endhead
+FR-1 & R-01, R-02 & NFR-1 & R-09 \\ \hline
+FR-2 & R-03, R-04 & NFR-2 & No test \\ \hline
+FR-3 & R-06, S-04 & NFR-3 & R-12 to R-14 \\ \hline
+FR-4 & R-05 & NFR-4 & R-15, R-16 \\ \hline
+FR-5 & R-10 & NFR-5 & R-18 \\ \hline
+FR-6 & R-11, S-01, S-02 & NFR-6 & R-01 \\ \hline
+FR-7 & R-10 & NFR-7 & No test \\ \hline
+FR-8 & S-02, S-03 & NFR-8 & No test \\ \hline
+FR-9 & S-05, S-06 & NFR-9 & S-06 \\ \hline
+FR-10 & S-03 & & \\ \hline
+FR-11 & S-06 & & \\ \hline
+\end{longtable}}
+
+\subsection{What Testing Has Changed}
+\label{sec:test-changes}
+Failed and partial tests drove much of the design. Table~\ref{tab:test-changes} lists the main cases. Figs.~\ref{fig:seals}, \ref{fig:kaneohe} and~\ref{fig:breath} show some of the evidence.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.120\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.440\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.440\linewidth-2\tabcolsep\relax}}
+\caption{Test findings and the changes that followed}\label{tab:test-changes}\\
+\hline
+\textbf{Test} & \textbf{Finding} & \textbf{Change or lesson} \\ \hline
+\endfirsthead
+\hline
+\textbf{Test} & \textbf{Finding} & \textbf{Change or lesson} \\ \hline
+\endhead
+RR-07 & A pod with a printed flexible O-ring leaked within about a week & Purchased O-rings only \\ \hline
+RR-12, RR-14, RR-15 & Three pod coupons were damp, leaked or flooded. The cap flexed between bolts, and the ring did not match its groove & More bolts, a stiffer cap and a groove cut for the real ring \\ \hline
+RR-18 & A PETG pod with inserts pressed from below stayed dry for 24 h & PETG and bottom-pressed inserts adopted \\ \hline
+RR-06, RR-09 & Analysis showed that an unfoamed wedge wall would buckle, or nearly buckle, at depth & Foam fill became a structural requirement until the printed float replaced the wedges \\ \hline
+RR-11 & The wedge buoy was stable upside down & A ballast arm was added; the later printed float removed it \\ \hline
+RR-22 & Cap bolt holes were too narrow, so the screws cut their own threads & Printed clearance holes need a shrink allowance and a test fit \\ \hline
+RR-23 & The electronics housing flooded through the cap face seal (595 g of water). The three cable glands stayed dry. The ring was not greased & A redesigned cap passed a four-day soak (not formally recorded) \\ \hline
+RR-31 & The first turbidity readings were taken with the sensor board switch in the wrong position & Switch setting corrected \\ \hline
+\end{longtable}}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\linewidth]{pictures/humidity-breath-test-2026-10-29.png}
+\caption{Response of the leak-warning humidity sensor to a breath on the bench, 29 October 2026 (RR-25). This checks that the sensor responds; it does not calibrate it against water}
+\label{fig:breath}
+\end{figure}
+
+
+A dock test in Monterey or Santa Cruz is planned as a seawater test of the complete system; no host is confirmed. It tests the system and its survival, and cannot show reef conditions, which only the Hawaii deployment can.
 
 %       --- External Testing --- External Testing --- External Testing --- External Testing --- External Testing --- External Testing --- External Testing ---
 \section{External Testing} % --- External Testing --- External Testing --- External Testing --- External Testing --- External Testing --- External Testing ---
 %       --- External Testing --- External Testing --- External Testing --- External Testing --- External Testing --- External Testing --- External Testing ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    How will test the system with external users? That is how you will get user feedback on your system. This can include methods such as usability testing, user interviews, and analyzing log data from the product/service. How will you incorporate this user feedback into subsequent iterations of your system?
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:external-testing}
+External input to date came before and during design, not from use of a finished system. The team interviewed three NOAA coral reef researchers in summer 2026; their needs are reported in Chapter~\ref{ch:research}. The faculty advisors review progress weekly. Their requests led to layered testing with pass marks fixed in advance, the requirements test matrix, and a plan to take several readings at each wake.
+
+The team has not yet run a usability test or user trial of the console or the buoy. Planned external exposure is the field deployment, during which the team will collect packet logs, sensor data and host feedback. Changes that result will enter the task list and, for significant decisions, the decision record.
+
+The console already offers view-only guest accounts, which give outside users a way to try it without changing anything.
+
+\textbf{[TEAM INPUT NEEDED: the named outside users who will try the console and its data, the date, the tasks they will be given, and how their feedback will be recorded. The repository records no such plan]}
 
 %       --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing ---
 \section{Unit Testing} % --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing ---
 %       --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing --- Unit Testing ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    \textbf{Unit Testing:}
-    \vspace{15pt}
-    
-    Unit testing verifies small, isolated parts of a program (such as functions or classes) to ensure they work as intended. It helps catch bugs early, simplifies debugging, and improves software reliability. In our capstone project, unit testing gives us confidence that core features function correctly and remain stable as the system evolves.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:unit-testing}
+Unit testing covers software and hardware separately.
+
+\textbf{Software.} Hardware-free firmware logic is kept in separate libraries and tested on a host computer with the PlatformIO native environment. The suites, numbered S-01 to S-06, cover packet encoding, scheduling, link behavior, settings and firmware-update messages, the acoustic summary and clock setting. Python tests cover the shore software and the telemetry pipeline, including quality control, degree heating weeks and alert levels. Node tests cover the console. Continuous integration runs these suites on every pull request, together with a check that the firmware and the shore software encode the same packet bytes. A failing suite blocks the merge. About 470 test functions passed on the main branch on 29 October 2026, and the firmware had 241 native tests on 16 November 2026. These tests check code, not hardware.
+
+\textbf{Hardware.} Each part is tested alone on the bench before integration. On 29 October 2026 the controller, clock, temperature probe and humidity sensor passed their bring-up checks (RR-25). The mechanical equivalents are seal, print, drop and gland coupons and finite-element analysis. Results are in Table~\ref{tab:req-status}.
 
 %          --- Integration Test --- Integration Test --- Integration Test --- Integration Test --- Integration Test --- Integration Test --- Integration Test ---
 \section{Integration Test(s)} % --- Integration Test --- Integration Test --- Integration Test --- Integration Test --- Integration Test --- Integration Test ---
 %          --- Integration Test --- Integration Test --- Integration Test --- Integration Test --- Integration Test --- Integration Test --- Integration Test ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-     \textbf{Integration Test:}
-     \vspace{15pt}
-     
-     Integration testing checks how different modules or components of a system work together. It ensures that interactions between parts are correct, reliable, and consistent with the overall design. For our capstone project, integration testing helps verify that individually tested features combine into a cohesive and functioning system.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\label{sec:integration-testing}
+Integration tests join the parts in the order the data travels: buoy, LoRa link, shore station, console.
+
+\begin{itemize}
+\item \textbf{First bench chain (17 November 2026, RR-32).} A bench buoy sent frames over LoRa to the shore station, which pushed them over WiFi to the console. All 16 frames arrived valid at $-$28 to $-$40 dBm, and a humidity flag appeared in the console. The run used the example security keys.
+\item \textbf{Frame loss (5 to 6 December 2026, RR-33).} The shore station received all 108 frames of 46 bytes sent while it was listening, on one desk. This does not establish range.
+\end{itemize}
+
+At advisor and weekly meetings on 2 and 4 December 2026 the team reported temperature, turbidity and leak sensing working through to the console. No test record was filed for that run.
+
+The following integration tests are planned: a 48 h end-to-end rehearsal; an integrated test with the electronics in the floating buoy and a packet received at the shore; a sealed soak of 4 weeks or more; an open-water float test; a dock test of the system in Monterey or Santa Cruz; and a field prototype deployment of 2 to 4 weeks before Hawaii. The integrated test had a target of 4 December 2026 and a limit of 11 December 2026; it had not been run by 28 December 2026. Over-the-air firmware update, two buoys on one station and outdoor radio range have not been tested on hardware.

@@ -282,6 +282,8 @@ the explorer survive.
 
 ### C.6.1 O-ring face-seal sizing
 
+The electronics housing has since moved to an epoxy seal (2026-11-20), so this O-ring sizing is history for that housing; the sensor pod still uses a face seal.
+
 **Method.** Static face-seal groove sized from the ring's cross-section for 20–30% squeeze and about 75% gland fill.
 
 ```
@@ -689,7 +691,7 @@ chassis flooded too
    V = 3.25 L       F_B = 1025 x 9.81 x 0.003254 = 32.7 N      reserve = 32.7 - 40.5 = -7.8 N   (sinks)
 ```
 
-The chassis seal is the line between floating and sinking. That is why the O-ring face seal and its tests carry so much
+The chassis seal is the line between floating and sinking. That is why the chassis seal (an O-ring face seal when this was calculated, epoxy since 2026-11-20) and its tests carry so much
 weight.
 
 ### C.9.16 Scaling the loads from v4 to v5

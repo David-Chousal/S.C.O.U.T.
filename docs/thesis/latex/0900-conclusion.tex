@@ -2,22 +2,32 @@
 \chapter{Conclusion} % --- Conclusion --- Conclusion --- Conclusion --- Conclusion --- Conclusion --- Conclusion --- Conclusion --- Conclusion ---
 %       --- Conclusion --- Conclusion --- Conclusion --- Conclusion --- Conclusion --- Conclusion --- Conclusion --- Conclusion --- Conclusion ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    State what you learned from your work. In this section:
-    \begin{itemize}
-      \item Summarize what you did. This can be viewed as the evidence.
-      \item State what you learned (the actual conclusions that you are drawing), and relate them to the project objectives.
-      \item List the advantages and disadvantages of your work. In what ways is your solution deficient or lacking? You are not divulging a weakness in your work when you state problems that still remain.
-      \item State directions for future work and list any open problems.
-      \item \textbf{Do not use bullet points!}
-    \end{itemize}
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+This chapter reports the state of the project in December 2026, before the field deployments.
+
+\section{Summary of Contributions}\label{sec:contributions}
+The team turned interviews with three researchers into six design criteria. It took the buoy body through 18 CAD iterations (Section~\ref{sec:concepts}) and printed and coated the current float. It kept a register of 34 planned and completed tests and analyses, failures included, and changed the design because of them (Section~\ref{sec:test-changes}). It wrote firmware for a duty-cycled buoy, built a shore station and a web console, and wrote analysis software for heat stress, turbidity and reef sound. On the bench, readings travelled from the buoy over LoRa through the shore station to the console, and a later run of 108 frames lost none. An earlier printed body righted itself in a tilt test, although the release angles were not recorded.
+
+\section{Requirements Met}\label{sec:reqmet}
+No criterion of Section~\ref{sec:problem} is yet fully demonstrated under deployment conditions; Table~\ref{tab:req-status} gives the status of each requirement. Of the objectives in Section~\ref{sec:objectives}, objective~1 (requirements) is largely met, but pass marks for turbidity accuracy, hydrophone noise and biofouling are missing. Objectives 2 to 7 are partly met. For objective~5 (shore side), the shore station and console work on the bench and the console is live, including heat stress and alerts, but neither has run with a deployed buoy. Objective~8 (deployment and evaluation) is planned.
+
+\section{Lessons Learned}\label{sec:lessons}
+\textbf{Measure early (objectives 2 and 4).} The power system cannot be confirmed until the current of each subsystem is measured, so battery life remains a calculation.
+
+\textbf{Software tests are not system tests (objectives 3, 5 and 7).} The software could be tested automatically long before the hardware was ready, but passing those tests does not show that the buoy works in water.
+
+\textbf{Expect rework in sealing (objective 6).} Several O-ring test articles leaked, including the first electronics housing, before the housing cap was redesigned.
+
+\textbf{Record test conditions (objective 7).} The tilt test passed, but without release angles or a release count it cannot close the self-righting requirement. Likewise, a reported pressure test without a record cannot be counted. Writing the pass mark before the run turns an observation into a result.
+
+\textbf{[TEAM INPUT NEEDED: each member's own lessons, including teamwork across the three disciplines]}
+
+\textbf{Advantages and disadvantages.} The design's strengths are its inexpensive public parts, its in-water measurements at the reef, its independence from cellular coverage at the buoy and its full on-board record. It also has clear weaknesses. It measures at a single point, has no stated turbidity accuracy and has no tested protection against fouling. The turbidity pod cannot be reopened for service. The shore station must be within radio range of the buoy and depends on a WiFi or computer connection. Price alone does not set the design apart (Section~\ref{sec:background}).
+
+\section{Future Work and Recommendations}\label{sec:future}
+The first task is to measure sleep and active currents, which decide whether two cells are enough. The team then plans to complete an integrated sealed flotation test, choose the seal test depth and run the pressure test, measure radio range over salt water, install the hydrophone, and build a printed circuit board, with boards expected by March 2027. A four-week float soak in salt water began on 20 December 2026 and is due to end on 17 January 2027. Deployment in Hawaii is planned for spring 2027, subject to permitting; its temperature record should be compared with NOAA data.
+
+Open problems that extend past this project are turbidity calibration, fouling over a year of exposure and validation of the user stories. Later versions could move to the documented production board (ESP32-C3 with an SX1262 radio), add sensors at several depths and reconsider dissolved oxygen.
+
+A further extension is a tracker that would locate the buoy if it breaks free.
+
+\textbf{[TEAM INPUT NEEDED: update this chapter with winter and spring test and deployment results]}

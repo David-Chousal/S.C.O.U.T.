@@ -1,385 +1,758 @@
-%       --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale
-\chapter{Design and Rationale - example middle chapter} % --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale
-%       --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale
+%       --- Design and Rationale ---
+\chapter{Design and Rationale}
+\label{ch:design}
+%       --- Design and Rationale ---
 
-%       --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design ---
-\section{Design} % --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design ---
-%       --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design ---
+This chapter describes the design as it stood on 28 December 2026 and explains the choices behind it. It covers the system architecture, the use cases and diagrams, the requirements, and the alternatives considered. Work that is planned or not yet verified is stated as such. Appendix C holds the full mechanical calculations and Appendix D the mechanical test records.
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Describe the design of the system at a high level. The system should support the use cases described in the previous chapter.
-    
-    ---C4 system context and container diagrams go in this section. See: https://c4model.com/ (C4 Model Website)
+\usetikzlibrary{positioning,arrows}
+\tikzset{
+  blk/.style={draw, rectangle, rounded corners=2pt, align=center, font=\footnotesize, minimum height=9mm, text width=28mm},
+  ext/.style={blk, fill=gray!15},
+  person/.style={blk, fill=gray!30},
+  flow/.style={->, >=stealth, semithick},
+  lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt},
+  cls/.style={draw, rectangle split, rectangle split parts=2, align=left, font=\scriptsize\ttfamily, inner sep=2pt},
+  usecase/.style={draw, ellipse, align=center, font=\footnotesize, text width=30mm, inner sep=1pt},
+}
 
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+%       --- Design ---
+\section{Design}
+\label{sec:design}
+%       --- Design ---
 
-\pagebreak
+\subsection{System Overview}
+\label{sec:overview}
 
-%       --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview ---
-\section{Use Case Overview} % --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview ---
-%       --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview ---
+S.C.O.U.T.\ has three parts. The \emph{buoy} floats at the reef, measures the water, keeps every reading on a memory card and sends a short summary by LoRa radio. The \emph{shore station}, within radio range, receives the summaries and forwards them over WiFi. The \emph{console}, a web application, stores the readings and shows them to signed-in users. Fig.~\ref{fig:c4-context} shows the system and the people and services around it, and Fig.~\ref{fig:c4-container} shows the containers inside it.
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Brief explanation of how use cases were derived from user stories.
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[blk, text width=42mm, minimum height=16mm, very thick] (sys) at (0,0) {\textbf{S.C.O.U.T.}\\ buoy, shore station and console};
+  \node[person] (res) at (-5,2.6) {\textbf{Researcher}\\ views data};
+  \node[person] (team) at (0,2.6) {\textbf{Team member and administrator}\\ configure and manage};
+  \node[person] (mnt) at (5,2.6) {\textbf{Maintenance staff}\\ deploy and recover};
+  \node[ext] (crw) at (-5,-2.6) {NOAA Coral Reef Watch\\ satellite product};
+  \node[ext] (auth) at (0,-2.6) {Google and GitHub\\ sign-in; email service};
+  \node[ext] (gem) at (5,-2.6) {Language model service\\ (console assistant)};
+  \draw[flow] (res) -- (sys);
+  \draw[flow] (team) -- (sys);
+  \draw[flow] (mnt) -- (sys);
+  \draw[flow] (sys) -- (crw);
+  \draw[flow] (sys) -- (auth);
+  \draw[flow] (sys) -- (gem);
+\end{tikzpicture}
+\caption{C4 system context diagram}
+\label{fig:c4-context}
+\end{figure}
 
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[blk] (fw) at (0,0) {\textbf{Buoy firmware}\\ Feather M0};
+  \node[blk] (sd) at (0,-2.2) {\textbf{SD card}\\ CSV and audio};
+  \node[blk] (shore) at (5,0) {\textbf{Shore firmware}\\ ESP32-S3};
+  \node[blk] (bridge) at (5,-2.2) {\textbf{USB bridge}\\ Python (fallback)};
+  \node[blk] (worker) at (10,0) {\textbf{Console Worker}\\ JSON and device API};
+  \node[blk] (web) at (10,2.2) {\textbf{Web application}\\ Next.js static export};
+  \node[blk] (db) at (10,-2.2) {\textbf{D1 database, R2 storage}};
+  \node[person] (user) at (5,2.2) {\textbf{User}\\ browser};
+  \draw[flow] (fw) -- node[lbl,above]{LoRa\\915 MHz} (shore);
+  \draw[flow] (fw) -- (sd);
+  \draw[flow] (shore) -- node[lbl,above]{HTTPS\\over WiFi} (worker);
+  \draw[flow] (shore) -- node[lbl,right]{USB} (bridge);
+  \draw[flow] (bridge) -- (worker);
+  \draw[flow] (worker) -- (db);
+  \draw[flow] (worker) -- (web);
+  \draw[flow] (user) -- node[lbl,above]{HTTPS} (web);
+\end{tikzpicture}
+\caption{C4 container diagram}
+\label{fig:c4-container}
+\end{figure}
 
-%       --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions ---
-\section{Use Case Descriptions} % --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions ---
-%       --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions ---
+In operation, the buoy is deployed and left unattended. It wakes about every 30 minutes, records a reading and sleeps. Three times a day it transmits its latest reading to the shore station. The memory card holds the full record. On recovery, the electronics housing is opened at its O-ring seal to copy the card and replace the cells (Use Case~6).
 
-\begin{figure}[h!]
+\subsection{Design Environment and Load Definition}
+\label{sec:environment}
+
+Every structural, buoyancy and stability check needs the same worst case, or the results cannot be compared. The environment in Table~\ref{tab:environment} was therefore fixed once and signed off on 2026-09-08 (Appendix C.1.1).
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.50\linewidth}}
+\caption{Survival design environment}\label{tab:environment}\\
+\hline
+\textbf{Parameter} & \textbf{Survival value} & \textbf{Basis} \\ \hline
+\endfirsthead
+\hline
+\textbf{Parameter} & \textbf{Survival value} & \textbf{Basis} \\ \hline
+\endhead
+Water depth & 2.0 m & Shallowest routine depth, which gives the highest wave orbital velocity at the buoy \\ \hline
+Wave height / period & 1.2 m / 6 s & Depth-limited ($H/d$ about 0.6, below the 0.78 breaking limit) \\ \hline
+Current & 0.8 m/s & Reef-flat tidal and wind-driven flow \\ \hline
+Wind & 22 m/s (about 43 kt) & Strong gale; the buoy is recovered ahead of a forecast hurricane \\ \hline
+Design pressure & 50.3 kPa & 5 m of seawater, the value used in the analyses \\ \hline
+\end{longtable}}
+
+These inputs gave nine load cases, LC1 to LC9. The governing horizontal case, wave plus current, was about 440 N on the v4 wedge design and about 330 N on v5, with a 586 N resultant at the mooring shackle for v4 (Appendix C.1.3). LC1, the tension of a slack mooring line, is unresolved because the line length and weight are not yet fixed. The mooring analysis is therefore incomplete.
+
+\subsection{Mechanical Design}
+\label{sec:mechanical}
+
+The mechanical design changed once in a major way. A ring of six bolted, foam-filled wedges with a lead ballast arm was developed until 14 October 2026. It was replaced by a single printed float with no foam and no lead (Section~\ref{sec:trade-hull}). Each analysis below states which design it applies to. Identifiers of the form RR-NN name the team's test and analysis records, and identifiers of the form R-NN name rows of its requirements test matrix (Section~\ref{sec:internal-testing}). All buoyancy work starts from Archimedes' principle,
+\begin{equation}
+F_b = \rho g V,
+\label{eq:archimedes}
+\end{equation}
+where $F_b$ is the buoyant force, $\rho = 1025$ kg/m\textsuperscript{3} is the density of seawater, $g = 9.81$ m/s\textsuperscript{2} and $V$ is the displaced volume. Draft is found by integrating the hull profile until $F_b$ equals the weight of the buoy as deployed (Appendix C.4.2).
+
+\subsubsection{Flotation and Hull Structure}
+\label{sec:float}
+
+\textbf{Current design.} A single 3D-printed PETG float surrounds the electronics housing. The current geometry, Test Assembly 10 (2026-11-11), is 9.79 in across its eight drag fins and 7.48 in tall, with four hanging loops at 45 degrees. It was reported printed and coated with Flex Seal on 2026-12-04; no weight is recorded. Its draft of 2.93 in and metacentric height (GM) of 1.30 in are estimates, not results of the full solver. The damping benefit of the fins has not been established: the simulation with and without fins was not a clean comparison, and the estimated benefit is at best about 2\% of critical damping.
+
+On 20 December 2026 an empty float with two coats of Flex Seal was tied beside a boat at Kaneohe Yacht Club for a four-week salt-water soak (RR-34, Fig.~\ref{fig:kaneohe}). It sat upright in calm water. It has not yet been weighed, opened or measured for freeboard, so the soak has no result.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\linewidth,height=0.35\textheight,keepaspectratio]{pictures/float-kaneohe-slip-2026-12-20.jpg}
+\caption{Printed float at the start of its salt-water soak, Kaneohe Yacht Club, 20 December 2026. It carries no electronics.}
+\label{fig:kaneohe}
+\end{figure}
+
+\textbf{Wedge-design analyses.} Fig.~\ref{fig:assembly} shows the earlier design in CAD, Fig.~\ref{fig:wedge-print} shows its printed parts, and Table~\ref{tab:wedge-analyses} lists what each analysis changed.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\linewidth,height=0.35\textheight,keepaspectratio]{pictures/buoy-assembly-cable-routing-2026-09-21.png}
+\caption{Wedge-design assembly with cable routing, 2026-09-21}
+\label{fig:assembly}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.45\linewidth,height=0.35\textheight,keepaspectratio]{pictures/wedge-ring-printed-2026-10-06.jpg}
+\caption{Printed sections of the wedge design during assembly, 2026-10-06}
+\label{fig:wedge-print}
+\end{figure}
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}}
+\caption{Structural and buoyancy analyses of the wedge design}\label{tab:wedge-analyses}\\
+\hline
+\textbf{Step} & \textbf{Analysis} & \textbf{Result} & \textbf{What it changed} \\ \hline
+\endfirsthead
+\hline
+\textbf{Step} & \textbf{Analysis} & \textbf{Result} & \textbf{What it changed} \\ \hline
+\endhead
+Side-load finite-element analysis (FEA), 300 N, 2026-08-17 (RR-01) & Static stress in Fusion & Minimum safety factor 25.4 against a pass mark of 4 & Walls were over-built and were thinned to 0.095 in (outer) and 0.063 in (sides) \\ \hline
+Wall check, 2026-09-07 (RR-05) & Hoop stress $\sigma = pR/t$ at 50.3 kPa, with pressure $p$, radius $R$ and wall thickness $t$ & 4.77 MPa, safety factor 7.3 & Strength was sufficient, but thin open walls flexed on the print bed, so an internal bracing web became mandatory \\ \hline
+Ring buckling, 2026-09-09 (RR-06) & Curved-panel buckling with and without foam & Bare wall safety factor 0.2 to 0.7 (fails); foam-backed 3 to 5 (passes) & Foam fill required before submersion \\ \hline
+v5 load re-check, 2026-09-25 (RR-09) & Loads recomputed, then five FEA runs on v5 geometry & All loads except hydrostatic fell 10 to 30\% from v4; minimum safety factor about 3.5 (PETG, unfoamed), apart from artifacts at a stand-in ring & v5 was verified on its own geometry \\ \hline
+Freeboard model & Whole-buoy mass and equilibrium & v4: 8.40 kg, 2.69 in draft, 4.75:1 flotation margin; v5: about 7.75 kg, 2.53 in draft, 3.77:1 margin & The buoy was judged over-floated, which allowed a smaller float \\ \hline
+\end{longtable}}
+
+\subsubsection{Load Path and Mooring}
+\label{sec:mooring}
+
+The mooring must be strong and safe for the reef: no chain dragging, no anchor on coral, and a line that a boat propeller fouls instead of cutting. The design approach uses 3/8 in three-strand twisted nylon line. A marked site connects directly to an existing mooring point. An unmarked site where anchoring is permitted receives one mushroom anchor placed beside, never on, coral (Section~\ref{sec:rationale-mooring}). The permit route that constrains this choice is described in Section~\ref{sec:legal}.
+
+The wedge design carried the line through a 316 stainless steel pad-eye bolted through the structure. FEA of load cases LC2 to LC9 (RR-04) passed with safety factors of 10 to 1450, excluding artifacts at the contact ring. These runs used a steel ring as a stand-in for the pad-eye and omitted the LC7 overturning moment, which was checked by hand. The bolt group was also checked by hand for the v5 snap load of 450 N vertical with a 42 N$\cdot$m moment (Appendix C.9.11).
+
+The printed float provides integral holes and, in Test Assembly 10, loops for hanging it. A static FEA of the hanging holes (RR-20, 2026-10-30) passed with a minimum safety factor of about 12.4. It used a coarse mesh and substitute materials, and no physical load test has been run. The attachment position for the moored float has not been analyzed; the earlier attachment-height study applies to the ballasted design only (Appendix C.9.18).
+
+\subsubsection{Electronics Housing, Sensor Pod and Sealing}
+\label{sec:sealing}
+
+The electronics housing is 4.4 in inside diameter by 5 in tall, sized from a packing budget of real component dimensions (Appendix C.6.3, Fig.~\ref{fig:flange}). It closes with a static O-ring face seal, so it can be opened to exchange the memory card and the cells. The turbidity sensor pod sits below the float; it is sealed with epoxy and used once. Both are printed in PETG, and heat-set inserts are pressed in from the bottom so that the sealing faces stay flat.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\linewidth,height=0.35\textheight,keepaspectratio]{pictures/electronics-housing-flange-on-chassis-2026-10-06.jpg}
+\caption{Electronics housing flange on the chassis, 2026-10-06, from the earlier O-ring design}
+\label{fig:flange}
+\end{figure}
+
+A leak ends a deployment. The seal design targets 5 m of seawater, while the site may be up to 8 m deep and the test protocol calls for an 8 m equivalent pressure test. The team has not yet settled which depth the seals must meet.
+
+The face seal took several iterations, sized for 20 to 30\% squeeze and about 75\% gland fill (Appendix C.6.1). A pod with a printed flexible ring failed after about a week (RR-07). Three later coupon runs were damp, leaked or flooded (RR-12, RR-14, RR-15), because the flange flexed between bolts and the ring did not match its groove. Fig.~\ref{fig:seals}(a) shows the gap that remained in the second run, even with a stiffened cap. A coupon with a groove matched to the ring was then supplied but not immersed (RR-16). A later pod, printed in PETG with the inserts pressed from below, passed 24 hours in fresh water (RR-18). That test was shallow and had no sensor fitted, so it did not validate the 5 m target. Fig.~\ref{fig:seals}(b) shows that pod. The pod wall (2.0 mm) has a calculated buckling safety factor of about 4.7 at 5 m and has not been checked by FEA.
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.47\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{pictures/seal-coupon-seam-gap-2026-10-06.jpg}\\ (a)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{pictures/sensor-pod-petg-pass-2026-10-21.jpg}\\ (b)
+\end{minipage}
+\caption{Seal iteration: (a) coupon that leaked, with a seam gap between cap and body (RR-14, 2026-10-06); (b) PETG pod that passed, opened with its paper towel dry (RR-18, 2026-10-21)}
+\label{fig:seals}
+\end{figure}
+
+The first cap and gland test on the electronics housing failed when the housing took on 595 g of water (RR-23). A redesigned cap passed a four-day soak on 2026-11-09 (reported but not formally recorded). The O-ring seal on the electronics housing has not been validated at 5 m. The main lesson was that flange stiffness, ring fit and print material mattered more than the ring itself (Appendix D.7).
+
+\subsubsection{Stability and Self-Righting}
+\label{sec:stability}
+
+The buoy is unattended, so it must right itself after a wave roll or capsize (requirement R-18). A hydrostatic solver computes the righting arm (GZ) from the CAD geometry (Appendix C.5). The v5 wedge buoy had high small-angle stability (GM about 7 to 9.6 in) but was stable upside down (RR-11). A lead ballast arm corrected this (Appendix C.9.17) and was later removed with the change to the printed float. Table~\ref{tab:float-stability} gives the printed-float results for versions v8 and v9 of its geometry, which precede Test Assembly 10, and Fig.~\ref{fig:gz} shows the v8 curves.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}}
+\caption{Modeled stability of the printed float}\label{tab:float-stability}\\
+\hline
+\textbf{Quantity} & \textbf{v8 (1154 g float)} & \textbf{v9 (992 g float)} \\ \hline
+\endfirsthead
+\hline
+\textbf{Quantity} & \textbf{v8 (1154 g float)} & \textbf{v9 (992 g float)} \\ \hline
+\endhead
+Total mass & 3.03 kg & 2.87 kg \\ \hline
+Draft / freeboard & 2.70 / 3.80 in & 2.56 / 3.94 in \\ \hline
+GM & 1.43 in & 1.47 in \\ \hline
+Maximum righting arm & 41 mm at 75$^\circ$ & 40 mm at about 70$^\circ$ \\ \hline
+\end{longtable}}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\linewidth,height=0.35\textheight,keepaspectratio]{pictures/gz-curve.png}
+\caption{Righting-arm (GZ) curve of the printed float, v8, 3.03 kg, for three pod depths and one added-ballast case. The float carries no ballast as designed; the 500 g case shows what added weight would change.}
+\label{fig:gz}
+\end{figure}
+
+The model rights itself from every angle, but with little margin near inverted: GZ is about 1 mm at 178$^\circ$ for v8. The hull shape, not the mass, causes this. A tilt test on 2026-11-06 (RR-29) used an earlier regular body, before Test Assembly 10. It passed qualitatively: the body righted itself unaided. Angles, number of releases and water conditions were not recorded, and the calculation has not been rerun for the current geometry. R-18 is therefore still open.
+
+\subsection{Electrical and Power Design}
+\label{sec:electrical}
+
+The buoy is built on an Adafruit Feather M0 board with an RFM95 LoRa radio and an Adalogger FeatherWing, which adds a microSD card and a PCF8523 real-time clock. Fig.~\ref{fig:electrical} shows the connections defined by the firmware and the electrical drawings. Each switched sensor is powered through a P-channel MOSFET that holds it off during sleep.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{pictures/buoy-wiring-block-diagram-2026-10-27.png}
+\caption{Pin-to-pin wiring block diagram of the buoy, 2026-10-27. The hydrophone, battery pack and outdoor antenna shown are planned; bench tests use coil antennas. The fuse and keyed battery plug are not drawn.}
+\label{fig:electrical}
+\end{figure}
+
+The electronics were brought up one part at a time (Fig.~\ref{fig:bench}). On 29 October 2026 the processor, temperature probe, humidity sensor and clock passed all five bench checks (RR-25). The turbidity sensor was first read on 15 November (RR-31), wired directly to 3.3 V without its power switch.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.45\linewidth,height=0.35\textheight,keepaspectratio]{pictures/bench-wiring-2026-10-29.jpg}
+\caption{First bench wiring of the controller stack and temperature probe, 29 October 2026 (RR-25)}
+\label{fig:bench}
+\end{figure}
+
+The working power source is two non-rechargeable lithium thionyl chloride (Li-SOCl\textsubscript{2}) D cells in parallel, with the processor in standby between readings and no solar panel. The decision is still open. The Feather's built-in lithium polymer charger must never be able to charge these cells, since charging a primary lithium cell is a fire hazard. The planned protections are removal of the charger chip, two ideal diodes and a fuse for each cell, and a keyed disconnect.
+
+Battery life is calculated from estimated currents and has not been measured. Each cell is assumed to deliver 11.9 Ah. With three 60 s audio clips a day, the best estimate of consumption is 16.2 mAh/day, about four years on two cells. The pessimistic estimate is 37.7 mAh/day, about 20.7 months. The sleeping board and idle memory card dominate the best estimate.
+
+\subsection{Firmware}
+\label{sec:firmware}
+
+The firmware targets the Arduino SAMD21 core. Its hardware drivers are thin wrappers, and its scheduling, packet, settings and acoustic logic are separate libraries that are tested on a computer. Fig.~\ref{fig:state} shows the duty cycle. A watchdog timer restarts the buoy if a cycle hangs. A record counter and the settings survive a restart in retained memory, and the settings are also kept in flash.
+
+Three battery-voltage modes reduce the load as the cells drain. NORMAL runs every function. CONSERVE, below 3.2 V by default, stops audio and transmits once a day. CRITICAL, below 3.1 V, only measures temperature and logs it. These thresholds are provisional.
+
+The firmware currently takes one temperature and one turbidity reading at each wake. Following advisor advice, the team plans to try several. The proposed starting point is the median of 30 turbidity reads and of 3 temperature reads; the number will be chosen from measured battery drain.
+
+The system is designed to let a user change eight settings remotely: transmit count, slot phase, reading interval, audio clip length, the two voltage thresholds, the transmit spacing in CONSERVE and the humidity alert level. The shore station sends them in a signed frame during a 1 s listening window after each packet, and the buoy applies all of them or none. The firmware also accepts signed updates over the air, with automatic rollback. This update path is built but has never run on hardware.
+
+The code builds and its automated tests pass. Bench verification of every driver is not complete, and audio capture has never run because the hydrophone has not been bought.
+
+\subsection{Radio Link and Shore Station}
+\label{sec:radio}
+
+Raw audio is never sent over the radio. The buoy sends a 46-byte packet holding the latest reading, status flags, a 14-byte summary of the most recent recording and a digest of its settings (Table~\ref{tab:packet}). A packet can grow to 140 bytes before it exceeds the firmware's transmit time limit.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.62\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}}
+\caption{Packet contents (schema version 5)}\label{tab:packet}\\
+\hline
+\textbf{Fields} & \textbf{Bytes} \\ \hline
+\endfirsthead
+\hline
+\textbf{Fields} & \textbf{Bytes} \\ \hline
+\endhead
+Version, buoy identifier, timestamp, record counter & 11 \\ \hline
+Temperature, turbidity count, battery voltage, uptime & 10 \\ \hline
+Event flags, health bits, audio marker, firmware version & 7 \\ \hline
+Acoustic summary: four band levels, sound index, snap count, clip count & 14 \\ \hline
+Settings digest & 2 \\ \hline
+Checksum (CRC-16) & 2 \\ \hline
+\textbf{Total} & \textbf{46} \\ \hline
+\end{longtable}}
+
+The radio runs at 915 MHz, 500 kHz bandwidth, spreading factor 12, coding rate 4/8 and +11 dBm; the regulatory basis is given in Section~\ref{sec:constraints}. Airtime is about 756 ms per packet. The buoy sends one copy at 00:10, 08:10 and 16:10 UTC and waits for no acknowledgment, because the memory card keeps the full record. Each buoy offsets its slots by a multiple of 30 s so that buoys sharing a station do not collide. The shore station corrects each buoy's clock in its reply. The datasheet range is about 2 km line of sight; range over seawater has not been measured.
+
+The shore station is an Adafruit ESP32-S3 Feather with a LoRa FeatherWing. It runs FreeRTOS, so that one task listens to the radio while another uses WiFi. It checks each packet, discards repeats and queues readings until the console accepts them. Where several stations can hear a buoy, at most one is chosen to answer it. A Python program on a computer connected by USB provides a fallback path. The chain from buoy radio to console has run on the bench (Section~\ref{sec:integration-testing}). The listening window, the retry queue and operation at range have not been exercised.
+
+The 14-byte summary was checked in software before any hydrophone was bought. The test used 38 one-minute clips from a public reef recording set from Sesoko Island, Japan \cite{lin2021}. Each clip was processed by the summary code and by the full shore pipeline (Fig.~\ref{fig:acoustic}). The buoy's index of biological against human-made sound (NDSI) followed the shore value closely (Spearman $\rho = 0.90$). The loudness of the biological band followed the shore bioacoustic index only loosely ($\rho = 0.43$). The summary is therefore a live trend indicator, and the recordings on the memory card remain the reference. The test covers one site, at midnight, and does not cover the buoy's own analog chain.
+
+\begin{figure}[H]\centering
+\includegraphics[width=1\linewidth,height=0.35\textheight,keepaspectratio]{pictures/acoustic-summary-validation.png}
+\caption{Buoy acoustic summary against shore indices for 38 one-minute recordings}
+\label{fig:acoustic}
+\end{figure}
+
+\subsection{Console and Analytics}
+\label{sec:console}
+
+The console is a Cloudflare Worker with a D1 database, serving a web application built with Next.js. It accepts readings from shore stations through a device interface and serves them to signed-in users. There are three account roles: a guest views everything and changes nothing, a member also changes buoy settings, and an administrator also manages people and devices. Member and administrator accounts are invite-only. Anyone may open a view-only guest account with an email address. The public website shows no buoy data.
+
+The console is live, and merged changes are deployed automatically. Its features include dashboards, buoy and station management, remote settings, CSV export, a report builder with PDF download, email alerts, a heat-stress display, programming access and an assistant. Email and the assistant depend on outside service keys and have not been verified with data from a deployed buoy. Fig.~\ref{fig:dashboard} shows the dashboard during the first bench run of the full chain. Heat stress follows NOAA Coral Reef Watch Degree Heating Weeks \cite{liu2014}, computed from the buoy's temperatures against a site maximum monthly mean. A separate Python pipeline performs quality control, trend tests and turbidity anomaly detection. Acoustic indices are to be computed on shore from recovered recordings.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth,height=0.35\textheight,keepaspectratio]{pictures/console-dashboard-2026-11-17.png}
+\caption{Console dashboard receiving bench data over LoRa and WiFi, 17 November 2026 (RR-32). No heat stress is shown because no site mean was set.}
+\label{fig:dashboard}
+\end{figure}
+
+\subsection{Subsystem Integration}
+\label{sec:integration}
+
+Table~\ref{tab:interfaces} lists what each block needs from and provides to the others.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}}
+\caption{Subsystem interfaces}\label{tab:interfaces}\\
+\hline
+\textbf{Block} & \textbf{Needs} & \textbf{Provides} \\ \hline
+\endfirsthead
+\hline
+\textbf{Block} & \textbf{Needs} & \textbf{Provides} \\ \hline
+\endhead
+Float and housing & Housing dimensions; cable diameters of 4 to 4.5 mm for PG11 glands & Sealed volume, flotation, mooring points \\ \hline
+Electrical & Space in the housing for boards and two D cells & 3.3 V supply, switched sensor power, signals on D12, A1, A2 and I\textsuperscript{2}C \\ \hline
+Firmware & Pin map, sensors, battery voltage & CSV log, audio files, radio packet \\ \hline
+Shore station & Matching radio settings, WiFi, device token & Validated readings; signed settings and time frames \\ \hline
+Console & Readings from a station & Views, alerts, exports, requested settings \\ \hline
+\end{longtable}}
+
+%       --- Use Case Overview ---
+\section{Use Case Overview}
+\label{sec:uc-overview}
+%       --- Use Case Overview ---
+
+The use cases cover the tasks that the system supports for four actors (Table~\ref{tab:actors}). An administrator can also do everything a member can, and a member everything a viewer can. The user stories of Section~\ref{sec:stories} map to the use cases as follows: US-1 and US-2 to UC1; US-3 to UC2; US-4 to UC5; US-5 to UC2 and UC6; and US-6 to UC3. UC4 follows from system setup. Alerts and settings require a member account, so a reef researcher or maintenance staff member who needs them holds one.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}}
+\caption{Actors and use cases}\label{tab:actors}\\
+\hline
+\textbf{Actor} & \textbf{Description} & \textbf{Use cases} \\ \hline
+\endfirsthead
+\hline
+\textbf{Actor} & \textbf{Description} & \textbf{Use cases} \\ \hline
+\endhead
+Viewer & A reef researcher or guest who reads data & UC1, UC5 \\ \hline
+Member & An invited user who operates buoys or receives alerts & UC2, UC3 \\ \hline
+Administrator & Manages people, buoys and stations & UC4 \\ \hline
+Maintenance staff & Deploy, recover and service the buoy & UC6 \\ \hline
+\end{longtable}}
+
+%       --- Use Case Descriptions ---
+\section{Use Case Descriptions}
+\label{sec:uc-descriptions}
+%       --- Use Case Descriptions ---
+
+\begin{figure}[H]
     \centering
-    \begin{tcolorbox}[title=Use Case 1: EXAMPLE Explore Campus Virtually]
-        \textbf{Actor:} Prospective Student
-        \textbf{Preconditions:} User is on the landing page.
-
+    \begin{tcolorbox}[title=Use Case 1: View readings and history]
+        \textbf{Actor:} Viewer\\
+        \textbf{Preconditions:} The viewer is signed in and a buoy has sent readings.\\
         \textbf{Main Flow:}
         \begin{enumerate}
-            \item User selects “Start Virtual Tour”.
-            \item System displays a map of campus buildings.
-            \item User clicks on a building icon.
-            \item System opens a 3D or 360° tour of that building.
+            \item The viewer opens the dashboard and selects a time range.
+            \item The system shows each buoy's status, measurements and heat stress.
+            \item The viewer opens the readings of one buoy.
         \end{enumerate}
-
-        \textbf{Alternate Flow:} If media fails to load, fallback images are shown.
-        \textbf{Postconditions:} User has explored one or more buildings virtually.
+        \textbf{Alternate Flow:} If a buoy is overdue, the system marks it late or silent.\\
+        \textbf{Postconditions:} The viewer knows the latest conditions and the buoy's status.
     \end{tcolorbox}
-
-    \vspace*{-5pt}
-    \caption{Use Case 1: EXAMPLE Explore Campus Virtually}
-    \label{fig:usecase1}
+    \caption{Use Case 1: View readings and history}
+    \label{fig:uc1}
 \end{figure}
 
-\vspace{1em}
-
-\begin{figure}[h!]
+\begin{figure}[H]
     \centering
-    \begin{tcolorbox}[title=Use Case 2: EXAMPLE View Campus Safety Information]
-        \textbf{Actor:} Parent of Prospective Student
-        \textbf{Preconditions:} User is on the main information page.
-
+    \begin{tcolorbox}[title=Use Case 2: Receive an alert]
+        \textbf{Actor:} Member\\
+        \textbf{Preconditions:} The member has turned on email alerts and saved a rule.\\
         \textbf{Main Flow:}
         \begin{enumerate}
-            \item User navigates to the “Safety Info” section.
-            \item System displays emergency contacts and safety resources.
+            \item The system checks threshold and flag rules when readings arrive, and silence rules every hour.
+            \item A value crosses the threshold of a rule.
+            \item The system emails the member once and re-arms when the value clears.
         \end{enumerate}
-
-        \textbf{Postconditions:} User is informed about campus safety services.
+        \textbf{Alternate Flow:} If a daily email limit is reached, no further alert is sent that day.\\
+        \textbf{Postconditions:} The member is informed. Delivery has not been verified with a deployed buoy.
     \end{tcolorbox}
-
-    \vspace*{-5pt}
-    \caption{Use Case 2:  EXAMPLE View Campus Safety Information}
-    \label{fig:usecase2}
+    \caption{Use Case 2: Receive an alert}
+    \label{fig:uc2}
 \end{figure}
 
-\pagebreak
-
-%         --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram ---
-%         --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram ---
-\section{Use Case Diagram(s)} % --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram ---
-
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Include at least one UML use case diagram that includes an overview and relationship of your text use cases.
-    \vspace{\baselineskip}
-    (You can use the tikz-uml package to draw a Unified Modeling Language models or you use an UML editor of your choice and upload the pictures here.)
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
-
-
-
-\begin{figure}[h!] % Use Case Diagram ---
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{pictures/example-use-case-diagram.png}
-
-% For some reasons drawing UML Use Case diagrams with tik looks ugly, so picture included (above)
-%    \begin{tikzpicture}
-%        \begin{umlpackage}{Campus Information System}
-%            % Use cases inside
-%            \umlusecase[x=4,y=3.5,width=4cm]{Explore Campus Virtually}
-%            \umlusecase[x=4,y=1,width=4cm]{View Campus Safety Information}
-%        \end{umlpackage}
-%        
-%        % Actors outside (aligned left)
-%        \umlactor[x=0,y=3.5]{Prospective Student}
-%        \umlactor[x=0,y=1]{Parent of Prospective Student}
-%        
-%        % Associations (straight connections)
-%        \umlassoc{Prospective Student}{usecase-1}
-%        \umlassoc{Parent of Prospective Student}{usecase-2}
-%    \end{tikzpicture}
-
-    \caption{EXAMPLE UML Use Case Diagram: Campus Information System}
-    \label{fig:uml_use_case_diagram}
+    \begin{tcolorbox}[title=Use Case 3: Change a buoy setting remotely]
+        \textbf{Actor:} Member\\
+        \textbf{Preconditions:} The member is signed in and a shore station answers the buoy.\\
+        \textbf{Main Flow:}
+        \begin{enumerate}
+            \item The member changes a setting; the system shows it as pending.
+            \item The shore station obtains the request from the console.
+            \item After the buoy's next packet, the station sends a signed settings frame.
+            \item The buoy applies it and reports the new settings digest.
+            \item The system shows the change as confirmed.
+        \end{enumerate}
+        \textbf{Alternate Flow:} If the buoy does not hear or rejects the frame, the change stays pending or is reported as rejected.\\
+        \textbf{Postconditions:} The buoy runs the new setting. The radio path for settings is not verified on hardware.
+    \end{tcolorbox}
+    \caption{Use Case 3: Change a buoy setting remotely}
+    \label{fig:uc3}
 \end{figure}
 
-
-    
-\pagebreak
-
-%       --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram ---
-\section{Class Diagram} % --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram ---
-%       --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram ---
-
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Include at least one UML Class Diagram that includes an overview over your system.
-    
-    \vspace{\baselineskip}
-    (You can use the tikz-uml package to draw a Unified Modeling Language models or you use an UML editor of your choice and upload the pictures here.)
-
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
-
-
-\begin{figure}[h!] % Class Diagram ---
+\begin{figure}[H]
     \centering
-    \begin{center}
-        \begin{tikzpicture}
-            \begin{umlpackage}{System}
-                \begin{umlpackage}{UserRegistration}
-                    \umlclass[template=T]{User}{
-                        age : uint
-                        \\
-                        birthday : Date
-                    }{}
-                    \umlclass[y=-3]{Department}{
-                        d : double
-                    }{
-                        \umlvirt{
-                            setB(b : B) : void
-                        } 
-                        \\ 
-                        getB() : B
-                    }
-                \end{umlpackage}
-            
-                \begin{umlpackage}[x=10,y=-6]{Facility}
-                    \umlinterface{BaseBuilding}{
-                        n : uint 
-                        \\ 
-                        s : string
-                    }{}
-                \end{umlpackage}
-            
-                \umlclass[x=2,y=-10]{DataType}{
-                    n : uint
-                }{}
-            \end{umlpackage}
-            
-            \umlassoc[geometry=-|-, arg1=tata, mult1=*, pos1=0.3, arg2=toto, mult2=1, pos2=2.9, align2=left]{BaseBuilding}{Department}
-            \umlunicompo[geometry=-|, arg=titi, mult=*, pos=1.7, stereo=vector]{DataType}{BaseBuilding}
-            \umlimport[geometry=|-, anchors=90 and 50, name=import]{Facility}{UserRegistration}
-            \umlaggreg[arg=tutu, mult=1, pos=0.8, angle1=30, angle2=60, loopsize=2cm]{DataType}{DataType}
-            \umlinherit[geometry=-|]{DataType}{Department}
-            \umlnote[x=2.5,y=-6, width=3cm]{Department}{Every department has at least one user}
-            \umlnote[x=7.5,y=-2]{import-2}{This note is about the import relationship.}
-        \end{tikzpicture}
-    \end{center}
-    \caption{EXAMPLE Class Diagram: System}
-    \label{fig:class_diagram}
+    \begin{tcolorbox}[title=Use Case 4: Connect a shore station and add a buoy]
+        \textbf{Actor:} Administrator\\
+        \textbf{Preconditions:} The station is powered and a WiFi network is available.\\
+        \textbf{Main Flow:}
+        \begin{enumerate}
+            \item The administrator creates a station token in the console.
+            \item The administrator enters the network and token on the station's setup page.
+            \item The administrator adds the buoy by its identifier.
+            \item The system shows when first contact is made.
+        \end{enumerate}
+        \textbf{Alternate Flow:} If WiFi is unavailable, a computer connected by USB forwards the readings.\\
+        \textbf{Postconditions:} Readings from the buoy appear in the console.
+    \end{tcolorbox}
+    \caption{Use Case 4: Connect a shore station and add a buoy}
+    \label{fig:uc4}
 \end{figure}
 
-\pagebreak
-
-%       --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram ---
-\section{Sequence Diagram} % --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram ---
-%       --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram ---
-
-\begin{figure}[h!] % Sequence Diagram ---
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{pictures/example-sequence-diagram.jpg}
-    
-%    For some reason, this TIK creates two if-then-else errors 
-%    \begin{tikzpicture}
-%        \begin{umlseqdiag}
-%            \umlactor[class=A]{a}
-%            \umldatabase[class=B, fill=blue!20]{b}
-%            \umlmulti[class=C]{c}
-%            \umlobject[class=D]{d}
-%            \begin{umlcall}[op=opa(), type=synchron, return=0]{a}{b}
-%                \begin{umlfragment}
-%                    \begin{umlcall}[op=opb(), type=synchron, return=1]{b}{c}
-%                        \begin{umlfragment}[type=alt, label=condition, inner xsep=8, fill=green!10]
-%                            \begin{umlcall}[op=opc(), type=asynchron, fill=red!10]{c}{d}
-%                            \end{umlcall}
-%                            \begin{umlcall}[type=return]{c}{b}
-%                            \end{umlcall}
-%                            \umlfpart[default]
-%                            \begin{umlcall}[op=opd(), type=synchron, return=3]{c}{d}
-%                            \end{umlcall}
-%                        \end{umlfragment}
-%                    \end{umlcall}
-%                \end{umlfragment}
-%            \end{umlcall}
-%        \end{umlseqdiag}
-%    \end{tikzpicture}
-    \caption{EXAMPLE Sequence Diagram: Security Hand Shake}
-    \label{fig:sequence_diagram}
+    \begin{tcolorbox}[title=Use Case 5: Export a report]
+        \textbf{Actor:} Viewer\\
+        \textbf{Preconditions:} The viewer is signed in.\\
+        \textbf{Main Flow:}
+        \begin{enumerate}
+            \item The viewer opens the report builder and selects buoys and a date range.
+            \item The system shows a page preview.
+            \item The viewer downloads a PDF or prints the report.
+        \end{enumerate}
+        \textbf{Alternate Flow:} A member may instead export the readings as a CSV file.\\
+        \textbf{Postconditions:} The viewer holds a copy of the selected data.
+    \end{tcolorbox}
+    \caption{Use Case 5: Export a report}
+    \label{fig:uc5}
 \end{figure}
 
-\pagebreak
-
-%       --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram ---
-\section{State Diagram} % --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram ---
-%       --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram ---
-
-\begin{figure}[h!] % State Diagram ---
+\begin{figure}[H]
     \centering
-    \begin{center}
-        \begin{tikzpicture}
-            \begin{umlstate}[name=Amain]{Initialization Process}
-                \begin{umlstate}[name=Bgraph, fill=red!20]{graphe B}
-                    \umlstateinitial[name=Binit]
-                    \umlbasicstate[y=-4, name=test1, fill=white]{test1}
-                    \umltrans{Binit}{test1}
-                    \umltrans[recursive=20|60|2.5cm, recursive direction=right to top, arg={op1}, pos=1.5]{test1}{test1}
-                    \umltrans[recursive=160|120|2.5cm, recursive direction=left to top, arg={op2}, pos=1.5]{test1}{test1}
-                    \umltrans[recursive=-160|-120|2.5cm, recursive direction=left to bottom, arg={op3}, pos=1.5]{test1}{test1}
-                    \umltrans[recursive=-20|-60|2.5cm, recursive direction=right to bottom, arg={op4}, pos=1.5]{test1}{test1}
-                    \umlbasicstate[y=-8, name=test2, fill=white]{test2}
-                    \umltrans[recursive=-160|-120|2.5cm, recursive direction=left to bottom, arg={op5}, pos=1.5]{test2}{test2}
-                    \umltrans{test1}{test2}
-                    \umlstatefinal[x=3, y=-7.75, name=Bfinal]
-                    \umltrans{test2}{Bfinal}
-            \end{umlstate}
-                \umlstateinitial[x=6, y=1, name=Ainit]
-                \umlVHtrans[anchor2=40]{Ainit}{Bgraph}
-                \umlstatefinal[x=6, y=-3.5, name=Afinal]
-                \umlHVtrans[anchor1=30]{Bgraph}{Afinal}
-                \umlbasicstate[x=6, y=-6, name=visu, fill=green!20]{Visualisation}
-                \umlHVtrans{Bfinal}{visu}
-                \umltrans{visu}{Afinal}
-                \umltrans[recursive=-20|-60|2.5cm, recursive direction=right to bottom, arg=a, pos=1.5]{visu}{visu}
-            \end{umlstate}
-        \end{tikzpicture}
-    \end{center}
-    \caption{EXAMPLE State Diagram: Initialization Process}
-    \label{fig:state_diagram}
+    \begin{tcolorbox}[title=Use Case 6: Recover the buoy and import its record (planned field procedure)]
+        \textbf{Actor:} Maintenance staff\\
+        \textbf{Preconditions:} The buoy has been deployed.\\
+        \textbf{Main Flow:}
+        \begin{enumerate}
+            \item A staff member retrieves the buoy, photographs any fouling, then rinses, dries and weighs it.
+            \item The staff member opens the electronics housing at its O-ring seal, checks for water and copies the memory card.
+            \item The import tool merges the card's records with those received by radio.
+        \end{enumerate}
+        \textbf{Alternate Flow:} Rows that cannot be read are skipped and listed for the staff member.\\
+        \textbf{Postconditions:} The stored record is as complete as the card. The cells can be exchanged while the housing is open.
+    \end{tcolorbox}
+    \caption{Use Case 6: Recover the buoy and import its record}
+    \label{fig:uc6}
 \end{figure}
 
-\pagebreak
+This procedure is a draft written for a spring-break test in which the buoy hangs from a team member's boat, with no contact with the seafloor. Before travel, the buoy must pass a soak, a pressure test and a 48-hour end-to-end run. In Hawaii, the team checks that a packet reaches the shore station, weighs and inspects the buoy, launches it and then checks packets, battery and internal humidity daily. The test is aborted if water enters, the line is damaged or the weather is unsafe.
 
-%       --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram ---
-\section{Component Diagram} % --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram ---
-%       --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram ---
 
-\begin{figure}[h!] % Component Diagram ---
-    \centering
-    \begin{center}
-        \begin{tikzpicture}
-            \begin{umlcomponent}{A}
-                \umlbasiccomponent{B}
-                \umlbasiccomponent[y=-2]{C}
-                \umlrequiredinterface[interface=C-interface]{C}
-                \umlprovidedinterface[interface=B-interface, with port, distance=3cm, padding=2.5cm]{B}
-            \end{umlcomponent}
-            \umlbasiccomponent[x=-10,y=1]{D}
-            \umlbasiccomponent[x=3,y=-7.5]{E}
-            \umlbasiccomponent[x=-2, y=-9]{F}
-            \umlbasiccomponent[x=-7,y=-8]{G}
-            \umlbasiccomponent[x=-7,y=-11]{H}    
-            \umlassemblyconnector[interface=DA, with port, name=toto]{D}{A}
-            \umldelegateconnector{A-west-port}{B-west-interface}
-            \umlVHVassemblyconnector[interface=AE, with port]{A}{E}
-            \umlHVHassemblyconnector[interface=EF, with port, first arm]{E}{F}
-            \umlHVHassemblyconnector[interface=GHF, with port, arm2=-2cm, last arm]{G}{F}
-            \umlHVHassemblyconnector[with port, arm2=-2cm, last arm]{H}{F}
-            
-            \umlnote[x=-4, y=4, width=3.4cm]{B-west-interface}{I am the node named B-west-interface}
-            \umlnote[x=2, y=4, width=3.4cm]{C-east-interface}{I am the node named C-east-interface}
-            \umlnote[x=-8.5, y=-2, width=3.4cm]{toto-interface}{I am the node named toto-interface}
-            \umlnote[x=-5.5, y=-4.5, width=3.4cm]{A-south-port}{I am the node named A-south-port}
-            \umlnote[x=-1, y=-6, width=3.4cm]{AE-interface}{I am the node named AE-interface}
-            \umlnote[x=2, y=-11, width=3.4cm]{F-east-port}{I am the node named F-east-port}
-        \end{tikzpicture}
-    \end{center}
-    \caption{EXAMPLE Component Diagram: Major Components}
-    \label{fig:component_diagram}
+
+%       --- Use Case Diagram ---
+\section{Use Case Diagram(s)}
+\label{sec:uc-diagram}
+%       --- Use Case Diagram ---
+
+Fig.~\ref{fig:uc-diagram} relates the actors to the use cases of Section~\ref{sec:uc-descriptions}.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \tikzset{actor/.pic={
+      \draw (0,0.45) circle (0.15);
+      \draw (0,0.3) -- (0,-0.2) (-0.3,0.15) -- (0.3,0.15) (0,-0.2) -- (-0.25,-0.55) (0,-0.2) -- (0.25,-0.55);}}
+  \draw (-2.3,-9) rectangle (2.3,1);
+  \node[font=\footnotesize\bfseries] at (0,0.6) {S.C.O.U.T.};
+  \node[usecase] (u1) at (0,-0.4) {UC1 View readings};
+  \node[usecase] (u5) at (0,-1.9) {UC5 Export report};
+  \node[usecase] (u2) at (0,-3.4) {UC2 Receive alert};
+  \node[usecase] (u3) at (0,-4.9) {UC3 Change setting};
+  \node[usecase] (u4) at (0,-6.4) {UC4 Connect station, add buoy};
+  \node[usecase] (u6) at (0,-8.1) {UC6 Recover buoy};
+  \pic (v) at (-5,-1.1) {actor};
+  \pic (m) at (-5,-4.1) {actor};
+  \pic (a) at (-5,-6.8) {actor};
+  \pic (t) at (5,-8.1) {actor};
+  \node[font=\footnotesize] at (-5,-1.95) {Viewer};
+  \node[font=\footnotesize] at (-5,-4.95) {Member};
+  \node[font=\footnotesize] at (-5,-7.65) {Administrator};
+  \node[font=\footnotesize] at (5,-8.95) {Maintenance staff};
+  \draw (-4.6,-1.1) -- (u1.west) (-4.6,-1.1) -- (u5.west);
+  \draw (-4.6,-4.1) -- (u2.west) (-4.6,-4.1) -- (u3.west);
+  \draw (-4.6,-6.8) -- (u4.west);
+  \draw (4.6,-8.1) -- (u6.east);
+  \draw[-open triangle 60] (-5.5,-3.5) -- (-5.5,-2.2);
+  \draw[-open triangle 60] (-5.5,-6.2) -- (-5.5,-5.2);
+\end{tikzpicture}
+\caption{UML use case diagram}
+\label{fig:uc-diagram}
 \end{figure}
 
-\pagebreak
+%       --- Class Diagram ---
+\section{Class Diagram}
+\label{sec:class}
+%       --- Class Diagram ---
 
-%       --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements ---
-\section{Functional requirements} % --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements ---
-%       --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements ---
+The buoy firmware is organized as functions and small libraries rather than a class hierarchy, so the class diagram covers the object-oriented part of the system: the Python shore software used on the USB path (Fig.~\ref{fig:class}). The three link classes share one interface, \texttt{LoRaLink}, so the receiver is independent of where packets come from.
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Generally expressed in the form: "system must do $<$requirement$>$." These are similar to use cases (i.e, "the user can do XYZ"), but written from the perspective of the system. For example: "The landing page must introduce several different virtual tours and let the user choose one." \\
-    See https://en.wikipedia.org/wiki/Functional\textunderscore requirement
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[cls] (svc) at (0,0) {\textbf{ReceiverService}\nodepart{two}run()\\request\_stop()};
+  \node[cls] (rx) at (5,0) {\textbf{Receiver}\nodepart{two}poll\_once()\\drain()};
+  \node[cls] (st) at (10,0) {\textbf{ReceiverStats}\nodepart{two}received, stored\\duplicates, errors};
+  \node[cls] (link) at (2,-3) {\textbf{$\ll$protocol$\gg$ LoRaLink}\nodepart{two}transmit(payload)\\receive()\\pending};
+  \node[cls] (store) at (7,-3) {\textbf{CsvStore}\nodepart{two}path\_for(reading)\\append(reading)};
+  \node[cls] (rd) at (11,-3) {\textbf{Reading}\nodepart{two}buoy\_id, timestamp\\record\_seq, temp\_c\\turbidity\_adc, battery\_v};
+  \node[cls] (mock) at (-1,-6) {\textbf{MockLoRaLink}\nodepart{two}simulated loss};
+  \node[cls] (ser) at (2.5,-6) {\textbf{SerialFrameLink}\nodepart{two}reads station lines};
+  \node[cls] (rfm) at (6,-6) {\textbf{Rfm9xLink}\nodepart{two}radio on the host};
+  \node[cls] (con) at (10,-6) {\textbf{ConsoleClient}\nodepart{two}push\_readings()\\settings\_reply()};
+  \draw[flow] (svc) -- (rx);
+  \draw[flow] (rx) -- (st);
+  \draw[flow] (rx) -- (link);
+  \draw[flow] (rx) -- (store);
+  \draw[flow, dashed] (store) -- (rd);
+  \draw[flow, dashed] (con) -- (rd);
+  \draw[dashed, -open triangle 60] (mock) -- (link);
+  \draw[dashed, -open triangle 60] (ser) -- (link);
+  \draw[dashed, -open triangle 60] (rfm) -- (link);
+\end{tikzpicture}
+\caption{UML class diagram of the shore software}
+\label{fig:class}
+\end{figure}
 
-%       --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements ---
-\section{Non-functional requirements} % --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements ---
-%       --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements ---
+%       --- Sequence Diagram ---
+\section{Sequence Diagram}
+\label{sec:sequence}
+%       --- Sequence Diagram ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Generally expressed in the form: "system shall be $<$requirement$>$." These are also known as quality requirements. For example: 
-    "The virtual tour shall be fast-to-load. That is, the tour itself and any embedded media in it should load quickly enough that it is not a major annoyance for our target users." \\
-    See https://en.wikipedia.org/wiki/Non-functional\textunderscore requirement
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+Fig.~\ref{fig:sequence} follows one reading from the sensors to a user. The settings reply applies only when a change is pending; otherwise the station sends the time. The settings path has not been verified on hardware.
 
-%       --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale ---
-\section{Rationale} % --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale ---
-%       --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale ---
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \x/\n in {0/Buoy, 4.3/Shore station, 8.6/Console, 12.6/User} {
+    \node[blk, text width=20mm] at (\x,0) {\n};
+    \draw[dashed] (\x,-0.5) -- (\x,-8.2);
+  }
+  \draw[flow] (0,-1) -- (0.5,-1) -- (0.5,-1.5) -- (0,-1.5);
+  \node[anchor=west] at (0.55,-1.25) {wake, sample, log to card};
+  \draw[flow] (0,-2.4) -- node[above]{data packet (LoRa)} (4.3,-2.4);
+  \draw[flow] (4.3,-2.8) -- (4.8,-2.8) -- (4.8,-3.2) -- (4.3,-3.2);
+  \node[anchor=west] at (4.85,-3) {validate, deduplicate};
+  \draw[flow, dashed] (8.6,-3.9) -- node[above]{requested settings (reply to poll)} (4.3,-3.9);
+  \draw[flow] (4.3,-4.7) -- node[above]{signed time or settings (1 s window)} (0,-4.7);
+  \draw[flow] (4.3,-5.5) -- node[above]{push readings (HTTPS)} (8.6,-5.5);
+  \draw[flow] (12.6,-6.6) -- node[above]{open dashboard} (8.6,-6.6);
+  \draw[flow, dashed] (8.6,-7.4) -- node[above]{readings, status} (12.6,-7.4);
+\end{tikzpicture}
+\caption{UML sequence diagram: from sample to user}
+\label{fig:sequence}
+\end{figure}
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Describe why the system is designed this way. What alternatives did you consider, and why is design a good choice.
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+%       --- State Diagram ---
+\section{State Diagram}
+\label{sec:state}
+%       --- State Diagram ---
+
+Fig.~\ref{fig:state} shows the buoy's duty cycle. The buoy samples immediately after power-on and sends one boot packet, unless the watchdog caused the restart or the battery is critical. It then sleeps until the next sample time or transmit slot.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \fill (-3.2,0) circle (0.12);
+  \node[blk] (boot) at (0,0) {Boot and initialize};
+  \node[blk] (samp) at (0,-2.2) {Sample and log};
+  \node[blk] (tx) at (5,-2.2) {Transmit};
+  \node[blk] (rx) at (5,-4.6) {Listen (1 s)};
+  \node[blk] (sleep) at (0,-4.6) {Standby sleep};
+  \draw[flow] (-3.08,0) -- (boot);
+  \draw[flow] (boot) -- (samp);
+  \draw[flow] (samp) -- node[lbl]{slot, or\\boot packet} (tx);
+  \draw[flow] (tx) -- (rx);
+  \draw[flow] (rx) -- (sleep);
+  \draw[flow] ([xshift=-4mm]samp.south) -- ([xshift=-4mm]sleep.north);
+  \draw[flow] ([xshift=4mm]sleep.north) -- node[lbl,right]{sample time} ([xshift=4mm]samp.south);
+  \draw[flow] (sleep.north east) -- node[lbl]{slot time} (tx.south west);
+  \draw[flow] (sleep.west) -- ++(-1.3,0) |- node[lbl,pos=0.25]{watchdog\\or reset} (boot.west);
+\end{tikzpicture}
+\caption{UML state diagram of the buoy duty cycle}
+\label{fig:state}
+\end{figure}
+
+%       --- Component Diagram ---
+\section{Component Diagram}
+\label{sec:component}
+%       --- Component Diagram ---
+
+Fig.~\ref{fig:component} shows the main software components and their interfaces. The packet format is the contract between buoy and shore, and automated tests require the two encoders to produce identical bytes.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \tikzset{comp/.style={blk, text width=32mm}}
+  \node[font=\footnotesize\bfseries] at (0,0.9) {Buoy};
+  \node[comp] (drv) at (0,0) {Sensor, clock, card drivers};
+  \node[comp] (sch) at (0,-1.5) {Scheduler and settings};
+  \node[comp] (aco) at (0,-3) {Acoustic summary};
+  \node[comp] (pkt) at (0,-4.5) {Packet, link, downlink, update};
+  \node[font=\footnotesize\bfseries] at (5,0.9) {Shore station};
+  \node[comp] (rxs) at (5,-4.5) {Receive, validate, reply};
+  \node[comp] (que) at (5,-3) {Upload queue};
+  \node[comp] (wif) at (5,-1.5) {WiFi setup and push};
+  \node[font=\footnotesize\bfseries] at (10,0.9) {Console};
+  \node[comp] (dev) at (10,-1.5) {Device API};
+  \node[comp] (db) at (10,-3) {Database};
+  \node[comp] (api) at (10,-4.5) {JSON API and sign-in};
+  \node[comp] (web) at (10,-6) {Web application};
+  \draw[flow] (drv) -- (sch);
+  \draw[flow] (sch) -- (aco);
+  \draw[flow] (aco) -- (pkt);
+  \draw[flow, <->] (pkt) -- node[lbl,above]{LoRa} (rxs);
+  \draw[flow] (rxs) -- (que);
+  \draw[flow] (que) -- (wif);
+  \draw[flow, <->] (wif) -- node[lbl,above]{HTTPS} (dev);
+  \draw[flow] (dev) -- (db);
+  \draw[flow] (db) -- (api);
+  \draw[flow, <->] (api) -- (web);
+\end{tikzpicture}
+\caption{UML component diagram}
+\label{fig:component}
+\end{figure}
+
+%       --- Functional requirements ---
+\section{Functional requirements}
+\label{sec:functional}
+%       --- Functional requirements ---
+
+The requirements in Table~\ref{tab:functional} are restated from the objectives of Section~\ref{sec:objectives} and the team's requirements test matrix, whose identifiers (R and S) link each one to its test. Chapter~\ref{ch:eval} reports the test results.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}}
+\caption{Functional requirements}\label{tab:functional}\\
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Verification} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Verification} \\ \hline
+\endhead
+FR-1 & The system must measure water temperature. & R-01, R-02 \\ \hline
+FR-2 & The system must measure turbidity and log the raw sensor count. & R-03, R-04 \\ \hline
+FR-3 & The system must record underwater sound and summarize each recording. & R-06, S-04 \\ \hline
+FR-4 & The system must monitor humidity inside the housing and flag a possible leak. & R-05 \\ \hline
+FR-5 & The system must store every reading on board with a UTC timestamp. & R-10 \\ \hline
+FR-6 & The system must transmit its latest reading to the shore station at least once a day. & R-11, S-01, S-02 \\ \hline
+FR-7 & The system must recover from a software hang without intervention. & R-10 \\ \hline
+FR-8 & The shore station must discard repeated packets and hold readings while the network is down. & S-02, S-03 \\ \hline
+FR-9 & The console must show readings, buoy status and heat stress to signed-in users. & S-05, S-06 \\ \hline
+FR-10 & The console must let members change buoy settings and confirm that they took effect. & S-03 \\ \hline
+FR-11 & The console must export readings and reports and send opt-in alerts. & S-06 \\ \hline
+\end{longtable}}
+
+%       --- Non-functional requirements ---
+\section{Non-functional requirements}
+\label{sec:nonfunctional}
+%       --- Non-functional requirements ---
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.53\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}}
+\caption{Non-functional requirements}\label{tab:nonfunctional}\\
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Verification} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Verification} \\ \hline
+\endhead
+NFR-1 & The buoy shall run unattended for at least one year. & R-09: calculation, then measured current \\ \hline
+NFR-2 & The complete system shall cost less than \$5{,}000 per buoy (engineering target). & Bill of materials \\ \hline
+NFR-3 & The housing and pod shall stay dry at the design depth (Section~\ref{sec:sealing}). & R-12 to R-14 \\ \hline
+NFR-4 & The structure shall carry the design loads with a safety factor of at least 4. & R-15 \\ \hline
+NFR-5 & The buoy shall right itself from any angle. & R-18 \\ \hline
+NFR-6 & The temperature reading shall be accurate to $\pm$0.5 $^\circ$C. & R-01 \\ \hline
+NFR-7 & The radio shall comply with 47 CFR 15.247 and the radio module's grant. & Configuration review \\ \hline
+NFR-8 & The deployment shall not harm the reef: no anchor on coral and no copper antifouling. & Design review \\ \hline
+NFR-9 & The console shall restrict changes to authorized roles. & S-06 \\ \hline
+\end{longtable}}
+
+Matrix row R-16, flotation-ring buckling, applied to the earlier foam-filled wedge ring and is superseded by the printed float. No numeric pass mark exists yet for turbidity accuracy, hydrophone noise or biofouling, and the 70\% relative humidity alert level is a placeholder.
+
+%       --- Rationale ---
+\section{Rationale}
+\label{sec:rationale}
+%       --- Rationale ---
+
+\subsection{Concept Generation}
+\label{sec:concepts}
+
+The buoy body went through 18 recorded CAD iterations (Fig.~\ref{fig:iterations}). Early single-body and stacked floats could not be printed at full size. They led to multi-part snap and bolted assemblies, then to the wedge ring with a ballast arm, and finally to single printed floats.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{pictures/buoy-18-iterations-grid-2026-12-04.png}
+\caption{Eighteen iterations of the buoy body; Test Assembly 10 is number 18}
+\label{fig:iterations}
+\end{figure}
+
+\subsection{Trade Studies and Selected Concept}
+
+Table~\ref{tab:trades} summarizes the three choices that changed the design most. The other choices follow it.
+
+{\footnotesize\setstretch{1}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}}
+\caption{Main design trade studies}\label{tab:trades}\\
+\hline
+\textbf{Choice} & \textbf{Criteria} & \textbf{Options} & \textbf{Decision} & \textbf{Reason} \\ \hline
+\endfirsthead
+\hline
+\textbf{Choice} & \textbf{Criteria} & \textbf{Options} & \textbf{Decision} & \textbf{Reason} \\ \hline
+\endhead
+Float construction & Self-righting, field repair, permitting, mass and part count & Six-wedge bolted ring (about 7.75 kg); single printed float (2.87 kg, modeled); mushroom-shaped float, candidate N03 (about 2.61 kg, GM 2.29 in) & Single printed float & The wedge ring needed lead ballast to right itself and foam for its thin walls; lead was a possible permit objection and foam sourcing was on hold \\ \hline
+Power source & Service life, exposed parts, design effort & Solar with a rechargeable cell; one D cell with a timer that switches the board off; two Li-SOCl\textsubscript{2} D cells with standby & Two D cells (working choice) & Sealed, nothing above the waterline, suits the 3.3 V regulator and needs no timer or restart logic \\ \hline
+Coating & Eight weighted criteria, led by waterproofing (34\%) and reef safety (22\%) & Seven coatings and an uncoated baseline; top two: copper-free antifouling paint (2.92 of 5), flexible rubber spray (2.58) & Rubber spray, provisionally; Flex Seal applied & The ranking changed with the weighting and several scores lacked evidence; a two-week coupon soak was to decide \\ \hline
+\end{longtable}}
+
+\subsubsection{Flotation and Hull}
+\label{sec:trade-hull}
+
+The wedge ring allowed a damaged wedge to be replaced in the field, and the bolted variant was preferred to a snap-and-keyhole version and an octagonal shell. The change to one printed float was made between 14 and 16 October 2026. It gives up the replaceable panel and leaves a thin righting margin near inverted (Section~\ref{sec:stability}). Two stability analyses of candidate N03 do not yet agree.
+
+\subsubsection{Power Source}
+
+A solar panel fouls and needs a charging circuit, and one rechargeable option cannot charge above 45 $^\circ$C. A primary cell avoids both but has a finite life (Section~\ref{sec:electrical}).
+
+\subsubsection{Microcontroller and Radio}
+
+An ESP32-C3 with an SX1262 radio offers more memory and lower radio current. The Feather M0 with RFM95 integrates processor, radio and USB on one board with mature libraries. The team chose the Feather M0 to build and test the capstone buoy and kept the ESP32-C3 design as a future production circuit board. The Feather's 32 KB of memory means audio is analyzed on shore. The shore station uses a different board, the ESP32-S3, because the single-threaded M0 cannot listen to the radio while using WiFi.
+
+\subsubsection{Sensing Payload}
+
+Temperature and turbidity were the measurements the interviewed researchers valued most, and a hydrophone adds information on reef life and boat activity. Dissolved oxygen was excluded because a single point reading does not represent a reef, and because the probe draws more power and fouls and drifts readily. One sensor of each type is fitted at one depth, with spares; a multi-depth string is deferred. The turbidity sensor is a Seeed Grove 101020752, which runs on 3.3 V and needs no voltage converter or divider, unlike the originally selected DFRobot SEN0189.
+
+\subsubsection{Data Delivery}
+
+At the chosen settings, the radio carries about 732 bit/s, so one minute of audio would need about eight hours of airtime. The buoy therefore stores audio on board and sends only a summary of each recording (Section~\ref{sec:radio}). LoRa was chosen for the link because it needs no cellular service (Section~\ref{sec:background}). The rejection of a satellite internet link to shore is discussed in Section~\ref{sec:social}.
+
+\subsubsection{Mooring and Anchoring}
+\label{sec:rationale-mooring}
+
+The current deployment route hangs the buoy from a boat or an authorized structure, with no anchor of its own. On 22 December 2026 the team decided that the spring-break test will hang from a boat. The route for the whole live deployment is not yet decided (Section~\ref{sec:legal}). The mushroom anchor applies only where anchoring is permitted. It was chosen because it sets without being dragged across the bottom; a screw anchor holds better but needs an installation tool.
+
+\subsubsection{Coating}
+
+Flex Seal spray was bought as the closest available substitute for the selected rubber spray and applied to the prototypes. It was not among the scored options, is not rated for continuous submersion and has not been tested for reef safety. For biofouling, a separate copper-free antifouling coating (Sea Hawk Smart Solution) was chosen.
+
+Flex Seal is the final coating for this prototype.
+
+\subsubsection{Software Platform}
+
+The public website is static and cannot keep accounts or accept data, so a separate authenticated console was built on Cloudflare Workers and D1. Where two stations answer one packet, their replies collide, so at most one station answers each buoy: a pinned station, otherwise the one that heard the buoy most in the last day.
+
+\subsection{Why the Selected Design Is a Good Choice}
+
+The design follows the six criteria of Section~\ref{sec:problem}. It uses inexpensive parts and is designed to sleep between readings and run beyond one year (Section~\ref{sec:electrical}). It is designed to deliver data three times a day without cellular service, to measure temperature and turbidity with room for more sensors, and to turn temperatures into a heat-stress measure that researchers already use. Survival in the water is the least demonstrated criterion: watertightness, self-righting of the current float, mooring attachment and long-term fouling remain to be shown.

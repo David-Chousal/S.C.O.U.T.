@@ -68,6 +68,29 @@
 % Master's theses: advisor, reader, department chair
 % Doctoral theses: doctoral committee (including advisor), department chair
 
+\usepackage{longtable,array}
+\usepackage{newunicodechar}
+\newunicodechar{§}{\S{}}
+\newunicodechar{°}{\textdegree{}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{²}{\textsuperscript{2}}
+\newunicodechar{³}{\textsuperscript{3}}
+\newunicodechar{µ}{\ensuremath{\mu}}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{Ø}{\O{}}
+\newunicodechar{ā}{\={a}}
+\newunicodechar{ʻ}{`}
+\newunicodechar{ν}{\ensuremath{\nu}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{φ}{\ensuremath{\varphi}}
+\newunicodechar{–}{--}
+\newunicodechar{—}{---}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\setlength{\emergencystretch}{3em}
 \begin{document}
 \frontmatter
 % Advisors (left) and department chairs (right) side by side so all six fit on one page
@@ -90,18 +113,6 @@
 
 \listoffigures % --- listoffigures --- listoffigures --- listoffigures --- listoffigures --- listoffigures --- listoffigures --- listoffigures --- listoffigures
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Overall, have at least 20 figures at the end of the senior design project. 
-    
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
 
 \mainmatter
 \include{0100-introduction}

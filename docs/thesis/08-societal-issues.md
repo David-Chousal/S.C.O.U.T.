@@ -1,33 +1,60 @@
-# Chapter 9: Professional Issues and Societal Impact
+# Chapter 8: Societal Issues
 
-> **Summary** — Working draft of thesis chapter 9, Professional Issues and Societal Impact. Write here; the structure follows
-> [Thesis Outline](../planning/thesis-outline.md). Status: not started.
+> **Summary** — Working draft of thesis chapter 8, Societal Issues, in the SCU CSEN template structure ([Thesis Outline](../planning/thesis-outline.md)). Status: legal and regulatory compliance drafted; the rest not started.
 
 **Source material in the repo:** docs/research/ (permitting, biofouling), docs/hub/facts.md
 
 ---
 
-## 9.1 Ethics
+## Ethical
+
+### Ethics
 
 _Draft here._
 
-## 9.2 Safety
+### Ethical, Legal, and Societal Implications
 
 _Draft here._
 
-## 9.3 Sustainability and Life-Cycle Impact
+## Social
+
+### Broader Societal and Global Impact
 
 _Draft here._
 
-## 9.4 Equity, Accessibility, and Usability
+## Political
 
 _Draft here._
 
-## 9.5 Economic Impact and Manufacturability
+## Economic
 
 _Draft here._
 
-## 9.6 Legal and Regulatory Compliance
+## Health and Safety
+
+### Safety
+
+_Draft here._
+
+## Manufacturability
+
+### Economic Impact and Manufacturability
+
+_Draft here._
+
+## Sustainability
+
+### Sustainability and Life-Cycle Impact
+
+_Draft here._
+
+## Environmental Impact
+
+_Draft here._
+
+## Legal and Regulatory Compliance
+
+### Legal and Regulatory Compliance
 
 **Why this was researched.** The advisors asked for permit requirements to be known before the design is frozen, because a
 regulator can force a design change (a lead ban, a line-length limit, a marking scheme). The research is in
@@ -45,12 +72,11 @@ reading of public rules, **not legal advice**, and every claim there is tagged a
 | Lowest-burden candidates (not confirmed permit-free) | Sensors lowered from an attended boat and retrieved the same day, or connecting to a site someone already has authorization for. Both depend on agency determinations and host consent, and a host's authorization may need amending to cover the buoy |
 | Is the buoy design approved by anyone? | No. Regulators review footprint, anchor, leachable materials, marking and the removal plan, not engineering |
 | Monterey Bay | The sanctuary coordinator said tethered monitoring buoys likely need no sanctuary permit, but anchoring needs an application and discharge is prohibited, subject to the regulation's exceptions (15 CFR 922.132) |
-| Lead time | Reported at 3 months to 1 year after a full submission (unverified), so filing is planned by 2026-12-01 for the 2027-03-22 deployment |
+| Lead time | Reported at 3 months to 1 year after a full submission (unverified), so filing was planned by 2026-12-01 for the 2027-03-22 deployment; no filing is on record |
 
 **How it changed the design and the plan.**
 
-1. **Route (decided 2026-10-16):** connect to or hang from an existing authorized structure, starting with the CRIMP2
-   mooring through HIMB, with no anchor of our own. Written answers from the agencies are still pending.
+1. **Route:** on 2026-10-16 the team chose to connect to or hang from an existing authorized structure, starting with the CRIMP2 mooring through HIMB, with no anchor of our own. On 2026-12-22 it decided that the spring break test hangs from a team member's boat instead of the CRIMP2 mooring. The route for the rest of the live deployment is not yet decided. No written answers from the agencies are on file.
 2. **Materials:** copper-free antifouling (Sea Hawk Smart Solution) and, from the printed-float redesign, no lead.
 3. **Fallback:** attended deployments from a boat still satisfy the MVP if no host or permit path exists by the
    2026-11-15 decision gate.
@@ -59,10 +85,24 @@ reading of public rules, **not legal advice**, and every claim there is tagged a
 **Open.** Written determinations from the Corps, Coast Guard and Coastal Commission ([SCO-222](https://linear.app/scout1/issue/SCO-222)),
 the host decision, and Monterey's question about which structure the buoy would tether to.
 
-## 9.7 Broader Societal and Global Impact
+## Usability
+
+### Equity, Accessibility, and Usability
 
 _Draft here._
 
-## 9.8 Alignment with SCU Jesuit Values
+## Lifelong Learning
+
+### Personal and Professional Growth
+
+_Draft here._
+
+### Lessons Learned and Skills Gained
+
+_Draft here._
+
+## Compassion
+
+### Alignment with SCU Jesuit Values
 
 _Draft here._

@@ -1,63 +1,46 @@
 %       --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards
-\chapter{Constraints and Standards} % --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards
+\chapter{Constraints and Standards}\label{ch:constraints} % --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards
 %       --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards --- Constraints and Standards
 
 %       --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints ---
 \section{Constraints} % --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints ---
-%       --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints --- Constraints ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Constraints are factors that limit your development process. They could be material such as money or hardware, or non-material such as time or customer satisfaction. Constraints include budget, customer satisfaction, quality, requirements, risk, time, ease of use, reliability, maintenance costs, etc.
-    \vspace{15pt}
-    
-    Generally, a trade-off exists between time, cost, and scope (features and functionality) and should be discussed. Resources constraints include equipment, materials, software, facilities, and people. In addition, there are legal and ethical constraints to be considered when developing any project.
-    \vspace{15pt}
-    
-    For example, will your project be maintained after deployment? Did the use of third-party software or hardware affect the design or your project? Did legal requirements such as HIPAA limit the scope of your project? Did the licensing of any components used affect your final project?
-    \vspace{15pt}
+\label{sec:constraints}
+\subsection{Technical and Economic Constraints}
+\begin{itemize}
+\item \textbf{Power.} The buoy runs on two primary lithium D cells (the working design) with no solar charging, so every function is limited by a fixed energy budget.
+\item \textbf{Bandwidth.} LoRa carries small packets only. Raw audio stays on the buoy, and each reading is sent as a 46-byte packet.
+\item \textbf{Unattended operation.} The target is one year or more without service, at a depth of 2 to 8 m. The depth the seals must meet is unresolved (Section~\ref{sec:sealing}).
+\item \textbf{Fabrication.} Parts must fit the build plate of the available 3D printer (10.08 in).
+\item \textbf{Cost.} The system cost target is under \$5,000.
+\item \textbf{Maintenance.} The electronics housing must reopen to exchange cells and the memory card, so its O-ring seal must be checked at each closing. The epoxy-sealed turbidity pod cannot be reopened.
+\end{itemize}
 
-    \textbf{HAVE AT LEAST 5 CONSTRAINTS!}
-    \vspace{15pt}
-    
-    \textbf{REFERENCE AT LEAST ONE CONSTRAINTS YOU MENTION HERE!}
+\subsection{Time, Cost and Scope}
+The end date is fixed at 28 May 2027, and the Senior Design grant covers less than half of the amount requested (Section~\ref{sec:budget}). Because neither limit moves easily, scope absorbs the pressure: purchases are ranked by priority, and additions such as a multi-depth sensor string are deferred. Dissolved oxygen is also outside the present scope (Chapter~\ref{ch:design} gives the reasons).
 
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\subsection{Environmental and Regulatory Constraints}
+\begin{itemize}
+\item \textbf{Reef-safe by rule.} Nothing may anchor on coral, and copper antifouling products were ruled out because copper is toxic to coral at low concentrations. Coral fertilization was about 93\% at 2~$\mu$g/L of copper and 41\% at 20~$\mu$g/L \cite{reichelt1999}. The Flex Seal spray on the prototypes has not been assessed for reef safety (Section~\ref{sec:env-impact}).
+\item \textbf{Permitting.} No team member holds a permit that covers a moored buoy, which limits where and how the buoy can be deployed (Section~\ref{sec:legal}).
+\item \textbf{Radio.} The links are configured at 915 MHz, 500 kHz bandwidth and $+$11 dBm. FCC rule 47 CFR 15.247 requires at least 500 kHz of bandwidth or frequency hopping \cite{cfr15247}. The modular grant of the RFM95 radio (FCC ID 2ASEORFM95C) limits conducted power to 11.6 dBm and antenna gain to 2.15 dBi, and adds labeling, 20 cm separation and no co-location conditions.
+\end{itemize}
 
-\newpage
+\subsection{Ethical and Social Constraints}
+The project must report data honestly, protect the personal data it holds and avoid harm to other users of the water. Section~\ref{sec:ethical} and the rest of that chapter address these.
 
 %       --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards ---
 \section{Standards} % --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards ---
 %       --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards --- Standards ---
 
-\begin{tcolorbox}[      % Delete me later
-    boxrule=0pt,        % Delete me later
-    colback=white,      % Delete me later
-    coltext=red         % Delete me later
-]                       % Delete me later
-    Standards are specifications or requirements, practices, guides, test methods, etc., covering various materials, products, systems or services. Standards are minimally accepted professional practices and qualities that must be observed. Common examples of standards in computer science and engineering include IEEE standards for electrical engineering and networking, and ISO standards for programming languages and design methodologies.
-    \vspace{15pt}
-    
-    For example, IEEE provides standards for Ethernet (IEEE 802.3), wireless communications (IEEE 802.11), Bluetooth (IEEE 802.15), Verilog (IEEE 1364), as well as public-key cryptography (IEEE P1363). ISO provides standards for C++ (ISO 14882), UML (ISO 19501), QR codes (ISO 18004), ECMAScript (i.e., JavaScript) (ISO 16262), and software testing (ISO 29119-1), among others.
-    \vspace{15pt}
-    
-    For example, did you choose specific standards for interoperability or to minimize power consumption? Did you use standard languages and libraries to help ensure maximum portability? Did your user interface conform to industry design standards for the devices used? Did you use any accessibility libraries or tools to make your project more inclusive?
-    \vspace{15pt}
+The design follows the standards below. The radio must also meet the FCC rule in Section~\ref{sec:constraints}.
 
-    \textbf{HAVE AT LEAST 5 STANDARDS!}
-    \vspace{15pt}
-    
-    \textbf{YOU NEED TO REFERENCE EVERY STANDARD YOU MENTION HERE!}
-
-    \vspace{15pt}       % Delete me later
-    \begin{center}      % Delete me later
-    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
-    \end{center}        % Delete me later
-\end{tcolorbox}         % Delete me later
+\begin{itemize}
+\item \textbf{ISO 8601} \cite{iso8601}. All timestamps are written in UTC in this format, so data from the buoy, shore station and console can be merged.
+\item \textbf{I\textsuperscript{2}C-bus specification} \cite{um10204}. The internal humidity sensor and the real-time clock share this two-wire bus.
+\item \textbf{ISO/IEC 14882:2011 (C++11)} \cite{iso14882}. The hardware-free firmware libraries are compiled and tested on a host computer under this standard, which keeps them portable.
+\item \textbf{FIPS 180-4 and RFC 2104} \cite{fips1804,rfc2104}. Commands from the shore to the buoy carry an HMAC-SHA-256 tag truncated to 16 bytes, so the buoy rejects settings that were not signed with its key.
+\item \textbf{RFC 8032 (Ed25519)} \cite{rfc8032}. Firmware images sent over the air are signed and verified before installation.
+\item \textbf{IOOS QARTOD} \cite{qartod}. The telemetry pipeline applies per-channel quality control tests based on this guidance. The cited manual covers temperature and salinity, so the turbidity tests are only adapted from it.
+\item \textbf{WCAG 2.2} \cite{wcag22}. Text and status colors in the interface design are checked for contrast, and status is shown by a glyph as well as a color.
+\end{itemize}
