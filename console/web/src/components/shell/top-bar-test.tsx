@@ -104,6 +104,20 @@ describe("TopBar notes and layout", () => {
     const { container } = render(<TopBar user={user} onToggleFred={vi.fn()} railMenu />);
     expect(container.querySelector(".sc-top__end .sc-top__account")).not.toBeNull();
     expect(container.querySelector(".sc-top__brand .sc-top__account")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Account: David Chousal" })).toHaveLength(1);
+  });
+
+  test("with the menu open, the right-end account is out of reach of the keyboard and screen readers", () => {
+    const { container } = render(<TopBar user={user} onToggleFred={vi.fn()} />);
+    expect(container.querySelector(".sc-top__end .sc-top__account")?.closest("[inert]")).not.toBeNull();
+    expect(screen.getAllByRole("button", { name: "Account: David Chousal" })).toHaveLength(1);
+  });
+
+  test("Ask Fred keeps its label when the menu folds", () => {
+    const { rerender } = render(<TopBar user={user} onToggleFred={vi.fn()} />);
+    const before = screen.getByRole("button", { name: "Ask Fred" }).className;
+    rerender(<TopBar user={user} onToggleFred={vi.fn()} railMenu />);
+    expect(screen.getByRole("button", { name: "Ask Fred" }).className).toBe(before);
   });
 });
 

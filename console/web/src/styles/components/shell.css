@@ -17,7 +17,7 @@
   .sc-shell, .sc-top { transition: none; }
 }
 .sc-side { grid-row: 2; position: sticky; top: var(--bar-h); align-self: start; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-3); height: calc(100dvh - var(--bar-h)); padding: var(--space-3); overflow: hidden auto; border-right: 1px solid var(--line); background: var(--surface); }
-/* The icons never move when the menu collapses or expands: the menu's padding and each link's
+/* The icons never move sideways when the menu collapses or expands: the menu's padding and each link's
    padding stay the same, so an icon's centre is always 30 px from the left, and the rail is 60 px
    wide to centre it. (Centring the icons in the rail made them jump right while the column was
    still animating from its full width.) */
@@ -37,12 +37,14 @@
    drawn in the ink colour and follows the light and dark themes. */
 .sc-logo { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-sm); color: var(--ink); }
 .sc-logo__mark { width: 26px; height: 26px; background: currentColor; -webkit-mask: url("/brand/scout-mark.png") center / contain no-repeat; mask: url("/brand/scout-mark.png") center / contain no-repeat; }
-.sc-nav { display: grid; gap: var(--space-4); }
+.sc-nav { display: grid; gap: var(--space-4); transition: gap var(--dur-3) var(--ease-out); }
 /* Monitor, Produce, Manage: each a labelled group (audit 1, N1). */
 .sc-nav__group { display: grid; gap: var(--space-0-5); }
-.sc-nav__heading { padding: var(--space-1) var(--space-2); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; white-space: nowrap; overflow: hidden; transition: opacity var(--dur-2) var(--ease-out); }
-/* Folding the menu fades the headings but keeps their space, so the icons below stay where they are. */
-.sc-side--rail .sc-nav__heading { opacity: 0; }
+.sc-nav__heading { box-sizing: border-box; height: calc(1lh + 2 * var(--space-1)); padding: var(--space-1) var(--space-2); color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; white-space: nowrap; overflow: hidden; transition: height var(--dur-3) var(--ease-out), padding var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
+/* Folding the menu fades the headings and closes their space, so the rail is one evenly spaced
+   column of icons: the 2px row gap under each closed heading matches the gap between links. */
+.sc-side--rail .sc-nav { gap: 0; }
+.sc-side--rail .sc-nav__heading { height: 0; padding-block: 0; opacity: 0; }
 .sc-nav__foot { display: flex; align-items: center; gap: var(--space-1); margin-top: auto; }
 .sc-nav__foot .sc-side__toggle { margin-top: 0; }
 .sc-nav a { display: flex; align-items: center; gap: var(--space-3); height: var(--control); padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-body-medium); text-decoration: none; }
@@ -153,11 +155,12 @@
 .sc-pill { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--ink-muted); font: var(--type-small-medium); white-space: nowrap; }
 .sc-pill .sc-ico { color: var(--ink-muted); }
 
-/* Ask Fred, top right: a quiet key; folded menu, an icon the size of the account's avatar key. */
-.sc-top__fred { display: inline-flex; align-items: center; gap: var(--space-2); overflow: hidden; min-width: var(--control-sm); max-width: 100px; transition: max-width var(--dur-3) var(--ease-out), padding var(--dur-3) var(--ease-out), gap var(--dur-3) var(--ease-out); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-small-medium); cursor: pointer; }
+/* Ask Fred, top right: a quiet key that keeps its label at every menu width. */
+.sc-top__fred { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); height: var(--control-sm); padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-small-medium); white-space: nowrap; cursor: pointer; }
 .sc-top__fred:hover { background: var(--surface-sunken); }
 .sc-top__fred[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-/* Sized to the label's natural width, so the width animates with the text instead of pausing first. */
-.sc-top__fred-label { display: inline-block; max-width: 56px; overflow: hidden; white-space: nowrap; opacity: 1; transition: max-width var(--dur-3) var(--ease-out), opacity var(--dur-3) var(--ease-out); }
-.sc-top__fred--icon { justify-content: center; max-width: var(--control-sm); height: var(--control-sm); padding: 0; gap: 0; }
-.sc-top__fred--icon .sc-top__fred-label { max-width: 0; opacity: 0; }
+/* The account's place at the right end: folding the menu opens it, so Ask Fred glides left as the
+   avatar fades in. Closed, the negative margin also takes back the bar's gap. */
+.sc-top__account-slot { display: flex; flex: none; justify-content: flex-end; width: 0; margin-left: calc(var(--space-3) * -1); opacity: 0; transition: width var(--dur-3) var(--ease-out), margin-left var(--dur-3) var(--ease-out), opacity var(--dur-1) var(--ease-out); }
+.sc-top__account-slot--open { width: var(--control-sm); margin-left: 0; opacity: 1; transition: width var(--dur-3) var(--ease-out), margin-left var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out) var(--dur-1); }
+.sc-top__account-slot > .sc-account { flex: none; }
