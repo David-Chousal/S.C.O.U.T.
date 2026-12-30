@@ -28,16 +28,6 @@ chapters in [`latex/`](../latex/README.md) were drafted on 2026-12-28.
 Which one the team submits, and how the two get merged, is not decided. It is tracked in the
 [open questions](../../hub/research/open-questions.md). Do not copy one folder over the other.
 
-## Known mismatches
-
-Copied as they stand in Overleaf, so they need fixing there:
-
-- **Packet size.** 1.4 says the radio summary is 44 bytes; FR2 in 3.9 says 46, which matches
-  [`facts.md`](../../hub/facts.md) (44-byte body plus a 2-byte CRC).
-- **Pressure test.** Risk R1 in 6.3 says 5 m of water; the test protocol says at least 8 m. The
-  conflict is recorded in the
-  [Requirements Test Matrix](../../engineering/requirements-test-matrix.md#gaps-and-conflicts).
-
 ## Refreshing the mirror
 
 This is a copy, not a live link, so it goes stale when Overleaf changes. To refresh it:

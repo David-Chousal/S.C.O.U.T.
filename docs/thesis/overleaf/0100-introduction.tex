@@ -56,7 +56,7 @@ The project goals are broken into the following objectives. Each one produces a 
     \item \textbf{Write the buoy firmware.} Build software that sleeps between readings, wakes about every 30 minutes to measure, saves every reading to the memory card, sends three short radio packets a day, and restarts itself if it ever freezes.
     \item \textbf{Size the power system.} Use the measured currents to confirm that two non-rechargeable lithium D cells can run the buoy for at least one year, with margin.
     \item \textbf{Build the shore side.} Build a shore station that receives the buoy's packets and forwards them over WiFi, and a dashboard that shows the data along with bleaching heat stress and turbidity alerts.
-    \item \textbf{Design the buoy body.} Design and 3D-print the floating hull, a sealed electronics housing and a sensor pod, and plan the mooring, then check that the housing stays dry under pressure equal to 5\,m of water.
+    \item \textbf{Design the buoy body.} Design and 3D-print the floating hull, a sealed electronics housing and a sensor pod, and plan the mooring, then check that the housing stays dry under pressure equal to at least 8\,m of water.
     \item \textbf{Integrate and test.} Combine the subsystems into one buoy and test it in stages: on the bench, submerged in a tank, at a local dock and in a field prototype deployment in early 2027.
     \item \textbf{Deploy and evaluate.} Deploy the buoy at a reef in Hawaii from March to May 2027 and compare its readings with established NOAA temperature records to judge how accurate they are.
 \end{enumerate}
@@ -72,7 +72,7 @@ Our team's approach rests on one idea: if the buoy uses very little energy and n
 
 \textbf{Sleep most of the time.} The buoy spends nearly all of its life asleep. About every 30 minutes it wakes, takes its readings, saves them and goes back to sleep. The turbidity sensor is switched off completely between readings. This is what allows two non-rechargeable lithium D cells to replace the solar panel and rechargeable battery of earlier designs. Removing the panel also removes the part most exposed to waves and biological growth.
 
-\textbf{Send summaries.} The buoy keeps its full record on a memory card and sends only a 44-byte summary over the radio, three times a day. LoRa radio was chosen because it reaches several kilometers on very little power and has been shown to work over seawater \cite{jovalekic2018}, including from antennas mounted at buoy height \cite{parri2019}. Small, infrequent packets keep the radio's share of the energy budget very low and need no cellular network or license fees.
+\textbf{Send summaries.} The buoy keeps its full record on a memory card and sends only a 46-byte summary over the radio, three times a day. LoRa radio was chosen because it reaches several kilometers on very little power and has been shown to work over seawater \cite{jovalekic2018}, including from antennas mounted at buoy height \cite{parri2019}. Small, infrequent packets keep the radio's share of the energy budget very low and need no cellular network or license fees.
 
 \textbf{Turn readings into reef information.} On shore, the software applies the same heat-stress calculation that NOAA Coral Reef Watch uses with satellite data \cite{liu2014}, but feeds it temperatures measured in the water at the reef. Researchers therefore see bleaching risk for their own site, measured where satellites are least accurate, alongside turbidity trends and alerts.
 
