@@ -1,0 +1,498 @@
+%       --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale
+\chapter{Design and Rationale - example middle chapter} % --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale
+%       --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale --- Design and Rationale
+
+%       --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design ---
+\section{Design} % --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design ---
+%       --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design --- Design ---
+
+\begin{tcolorbox}[      % Delete me later
+    boxrule=0pt,        % Delete me later
+    colback=white,      % Delete me later
+    coltext=red         % Delete me later
+]                       % Delete me later
+    Describe the design of the system at a high level. The system should support the use cases described in the previous chapter.
+    
+    ---C4 system context and container diagrams go in this section. See: https://c4model.com/ (C4 Model Website)
+
+    \vspace{15pt}       % Delete me later
+    \begin{center}      % Delete me later
+    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
+    \end{center}        % Delete me later
+\end{tcolorbox}         % Delete me later
+
+\pagebreak
+
+%       --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview ---
+\section{Use Case Overview} % --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview ---
+%       --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview --- Use Case Overview ---
+
+We derived the use cases directly from the five user stories in Section~\ref{sec:user-stories}, one use case for each story. For each story we asked which part of the system the stakeholder would use, what they must already have (a console account, a connected buoy), and the steps between their first action and the outcome the story asks for. Every story is served through the team's console, so all five share a common sign-in step, shown as an included use case in Figure~\ref{fig:uml_use_case_diagram}. The shore station appears as a secondary actor, because changing a buoy's settings depends on it to carry the change to the buoy by radio.
+
+%       --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions ---
+\section{Use Case Descriptions} % --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions ---
+\label{sec:use-case-descriptions}
+%       --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions --- Use Case Descriptions ---
+
+Each use case below follows from the user story with the same number in Section~\ref{sec:user-stories}. The use cases describe the shore-side software, the team's console, which every user reaches by signing in. A view-only guest account is enough to read data, while changing settings or downloading reports needs a member account.
+
+\begin{figure}[H]
+    \centering
+    \begin{tcolorbox}[title=Use Case 1: View Recent Water Temperature]
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{@{}p{0.2\linewidth}p{0.77\linewidth}@{}}
+            \textbf{Actor} & Reef Researcher \\ \hline
+            \textbf{User story} & US1 \\ \hline
+            \textbf{Preconditions} & Researcher has a console account (a view-only guest account is enough), and the buoy has sent temperature readings. \\ \hline
+            \textbf{Main flow} &
+            \begin{tabular}[t]{@{}r@{~}p{0.93\linewidth}@{}}
+                1. & Researcher signs in to the console. \\
+                2. & Researcher opens the Dashboard. \\
+                3. & System shows the latest water temperature and turbidity, and when each buoy was last heard. \\
+                4. & System shows a 7-day water-temperature trend for every buoy. \\
+                5. & Researcher hovers over the trend to read individual values. \\
+            \end{tabular} \\ \hline
+            \textbf{Alternate flow} & If a buoy has been silent for more than 26 hours, the trend shows a gap instead of joining across the missing data, so old data is not mistaken for current data. \\ \hline
+            \textbf{Postconditions} & Researcher knows the recent water temperature at the reef and how it has changed over the past week.
+        \end{tabular}
+    \end{tcolorbox}
+    \vspace*{-5pt}
+    \caption{Use Case 1: View Recent Water Temperature}
+    \label{fig:usecase1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{tcolorbox}[title=Use Case 2: Download Readings as CSV]
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{@{}p{0.2\linewidth}p{0.77\linewidth}@{}}
+            \textbf{Actor} & Reef Researcher \\ \hline
+            \textbf{User story} & US2 \\ \hline
+            \textbf{Preconditions} & Researcher has a member account on the console, and the buoy's readings are stored. \\ \hline
+            \textbf{Main flow} &
+            \begin{tabular}[t]{@{}r@{~}p{0.93\linewidth}@{}}
+                1. & Researcher signs in to the console. \\
+                2. & Researcher opens the Reports page. \\
+                3. & Researcher selects the buoys, the days and the variables to include. \\
+                4. & Researcher selects \emph{Download CSV}. \\
+                5. & System builds the file and returns a download link that works for one hour. \\
+                6. & Researcher downloads the CSV file. \\
+            \end{tabular} \\ \hline
+            \textbf{Alternate flow} & If the request is larger than 50,000 readings, or the researcher has used the daily limit of 20 reports, the system refuses it and explains why, so the researcher can choose a shorter range. \\ \hline
+            \textbf{Postconditions} & Researcher has the readings in a spreadsheet file for analysis.
+        \end{tabular}
+    \end{tcolorbox}
+    \vspace*{-5pt}
+    \caption{Use Case 2: Download Readings as CSV}
+    \label{fig:usecase2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{tcolorbox}[title=Use Case 3: Set a Turbidity Email Alert]
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{@{}p{0.2\linewidth}p{0.77\linewidth}@{}}
+            \textbf{Actor} & Coastal Manager \\ \hline
+            \textbf{User story} & US3 \\ \hline
+            \textbf{Preconditions} & Manager has a member account on the console, and the buoy carries a turbidity sensor. \\ \hline
+            \textbf{Main flow} &
+            \begin{tabular}[t]{@{}r@{~}p{0.93\linewidth}@{}}
+                1. & Manager signs in to the console. \\
+                2. & Manager opens Settings, then Notifications, and turns on email alerts. \\
+                3. & Manager adds a rule: the buoy, turbidity, ``above'', and a value (in raw sensor counts until the sensor is calibrated). \\
+                4. & System saves the rule. \\
+                5. & When a new reading crosses the value, the system emails the manager's account address. \\
+            \end{tabular} \\ \hline
+            \textbf{Alternate flow} & If the daily email limit has been reached, the system does not send the email. It records the alert in the alert history and shows it on the Notifications tab. \\ \hline
+            \textbf{Postconditions} & Manager is told by email when turbidity at the buoy rises above the chosen level.
+        \end{tabular}
+    \end{tcolorbox}
+    \vspace*{-5pt}
+    \caption{Use Case 3: Set a Turbidity Email Alert}
+    \label{fig:usecase3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{tcolorbox}[title=Use Case 4: Check Buoy Health]
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{@{}p{0.2\linewidth}p{0.77\linewidth}@{}}
+            \textbf{Actor} & Field Operator \\ \hline
+            \textbf{User story} & US4 \\ \hline
+            \textbf{Preconditions} & Operator has a console account, and the buoy is connected through a shore station. \\ \hline
+            \textbf{Main flow} &
+            \begin{tabular}[t]{@{}r@{~}p{0.93\linewidth}@{}}
+                1. & Operator signs in to the console. \\
+                2. & Operator opens the Fleet page. \\
+                3. & System lists each buoy with when it was last heard, its next transmission and its status: Live, Late, Silent, Not heard or Disconnected. \\
+                4. & Operator opens the buoy's readings. \\
+                5. & System shows the battery voltage and the humidity inside the housing. \\
+            \end{tabular} \\ \hline
+            \textbf{Alternate flow} & If the buoy is Silent or its housing humidity is high, the operator plans a service trip, checking the shore station first if every buoy on it is Silent. \\ \hline
+            \textbf{Postconditions} & Operator knows whether the buoy needs a service visit.
+        \end{tabular}
+    \end{tcolorbox}
+    \vspace*{-5pt}
+    \caption{Use Case 4: Check Buoy Health}
+    \label{fig:usecase4}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{tcolorbox}[title=Use Case 5: Change Daily Transmit Count]
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{@{}p{0.2\linewidth}p{0.77\linewidth}@{}}
+            \textbf{Actor} & Field Operator (primary); Shore Station (secondary) \\ \hline
+            \textbf{User story} & US5 \\ \hline
+            \textbf{Preconditions} & Operator has a member account, and the buoy is connected through a shore station. \\ \hline
+            \textbf{Main flow} &
+            \begin{tabular}[t]{@{}r@{~}p{0.93\linewidth}@{}}
+                1. & Operator signs in to the console. \\
+                2. & Operator opens Settings, then Buoys, and selects the buoy. \\
+                3. & Operator changes the transmit count to 1, 2 or 3 a day. \\
+                4. & System asks for confirmation and shows the estimated battery life before and after the change. \\
+                5. & Operator confirms. System records the change in the audit log and marks the setting Pending. \\
+                6. & Shore station fetches the new settings and sends them to the buoy as a signed radio command in the short listening window after its next transmission. \\
+                7. & When the buoy's next packet reports the new settings, the system marks them Confirmed. \\
+            \end{tabular} \\ \hline
+            \textbf{Alternate flow} & If the buoy does not confirm the change, the setting stays Pending, so the operator can see that it has not taken effect. \\ \hline
+            \textbf{Postconditions} & The buoy transmits the chosen number of times a day.
+        \end{tabular}
+    \end{tcolorbox}
+    \vspace*{-5pt}
+    \caption{Use Case 5: Change Daily Transmit Count}
+    \label{fig:usecase5}
+\end{figure}
+
+\pagebreak
+
+%         --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram ---
+%         --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram ---
+\section{Use Case Diagram(s)} % --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram --- Use Case Diagram ---
+
+Figure~\ref{fig:uml_use_case_diagram} shows the five use cases, the three stakeholder actors on the left and the shore station as a secondary actor on the right. All five use cases include the console sign-in.
+
+\begin{figure}[H] % Use Case Diagram ---
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        uc/.style={draw=blue!60!black, thick, ellipse, fill=blue!6, minimum width=4.6cm, minimum height=1.25cm, align=center, font=\small},
+        inc/.style={-{Stealth[length=2.5mm]}, dashed, draw=black!70},
+        assoc/.style={draw=black!80},
+        incl/.style={sloped, above, font=\scriptsize, pos=0.38},
+        stickfig/.pic={
+            \draw[thick] (0,0.62) circle (0.2);
+            \draw[thick] (0,0.42) -- (0,-0.15);
+            \draw[thick] (-0.35,0.22) -- (0.35,0.22);
+            \draw[thick] (0,-0.15) -- (-0.28,-0.6);
+            \draw[thick] (0,-0.15) -- (0.28,-0.6);
+        }
+    ]
+        % System boundary
+        \draw[rounded corners=6pt, draw=black!60, thick] (2.35,-1.6) rectangle (12.2,8.35);
+        \node[font=\bfseries, anchor=north] at (7.27,8.25) {S.C.O.U.T. Console};
+
+        % Use cases
+        \node[uc] (uc1) at (5,6.85) {UC1: View recent\\water temperature};
+        \node[uc] (uc2) at (5,5.0) {UC2: Download\\readings as CSV};
+        \node[uc] (uc3) at (5,3.15) {UC3: Set a turbidity\\email alert};
+        \node[uc] (uc4) at (5,1.3) {UC4: Check\\buoy health};
+        \node[uc] (uc5) at (5,-0.55) {UC5: Change daily\\transmit count};
+        \node[uc, minimum width=2.6cm] (sign) at (10.5,2.2) {Sign in};
+
+        % Primary actors
+        \pic at (0,5.95) {stickfig};
+        \node[font=\small, align=center] at (0,4.75) {Reef\\Researcher};
+        \pic at (0,3.15) {stickfig};
+        \node[font=\small, align=center] at (0,1.95) {Coastal\\Manager};
+        \pic at (0,0.4) {stickfig};
+        \node[font=\small, align=center] at (0,-0.8) {Field\\Operator};
+
+        % Secondary actor
+        \pic at (14.0,-0.55) {stickfig};
+        \node[font=\small, align=center] at (14.0,-1.75) {Shore\\Station};
+
+        % Associations
+        \draw[assoc] (0.45,6.05) -- (uc1.west);
+        \draw[assoc] (0.45,5.85) -- (uc2.west);
+        \draw[assoc] (0.45,3.15) -- (uc3.west);
+        \draw[assoc] (0.45,0.5) -- (uc4.west);
+        \draw[assoc] (0.45,0.3) -- (uc5.west);
+        \draw[assoc] (uc5.east) -- (13.55,-0.55);
+
+        % Include relationships
+        \draw[inc] (uc1.east) -- node[incl] {$\ll$include$\gg$} (sign);
+        \draw[inc] (uc2.east) -- node[incl] {$\ll$include$\gg$} (sign);
+        \draw[inc] (uc3.east) -- node[incl] {$\ll$include$\gg$} (sign);
+        \draw[inc] (uc4.east) -- node[incl] {$\ll$include$\gg$} (sign);
+        \draw[inc] (uc5.north east) -- node[incl] {$\ll$include$\gg$} (sign);
+    \end{tikzpicture}%
+    }
+    \caption{UML Use Case Diagram: S.C.O.U.T. console}
+    \label{fig:uml_use_case_diagram}
+\end{figure}
+
+
+    
+\pagebreak
+
+%       --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram ---
+\section{Class Diagram} % --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram ---
+%       --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram --- Class Diagram ---
+
+\begin{tcolorbox}[      % Delete me later
+    boxrule=0pt,        % Delete me later
+    colback=white,      % Delete me later
+    coltext=red         % Delete me later
+]                       % Delete me later
+    Include at least one UML Class Diagram that includes an overview over your system.
+    
+    \vspace{\baselineskip}
+    (You can use the tikz-uml package to draw a Unified Modeling Language models or you use an UML editor of your choice and upload the pictures here.)
+
+    \vspace{15pt}       % Delete me later
+    \begin{center}      % Delete me later
+    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
+    \end{center}        % Delete me later
+\end{tcolorbox}         % Delete me later
+
+
+\begin{figure}[h!] % Class Diagram ---
+    \centering
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{umlpackage}{System}
+                \begin{umlpackage}{UserRegistration}
+                    \umlclass[template=T]{User}{
+                        age : uint
+                        \\
+                        birthday : Date
+                    }{}
+                    \umlclass[y=-3]{Department}{
+                        d : double
+                    }{
+                        \umlvirt{
+                            setB(b : B) : void
+                        } 
+                        \\ 
+                        getB() : B
+                    }
+                \end{umlpackage}
+            
+                \begin{umlpackage}[x=10,y=-6]{Facility}
+                    \umlinterface{BaseBuilding}{
+                        n : uint 
+                        \\ 
+                        s : string
+                    }{}
+                \end{umlpackage}
+            
+                \umlclass[x=2,y=-10]{DataType}{
+                    n : uint
+                }{}
+            \end{umlpackage}
+            
+            \umlassoc[geometry=-|-, arg1=tata, mult1=*, pos1=0.3, arg2=toto, mult2=1, pos2=2.9, align2=left]{BaseBuilding}{Department}
+            \umlunicompo[geometry=-|, arg=titi, mult=*, pos=1.7, stereo=vector]{DataType}{BaseBuilding}
+            \umlimport[geometry=|-, anchors=90 and 50, name=import]{Facility}{UserRegistration}
+            \umlaggreg[arg=tutu, mult=1, pos=0.8, angle1=30, angle2=60, loopsize=2cm]{DataType}{DataType}
+            \umlinherit[geometry=-|]{DataType}{Department}
+            \umlnote[x=2.5,y=-6, width=3cm]{Department}{Every department has at least one user}
+            \umlnote[x=7.5,y=-2]{import-2}{This note is about the import relationship.}
+        \end{tikzpicture}
+    \end{center}
+    \caption{EXAMPLE Class Diagram: System}
+    \label{fig:class_diagram}
+\end{figure}
+
+\pagebreak
+
+%       --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram ---
+\section{Sequence Diagram} % --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram ---
+%       --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram --- Sequence Diagram ---
+
+\begin{figure}[h!] % Sequence Diagram ---
+    \centering
+    \includegraphics[width=0.8\linewidth]{pictures/example-sequence-diagram.jpg}
+    
+%    For some reason, this TIK creates two if-then-else errors 
+%    \begin{tikzpicture}
+%        \begin{umlseqdiag}
+%            \umlactor[class=A]{a}
+%            \umldatabase[class=B, fill=blue!20]{b}
+%            \umlmulti[class=C]{c}
+%            \umlobject[class=D]{d}
+%            \begin{umlcall}[op=opa(), type=synchron, return=0]{a}{b}
+%                \begin{umlfragment}
+%                    \begin{umlcall}[op=opb(), type=synchron, return=1]{b}{c}
+%                        \begin{umlfragment}[type=alt, label=condition, inner xsep=8, fill=green!10]
+%                            \begin{umlcall}[op=opc(), type=asynchron, fill=red!10]{c}{d}
+%                            \end{umlcall}
+%                            \begin{umlcall}[type=return]{c}{b}
+%                            \end{umlcall}
+%                            \umlfpart[default]
+%                            \begin{umlcall}[op=opd(), type=synchron, return=3]{c}{d}
+%                            \end{umlcall}
+%                        \end{umlfragment}
+%                    \end{umlcall}
+%                \end{umlfragment}
+%            \end{umlcall}
+%        \end{umlseqdiag}
+%    \end{tikzpicture}
+    \caption{EXAMPLE Sequence Diagram: Security Hand Shake}
+    \label{fig:sequence_diagram}
+\end{figure}
+
+\pagebreak
+
+%       --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram ---
+\section{State Diagram} % --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram ---
+%       --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram --- State Diagram ---
+
+\begin{figure}[h!] % State Diagram ---
+    \centering
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{umlstate}[name=Amain]{Initialization Process}
+                \begin{umlstate}[name=Bgraph, fill=red!20]{graphe B}
+                    \umlstateinitial[name=Binit]
+                    \umlbasicstate[y=-4, name=test1, fill=white]{test1}
+                    \umltrans{Binit}{test1}
+                    \umltrans[recursive=20|60|2.5cm, recursive direction=right to top, arg={op1}, pos=1.5]{test1}{test1}
+                    \umltrans[recursive=160|120|2.5cm, recursive direction=left to top, arg={op2}, pos=1.5]{test1}{test1}
+                    \umltrans[recursive=-160|-120|2.5cm, recursive direction=left to bottom, arg={op3}, pos=1.5]{test1}{test1}
+                    \umltrans[recursive=-20|-60|2.5cm, recursive direction=right to bottom, arg={op4}, pos=1.5]{test1}{test1}
+                    \umlbasicstate[y=-8, name=test2, fill=white]{test2}
+                    \umltrans[recursive=-160|-120|2.5cm, recursive direction=left to bottom, arg={op5}, pos=1.5]{test2}{test2}
+                    \umltrans{test1}{test2}
+                    \umlstatefinal[x=3, y=-7.75, name=Bfinal]
+                    \umltrans{test2}{Bfinal}
+            \end{umlstate}
+                \umlstateinitial[x=6, y=1, name=Ainit]
+                \umlVHtrans[anchor2=40]{Ainit}{Bgraph}
+                \umlstatefinal[x=6, y=-3.5, name=Afinal]
+                \umlHVtrans[anchor1=30]{Bgraph}{Afinal}
+                \umlbasicstate[x=6, y=-6, name=visu, fill=green!20]{Visualisation}
+                \umlHVtrans{Bfinal}{visu}
+                \umltrans{visu}{Afinal}
+                \umltrans[recursive=-20|-60|2.5cm, recursive direction=right to bottom, arg=a, pos=1.5]{visu}{visu}
+            \end{umlstate}
+        \end{tikzpicture}
+    \end{center}
+    \caption{EXAMPLE State Diagram: Initialization Process}
+    \label{fig:state_diagram}
+\end{figure}
+
+\pagebreak
+
+%       --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram ---
+\section{Component Diagram} % --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram ---
+%       --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram --- Component Diagram ---
+
+\begin{figure}[h!] % Component Diagram ---
+    \centering
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{umlcomponent}{A}
+                \umlbasiccomponent{B}
+                \umlbasiccomponent[y=-2]{C}
+                \umlrequiredinterface[interface=C-interface]{C}
+                \umlprovidedinterface[interface=B-interface, with port, distance=3cm, padding=2.5cm]{B}
+            \end{umlcomponent}
+            \umlbasiccomponent[x=-10,y=1]{D}
+            \umlbasiccomponent[x=3,y=-7.5]{E}
+            \umlbasiccomponent[x=-2, y=-9]{F}
+            \umlbasiccomponent[x=-7,y=-8]{G}
+            \umlbasiccomponent[x=-7,y=-11]{H}    
+            \umlassemblyconnector[interface=DA, with port, name=toto]{D}{A}
+            \umldelegateconnector{A-west-port}{B-west-interface}
+            \umlVHVassemblyconnector[interface=AE, with port]{A}{E}
+            \umlHVHassemblyconnector[interface=EF, with port, first arm]{E}{F}
+            \umlHVHassemblyconnector[interface=GHF, with port, arm2=-2cm, last arm]{G}{F}
+            \umlHVHassemblyconnector[with port, arm2=-2cm, last arm]{H}{F}
+            
+            \umlnote[x=-4, y=4, width=3.4cm]{B-west-interface}{I am the node named B-west-interface}
+            \umlnote[x=2, y=4, width=3.4cm]{C-east-interface}{I am the node named C-east-interface}
+            \umlnote[x=-8.5, y=-2, width=3.4cm]{toto-interface}{I am the node named toto-interface}
+            \umlnote[x=-5.5, y=-4.5, width=3.4cm]{A-south-port}{I am the node named A-south-port}
+            \umlnote[x=-1, y=-6, width=3.4cm]{AE-interface}{I am the node named AE-interface}
+            \umlnote[x=2, y=-11, width=3.4cm]{F-east-port}{I am the node named F-east-port}
+        \end{tikzpicture}
+    \end{center}
+    \caption{EXAMPLE Component Diagram: Major Components}
+    \label{fig:component_diagram}
+\end{figure}
+
+\pagebreak
+
+%       --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements ---
+\section{Functional requirements} % --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements ---
+%       --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements --- Functional requirements ---
+
+Functional requirements state what the system must do. They follow from the user stories in Section~\ref{sec:user-stories} and the use cases in Section~\ref{sec:use-case-descriptions}, and they cover the whole chain from the buoy to the researcher: sensing, storage, the radio link, the shore-side software and the console. Each requirement in Table~\ref{tab:functional} is checked by a bench, field or automated software test listed in the team's requirements test matrix.
+
+Two requirements apply published methods rather than ones we invented. FR4 uses the heat-stress calculation of NOAA Coral Reef Watch, which adds up how far the water stays more than 1\,$^\circ$C above a site's warmest normal month over a 12-week window \cite{liu2014}. Using the same method lets researchers compare the buoy's in-water result directly with the satellite product they already know. FR5 follows the real-time quality-control tests recommended by the U.S. Integrated Ocean Observing System (IOOS) for in-situ temperature data, such as checking that a reading is physically possible, that the sensor is not stuck on one value and that the value does not jump faster than water can change \cite{qartod2020}. This lets a researcher tell a sensor fault from a real event before trusting the data.
+
+\begin{table}[H]
+    \centering
+    \caption{Functional requirements.}
+    \label{tab:functional}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.07\textwidth}|>{\raggedright\arraybackslash}p{0.58\textwidth}|>{\raggedright\arraybackslash}p{0.27\textwidth}|}
+        \hline
+        \textbf{ID} & \textbf{The system must\ldots} & \textbf{Checked by} \\ \hline
+        FR1 & Measure water temperature about every 30 minutes, and turbidity on a slower schedule, and save every reading with a UTC timestamp to the buoy's memory card. & Bench sensor tests; 24-hour firmware run \\ \hline
+        FR2 & Send a 46-byte radio packet to the shore station up to three times a day, carrying the latest readings, the battery voltage, status flags such as high housing humidity, and a 14-byte summary of each sound recording. Raw audio stays on the memory card and is never sent by radio. & Automated packet tests; bench link test \\ \hline
+        FR3 & Receive each packet at the shore station, forward it over WiFi to the console, and store it there so it appears on the Dashboard and in each buoy's 7-day trend. & Bench link and console test \\ \hline
+        FR4 & Compute the daily mean temperature, HotSpot, Degree Heating Weeks and bleaching alert level from the buoy's own temperatures, using the NOAA Coral Reef Watch method \cite{liu2014}. & Automated analysis tests \\ \hline
+        FR5 & Check every reading for gaps in the record, values outside the physically possible range, a stuck sensor (flat line) and impossible jumps (rate of change), and report suspect readings without silently deleting or changing them \cite{qartod2020}. & Automated analysis tests \\ \hline
+        FR6 & Let console members download readings as a CSV file, set personal email alerts on a reading such as turbidity, and change a buoy's remote settings, such as its daily transmit count. Settings travel to the buoy as a signed radio command and are marked Confirmed once the buoy reports them. Guests can view everything but change nothing. & Automated console tests \\ \hline
+        FR7 & Restart itself through a watchdog timer if the firmware stops responding, and keep its log and clock through a power interruption. & 24-hour firmware run on the bench \\ \hline
+    \end{tabular}
+\end{table}
+
+%       --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements ---
+\section{Non-functional requirements} % --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements ---
+%       --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements --- Non-functional requirements ---
+
+Non-functional requirements state the qualities the system shall have: how long it lasts, how accurate and reliable it is, what it costs, and which rules it obeys. They come mainly from the researcher interviews in Chapter~2, which set the cost ceiling and the goal of about a year without a service visit, and from the conditions of a shallow reef. Table~\ref{tab:nonfunctional} lists them with a measurable target wherever one has been set.
+
+Two of the targets are set by outside standards rather than by preference. The temperature accuracy in NFR2 matters because the NOAA heat-stress threshold sits only 1\,$^\circ$C above a site's normal warmest month \cite{liu2014}, so a sensor error of half a degree is already half of that margin. The radio settings in NFR5 are fixed by U.S. law: a transmitter in the 902--928\,MHz band that is not licensed must meet the rules of 47 CFR \S15.247, which requires either a 6\,dB bandwidth of at least 500\,kHz or hopping across at least 50 channels \cite{cfr15247}. The buoy therefore uses a 500\,kHz LoRa channel, even though a narrower channel would reach further.
+
+\begin{table}[H]
+    \centering
+    \caption{Non-functional requirements.}
+    \label{tab:nonfunctional}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.07\textwidth}|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}p{0.43\textwidth}|>{\raggedright\arraybackslash}p{0.21\textwidth}|}
+        \hline
+        \textbf{ID} & \textbf{Quality} & \textbf{The system shall\ldots} & \textbf{Checked by} \\ \hline
+        NFR1 & Endurance & Run unattended for at least 12 months on two non-rechargeable lithium D cells, drawing no more than 500\,$\mu$A while asleep. & Sleep-current measurement; 7-day run on cells \\ \hline
+        NFR2 & Accuracy & Measure water temperature to within $\pm$0.5\,$^\circ$C \cite{liu2014}. & Reference thermometer and ice bath; NOAA loggers in the field \\ \hline
+        NFR3 & Water-tightness & Keep the electronics housing and sensor pod dry in salt water at the deployment depth of 2 to 8\,m, with internal humidity stable over a long sealed run. & Salt-water soak tests; pressure test; sealed run \\ \hline
+        NFR4 & Reliability & Lose fewer than 1\% of packets on the bench and reach at least 500\,m outdoors in line of sight. No reading is lost when the radio link fails, because every reading is kept on the memory card. & Bench link test; outdoor and over-water range tests \\ \hline
+        NFR5 & Compliance & Operate its 915\,MHz radio within 47 CFR \S15.247, using a 500\,kHz channel \cite{cfr15247}. & Radio configuration review \\ \hline
+        NFR6 & Affordability & Cost less than \$5,000 for the whole system, built from off-the-shelf, publicly documented parts, so a damaged buoy can be repaired or copied. & Bill of materials \\ \hline
+        NFR7 & Security & Let only invited members and admins change anything in the console (anyone else gets a view-only guest account), check the user's role on every change, and accept only radio commands signed with the buoy's key. & Automated security tests \\ \hline
+        NFR8 & Reef safety & Use no copper-based antifouling coating, and moor to an existing mooring point or a single anchor on sand, never on coral. & Design review; permit conditions \\ \hline
+    \end{tabular}
+\end{table}
+
+%       --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale ---
+\section{Rationale} % --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale ---
+%       --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale --- Rationale ---
+
+\begin{tcolorbox}[      % Delete me later
+    boxrule=0pt,        % Delete me later
+    colback=white,      % Delete me later
+    coltext=red         % Delete me later
+]                       % Delete me later
+    Describe why the system is designed this way. What alternatives did you consider, and why is design a good choice.
+    
+    \vspace{15pt}       % Delete me later
+    \begin{center}      % Delete me later
+    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
+    \end{center}        % Delete me later
+\end{tcolorbox}         % Delete me later

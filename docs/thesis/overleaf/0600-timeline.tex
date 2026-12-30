@@ -1,0 +1,124 @@
+%        --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
+\chapter{Implementation Plan - example middle chapter} % --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
+%        --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan --- Implementation Plan ---
+
+%       --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
+\section{Timeline} % --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
+%       --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline --- Timeline ---
+
+The project runs from August 2026 to June 2027, across the fall, winter and spring quarters. The work is organized into seven phases, each tracked as a project in our team's task tracker, Linear, with dated milestones inside each phase. Figure~\ref{fig:timeline} shows the phases and their key milestones alongside the thesis and presentation work. Fall quarter covers bring-up of each subsystem and their integration into one working buoy. Winter quarter covers waterproofing and a field prototype test in open water. Spring quarter covers deployment preparation, the live deployment in Hawaii, the Senior Design Conference and the final thesis.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{ganttchart}[
+        time slot format=isodate,
+        x unit=0.05cm,
+        y unit chart=0.52cm,
+        y unit title=0.55cm,
+        title height=1,
+        title label font=\footnotesize,
+        bar height=0.55,
+        group height=0.35,
+        bar label font=\footnotesize,
+        group label font=\footnotesize\bfseries,
+        milestone label font=\footnotesize\itshape,
+        bar/.append style={fill=blue!35, draw=blue!60!black},
+        group/.append style={fill=black!70},
+        milestone/.append style={fill=orange!80!black, draw=orange!50!black},
+        milestone height=0.6,
+        link/.style={-latex, draw=black!50}
+    ]{2026-08-10}{2027-06-11}
+        \gantttitlecalendar{year, month=shortname} \\
+        \ganttgroup{Build and test}{2026-08-14}{2027-05-28} \\
+        \ganttbar{Phase 0: Kickoff}{2026-08-14}{2026-09-20} \\
+        \ganttbar{Phase 1: Subsystem bring-up}{2026-09-07}{2026-10-23} \\
+        \ganttbar{Phase 2: System integration}{2026-10-22}{2026-12-06} \\
+        \ganttmilestone{Full system integration (MVP)}{2026-12-04} \\
+        \ganttbar{Phase 3: Enclosure and waterproofing}{2026-11-30}{2027-01-15} \\
+        \ganttmilestone{Sealed electronics endurance run}{2026-12-18} \\
+        \ganttbar{Phase 4: Field prototype deployment}{2027-01-18}{2027-02-26} \\
+        \ganttmilestone{Real-ocean flotation test}{2027-01-29} \\
+        \ganttmilestone{Over-saltwater radio range measured}{2027-02-26} \\
+        \ganttbar{Phase 5: Deployment preparation}{2027-03-01}{2027-03-19} \\
+        \ganttmilestone{Permits and mooring approved}{2027-03-12} \\
+        \ganttbar{Phase 6: Live deployment, Hawaii}{2027-03-22}{2027-05-28} \\
+        \ganttmilestone{Buoy deployed, link live}{2027-03-26} \\
+        \ganttmilestone{Monthly field checks}{2027-04-23} \ganttmilestone{}{2027-05-21} \\
+        \ganttgroup{Thesis and presentations}{2026-11-02}{2027-06-04} \\
+        \ganttbar{Introduction and background}{2026-11-02}{2026-11-25} \\
+        \ganttbar{Critical design review}{2026-11-30}{2026-12-04} \\
+        \ganttbar{Requirements chapter}{2027-01-11}{2027-02-05} \\
+        \ganttbar{Design and implementation chapters}{2027-01-11}{2027-03-12} \\
+        \ganttmilestone{Conference registration closes}{2027-02-01} \\
+        \ganttbar{Testing and results chapters}{2027-03-01}{2027-04-30} \\
+        \ganttbar{Conference slides and poster}{2027-04-19}{2027-05-07} \\
+        \ganttmilestone{Senior Design Conference}{2027-05-13} \\
+        \ganttbar{Discussion, conclusions, editing}{2027-05-03}{2027-05-28} \\
+        \ganttmilestone{Final thesis submitted}{2027-06-04}
+    \end{ganttchart}%
+    }
+    \caption{Project time-line, August 2026 to June 2027. Bars are work periods and diamonds are milestones.}
+    \label{fig:timeline}
+\end{figure}
+
+%       --- Agile software development --- Agile software development --- Agile software development --- Agile software development --- Agile software ---
+\section{Agile software development} % --- Agile software development --- Agile software development --- Agile software development --- Agile software ---
+%       --- Agile software development --- Agile software development --- Agile software development --- Agile software development --- Agile software ---
+
+\begin{tcolorbox}[      % Delete me later
+    boxrule=0pt,        % Delete me later
+    colback=white,      % Delete me later
+    coltext=red         % Delete me later
+]                       % Delete me later
+    Repeat that we are using agile software development methods--the final system design will change in response to user feedback. Describe how in each two-week sprint, we work towards on one or more of the user stories. In the sprints, these are broken down into tasks that are assigned to specific team members. Show an example of what such tasks look like. 
+    
+    \vspace{15pt}       % Delete me later
+    \begin{center}      % Delete me later
+    \textbf{Don't forget to delete this explanatory red text/block introduction, and replace it with your text in black.}
+    \end{center}        % Delete me later
+\end{tcolorbox}         % Delete me later
+
+%       --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
+\section{Project Risks} % --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
+%       --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks --- Project Risks ---
+
+The risks below are specific to a small, low-cost buoy left unattended in salt water for a year or more. Each is rated for how likely it is and how badly it would hurt the project, and each has a mitigation that is already part of the plan in Figure~\ref{fig:timeline}. Table~\ref{tab:risks} summarizes them.
+
+\begin{table}[H]
+    \centering
+    \caption{Summary of project risks.}
+    \label{tab:risks}
+    \begin{tabular}{|p{0.05\textwidth}|p{0.38\textwidth}|p{0.12\textwidth}|p{0.12\textwidth}|p{0.2\textwidth}|}
+        \hline
+        \textbf{ID} & \textbf{Risk} & \textbf{Likelihood} & \textbf{Severity} & \textbf{Checked by} \\ \hline
+        R1 & Water leaks into the electronics housing & High & High & Pressure test, Phase 3 \\ \hline
+        R2 & Biological growth on the turbidity sensor makes its readings drift & High & Medium & Field checks, Phase 6 \\ \hline
+        R3 & Radio link from a low antenna does not reach shore & Medium & Medium & Range test, Phase 4 \\ \hline
+        R4 & Batteries run out before the deployment ends & Medium & High & Battery run, Phase 2 \\ \hline
+        R5 & Temperature error distorts the bleaching heat-stress measure & Medium & High & Calibration, Phase 2 \\ \hline
+        R6 & Turbidity cannot be reported in standard units & Medium & Medium & Lab calibration, Phase 3 \\ \hline
+        R7 & Buoy is lost, damaged or moved at sea & Low & High & GPS and tamper, Phase 4 \\ \hline
+    \end{tabular}
+\end{table}
+
+\subsection{R1: Water leaks into the electronics housing}
+\textbf{Why it is a risk.} The electronics sit in a 3D-printed housing sealed by O-rings and cable glands. Printed plastic is built up in layers that can leave small gaps, and an O-ring only seals if its groove is made to tight tolerances. Five of the team's seal tests have already failed, including a soak with a printed O-ring, three housing test pieces and the first full cap and cable-gland test. \textbf{Impact.} Salt water reaching the circuit board, memory card or batteries would end the deployment and could destroy the data stored on board. \textbf{Mitigation.} Seals are tested in layers, from small test pieces to a test chamber to the full housing, before anything goes in the ocean. Purchased O-rings are fitted to grooves sized for the actual ring, and the sealed housing must pass a pressure test equal to 5\,m of water and a 7 to 14 day sealed run in Phase 3. A humidity sensor inside the housing flags a rise in humidity in every radio packet, which gives early warning of a slow leak.
+
+\subsection{R2: Biological growth on the turbidity sensor makes its readings drift}
+\textbf{Why it is a risk.} The turbidity sensor measures how much light passes through the water, so anything that grows on its optical faces blocks light just as sediment does. Even a very thin film on an optical window biases moored optical sensors, and the error grows steadily over weeks to months \cite{manov2004}. \textbf{Impact.} Because the drift moves in one direction, it can look like a real, slow rise in turbidity, which would mislead anyone reading the data. \textbf{Mitigation.} The buoy is coated with a copper-free antifouling paint, chosen because copper is toxic to coral. During the deployment, the monthly field checks clean and photograph the sensor faces. The analysis software also screens for fouling. Real turbidity comes and goes, so each day's clearest-water reading stays roughly the same, while a fouled window makes that daily clearest reading itself sink steadily. A steady trend in it is flagged as likely fouling, and the buoy's temperature record, which fouling does not affect, is used as a cross-check \cite{manov2004}.
+
+\subsection{R3: Radio link from a low antenna does not reach shore}
+\textbf{Why it is a risk.} The buoy's antenna sits only a few tens of centimeters above the water. Measurements of LoRa links close to a water surface show that path loss grows as the antenna gets lower \cite{gutierrez2021}, and the radio's rated range of about 2\,km assumes a clear line of sight. That range has not yet been measured over salt water from the buoy itself. \textbf{Impact.} If packets do not reach the shore station, researchers lose the daily data that is one of the project's main goals. The data is not lost, because the buoy keeps every reading on its memory card, but it would only be seen when the buoy is recovered. \textbf{Mitigation.} Phase 4 measures the real range over salt water before the Hawaii shore station is placed. The deployment site is chosen partly for a short distance to shore, the shore antenna will be mounted as high as the site allows, and the buoy sends three packets a day so one lost packet is repeated within hours.
+
+\subsection{R4: Batteries run out before the deployment ends}
+\textbf{Why it is a risk.} The buoy runs on two non-rechargeable lithium D cells, so battery life depends entirely on how little current it draws while asleep. Its sleep current has not been measured yet. The current estimate is about 0.5\,mA while asleep, part of which is a guess for the memory card. A firmware fault that keeps the processor awake would drain the cells in weeks rather than years. \textbf{Impact.} A dead buoy stops sending data and stops recording, so the end of the deployment would be missing. \textbf{Mitigation.} Sleep current is measured on the bench, and the buoy then runs for 7 days on two D cells in Phase 2 so the 12-month draw can be extrapolated from real data. The design carries a second cell as margin: even the pessimistic estimate gives about 630 days on two cells. Every packet reports battery voltage, and a watchdog restarts the processor if the firmware ever stops responding.
+
+\subsection{R5: Temperature error distorts the bleaching heat-stress measure}
+\textbf{Why it is a risk.} The buoy's main output for researchers is a heat-stress measure that NOAA Coral Reef Watch calculates by adding up how far the water stays above a threshold set 1\,$^\circ$C above the site's normal warmest month \cite{liu2014}. The DS18B20 temperature sensor is rated to $\pm$0.5\,$^\circ$C, which is half of that 1\,$^\circ$C margin, and its ice-point check on the bench has so far been inconclusive. \textbf{Impact.} A sensor reading consistently warm or cold would raise false bleaching alerts or miss a real heat event, which would undermine trust in the buoy's data. \textbf{Mitigation.} Each sensor is checked in an ice bath, whose temperature is known to be 0\,$^\circ$C, and any fixed offset is corrected in the analysis software. During the deployment the readings are compared with NOAA's long-term temperature loggers near the site, which reveals any remaining offset.
+
+\subsection{R6: Turbidity cannot be reported in standard units}
+\textbf{Why it is a risk.} The low-cost turbidity sensor outputs a raw electrical reading. The manufacturer publishes no measuring range, calibration curve or accuracy, and the sensor measures light passing straight through the water rather than light scattered to the side, which is how most laboratory turbidity units are defined. \textbf{Impact.} Without a calibration, the buoy can show when the water gets more or less clear, but its readings cannot be compared directly with other instruments or published thresholds. \textbf{Mitigation.} The buoy records and transmits the raw reading, which never changes. The sensor is calibrated in the lab against formazin standards, the standard reference for turbidity, and the analysis software converts readings to calibrated units once that curve exists. Until then the data is presented as relative change, not as an absolute value.
+
+\subsection{R7: Buoy is lost, damaged or moved at sea}
+\textbf{Why it is a risk.} The buoy floats unattended near shore for months. Storms, a passing boat or a person handling it could break the mooring, damage it or carry it away, and no one would be there to see it happen. \textbf{Impact.} Losing the buoy would end the deployment and lose all the data on its memory card that had not yet been retrieved. \textbf{Mitigation.} The buoy is attached to an existing, authorized mooring rather than a new anchor, and its mooring point was checked against storm and snap loads in the structural analysis. Phase 4 adds GPS and tamper detection, so we can tell if the buoy has moved or been opened. The memory card is swapped at each monthly field check, which limits how much data a loss could take.

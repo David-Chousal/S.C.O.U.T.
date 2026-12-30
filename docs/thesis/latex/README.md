@@ -13,7 +13,8 @@ The partial drafts for Chapters 3, 7 and 8 and Appendices C and D (`1210-appendi
 added here from the Markdown drafts. Every
 chapter has since been drafted from repository records, and Appendices A (parts), B (drawings) and E (source listings)
 were added. Open team inputs are marked `TEAM INPUT NEEDED`. **This folder is now ahead of Overleaf**, so merge any Overleaf download by hand.
-The sections below describe the 2026-10-26 snapshot.
+The sections below describe the 2026-10-26 snapshot. Overleaf's current text is mirrored in
+[`../overleaf/`](../overleaf/README.md).
 
 ## What is in it
 

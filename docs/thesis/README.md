@@ -26,6 +26,10 @@ The LaTeX is the current text. The chapter Markdown files here are older and no 
 
 **The repo LaTeX is now ahead of Overleaf.** Do not overwrite it with an Overleaf download; merge the two by hand.
 
+**Overleaf holds a second version** with its own Chapter 2, use cases, requirements and risks,
+mirrored read-only in [`overleaf/`](overleaf/README.md) since 2026-12-30. See its
+[comparison](overleaf/README.md#this-is-not-the-same-text-as-latex) before merging.
+
 **Filling in Chapters 1 to 3:** use the [framework](framework-chapters-1-3.md).
 
 ## How to write here

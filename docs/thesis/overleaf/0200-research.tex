@@ -1,0 +1,65 @@
+%              --- User Research --- User Research --- User Research --- User Research --- User Research --- User Research --- User Research ---
+\chapter{User Research} % --- User Research --- User Research --- User Research --- User Research --- User Research ---
+%              --- User Research --- User Research --- User Research --- User Research --- User Research --- User Research --- User Research ---
+
+%       --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods 
+\section{Methods} % --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods 
+%       --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods --- Methods 
+
+We identified user needs in three ways: interviews with coral-reef scientists, weekly meetings with our faculty advisors, and outreach to possible partner organizations.
+
+\textbf{Stakeholder interviews.} In summer 2026 we held open-ended interviews with three NOAA coral-reef researchers: Dr.~Andy Shantz, Dr.~Hannah Barkley and Thomas Oliver. Each conversation covered what they measure on reefs today, where the data gaps are, how often instruments can be serviced, what monitoring equipment costs, and what a low-cost buoy would have to do to be useful to them. We did not use a fixed questionnaire, because we wanted the researchers to raise problems we had not thought of. After each interview we wrote up the notes by theme, for example temperature, turbidity, acoustics, biofouling, data access and cost.
+
+\textbf{Analysis.} We then compared the themes across the three interviews. A need raised independently by all three researchers was treated as a core requirement. A need raised by one or two, or one that the researchers themselves called hard to meet at low cost, was ranked medium or low priority. For example, all three researchers named turbidity as one of the most useful measurements, because it shows sediment runoff, brown-water events and how much light reaches the coral, and Oliver added that turbidity sensors are inexpensive, reliable and easy to interpret. Turbidity therefore joined temperature as a highest-priority measurement. In contrast, all three described dissolved oxygen, pH and nutrient sensors as scientifically valuable but expensive, difficult to calibrate and prone to fouling, so these were ranked low and left out of the first version of the buoy. The same comparison produced our cost target of under \$5,000 and our goal of leaving the buoy unattended for about a year, since the researchers described six-month servicing as common and monthly servicing as frequent.
+
+\textbf{Advisor meetings and partner outreach.} Our weekly meetings with the faculty advisors are recorded, and every decision and request from them is logged in the project's meeting notes and task tracker. These meetings added needs from the people who will operate the buoy. For example, at a lab session with our CSEN advisor on 16 October 2026, the group decided that the number of daily radio transmissions should be selectable from the dashboard rather than fixed in firmware, and the advisor meeting of 7 October 2026 reported that NOAA considers three-month maintenance visits excessive. In October 2026 we also prepared a one-page overview of the project for an advisor to send to NOAA contacts, asking which sensors and data products they would want from a low-cost buoy.
+
+%       --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs ---
+\section{Stakeholder needs} % --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs ---
+%       --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs ---
+
+The research above points to four groups of stakeholders. Their needs overlap, but they are not the same, and in places they pull against each other.
+
+\textbf{Reef researchers (primary).} Scientists who study coral health, such as the NOAA researchers we interviewed. They need in-water temperature measured below the surface, where satellites see poorly, along with turbidity, so that heat stress and sediment events can be told apart. They want the data soon after it is measured: some current programs retrieve their loggers only every few years, which rules out responding to an event while it is happening. They also need data they can trust and download, to compare with satellite products and with their own instruments. Researchers would always like more measurements, such as temperature at several depths, chlorophyll or pH.
+
+\textbf{Coastal and resource managers (secondary).} People responsible for coastal water quality, such as state resource agencies, municipal and public-health groups, and tourism operators. Oliver pointed out that water-quality monitoring serves these groups as well as reef scientists. They need simple indicators and a warning when something changes, such as a brown-water event after heavy rain, rather than raw scientific data. They are less interested in heat-stress metrics.
+
+\textbf{Field operators (primary).} The people who deploy, service and configure the buoy. For this project that is our team, and later it could be a partner lab. They need to see from shore whether each buoy is working, whether its battery is running low and whether its housing is taking on water, so that boat trips are planned only when needed. They also need to change settings without recovering the buoy. Their needs pull against the researchers': every extra sensor or transmission costs battery life and adds parts that can fail or foul, while operators want the fewest possible service trips.
+
+\textbf{Regulators and the reef itself.} Permitting agencies such as the Hawaii Department of Land and Natural Resources and the U.S. Army Corps of Engineers do not use the data, but they decide whether the buoy can be deployed at all. Their needs, together with the reef's own, become design constraints: an existing, authorized mooring, no anchor damage to coral, and a copper-free antifouling coating.
+
+\textbf{Priorities.} The system prioritizes reef researchers and field operators. Every feature in the first version either produces data a researcher asked for or helps an operator keep the buoy running unattended for about a year. Coastal managers are served by the same data and by email alerts, but the system is not designed around their needs. The general public, tourism users and detailed acoustic biodiversity analysis are out of scope for this version: Oliver cautioned that acoustic data are hard to interpret, so the buoy sends only a short summary of each recording and keeps the audio on board for later study.
+
+%       --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
+\section{User stories} % --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
+\label{sec:user-stories}
+%       --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
+
+Based on the user research and the priority stakeholders, we wrote the following user stories to guide the design of the shore-side software, the team's signed-in console. Each story states a goal from one stakeholder's point of view, followed by the situation behind it. Section~\ref{sec:use-case-descriptions} turns each story into a use case.
+
+\subsubsection*{Reef Researchers}
+\begin{itemize}
+  \item \textbf{US1. As a reef researcher,} I want to see the reef's latest water temperature and how it has changed over the past week, within a day of measurement, \textbf{so that} I can spot a heat-stress event while it is developing instead of months later.
+
+  Many in-water temperature loggers on reefs are read only when a diver recovers them, sometimes years later, and by then a heat wave that bleached the reef is long over. Satellites fill part of the gap, but they are least accurate in shallow water near shore. With S.C.O.U.T., the researcher checks the console in the morning and sees the temperature the buoy sent the day before, next to the past week's trend. If the water has been warming for several days, they can plan a survey dive while the event is still unfolding.
+  \item \textbf{US2. As a reef researcher,} I want to download the buoy's readings for the dates and variables I choose as a spreadsheet file, \textbf{so that} I can compare them with satellite products and my own instruments.
+
+  A chart on a screen is where the researcher's work starts, not where it ends. They compare in-water readings with satellite sea-surface temperature, and with loggers their own program already runs, to check each source against the others. For that they need the readings themselves, in a format their analysis tools accept. They pick the buoy, the date range and the variables they care about, and download a CSV file that opens in a spreadsheet or loads into their own scripts.
+\end{itemize}
+
+\subsubsection*{Coastal Managers}
+\begin{itemize}
+  \item \textbf{US3. As a coastal manager,} I want to receive an email when turbidity rises above a level I choose, \textbf{so that} I can respond quickly to a runoff or brown-water event.
+
+  A coastal manager does not watch reef data every day. After heavy rain, runoff can carry sediment onto the reef and turn the water brown, and that is when they need to know. They set a turbidity level once, and from then on the system emails them whenever a reading crosses it. They can then sample the water or alert partner agencies without having to check a dashboard.
+\end{itemize}
+
+\subsubsection*{Field Operators}
+\begin{itemize}
+  \item \textbf{US4. As a field operator,} I want to see from shore when each buoy was last heard, its battery voltage and the humidity inside its housing, \textbf{so that} I go out by boat only when a buoy actually needs service.
+
+  Every visit to the buoy needs a boat, a crew and good weather, so the operator wants to go out only when there is a reason. From shore, they check whether each buoy has been heard on schedule, whether its battery is still healthy, and whether the humidity inside the sealed housing is rising, which is the first sign of a leak. If everything looks normal, the buoy can wait for its next planned visit. If not, they plan a trip before a small problem ends the deployment.
+  \item \textbf{US5. As a field operator,} I want to change how many times a day the buoy transmits, after seeing the estimated effect on battery life, \textbf{so that} I can trade data freshness against battery life without recovering the buoy.
+
+  The buoy sends up to three short radio packets a day. During a heat wave the operator may want the freshest data possible, while over a quiet season battery life matters more. The buoy is moored offshore, so changing the setting by reprogramming it would mean a boat trip. Instead, the operator changes the count in the console, sees the estimated battery life before and after, and confirms. The change reaches the buoy by radio, and the console shows when the buoy has applied it.
+\end{itemize}
