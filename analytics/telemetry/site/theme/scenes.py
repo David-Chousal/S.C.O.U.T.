@@ -75,7 +75,9 @@ CSS = """
 .buoy-hero .scene-media{display:flex;justify-content:flex-end;align-items:center;
   padding:var(--space-16) var(--space-8) var(--space-8)}
 .buoy-hero .scene-text{max-width:min(var(--measure),36rem)}
-.buoy-render{position:relative;width:auto;height:auto;max-height:min(72%,38rem);max-width:44%}
+.buoy-render{position:relative;max-height:min(72%,38rem);max-width:44%}
+/* Show the whole render: out-ranks .scene-full .scene-media img, whose cover crop cut off the loops and keel. */
+.buoy-hero .scene-media .buoy-render{width:auto;height:auto;object-fit:contain}
 /* Narrow heroes (a phone) put the render in the top half and the text at the foot. Measured on
    the hero itself; the rules are scoped to beat the base ones above at any order. */
 .buoy-hero{container:buoy-hero/inline-size}
