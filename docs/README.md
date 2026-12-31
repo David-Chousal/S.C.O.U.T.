@@ -55,7 +55,7 @@ Technical design and component specification.
 
 | Document | Contents |
 |---|---|
-| [Engineering Design Document (v0.2)](engineering/engineering-design-document.md) | **The authoritative technical baseline.** 22 sections: requirements, mechanical/electrical/firmware architecture, component selection, sensor and audio subsystems, communications, storage, operating timeline, energy budget, battery and solar sizing, assumptions, constraints, verification plan, full BOM |
+| [Engineering Design Document (v0.3)](engineering/engineering-design-document.md) | **The authoritative technical baseline.** 22 sections: requirements, mechanical/electrical/firmware architecture, component selection, sensor and audio subsystems, communications, storage, operating timeline, energy budget, battery and solar sizing, assumptions, constraints, verification plan, full BOM |
 | [Sensor Selection](engineering/sensor-selection.md) | Candidate sensors tiered V1 / V1.5 / future, with cost, interface, power draw, and vendor links |
 | [Sensor String Architecture](engineering/sensor-string-architecture.md) | Vertical multi-depth sensor string layout and placement rationale |
 | [On-Board CSV Data Schema](engineering/data-schema.md) | The microSD log format — columns, units, timestamps; the firmware ↔ shore-station/analytics contract |
@@ -148,18 +148,9 @@ The rules that apply specifically to documents in this directory:
   [`assets/presentations/SCOUT-Proposal.pptx`](../assets/presentations/), kept because slide
   decks convert poorly.
 
-## Known documentation issues
+## Contradictions between documents
 
-Contradictions found during the August 2026 documentation audit. Resolved items are struck
-through with their resolution; the remaining open ones are marked ⏳ with an owner:
-
-| Issue | Detail |
-|---|---|
-| ✅ ~~MCU and radio conflict~~ | **Resolved** by [ADR-0001](decisions/0001-mcu-and-radio-selection.md) (2026-08-14): Feather M0 + RFM95 build platform, ESP32-C3 + SX1262 future production target |
-| ✅ ~~Deployment depth~~ | **Resolved: 2–8 m** max, confirmed against the actual Hawaii site (was 5–8 m). The ~30 m on the sensor-string diagram image is outdated and should be re-exported |
-| ✅ ~~LoRa range~~ | **Resolved: ~2 km line of sight** ([Adafruit RFM9x FAQ](https://learn.adafruit.com/adafruit-feather-m0-radio-with-lora-radio-module/radio-range-faq)); ~100 yd / 15–20 km corrected. Actual over-saltwater range to be measured in Phase 4 |
-| ✅ ~~Sensor count~~ | **Resolved** by [ADR-0003](decisions/0003-single-point-sensing.md): one sensor per modality deployed; extras are field spares; multi-depth deferred |
-| ✅ ~~Hydrophone part~~ | **Resolved 2026-10-12: Aquarian H2dM** (3.5 mm plug-in power, 6 m cable; [SCO-8](https://linear.app/scout1/issue/SCO-8) Done 2026-10-16). Not bought yet: waits on funding ([SCO-158](https://linear.app/scout1/issue/SCO-158)) |
-| **Dissolved oxygen status** ⏳ | Wanted (meeting notes, interviews), V1.5 in sensor-selection, absent from EDD/BOM. **Owner: Isabella (ECE)** — [SCO-11](https://linear.app/scout1/issue/SCO-11), `Needs Decision` |
-| ✅ ~~Academic year~~ | **Resolved: 2026–2027.** No stray 2025–2027 remains in the docs |
-| **Audio over LoRa** | EDD states raw audio is stored onboard and never transmitted. Any plan to transmit waveform data contradicts the design baseline and is not bandwidth-feasible |
+[Canonical Facts](hub/facts.md) holds the settled values, and its
+[Open facts](hub/facts.md#open-facts-deliberately-not-settled-yet) table lists what is still
+undecided. If a document disagrees with either, follow
+[Decisions and disagreements](CONVENTIONS.md#decisions-and-disagreements).
