@@ -263,3 +263,35 @@ test("an upload whose checks no longer hold when it is written is refused, and r
   const rows = env.DB.raw.prepare("SELECT state FROM firmware_jobs ORDER BY uploaded_at").all();
   assert.deepEqual(rows.map((r) => r.state), ["transferring"]);
 });
+
+/* The buoy page's Firmware tab uses the session API, with the same checks as a token's. */
+
+const sessionUpload = (env, client, bytes, { buoy = 1, csrf = client.csrf } = {}) =>
+  worker.fetch(new Request(`${APP_URL}/api/fleet/buoys/${buoy}/firmware`, { method: "POST", body: bytes, headers: {
+    Origin: APP_URL, Cookie: [...client.cookies].map(([k, v]) => `${k}=${v}`).join("; "), "X-CSRF-Token": csrf, "Content-Length": String(bytes.length) } }), env);
+
+test("an admin uploads, follows and cancels firmware from the console", async () => {
+  const { env, admin } = await setup();
+  const uploaded = await sessionUpload(env, admin, bundle());
+  assert.equal(uploaded.status, 200);
+  const { job } = await uploaded.json();
+  assert.equal(job.version, "v0.2.1");
+  assert.deepEqual((await admin.get("/api/firmware?buoy=1")).body.jobs.map((j) => [j.id, j.state]), [[job.id, "pending"]]);
+  assert.equal((await admin.post(`/api/firmware/${job.id}/cancel`)).status, 200);
+  assert.equal((await admin.get("/api/firmware?buoy=1")).body.jobs[0].state, "canceled");
+  assert.equal((await admin.post(`/api/firmware/${job.id}/cancel`)).status, 409);
+});
+
+test("members see firmware but cannot send or cancel it, and a bad bundle says why", async () => {
+  const { env, admin } = await setup();
+  const { client: member } = await signedIn(env, "member", "fw-member@scout.test");
+  assert.equal((await sessionUpload(env, member, bundle())).status, 403);
+  const { job } = await (await sessionUpload(env, admin, bundle())).json();
+  assert.equal((await member.get("/api/firmware?buoy=1")).body.jobs.length, 1);
+  assert.equal((await member.post(`/api/firmware/${job.id}/cancel`)).status, 403);
+  assert.equal((await sessionUpload(env, admin, bundle({ version: 0x000301 }), { csrf: "wrong" })).status, 403);
+  const wrongBuoy = await sessionUpload(env, admin, bundle({ buoy: 2, version: 0x000301 }));
+  assert.equal(wrongBuoy.status, 400);
+  assert.match((await wrongBuoy.json()).error, /signed for buoy 2/);
+  assert.equal((await sessionUpload(env, admin, bundle())).status, 409);
+});

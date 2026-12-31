@@ -137,7 +137,7 @@ export const READ_TOOLS = [
       const step = Math.max(1, Math.ceil(rows.length / MAX_POINTS));
       const points = rows.filter((_, i) => i % step === 0)
         .map((r) => ({ t: r.timestamp_utc, ...Object.fromEntries(vars.map((v) => [v, r[v] === "" ? null : r[v]])), flags: r.flags || undefined }));
-      return { buoy_id: Number(args.buoy_id), from, to: to || "now", count: rows.length, shown: points.length,
+      return { buoy_id: Number(args.buoy_id), from, to: to || "now", count: rows.length, ...(rows.length === 1000 ? { truncated: "only the newest 1000 readings; ask for a shorter window" } : {}), shown: points.length,
         stats: Object.fromEntries(vars.map((v) => [v, stats(rows, v)])), points };
     },
   },

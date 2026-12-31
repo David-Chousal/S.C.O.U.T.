@@ -61,6 +61,8 @@ export const PRESETS = [
   { id: "buoy-silent", label: "Buoy silent", kind: "silence", metric: null, op: null, value: null,
     source: "No canonical number: Fleet calls a buoy silent after twice its longest gap between transmits plus an hour, " +
       "which is 18 h at three a day. Set your own." },
+  { id: "station-offline", label: "Shore station offline", kind: "station", metric: null, op: null, value: 2,
+    source: "A station checks in about once a minute, and Stations stops calling it Live after 2 h. Checked every hour." },
 ];
 
 /** Bleaching rules (SCO-314, ADR-0017) store the lowest CRW alert level that fires as its index
@@ -100,13 +102,18 @@ export function validRule(body) {
     if (!(isNumber(body.value) && body.value >= 1 && body.value <= MAX_HOURS)) return { error: `Quiet for 1-${MAX_HOURS} hours.` };
     return { ...base, kind, metric: null, op: null, value: body.value };
   }
+  if (kind === "station") {
+    if (!(isNumber(body.value) && body.value >= 1 && body.value <= MAX_HOURS)) return { error: `Offline for 1-${MAX_HOURS} hours.` };
+    // It watches every station, so a buoy means nothing here.
+    return { ...base, buoy_id: null, kind, metric: null, op: null, value: body.value };
+  }
   if (kind === "bleaching") {
     if (!(Number.isInteger(body.value) && body.value >= 1 && body.value < ALERT_LEVELS.length)) {
       return { error: "Pick the bleaching alert level that should email you." };
     }
     return { ...base, kind, metric: null, op: null, value: body.value };
   }
-  return { error: "Pick what the alert watches: a reading, a flag, heat stress, or the buoy going quiet." };
+  return { error: "Pick what the alert watches: a reading, a flag, heat stress, the buoy going quiet, or a shore station going offline." };
 }
 
 const trim = (n) => String(Math.round(n * 1000) / 1000);
@@ -119,6 +126,7 @@ export function describeRule(rule) {
   }
   if (rule.kind === "flag") return `Flag: ${FLAGS[rule.metric]} (${rule.metric})`;
   if (rule.kind === "bleaching") return `Bleaching alert at or above ${ALERT_LEVELS[rule.value]}`;
+  if (rule.kind === "station") return `Shore station offline for ${trim(rule.value)} h`;
   return `Quiet for ${trim(rule.value)} h`;
 }
 
@@ -126,6 +134,7 @@ export function describeRule(rule) {
 export function formatValue(rule, value) {
   if (rule.kind === "threshold") return `${trim(value)} ${METRICS[rule.metric].unit}`;
   if (rule.kind === "silence") return `${Math.round(value * 10) / 10} h without a packet`;
+  if (rule.kind === "station") return `${Math.round(value * 10) / 10} h without a check-in`;
   if (rule.kind === "bleaching") return ALERT_LEVELS[value] ?? "Unknown";
   return "Raised";
 }

@@ -15,7 +15,7 @@ afterEach(() => {
 describe("AlertOffForm", () => {
   test("opening the link changes nothing; the key turns the one alert off", async () => {
     window.history.replaceState(null, "", "/alerts/off/?token=abcdefghijklmnopqrstuvwxyz");
-    vi.spyOn(api, "alertOffInfo").mockResolvedValue({ description: "Battery below 3.2 V", buoy_id: 1 });
+    vi.spyOn(api, "alertOffInfo").mockResolvedValue({ description: "Battery below 3.2 V", buoy_id: 1, team: false });
     const off = vi.spyOn(api, "alertOff").mockResolvedValue({ description: "Battery below 3.2 V" });
     render(<AlertOffForm />);
     expect(await screen.findByText("Turn off this alert?")).toBeDefined();
@@ -23,6 +23,14 @@ describe("AlertOffForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Turn this alert off" }));
     expect(off).toHaveBeenCalledWith("abcdefghijklmnopqrstuvwxyz");
     expect(await screen.findByText("Alert turned off")).toBeDefined();
+  });
+
+  test("a team alert's link says it stops them for this person only", async () => {
+    window.history.replaceState(null, "", "/alerts/off/?token=abcdefghijklmnopqrstuvwxyz");
+    vi.spyOn(api, "alertOffInfo").mockResolvedValue({ description: "Team alerts", buoy_id: null, team: true });
+    render(<AlertOffForm />);
+    expect(await screen.findByText(/The rest of the team still gets them/)).toBeDefined();
+    expect(screen.getByRole("button", { name: "Stop team alerts" })).toBeDefined();
   });
 
   test("a used or expired link says so", async () => {

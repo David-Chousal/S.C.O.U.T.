@@ -1,5 +1,6 @@
 /* The readings shore stations push (device.js stores them), read back newest first for the
- * Readings page and the REST API. Each row comes back as the schema row the station sent. */
+ * Readings page and the REST API. Each row comes back as the schema row the station sent, plus
+ * `source`: "radio", or "card" when it came only from an imported SD card (card-import.js). */
 
 const MAX_LIMIT = 1000;
 const DEFAULT_LIMIT = 200;
@@ -20,9 +21,9 @@ export function readingsQuery(params) {
 
 export async function listReadings(db, buoyId, { from = "", to = "", limit = DEFAULT_LIMIT } = {}) {
   const { results } = await db
-    .prepare("SELECT row_json FROM readings WHERE buoy_id = ? AND timestamp_utc >= ? AND timestamp_utc <= ? " +
+    .prepare("SELECT row_json, source FROM readings WHERE buoy_id = ? AND timestamp_utc >= ? AND timestamp_utc <= ? " +
       "ORDER BY timestamp_utc DESC, record_seq DESC LIMIT ?")
     .bind(Number(buoyId), from, to || "9999", limit)
     .all();
-  return results.map((r) => JSON.parse(r.row_json));
+  return results.map((r) => ({ ...JSON.parse(r.row_json), source: r.source }));
 }

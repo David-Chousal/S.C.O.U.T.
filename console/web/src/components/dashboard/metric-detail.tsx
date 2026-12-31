@@ -6,7 +6,7 @@ import { Dialog } from "@/components/overlays/dialog";
 import type { Buoy, Reading } from "@/lib/api/types";
 import { fixed, senLine, usablePoints, type MetricAnalysis } from "@/lib/dashboard/analysis";
 import type { Point } from "@/lib/dashboard/metrics";
-import { expectedReadings, signed } from "@/lib/dashboard/metrics";
+import { expectedReadings, isCardOnly, signed } from "@/lib/dashboard/metrics";
 import { startFor, type TimeWindow } from "@/lib/dashboard/range";
 import type { QcTest } from "@/lib/dashboard/qc";
 import { completeness, daysTo, dielMeans } from "@/lib/dashboard/stats";
@@ -177,7 +177,8 @@ function StatsTable({ rows, column, window, readings }: { rows: BuoyAnalysis[]; 
               return (
                 <tr key={buoy.buoy_id}>
                   <th scope="row">{buoy.label}</th>
-                  <td className="n">{a.stats.count} of {expected} ({Math.round(completeness(a.stats.count, expected) * 100)} %)</td>
+                  <td className="n">{(readings[buoy.buoy_id] ?? []).some(isCardOnly) ? <>{a.stats.count}<span className="sc-help"> · with the SD card</span></>
+                    : `${a.stats.count} of ${expected} (${Math.round(completeness(a.stats.count, expected) * 100)} %)`}</td>
                   <td className="n">{a.spread ? a.spread.median.toFixed(a.digits) : "—"}</td>
                   <td className="n">{a.spread ? `${a.spread.q1.toFixed(a.digits)}–${a.spread.q3.toFixed(a.digits)}` : "no usable readings"}</td>
                   <td className="n">{a.stats.min === null ? "—" : `${fixed(a.stats.min, a.digits)}–${fixed(a.stats.max, a.digits)}`}</td>

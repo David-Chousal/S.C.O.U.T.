@@ -682,7 +682,8 @@ done, every reading the shore station hears shows up on the console with no one 
 8. **New firmware** (release machine and shore computer): build, sign and push a bundle per the
    [flashing guide](../../firmware/docs/flashing-guide.md#over-the-air-releases-scout_ota-sco-197).
    The buoy takes it over about a day and a half of slots and reports `FW_TRIAL` until confirmed.
-   ⚠️ Never run on hardware (G11).
+   ⚠️ Never run on hardware (G11). The console's Firmware tab can hold a bundle, but no station fetches
+   it from there yet ([ADR-0016](../decisions/0016-firmware-delivery-over-wifi.md)); load it over USB.
 
 **PASS:** the bench buoy's readings appear on Fleet at every slot with no one at a keyboard, for
 at least a day; Stations shows the station's token in use; a buoy that misses a slot shows its
@@ -713,6 +714,12 @@ when any exist, the simulator otherwise. **PASS:** with real CSVs committed, the
 The card is the **complete** record: every reading the radio missed exists only there, the
 housing's internal temperature and humidity never fit in the packet, and the raw audio is
 nowhere else.
+
+The console and the public dashboard keep separate copies, so do both:
+
+1. **Console:** open the buoy from Fleet, then **Log → Import SD card**, and choose the `.CSV` files in the
+   card's `DATA` folder ([console README](../../console/README.md#sd-card-import)). ⚠️ Not yet tried with a real card.
+2. **Public dashboard:** run the importer below and commit the CSVs.
 
 ```bash
 cd shore

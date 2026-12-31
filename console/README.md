@@ -369,13 +369,40 @@ Members and admins write; guests read. **Log a visit** is also in each buoy's �
 npx wrangler r2 bucket lifecycle add scout-console-files field-photos-730d field-photos/ --expire-days 730
 ```
 
+## SD card import
+
+**Import SD card**, on a buoy's Log tab (members and admins), merges a retrieved card into its readings.
+The radio delivers 1 to 3 readings a day; the card holds every one, plus columns the packet leaves out.
+
+- Choose the `.CSV` files in the card's `DATA` folder. The browser reads them and shows what would change
+  (new, filled in, unchanged, left out) before anything is stored.
+- Same rules as `shore/scout_shore/sd_import.py`: a reading is matched by buoy, sequence and time; a blank
+  cell never erases a value; nothing is deleted; importing twice changes nothing.
+- Card readings carry `source: "card"`. They never count as delivered packets, and do not change when a buoy
+  was last heard, its routing or its alerts. If the packet arrives later it becomes `radio`.
+- Heat stress uses a day's card readings only when that day's readings reach three of its four quarters, so a
+  card pulled at 02:00 does not turn one night into a day.
+- The flat-line quality check needs a run of a full day, since six half-hourly readings of calm water can match.
+- It fills the console only. The public dashboard still needs `import_sd_card.py`. Audio stays on the card.
+- `worker/card-import.js`, `web/src/lib/card/`, D1 migration `0025-card-import.sql`.
+
+## Firmware tab
+
+`/fleet/?buoy=N&tab=firmware` shows the version in the newest reading and every update sent to that buoy.
+Admins upload a signed `.scoutfw` bundle or cancel one the buoy has not accepted, as with the API below
+([ADR-0016](../docs/decisions/0016-firmware-delivery-over-wifi.md)).
+
+⚠️ **No shore station can fetch a bundle from the console yet**, so an upload waits. Use
+`shore/scripts/push_firmware.py` over USB until the station side is built. The radio update itself has
+never run on hardware.
+
 ## Email alerts
 
-Opt-in, personal alerts on **Settings → Notifications** ([ADR-0015](../docs/decisions/0015-console-email-alerts.md),
-[SCO-301](https://linear.app/scout1/issue/SCO-301), `worker/alerts/`). Each member or admin turns on the master switch
-and builds rules: a reading **above or below** a value (in the metric's unit), a **firmware flag** appearing, or a buoy
-**quiet for N hours**, or **heat stress at or above a CRW bleaching alert level** (Watch to Alert Level 5; ADR-0017); on one buoy or any; with an optional reminder interval. Presets: battery low (3.2 V) and housing
-humidity (70 %RH) from the firmware defaults; water temperature and buoy silent with no number, since the repo has none; Bleaching Alert Level 1 or worse (DHW ≥ 4, CRW's risk of reef-wide bleaching).
+Team and personal alerts on **Settings → Notifications** ([ADR-0015](../docs/decisions/0015-console-email-alerts.md),
+[SCO-301](https://linear.app/scout1/issue/SCO-301), `worker/alerts/`). **Team alerts** are set by admins and email every
+member and admin; **your alerts** are opt-in and reach only you. A rule watches one thing: a reading **above or below** a value (in the metric's unit), a **firmware flag** appearing, or a buoy
+**quiet for N hours**, a **shore station offline for N hours** (any station, checked by the hourly cron), or **heat stress at or above a CRW bleaching alert level** (Watch to Alert Level 5; ADR-0017); on one buoy or any; with an optional reminder interval. Presets: battery low (3.2 V) and housing
+humidity (70 %RH) from the firmware defaults; water temperature and buoy silent with no number, since the repo has none; shore station offline (2 h, when Stations stops calling it Live); Bleaching Alert Level 1 or worse (DHW ≥ 4, CRW's risk of reef-wide bleaching).
 
 - **When:** threshold and flag rules after each shore push is stored (`ctx.waitUntil`; never changes the push reply),
   against each buoy's newest trusted row. Bleaching rules at the same time, against the CRW level of each pushed buoy's
@@ -390,14 +417,18 @@ humidity (70 %RH) from the firmware defaults; water temperature and buoy silent 
   afterwards if the buoy is still in that state.
 - **Weekly summary:** off by default. Mondays at 10:30 UTC, each connected buoy's readings, last contact, battery and
   the person's alerts for the week. It counts toward the alert caps below.
-- **To whom:** only the rule owner's account email. Guests cannot have rules (server-checked).
+- **To whom:** your own rule, only your account email. A team rule has no owner (`user_id` NULL): every member and
+  admin gets it unless they turned **Email me team alerts** off (on by default). Everyone sees the team's rules; only
+  admins change them, and one outlives whoever set it. Guests get and set none (server-checked).
+- **Per person:** where a team rule stands is kept for each person, so a pause, quiet hours, a cap or a reminder
+  affects only them. Someone who turns team alerts back on is told about what is still in breach.
 - **Caps:** `ALERT_DAILY_CAP_PERSON` (10) and `ALERT_DAILY_CAP_TOTAL` (30) a day, beside the invite caps (50), so the
   console stays at 80 of Resend's 100. A capped alert is recorded and shown on the tab, not sent.
-- **Turning off:** each alert in an email has a single-use link (hashed, 30 days) to a page that turns that one rule off;
+- **Turning off:** each alert in an email has a single-use link (hashed, 30 days) to a page that turns that one rule off; for a team rule it stops team alerts for that person only;
   `List-Unsubscribe` / `List-Unsubscribe-Post` let a mail client do it in one click.
 - **Data:** D1 migration `0014-email-alerts.sql` (`alert_prefs`, `alert_rules`, `alert_state`, `alert_history`,
   `alert_off_links`); `0017-heat-stress.sql` rebuilds `alert_rules` to allow the `bleaching` kind, keeping state and
-  off links; `0022-account-settings.sql` adds the pause, quiet hours, summary and held state. History is kept 90 days.
+  off links; `0022-account-settings.sql` adds the pause, quiet hours, summary and held state; `0026-team-and-station-alerts.sql` adds the `station` kind and team rules. History is kept 90 days.
 - **Local check:** `wrangler dev --test-scheduled` and `curl "http://localhost:<port>/cdn-cgi/handler/scheduled?cron=0+*+*+*+*"`
   runs the hourly check. With `RESEND_API_KEY` in `.dev.vars` sends are real: give the local account the email
   `delivered@resend.dev`.
