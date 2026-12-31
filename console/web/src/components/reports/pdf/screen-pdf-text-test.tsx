@@ -8,7 +8,7 @@ import { buildView, type BlockView, type ViewContext } from "@/lib/report/views"
 import { BlockUnit, unitCount } from "../blocks/block-units";
 import { PdfBlockUnit } from "./pdf-units";
 import { SAMPLE_DOCUMENTS } from "./sample-documents";
-import { ALERTS, FLEET, HEAT } from "@/lib/report/views/fixtures";
+import { ALERTS, FIELD_LOG, FLEET, HEAT } from "@/lib/report/views/fixtures";
 
 // react-pdf's primitives stood in by plain elements: the test compares the text each renderer
 // writes, which is what a reader of the PDF sees.
@@ -30,7 +30,7 @@ const ENTRIES: Record<number, ReadingsEntry> = {
 };
 const ctx = (doc: ReportDocument): ViewContext => ({
   report: doc.variables, now: Date.parse("2026-11-18T12:00:00Z"),
-  buoyLabel: (id) => `Buoy ${id}`, title: "Weekly", contentWidth: 720, fleet: FLEET, heat: HEAT, alerts: ALERTS, readings: (id) => ENTRIES[id] ?? { status: "loading" },
+  buoyLabel: (id) => `Buoy ${id}`, title: "Weekly", contentWidth: 720, fleet: FLEET, heat: HEAT, alerts: ALERTS, fieldLog: FIELD_LOG, readings: (id) => ENTRIES[id] ?? { status: "loading" },
 });
 
 const textOf = (node: ReactNode) => {

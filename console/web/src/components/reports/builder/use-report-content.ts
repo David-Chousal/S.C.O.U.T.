@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api/client";
-import type { AlertHistoryItem, HeatStressView } from "@/lib/api/types";
+import type { AlertHistoryItem, FieldLogEntry, HeatStressView } from "@/lib/api/types";
 import type { BlockKind, ReportDocument } from "@/lib/report/document";
 import { pageBox } from "@/lib/report/page";
 import { useReadingsStore } from "@/lib/report/readings-store";
@@ -13,7 +13,7 @@ import type { PageContent } from "./report-pages";
 import { usePagination, type FlowItem } from "./use-pagination";
 
 /** Blocks drawn by TableUnit, which draws a slice of rows under a repeated header. */
-const ROW_SPLIT: BlockKind[] = ["summaryTable", "readingsTable", "buoyHealth", "alerts"];
+const ROW_SPLIT: BlockKind[] = ["summaryTable", "readingsTable", "buoyHealth", "alerts", "fieldLog"];
 
 // Fit-width zoom rounds row heights up by a fraction of a pixel each; a little room keeps the last row on the page.
 const ZOOM_SLACK_PX = 8;
@@ -42,14 +42,15 @@ export function useReportContent(doc: ReportDocument, now: number, buoys: Report
   const readings = useReadingsStore();
   const heatRead = useRemote<HeatStressView>(doc.blocks.some((b) => b.kind === "heatStress"), api.heatStress);
   const alertsRead = useRemote<AlertHistoryItem[]>(doc.blocks.some((b) => b.kind === "alerts"), async () => (await api.alerts()).history);
-  const [heat, alerts] = [heatRead.state, alertsRead.state];
+  const logRead = useRemote<FieldLogEntry[]>(doc.blocks.some((b) => b.kind === "fieldLog"), async () => (await api.fieldLog()).entries);
+  const [heat, alerts, fieldLog] = [heatRead.state, alertsRead.state, logRead.state];
   const { contentWidth, contentHeight } = pageBox(doc.page);
   const ctx = useMemo<ViewContext>(() => ({
-    report: doc.variables, now, readings: readings.get, title: doc.title, contentWidth, contentHeight, fleet: buoys, heat, alerts,
+    report: doc.variables, now, readings: readings.get, title: doc.title, contentWidth, contentHeight, fleet: buoys, heat, alerts, fieldLog,
     buoyLabel: (id) => buoys.find((b) => b.buoy_id === id)?.label ?? `Buoy ${id}`,
     // readings.version is not read here: it changes when a fetch lands, so every view rebuilds.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [doc.variables, doc.title, contentWidth, contentHeight, now, readings.get, readings.version, buoys, heat, alerts]);
+  }), [doc.variables, doc.title, contentWidth, contentHeight, now, readings.get, readings.version, buoys, heat, alerts, fieldLog]);
   const views = useMemo(() => new Map(doc.blocks.flatMap((b): [string, BlockView][] => {
     const view = buildView(b, ctx);
     return view ? [[b.id, collapseEmpty(view)]] : [];
@@ -58,12 +59,13 @@ export function useReportContent(doc: ReportDocument, now: number, buoys: Report
   const pagination = usePagination(items, pageBox(doc.page).contentHeight - ZOOM_SLACK_PX, `${doc.page.size}${doc.page.orientation}|${doc.title}`, views);
   const content: PageContent = { doc, ctx, views };
   const loading = [...views.values()].some((v) => "sections" in v && v.sections.some((s) => s.status === "loading"));
-  const otherFailed = heat.status === "failed" || alerts.status === "failed";
-  /** Runs every failed read again: readings, heat stress and alerts. */
+  const otherFailed = heat.status === "failed" || alerts.status === "failed" || fieldLog.status === "failed";
+  /** Runs every failed read again: readings, heat stress, alerts and the field log. */
   const retry = () => {
     readings.retryFailed();
     if (heat.status === "failed") heatRead.retry();
     if (alerts.status === "failed") alertsRead.retry();
+    if (fieldLog.status === "failed") logRead.retry();
   };
   return { content, readings, loading, failed: readings.failed > 0 || otherFailed, retry, ...pagination };
 }

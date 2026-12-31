@@ -27,5 +27,6 @@ import "./components/console.css";
 import "./components/report-builder.css";
 import "./components/guide.css";
 import "./components/layout-editing.css";
+import "./components/field-log.css";
 import "./components/overview.css";
 import "./components/assistant.css";

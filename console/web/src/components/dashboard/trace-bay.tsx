@@ -6,6 +6,8 @@ import type { Buoy, Reading } from "@/lib/api/types";
 import { VARIABLES, variableLabel } from "@/lib/variables";
 import { GAP_MS, lastGap } from "@/lib/chart/axes";
 import { bucketPoints, gapFor, type TimeScale } from "@/lib/dashboard/time-scale";
+import { LogKey, LogMarks, useLogMarks } from "@/components/field-log/log-marks";
+import { marksNear } from "@/lib/field-log";
 import { EmptyRange } from "./empty-range";
 import { Plot, timeTicks } from "./plot";
 import { hoverTime, tableTime } from "@/lib/format";
@@ -52,6 +54,7 @@ interface TraceBayProps {
 export function TraceBay({ buoys, readings, variable, from, now, phrase, scale = "raw" }: TraceBayProps) {
   const [hover, setHover] = useState<number | null>(null);
   const series = seriesFor(buoys, readings, variable, scale);
+  const marks = useLogMarks(series.map((s) => s.buoy), from, now);
   const unit = VARIABLES[variable]?.unit ?? "";
   if (series.length === 0) {
     return <EmptyRange what={`${variableLabel(variable).toLowerCase()} readings`} phrase={phrase} allHistory={phrase === "all history"}
@@ -76,10 +79,12 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase, scale =
           <div className="sc-trace__tip" style={{ left: Math.min(x(hover) + 12, width - 180) }}>
             <b>{hoverTime(hover)}</b>
             {series.map((s) => { const p = nearest(s, hover); return <div key={s.buoy.buoy_id}>{s.buoy.label}: {shown(p.v)} {unit}</div>; })}
+            {marksNear(marks, hover, now - from).map((mark) => <div key={mark.id}>▼ {mark.text}</div>)}
           </div>
         )}>
         {({ x, y, top, bottom }) => (
           <>
+            <LogMarks marks={marks} x={x} top={top} bottom={bottom} />
             {series.map((s) => <path key={s.buoy.buoy_id} className="sc-trace__line" d={path(s.points, x, y, gapFor(scale))} style={{ stroke: seriesColor(s.index) }} />)}
             {hover !== null && (
               <g>
@@ -90,6 +95,7 @@ export function TraceBay({ buoys, readings, variable, from, now, phrase, scale =
           </>
         )}
       </Plot>
+      <LogKey marks={marks} />
       <TableDisclosure>
         <PagedRows rows={series.flatMap((s) => s.points.slice(-10).map((p) => ({ s, p })))} noun="readings">
           {(page) => (

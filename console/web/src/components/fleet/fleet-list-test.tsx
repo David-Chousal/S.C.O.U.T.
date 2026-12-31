@@ -74,4 +74,16 @@ describe("FleetList", () => {
     await userEvent.click(screen.getByRole("button", { name: "Actions for Reef north" }));
     expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Buoy page", "Readings", "Settings"]);
   });
+
+  test("Log a visit is in the menu only for someone who may write the log", async () => {
+    const onLog = vi.fn();
+    const props = { buoys: [buoy({ buoy_id: 2, label: "Reef south" })], remote: REMOTE, slotsSod: firmware.slotsSod, now: Date.now() };
+    const { rerender } = render(<FleetList {...props} onLog={onLog} />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Reef south" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Log a visit" }));
+    expect(onLog).toHaveBeenCalledWith(expect.objectContaining({ buoy_id: 2 }));
+    rerender(<FleetList {...props} />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Reef south" }));
+    expect(screen.queryByRole("menuitem", { name: "Log a visit" })).toBeNull();
+  });
 });

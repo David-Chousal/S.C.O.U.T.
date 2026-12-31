@@ -15,6 +15,7 @@ export const BLOCK_GLYPHS: Record<BlockKind, ReactNode> = {
   heatStress: <><path d="M4 12h56" strokeDasharray="3 4" /><path d="M4 27 L18 23 L30 24 L44 9 L52 6 L60 10" /></>,
   buoyHealth: <><rect x="4" y="9" width="24" height="13" rx="1" /><path d="M31 13v5M9 13v5M14 13v5M42 24v-5M49 24v-10M56 24v-16" /></>,
   alerts: <>{[7, 16, 25].map((y) => <g key={y}><circle cx="7" cy={y} r="2.5" /><path d={`M16 ${y}h44`} /></g>)}</>,
+  fieldLog: <><path d="M8 4v24" />{[8, 16, 24].map((y) => <g key={y}><circle cx="8" cy={y} r="2.5" /><path d={`M16 ${y}h${y === 16 ? 30 : 44}`} /></g>)}</>,
   pageBreak: <><path d="M10 3v7h44V3M10 29v-7h44v7" /><path d="M4 16h56" strokeDasharray="4 4" /></>,
   divider: <path d="M4 16h56" />,
 };

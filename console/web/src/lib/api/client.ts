@@ -11,6 +11,8 @@ import {
   type EmailDelivery,
   type AuditEntry,
   type DeliveryChange,
+  type FieldLogEntry,
+  type FieldLogInput,
   type Device,
   type BuoySettings,
   type Fleet,
@@ -70,11 +72,11 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Pr
   return payload as T;
 }
 
-/** A report image as its raw bytes (worker/report-images.js): PNG or JPEG, at most 1 MB. */
-async function uploadImage(file: Blob): Promise<{ id: string }> {
+/** An image as its raw bytes: PNG or JPEG, at most 1 MB. */
+async function uploadImage(path: string, file: Blob): Promise<{ id: string }> {
   let response: Response;
   try {
-    response = await fetch("/api/report-images", {
+    response = await fetch(path, {
       method: "POST", body: file, credentials: "same-origin",
       headers: { Accept: "application/json", "Content-Type": file.type || "application/octet-stream", "X-CSRF-Token": csrfToken },
     });
@@ -88,6 +90,9 @@ async function uploadImage(file: Blob): Promise<{ id: string }> {
 
 /** Where the console serves a report image. */
 export const reportImageUrl = (id: string) => `/api/report-images/${encodeURIComponent(id)}`;
+
+/** Where the console serves a field log photo. */
+export const fieldLogPhotoUrl = (id: string) => `/api/field-log/photos/${encodeURIComponent(id)}`;
 
 /** Each `event:`/`data:` block of a text/event-stream body, as it arrives. */
 async function readEvents(body: ReadableStream<Uint8Array>, onEvent: (event: FredEvent) => void): Promise<void> {
@@ -206,7 +211,7 @@ export const api = {
   saveDashboard: (id: string, bays: BayConfig[]) => call<{ ok: true }>("POST", `/api/dashboards/${encodeURIComponent(id)}`, { bays }),
   deleteDashboard: (id: string) => call<{ ok: true }>("POST", `/api/dashboards/${encodeURIComponent(id)}/delete`),
   reports: () => call<ReportList>("GET", "/api/reports"),
-  uploadReportImage: uploadImage,
+  uploadReportImage: (file: Blob) => uploadImage("/api/report-images", file),
   reportLayouts: () => call<{ layouts: SavedLayout[] }>("GET", "/api/report-layouts"),
   createReportLayout: (body: { kind: SavedLayout["kind"]; name: string; shared: boolean; doc: ReportDocument }) =>
     call<{ id: string }>("POST", "/api/report-layouts", body),
@@ -238,6 +243,14 @@ export const api = {
   revokeDevice: (id: string) => call<{ ok: true }>("POST", `/api/devices/${encodeURIComponent(id)}/revoke`),
   requestWifiSetup: (id: string) => call<{ ok: true }>("POST", `/api/devices/${encodeURIComponent(id)}/wifi-setup`),
   deleteDevice: (id: string) => call<{ ok: true }>("POST", `/api/devices/${encodeURIComponent(id)}/delete`),
+
+  /** Work done on one buoy, or on every buoy. */
+  fieldLog: (buoyId?: number) => call<{ entries: FieldLogEntry[] }>("GET", buoyId === undefined ? "/api/field-log" : `/api/field-log?buoy=${buoyId}`),
+  addFieldLogEntry: (buoyId: number, entry: FieldLogInput) => call<{ id: string }>("POST", `/api/field-log/buoys/${buoyId}`, entry),
+  editFieldLogEntry: (id: string, entry: FieldLogInput) => call<{ ok: true }>("POST", `/api/field-log/${encodeURIComponent(id)}`, entry),
+  deleteFieldLogEntry: (id: string) => call<{ ok: true }>("POST", `/api/field-log/${encodeURIComponent(id)}/delete`),
+  addFieldLogPhoto: (id: string, photo: Blob) => uploadImage(`/api/field-log/${encodeURIComponent(id)}/photos`, photo),
+  deleteFieldLogPhoto: (id: string) => call<{ ok: true }>("POST", `/api/field-log/photos/${encodeURIComponent(id)}/delete`),
 
   audit: () => call<{ entries: AuditEntry[] }>("GET", "/api/audit"),
 

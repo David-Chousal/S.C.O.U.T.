@@ -3,13 +3,13 @@ import type { Reading } from "@/lib/api/types";
 import { createBlock } from "../document";
 import type { ReadingsEntry } from "../readings-store";
 import { timeSeriesView } from "./figures";
-import { ALERTS, FLEET, HEAT } from "./fixtures";
+import { ALERTS, FIELD_LOG, FLEET, HEAT } from "./fixtures";
 import { buoyHealthView, heatStressView } from "./fleet";
 import type { ViewContext } from "./types";
 
 const ctx = (readings: Record<number, ReadingsEntry>, buoys = [1]): ViewContext => ({
   report: { buoys, range: { preset: "custom", from: "2026-11-14", to: "2026-11-16" }, zone: "utc" }, now: Date.parse("2026-11-18T12:00:00Z"),
-  title: "T", contentWidth: 720, fleet: FLEET, heat: HEAT, alerts: ALERTS, buoyLabel: (id) => `Buoy ${id}`, readings: (id) => readings[id] ?? { status: "loading" },
+  title: "T", contentWidth: 720, fleet: FLEET, heat: HEAT, alerts: ALERTS, fieldLog: FIELD_LOG, buoyLabel: (id) => `Buoy ${id}`, readings: (id) => readings[id] ?? { status: "loading" },
 });
 const row = (iso: string, temp: string): Reading => ({ timestamp_utc: iso, record_seq: iso, temp_c: temp });
 

@@ -1,7 +1,7 @@
 // View models: what each block shows, as plain strings and numbers. The screen renderer and the
 // PDF renderer both draw from these, so numbers, labels and order cannot drift between them.
 
-import type { AlertHistoryItem, Buoy, HeatStressView, Reading } from "@/lib/api/types";
+import type { AlertHistoryItem, Buoy, FieldLogEntry, HeatStressView, Reading } from "@/lib/api/types";
 import type { ChartGeometry } from "../chart";
 import type { TextStyle } from "../document";
 import type { ReadingsEntry } from "../readings-store";
@@ -22,6 +22,8 @@ export interface ViewContext {
   heat: Remote<HeatStressView>;
   /** Alerts sent to the person viewing (the console keeps 90 days). */
   alerts: Remote<AlertHistoryItem[]>;
+  /** Work logged on every buoy. */
+  fieldLog: Remote<FieldLogEntry[]>;
   /** When the page opened, ms. Presets count back from it. */
   now: number;
   buoyLabel: (id: number) => string;
@@ -48,7 +50,7 @@ export interface BuoySection<T> {
   body: T | null;
 }
 
-export interface TableBlockView { kind: "summaryTable" | "readingsTable" | "buoyHealth" | "alerts"; sections: BuoySection<TableView>[]; footnote: string }
+export interface TableBlockView { kind: "summaryTable" | "readingsTable" | "buoyHealth" | "alerts" | "fieldLog"; sections: BuoySection<TableView>[]; footnote: string }
 
 export interface TitleView { kind: "title"; title: string; subtitle: string; lines: string[] }
 export interface TextView { kind: "text"; style: TextStyle; paragraphs: string[] }

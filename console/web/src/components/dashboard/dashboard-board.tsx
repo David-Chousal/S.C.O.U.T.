@@ -5,10 +5,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
-import type { BuoySettings, Fleet, HeatStressView } from "@/lib/api/types";
+import type { BuoySettings, FieldLogEntry, Fleet, HeatStressView } from "@/lib/api/types";
 import { DEFAULT_VIEW_ID, normalizeBays, systemDefault, type SavedView } from "@/lib/dashboard/layout";
 import { fetchHistory, loadRange, rangeEnd, rangeFromSearch, rangeOption, requestBounds, saveRange, windowStart, type RangeId } from "@/lib/dashboard/range";
 import { can, useSession } from "@/lib/session";
+import { FieldLogContext } from "@/components/field-log/log-marks";
 import type { BoardData } from "./bay-content";
 import { LayoutBoard } from "./layout-board";
 import { RangeSelect } from "@/components/ui/range-select";
@@ -47,6 +48,7 @@ export function DashboardBoard() {
   const [loading, setLoading] = useState(true);
   const [heat, setHeat] = useState<HeatStressView | null | undefined>(undefined);
   const [schedule, setSchedule] = useState<BuoySettings | null>(null);
+  const [fieldLog, setFieldLog] = useState<FieldLogEntry[]>([]);
   const [error, setError] = useState("");
   // A readings failure keeps the board and the range control, with a retry, unlike a failure to load the views.
   const [readingsError, setReadingsError] = useState("");
@@ -63,6 +65,8 @@ export function DashboardBoard() {
     api.heatStress().then(setHeat, () => setHeat(null));
     // The transmit slots, so link health follows each buoy's schedule; without them it falls back to a fixed window.
     api.settings().then(setSchedule, () => setSchedule(null));
+    // The marks on the charts are extra: without the field log the charts still draw.
+    api.fieldLog().then((reply) => setFieldLog(reply.entries), () => setFieldLog([]));
   }, [loadViews]);
 
   useEffect(() => {
@@ -110,8 +114,10 @@ export function DashboardBoard() {
       {/* Only what needs saying: loading for screen readers, and a cut-short history when it is. */}
       <span className="sc-visually-hidden" role="status" aria-live="polite">{loading ? "Loading readings…" : ""}</span>
       {data.truncated && <p className="sc-help">The history is longer than one load allows, so the oldest readings are left out.</p>}
+      <FieldLogContext value={fieldLog}>
       <LayoutBoard views={[overview, ...views]} data={{ ...data, heat, schedule, scale }} canEdit={canEdit} onChanged={loadViews}
         filters={<RangeSelect value={range} onChange={choose} scale={scale} onScale={chooseScale} />} />
+      </FieldLogContext>
     </>
   );
 }

@@ -23,7 +23,8 @@ export const BUDGET = Object.freeze({
  * `wrangler r2 bucket lifecycle`; see console/README.md). */
 // report-images/ (SCO-317) needs its own bucket rule for 365 days; without it the catch-all rule
 // deletes images after 60 (console/README.md, "Report images").
-export const PREFIX_DAYS = Object.freeze({ "backups/": 35, "reports/": 2, "report-images/": 365 });
+// field-photos/ (SCO-344) needs its own rule too, 730 days: a deployment's photos outlast the project year.
+export const PREFIX_DAYS = Object.freeze({ "backups/": 35, "reports/": 2, "report-images/": 365, "field-photos/": 730 });
 
 const month = (now) => new Date(now).toISOString().slice(0, 7);
 
@@ -59,6 +60,23 @@ export async function guardedPut(env, key, body, now = Date.now()) {
     "ON CONFLICT(key) DO UPDATE SET bytes = excluded.bytes, expires_at = excluded.expires_at")
     .bind(key, bytes, now + PREFIX_DAYS[prefix] * DAY_MS).run();
   return { key };
+}
+
+/** Delete files and take them off the ledger, so their space counts as free again. A failure is
+ * logged, not thrown: the rows that named the files are already gone, and the bucket's lifecycle
+ * rule deletes the files in the end. */
+export async function guardedDelete(env, keys) {
+  if (!env.FILES || keys.length === 0) return;
+  try {
+    // R2 deletes up to 1,000 keys a call, D1 binds up to 100 values.
+    for (let at = 0; at < keys.length; at += 100) {
+      const some = keys.slice(at, at + 100);
+      await env.FILES.delete(some);
+      await env.DB.prepare(`DELETE FROM storage_objects WHERE key IN (${some.map(() => "?").join(", ")})`).bind(...some).run();
+    }
+  } catch (error) {
+    console.error(`console: ${keys.length} files not deleted: ${error.message}`);
+  }
 }
 
 /** @returns {Promise<{ object?: object, error?: string }>} */

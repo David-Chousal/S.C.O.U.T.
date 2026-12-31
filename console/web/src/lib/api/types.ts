@@ -237,6 +237,27 @@ export interface AuditEntry {
   after_json: string | null;
 }
 
+export type FieldLogKind = "deployed" | "retrieved" | "inspected" | "cleaned" | "sd_swapped" | "sensor_replaced"
+  | "reference_reading" | "anchor_moved" | "other";
+
+/** What a person writes: the kind of work, when it was done (Unix ms) and a note. */
+export interface FieldLogInput {
+  kind: FieldLogKind;
+  happened_at: number;
+  note: string;
+}
+
+/** Work someone did on a buoy (worker/field-log.js). */
+export interface FieldLogEntry extends FieldLogInput {
+  id: string;
+  buoy_id: number;
+  created_at: number;
+  updated_at: number;
+  author: string;
+  /** Photo ids, oldest first. */
+  photos: string[];
+}
+
 export interface Providers {
   github: boolean;
   google: boolean;

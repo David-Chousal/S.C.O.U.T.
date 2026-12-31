@@ -35,10 +35,13 @@ interface FleetListProps {
   canManage?: boolean;
   onDisconnect?: (buoy: Buoy) => void;
   onDelete?: (buoy: Buoy) => void;
+  /** Members and admins can log work on a buoy from its menu. */
+  onLog?: (buoy: Buoy) => void;
 }
 
-function menuFor(buoy: Buoy, canManage: boolean, onDisconnect?: (buoy: Buoy) => void): ActionMenuItem[] {
+function menuFor(buoy: Buoy, { canManage, onDisconnect, onLog }: Pick<FleetListProps, "canManage" | "onDisconnect" | "onLog">): ActionMenuItem[] {
   const items: ActionMenuItem[] = [
+    ...(onLog ? [{ label: "Log a visit", icon: "plus" as const, onSelect: () => onLog(buoy) }] : []),
     { label: "Buoy page", icon: "info", href: `/fleet/?buoy=${buoy.buoy_id}` },
     { label: "Readings", icon: "data", href: `/readings/?buoy=${buoy.buoy_id}` },
     { label: "Settings", icon: "settings", href: `/fleet/?buoy=${buoy.buoy_id}&tab=settings` },
@@ -50,7 +53,7 @@ function menuFor(buoy: Buoy, canManage: boolean, onDisconnect?: (buoy: Buoy) => 
 /** Every buoy on one row: how often it sends, when it was last heard, when it next transmits,
  * whether it is alive and connected, and a ⋯ menu (its readings, its settings, disconnect). A
  * disconnected buoy shows a delete key instead. */
-export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onDisconnect, onDelete }: FleetListProps) {
+export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onDisconnect, onDelete, onLog }: FleetListProps) {
   return (
     <PagedRows rows={buoys} noun="buoys">
       {(rows) => (
@@ -90,7 +93,7 @@ export function FleetList({ buoys, remote, slotsSod, now, canManage = false, onD
                     {off ? (
                       <Key variant="danger" iconOnly icon="trash" aria-label={`Delete ${buoy.label}`} title="Delete from the console"
                         disabled={!onDelete} locked={canManage ? undefined : "Only an admin can delete a buoy. Ask an admin."} onClick={() => onDelete?.(buoy)} />
-                    ) : <ActionMenu label={`Actions for ${buoy.label}`} items={menuFor(buoy, canManage, onDisconnect)} />}
+                    ) : <ActionMenu label={`Actions for ${buoy.label}`} items={menuFor(buoy, { canManage, onDisconnect, onLog })} />}
                   </td>
                 </tr>
               );

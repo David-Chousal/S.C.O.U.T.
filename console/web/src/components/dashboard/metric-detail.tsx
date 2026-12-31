@@ -12,6 +12,8 @@ import type { QcTest } from "@/lib/dashboard/qc";
 import { completeness, daysTo, dielMeans } from "@/lib/dashboard/stats";
 import { VARIABLES, variableLabel } from "@/lib/variables";
 import { lastGap } from "@/lib/chart/axes";
+import { LogKey, LogMarks, useLogMarks } from "@/components/field-log/log-marks";
+import { marksNear } from "@/lib/field-log";
 import { padded, Plot, timeTicks, type Scale } from "./plot";
 import { seriesColor } from "./trace-bay";
 import { hoverTime } from "@/lib/format";
@@ -89,6 +91,7 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
   const unit = VARIABLES[column]?.unit ?? "";
   const [t0, now] = [window.from, window.now];
   const ticks = timeTicks(t0, now);
+  const marks = useLogMarks(rows.map(({ buoy }) => buoy), t0, now);
   return (
     <div className="sc-detail__chart">
       <Plot height={240} xDomain={[t0, now]} yDomain={domain} xTicks={ticks} unit={unit} onHover={setHover}
@@ -102,6 +105,7 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
                 <text x={scale.x(t0) + 4} y={scale.y(r.value) - 4}>{r.label}</text>
               </g>
             ))}
+            <LogMarks marks={marks} x={scale.x} top={scale.top} bottom={scale.bottom} />
             <Marks rows={rows} scale={scale} form={profile.form} domain={domain} gap={gapFor(window.scale ?? "raw")} />
             {hover !== null && <line className="sc-trace__cross" x1={scale.x(hover)} x2={scale.x(hover)} y1={scale.top} y2={scale.bottom} />}
           </>
@@ -115,8 +119,10 @@ function TimeChart({ rows, window, column }: { rows: BuoyAnalysis[]; window: Tim
             return <div key={buoy.buoy_id}><b>{buoy.label}</b> {analysis.points[i].v.toFixed(analysis.digits)} {unit} · {when(analysis.points[i].t)}
               {flag.code !== 1 && ` · ${flag.code === 4 ? "Fail" : "Suspect"}: ${flag.tests.join(", ")}`}</div>;
           })}
+          {marksNear(marks, hover, now - t0).map((mark) => <div key={mark.id}>▼ {mark.text} · {when(mark.at)}</div>)}
         </div>
       )}
+      <LogKey marks={marks} />
     </div>
   );
 }

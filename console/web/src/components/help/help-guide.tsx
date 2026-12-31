@@ -98,6 +98,7 @@ const PAGE_INDEX = [
   { id: "shore", label: "Connect a shore station" },
   { id: "buoy", label: "Add a buoy" },
   { id: "settings", label: "Change how a buoy behaves" },
+  { id: "log", label: "Log work on a buoy" },
   { id: "trouble", label: "Fix something that looks wrong" },
   { id: "fred", label: "Ask Fred" },
   { id: "roles", label: "Who can do what" },
@@ -203,6 +204,21 @@ export function HelpGuide() {
             <div><dt>Rejected</dt><dd>The buoy refused the change and kept its old settings.</dd></div>
           </dl>
           <p className="sc-guide__text sc-guide__aside">The radio and the listen window never change by radio; they need a firmware update.</p>
+        </GuideSection>
+
+        <GuideSection id="log" eyebrow="Needs member" title="Log work on a buoy"
+          lead={<>In <b>Fleet</b>, open the buoy&rsquo;s <b>⋯</b> menu and choose <b>Log a visit</b>, or open the buoy&rsquo;s <b>Log</b> tab.</>}>
+          <p className="sc-guide__text">
+            Pick what was done, set when it was done, and add a note and up to 6 photos. If you write it up later, change the time to when
+            the work happened: that moment is marked on the buoy&rsquo;s charts, so a jump in a reading can be matched to a cleaning.
+          </p>
+          <p className="sc-guide__text">
+            Everyone can read the log. Members can edit and delete entries, and <b>Activity</b> shows who did. To put the log in a report, add
+            the <b>Field log</b> block.
+          </p>
+          <p className="sc-guide__text sc-guide__aside">
+            Saving needs a connection. Photos are made smaller, lose their location data, and are deleted after two years.
+          </p>
         </GuideSection>
 
         <GuideSection id="trouble" eyebrow="Troubleshooting" title="Fix something that looks wrong" lead="Pick what you are seeing.">
