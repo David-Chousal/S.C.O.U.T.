@@ -39,6 +39,7 @@ If it is significant enough for an ADR, write the ADR first, then link it here.
 
 | Date | Area | Decision | Record |
 |---|---|---|---|
+| 2026-12-31 | csen | **A console invite goes straight to the person's inbox; the link is the second option** (David). The dialog's key is Send invite, not Create invite link, and Copy link sits beside Done. The link is shown outright only when the email could not go out | [ADR-0014](../decisions/0014-console-email-delivery.md) |
 | 2026-12-31 | csen | **Every console dropdown, menu and dialog fades in and out** (David), over 160 ms. The real one still closes at once, so focus and shortcuts are unchanged; an inert copy does the fading. On a phone, sheets still slide in. Reduce motion shows neither | [`fade-away.tsx`](../../console/web/src/components/overlays/fade-away.tsx) |
 | 2026-12-31 | csen | **A console tab's hover box and underline are the same width**, as on GitHub (David): both span the label plus 8 px each side, and the first tab's box starts at the page's edge. This replaces lining the first label up with the page | [`tabs.css`](../../console/web/src/styles/components/tabs.css) |
 | 2026-12-31 | csen | **Every console chevron turns while the thing it opens is open** (David), over 320 ms on a new console-only token, `--dur-turn`; the older 80 ms turn on Help looked abrupt. Reduce motion turns it at once | [`icons.css`](../../console/web/src/styles/components/icons.css) |

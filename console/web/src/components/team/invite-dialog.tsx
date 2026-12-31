@@ -21,45 +21,68 @@ interface InviteDialogProps {
   onInvited: () => void;
 }
 
-/** Invite one person by email. The console emails the link when it can; either way the
- * single-use link is shown once, here, and never again. */
+/** Invite one person: the console emails them the invite. The same single-use link can be copied
+ * here as a second way to send it, and is shown outright only when the email did not go out. */
 export function InviteDialog({ open, onClose, onInvited }: InviteDialogProps) {
   const { show } = useToast();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("member");
   const [issued, setIssued] = useState<LinkIssued | null>(null);
   const [error, setError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [isLinkShown, setIsLinkShown] = useState(false);
+  const isEmailed = issued?.delivery === "sent";
 
   function close() {
     setEmail("");
     setRole("member");
     setIssued(null);
     setError("");
+    setIsLinkShown(false);
     onClose();
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSending) return;
+    setIsSending(true);
     try {
       const result = await api.createInvite(email.trim(), role);
       setIssued(result);
       setError("");
-      show({ tone: "ok", title: result.delivery === "sent" ? `Invite emailed to ${result.email}` : `Invite created for ${result.email}` });
+      setIsLinkShown(result.delivery !== "sent");
+      if (result.delivery === "sent") show({ tone: "ok", title: `Invite emailed to ${result.email}` });
       onInvited();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The invite was not created.");
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  async function copyLink(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      show({ tone: "ok", title: "Invite link copied" });
+    } catch {
+      setIsLinkShown(true);
+      show({ tone: "failed", title: "Not copied", detail: "Select the link and copy it yourself." });
     }
   }
 
   return (
-    <Dialog open={open} title={issued ? (issued.delivery === "sent" ? "Invite sent" : "Send this link") : "Invite someone"} onClose={close}
-      footer={issued ? <Key variant="primary" onClick={close}>Done</Key>
-        : <><Key onClick={close}>Cancel</Key><Key type="submit" form="invite-form" variant="primary">Create invite link</Key></>}>
+    <Dialog open={open} title={issued ? (isEmailed ? "Invite sent" : "Invite not emailed") : "Invite someone"} onClose={close}
+      footer={issued ? <><Key icon="copy" onClick={() => copyLink(issued.link)}>Copy link</Key><Key variant="primary" onClick={close}>Done</Key></>
+        : <><Key onClick={close}>Cancel</Key><Key type="submit" form="invite-form" variant="primary" disabled={isSending}>{isSending ? "Sending…" : "Send invite"}</Key></>}>
       {issued ? (
         <div className="sc-fieldset">
-          <DeliveryNote delivery={issued.delivery} email={issued.email} />
-          <span className="sc-help">The link works once, for 7 days, and is not shown again.</span>
-          <code className="sc-secret">{issued.link}</code>
+          {isEmailed
+            ? <span role="status">We emailed an invite to <strong>{issued.email}</strong>. It works once, for 7 days.</span>
+            : <DeliveryNote delivery={issued.delivery} email={issued.email} />}
+          <span className="sc-help">{isEmailed
+            ? "If it doesn't arrive, copy the link and send it yourself. You can't get the link again after closing this."
+            : "The link works once, for 7 days, and is not shown again."}</span>
+          {isLinkShown && <code className="sc-secret">{issued.link}</code>}
         </div>
       ) : (
         <form id="invite-form" className="sc-fieldset" onSubmit={onSubmit}>
