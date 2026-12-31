@@ -14,20 +14,18 @@ interface ViewTabsProps {
   onSelect: (id: string) => void;
   onNew: () => void;
   onCustomize: () => void;
-  /** Shown in place of Customize while editing. */
+  /** Shown in place of Customize and New view while editing. */
   editActions?: ReactNode;
   /** The view's filters (the time range), just before Customize. */
   filters?: ReactNode;
 }
 
-/** Saved views as tabs (shared ones marked), with + New view and the Customize key (or the edit keys while editing). */
+/** Saved views as tabs (shared ones marked), with the Customize and New view keys (or the edit keys while editing). */
 export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNew, onCustomize, editActions, filters }: ViewTabsProps) {
   return (
     <div className="sc-viewbar">
       {/* One view is not a choice: the tab strip appears only with two or more (audit 1, K3). */}
-      {views.length < 2 ? (
-        canEdit && !editing ? <button type="button" className="sc-link" onClick={onNew}>+ New view</button> : <span />
-      ) : (
+      {views.length < 2 ? <span /> : (
       <TabStrip label="Dashboard views">
         {views.map((view) => (
           <button key={view.id} type="button" role="tab" className="sc-tab" aria-selected={view.id === activeViewId}
@@ -35,13 +33,13 @@ export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNe
             {view.name}{view.shared && view.id !== "default" ? <span className="count">team</span> : null}
           </button>
         ))}
-        {canEdit && <button type="button" className="sc-tab" disabled={editing} onClick={onNew}>+ New view</button>}
       </TabStrip>
       )}
       {editing ? editActions : (
         <span className="sc-viewbar__end">
           {filters}
           <Key icon="layout" shortcut="E" locked={canEdit ? undefined : GUEST_LOCK} onClick={onCustomize}>Customize</Key>
+          <Key variant="primary" icon="plus" locked={canEdit ? undefined : GUEST_LOCK} onClick={onNew}>New view</Key>
         </span>
       )}
     </div>

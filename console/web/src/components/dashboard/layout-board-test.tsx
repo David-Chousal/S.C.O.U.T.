@@ -58,7 +58,21 @@ describe("LayoutBoard", () => {
   test("a guest sees the board but cannot customize it", () => {
     renderBoard(false);
     expect(screen.getByRole("button", { name: /Customize/ }).hasAttribute("data-locked")).toBe(true);
-    expect(screen.queryByRole("tab", { name: "+ New view" })).toBeNull();
+    expect(screen.getByRole("button", { name: "New view" }).hasAttribute("data-locked")).toBe(true);
+  });
+
+  test("New view is the last key, right of Customize, and opens its dialog", async () => {
+    renderBoard();
+    const add = screen.getByRole("button", { name: "New view" });
+    expect(add.previousElementSibling?.textContent).toContain("Customize");
+    await userEvent.click(add);
+    expect(screen.getByRole("dialog", { name: "New view" })).toBeDefined();
+  });
+
+  test("New view steps aside while customizing", async () => {
+    renderBoard();
+    await userEvent.click(screen.getByRole("button", { name: /Customize/ }));
+    expect(screen.queryByRole("button", { name: "New view" })).toBeNull();
   });
 
   test("Customize opens on the real bays; Collapse shows the grid as a sketch, Expand the real bays (CZ1)", async () => {

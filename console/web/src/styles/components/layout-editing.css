@@ -14,6 +14,8 @@
 .sc-viewbar .sc-tab:disabled { opacity: .45; cursor: not-allowed; }
 .sc-viewbar > .sc-key, .sc-viewbar__end { margin-bottom: var(--space-2); }
 .sc-viewbar__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* On a phone the keys drop their icons, so the range, Customize and New view stay on one row. */
+@media (max-width: 639px) { .sc-viewbar__end > .sc-key > .sc-ico { display: none; } }
 .sc-editbar__dirty.sc-editbar__dirty { color: var(--caution); }
 .sc-layout { display: grid; gap: var(--space-8); }
 .sc-layout--editing { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
