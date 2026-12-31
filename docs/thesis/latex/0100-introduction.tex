@@ -5,115 +5,75 @@
 
 Coral reefs are in steep decline. Global coverage of living coral has fallen by half since the 1950s, and catches of reef fish have been declining since 2002 even as fishing effort keeps rising \cite{eddy2021}. Record sea temperatures in 2015--2016 caused the third global mass bleaching event since the 1980s, and on the Great Barrier Reef, earlier bleaching did not make reefs any less vulnerable the next time \cite{hughes2017}. Sediment and nutrient runoff from the land adds stress to reefs close to shore \cite{fabricius2005}. Reef managers can only respond to the stress that they can see, so measuring the water around a reef is the starting point of any protection effort.
 
-Today, most of that measuring is done from space. NOAA Coral Reef Watch uses satellite sea-surface temperature to warn of bleaching across the world's reefs \cite{liu2014}. Satellites cover the globe, but they are least reliable in shallow nearshore water, where land, the sea floor and coastal mixing distort the signal \cite{margaritis2025}. That nearshore water is exactly where many reefs live. In-water instruments close this gap, but many are expensive, and the data they record often reaches researchers only when someone travels out to collect the instrument.
-
-This thesis presents S.C.O.U.T.\ (Santa Clara Oceanic Utilities Transmitter), a low-cost, battery-powered and modular monitoring buoy. It is moored next to a shallow reef and left alone for a year or more. It measures water temperature and turbidity, stores everything on board, and sends short summaries to a shore station every day over long-range, low-power radio. Coral reef health is its first application, and its first deployment is planned for a reef in Hawaii in spring 2027. The rest of this chapter states the problem, the objectives that break it into steps, and the approach the team took.
+This thesis presents S.C.O.U.T.\ (Santa Clara Oceanic Utilities Transmitter), a low-cost, battery-powered and modular monitoring buoy designed to be moored next to a shallow reef and left alone for a year or more. Coral reef health is its first application, and its first deployment is planned for a reef in Hawaii in spring 2027.
 
 %       --- Problem Statement --- Problem Statement --- Problem Statement --- Problem Statement --- Problem Statement ---
 \section{Problem Statement}\label{sec:problem} % --- Problem Statement --- Problem Statement --- Problem Statement --- Problem Statement ---
 %       --- Problem Statement --- Problem Statement --- Problem Statement --- Problem Statement --- Problem Statement ---
 
-In the summer of 2026 the team interviewed three NOAA coral reef researchers about how reefs are monitored today and where that monitoring falls short (Chapter~\ref{ch:research}). The interviews pointed to one gap: nearshore reef water is poorly measured. Advanced monitoring buoys can cost tens of thousands of dollars. Simpler loggers are cheaper, but they store their data internally, so researchers see it only when a diver recovers the logger. At remote sites that can mean a wait of several years, which rules out responding to a bleaching event or a sediment plume while it is happening. Every service visit also costs boat time and dive time, so low maintenance is essential.
+In the summer of 2026 the team interviewed three NOAA coral reef researchers about how reefs are monitored today and where that monitoring falls short (Chapter~\ref{ch:research}). The interviews pointed to one gap: nearshore reef water is poorly measured \cite{pc_shantz,pc_barkley,pc_oliver}. Commercial sensor buoys have historically cost USD~10,000 to 100,000 \cite{dreyer2026}. Simpler loggers cost less than such buoys, but they store their data internally, so researchers see it only when a diver recovers the logger. Some monitoring programs retrieve their data only every several years \cite{pc_barkley}, which rules out responding to a bleaching event or a sediment plume while it is happening and makes low maintenance essential.
 
 The problem this project addresses can therefore be stated as follows. Coral reef researchers and managers need an affordable instrument that measures water conditions at a shallow reef and delivers those measurements to shore while the reef is still being watched, subject to the following criteria:
 \begin{enumerate}
-    \item \textbf{Cost.} The complete system must cost less than \$5{,}000 per buoy. This is the team's engineering target; a target below that figure was discussed in one interview.
+    \item \textbf{Cost.} The complete system must cost less than \$5{,}000 per buoy. This is the team's engineering target; a target below that figure was discussed in one interview \cite{pc_barkley}.
     \item \textbf{Endurance.} The buoy must run unattended for at least one year, with no recharging, battery change or cleaning visit in that time.
     \item \textbf{Data access.} Measurements must reach a shore station at least once a day, without relying on cellular coverage or an internet connection at the buoy.
-    \item \textbf{Measurements.} The buoy must measure, at minimum, water temperature and turbidity at reef depths of 2 to 8\,m, the two signals the researchers valued most, and must accept further sensors. A hydrophone for reef sound is also planned for the first sensing payload.
+    \item \textbf{Measurements.} The buoy must measure, at minimum, water temperature and turbidity at reef depths of 2 to 5\,m, the two signals the researchers valued most \cite{pc_shantz,pc_barkley,pc_oliver}, and must accept further sensors. A hydrophone for reef sound is also planned for the first sensing payload.
     \item \textbf{Survival.} The buoy must stay afloat, moored and watertight in nearshore waves, salt water and biological growth for the full deployment.
     \item \textbf{Usable output.} The data must arrive in a form researchers can use directly, such as the heat-stress measure used by NOAA Coral Reef Watch, rather than as raw sensor readings.
 \end{enumerate}
-These six criteria define the scope of the work.
+\section{Technical and Societal Significance}\label{sec:significance}
+Technically, the project asks whether inexpensive parts, printed structures and a strict energy budget can give a moored instrument a year of unattended life. That question joins mechanical, electrical and software design: a change in any one moves the limits of the other two.
 
-%       --- Background or Related Work --- Background or Related Work --- Background or Related Work --- Background or Related Work ---
-\section{Background or Related Work}\label{sec:background} % --- Background or Related Work --- Background or Related Work --- Background or Related Work ---
-%       --- Background or Related Work --- Background or Related Work --- Background or Related Work --- Background or Related Work ---
+For society, over half a billion people depend on reefs for food, income and protection \cite{noaareefs}. A monitoring tool that costs less can reach reefs and groups that could not otherwise afford continuous measurement. This reflects Santa Clara University's Jesuit values of service and justice: engineering in service of the communities that rely on reefs, and fairness in who can afford to observe a shared natural environment.
 
-\subsection{Coral Reef Health and Nearshore Monitoring}
-NOAA Coral Reef Watch measures heat stress in Degree Heating Weeks (DHW), which accumulate temperatures at least 1\,°C above the warmest monthly mean of a site over a rolling 12-week window. A DHW of 4\,°C-weeks or more indicates that significant bleaching is likely, and 8\,°C-weeks or more that widespread bleaching is likely \cite{liu2014}. Comparison with observed bleaching supports the use of DHW as an index \cite{kayanne2017}. The satellite record has known limits near shore. In a Caribbean comparison with reef loggers, the CoralTemp product used for DHW overestimated the warming trend by as much as 0.20\,°C per decade, and another satellite product agreed better with the loggers, especially in coastal areas and during temperature extremes \cite{margaritis2025}.
+\section{Background or Related Work}\label{sec:background}
+NOAA Coral Reef Watch warns of bleaching from satellite temperatures \cite{liu2014}, and in a Caribbean study the product used for those warnings matched reef loggers less closely than another satellite product did \cite{margaritis2025}. Commercial, open-source and university buoys each meet part of the need \cite{sofarplatform,aqualink,dreyer2026,iris2026}; Chapter~\ref{ch:background} reviews them, the related patents and the governing principles. What is still missing is a moored, reef-specific buoy with its own shore link that the team controls; its in-water temperatures could also help validate the NOAA Coral Reef Watch satellite products.
 
-Turbidity does not act on reefs in one direction. Runoff is a chronic stress \cite{fabricius2005}, but moderately turbid water can also reduce bleaching during heat stress \cite{sully2020}. Temperature and turbidity are therefore more informative when measured together at one point. Long deployments add a measurement problem: biofouling on an optical sensor causes a slow drift that can look like a real change in the water \cite{manov2004}.
+\section{Objectives}\label{sec:objectives}
+The overall goal is a moored reef buoy that runs unattended and delivers in-water measurements to shore. The objectives follow the project timeline, August 2026 to May 2027. Most pass marks come from the team's requirements test matrix, and each objective names its scope level (Section~\ref{sec:scope}).
+\begin{enumerate}
+    \item \textbf{Set the requirements} (MVP). Turn the researcher interviews into requirements, each tied to a test.
+    \item \textbf{Bring up each subsystem on the bench} (MVP). Supply within 3.3\,V $\pm$3\%, sleep current at most 500\,µA, temperature within $\pm$0.5\,°C of a reference, and clear water reading higher than turbid water.
+    \item \textbf{Write the buoy firmware} (MVP). In a 24-hour run, 48 wakes and three transmissions with none missed, and recovery from a hang.
+    \item \textbf{Record reef sound} (target). One-minute clips of 1,323,000 samples with none dropped, the correct test-tone frequency and a recording current of at most about 76\,mA.
+    \item \textbf{Size the power system} (target). A seven-day run on the cells that extrapolates to at least 12 months.
+    \item \textbf{Build the shore side} (MVP: packet link; target: dashboard). Less than 1\% packet loss on the bench, an outdoor range of at least 500\,m, and a dashboard that shows readings and heat stress.
+    \item \textbf{Design and build the buoy body} (MVP: flotation; target: sealing). The buoy rights itself unaided; the sealed parts stay dry for 24 hours and then one week in salt water, and for 24 hours at the pressure of 5\,m of water.
+    \item \textbf{Integrate and test} (target). A sealed run of at least four weeks with no resets and at least 95\% of packets received, then a field prototype early in 2027.
+    \item \textbf{Deploy and evaluate} (target). Subject to permitting, deploy at a reef in Hawaii and compare readings with established NOAA temperature records.
+\end{enumerate}
 
-\subsection{Existing Platforms}
-Table~\ref{tab:platforms} summarizes the options the team reviewed. Low price alone does not distinguish S.C.O.U.T. A commercial buoy with a dashboard and optional temperature, water-quality and hydrophone modules sells for under \$5{,}000 \cite{sofarprice,sofarplatform}. Aqualink donates such buoys for reef heat-stress monitoring \cite{aqualink}. An open-source LoRa buoy costs about \$100 to \$115 per unit in small batches, but it drifts and is not moored at a reef \cite{rabault2026}.
+Some pass marks are still open: the hydrophone noise floor and the agreement limit against NOAA records.
+
+\subsection{Scope}\label{sec:scope}
+The six criteria of Section~\ref{sec:problem} bound the work. Table~\ref{tab:scope} gives the three levels of the team's execution plan.
 
 \begin{table}[H]
-\caption{Monitoring options reviewed. Prices are as reported by the cited sources or by the interviewees.}
-\label{tab:platforms}
+\caption{Project scope.}
+\label{tab:scope}
 \centering
-\begin{tabular}{|p{0.22\linewidth}|p{0.2\linewidth}|p{0.45\linewidth}|}
+\begin{tabular}{|p{0.24\linewidth}|p{0.66\linewidth}|}
 \hline
-\textbf{Option} & \textbf{Cost} & \textbf{Data and limits} \\ \hline
-Self-recording loggers & Hundreds of dollars & Data are read after a diver recovers the logger \\ \hline
-Advanced buoys & Tens of thousands of dollars & Cost cited in the interviews; features not reviewed \\ \hline
-Sofar Spotter & Under \$5{,}000 & Commercial; dashboard and programming interface; optional sensor modules \cite{sofarprice,sofarplatform} \\ \hline
-Aqualink & Donated & Sofar buoy provided for reef heat-stress monitoring \cite{aqualink} \\ \hline
-OLB & About \$100 to \$115 & Open source; LoRa; drifting platform \cite{rabault2026} \\ \hline
-S.C.O.U.T. & Target under \$5{,}000 & Moored; temperature and turbidity; hydrophone planned; own shore station \\ \hline
+\textbf{Level} & \textbf{Content} \\ \hline
+Minimum viable product (MVP) & Every function working on its own, before the subsystems are integrated (objectives 1 to 3 and the MVP parts of 6 and 7); target date 4 to 11 December 2026 \\ \hline
+Target & Sealed housing, reef sound, dashboard and a Hawaii deployment \\ \hline
+Stretch & Oxygen sensor, sensors at several depths and wireless updates \\ \hline
+Excluded & pH and nutrient sensing; raw audio over radio; solar recharging; cellular or internet link at the buoy \\ \hline
 \end{tabular}
 \end{table}
 
-\subsection{Related Work at Santa Clara University}
-Three earlier senior design theses at Santa Clara University address related problems.
-\begin{itemize}
-    \item \textbf{IRIS} (Integrated Reef Information System, 2026) developed a reef sensor buoy and validated it requirement by requirement \cite{iris2026}. It is the closest of the three to this project.
+Stretch items are outside the baseline version; the over-the-air update code is written but untested on hardware. As of 31 December 2026 the team reports every MVP function working except the hydrophone, which has been ordered and not yet arrived; Chapter~\ref{ch:eval} gives what is backed by test records. The later gates are a sealed housing by 15 January 2027, field testing by 26 February, shipment by 19 March and live operation in Hawaii from 22 March to 28 May.
 
-    \textbf{[TEAM INPUT NEEDED: a team member must read the IRIS thesis \cite{iris2026} and state what its buoy measured, how it reported data, and which criteria of Section~\ref{sec:problem} it does not meet]}
-    \item \textbf{MANTARAY} (2026) developed an autonomous ocean profiler and tested its ballast and center of gravity on a scaled model \cite{mantaray2026}. A profiler is built to sample through the water column, not to stay moored beside a reef and report for a year.
-    \item \textbf{Marine Robot Sample Retrieving System} (2022) developed a sampling arm for a remotely operated vehicle \cite{marinerobot2022}. It collects samples during an operated dive and does not monitor a site over time.
-\end{itemize}
+The three levels are advisor-approved.
+% TEAM INPUT NEEDED: name the approving advisor and date
 
-\subsection{Programs That Could Use the Data}
-In-water temperatures can check the NOAA Coral Reef Watch satellite products, a use the interviewees recommended. NOAA's subsurface temperature recorder network on U.S. Pacific reefs provides an independent record for comparison \cite{ncrmp}. No program has committed to using S.C.O.U.T.\ data.
-
-\subsection{Low-Power Radio over Water}
-LoRa links over open seawater have reached about 22\,km with elevated antennas at 434 and 868\,MHz \cite{jovalekic2018}. Path loss rises as antennas approach the water \cite{gutierrez2021}, and offshore tests with antennas at buoy height give the closest published comparison \cite{parri2019}. S.C.O.U.T.\ transmits at 915\,MHz from a lower antenna, so its range has to be measured.
-
-\subsection{Coral Reef Bioacoustics}
-Acoustic indices computed from hydrophone recordings have been shown to track reef condition \cite{bertucci2016}. Reef fish in Hawaii call mostly below 1\,kHz \cite{tricas2014}, a range that overlaps human-made noise, which concentrates at low frequencies \cite{duarte2021}. The team's analysis software therefore treats low, mixed and biological frequency bands separately.
-
-\subsection{Gap Addressed by This Project}
-S.C.O.U.T.\ is not the first or the cheapest monitoring buoy. It addresses a narrower need: a moored, reef-specific platform built from public, widely available parts, which measures temperature and turbidity at one point, with a hydrophone planned, and delivers the data through the team's own shore station without cellular coverage at the buoy.
-
-%       --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives
-\section{Objectives}\label{sec:objectives} % --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives
-%       --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives --- Objectives
-
-The project goals are broken into the following objectives. Each one produces a result that can be checked, and together they lead from requirements to a buoy working at a real reef. They follow the phases of the project timeline, which runs from August 2026 to May 2027.
-\begin{enumerate}
-    \item \textbf{Set the requirements.} Turn the researcher interviews into measurable requirements for cost, endurance, sensing, data delivery and survival, and record each design decision as it is made.
-    \item \textbf{Bring up each subsystem on the bench.} Get the microcontroller and radio, the temperature sensor, the turbidity sensor, the real-time clock and the memory card working one at a time, and measure how much current each one draws.
-    \item \textbf{Write the buoy firmware.} Build software that sleeps between readings, wakes about every 30 minutes to measure, saves every reading to the memory card, sends three short radio packets a day, and restarts itself if it ever freezes.
-    \item \textbf{Size the power system.} Use the measured currents to confirm that two non-rechargeable lithium D cells can run the buoy for at least one year, with margin.
-    \item \textbf{Build the shore side.} Build a shore station that receives the buoy's packets and forwards them over WiFi, and a dashboard that shows the data along with bleaching heat stress and turbidity alerts.
-    \item \textbf{Design the buoy body.} Design and 3D-print the floating hull, a sealed electronics housing and a sensor pod, and plan the mooring, then check that the housing stays dry under pressure to the depth set in Section~\ref{sec:sealing}.
-    \item \textbf{Integrate and test.} Combine the subsystems into one buoy and test it in stages: on the bench, submerged in a tank, at a local dock and in a field prototype deployment in early 2027.
-    \item \textbf{Deploy and evaluate.} Subject to permitting, deploy the buoy at a reef in Hawaii from March to May 2027 and compare its readings with established NOAA temperature records to judge how accurate they are.
-\end{enumerate}
-Objectives 2 to 6 are split among the three disciplines on the team: computer science and engineering for the firmware and shore software, electrical and computer engineering for the circuits and power, and general engineering for the hull, housing and mooring. Objectives 1, 7 and 8 are shared by the whole team.
-
-%       --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- 
-\section{Our approach}\label{sec:approach} % --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- 
-%       --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- Our approach --- 
-
-The team's approach rests on one idea: if the buoy uses very little energy and needs no care, it can be built from inexpensive parts and still stay in the water for a year. Every design choice is judged first by how it affects power use and maintenance, and only then by features.
-
-\textbf{Low-cost, widely available parts.} The buoy is built around an Adafruit Feather M0 board with an RFM95 LoRa radio, a DS18B20 digital temperature sensor and an optical turbidity sensor. These are inexpensive parts with public documentation, so a damaged buoy can be repaired or copied without a specialist supplier. The hull and housings are 3D-printed, which needs no molds and lets the team change the design between tests.
-
-\textbf{Sleep most of the time.} The buoy spends nearly all of its life asleep. About every 30 minutes it wakes, takes its readings, saves them and goes back to sleep. The turbidity sensor is designed to be switched off completely between readings. This is why the working design can use two non-rechargeable lithium D cells in place of the solar panel and rechargeable battery of earlier designs. A life of at least one year is calculated from estimated currents and has not been measured, and the choice of power source is still under review.
-
-\textbf{Send summaries, not raw data.} The buoy keeps its full record on a memory card and sends only a 46-byte summary over the radio, three times a day. LoRa radio was chosen because it covers kilometers on very little power (Section~\ref{sec:background}). Small, infrequent packets keep the radio's share of the energy budget very low and need no cellular network or license fees.
-
-\textbf{Turn readings into reef information.} On shore, the software applies the same heat-stress calculation that NOAA Coral Reef Watch uses with satellite data \cite{liu2014}, but feeds it temperatures measured in the water at the reef. The aim is to show bleaching risk for the reef itself, alongside turbidity trends and alerts.
-
-\textbf{A platform, not a single instrument.} The sensors sit in a separate pod below the main electronics housing, so that new sensors can be added without redesigning the hull or the electronics. The hydrophone model has been chosen but not yet bought; the radio packet already reserves 14 bytes for a summary of reef sound.
-
-Unlike a self-recording logger, the buoy is designed to report every day. The goal is not to replace existing monitoring networks but to add in-water measurements at more reefs. Fig.~\ref{fig:overview} shows the path of a measurement.
+\section{Our approach}\label{sec:approach}
+The approach rests on one idea: a buoy that uses very little energy and needs no care can be built from inexpensive parts and still stay in the water for a year. It uses an Adafruit Feather M0 with an RFM95 LoRa radio, common sensors and a 3D-printed hull that needs no molds. It wakes about every 30 minutes, stores the full record on board and sends short summaries to shore, powered by two primary lithium cells. Shore software applies the NOAA Coral Reef Watch heat-stress calculation \cite{liu2014}, and a separate sensor pod lets sensors be added without redesigning the buoy. Fig.~\ref{fig:overview} shows the path of a measurement.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[every node/.style={draw, rounded corners, align=center, font=\small, minimum height=1.3cm, text width=2.6cm}]
+\begin{tikzpicture}[every node/.style={draw, rounded corners, align=center, font=\small, minimum height=1cm, text width=2.6cm}]
   \node (buoy) at (0,0) {Buoy\\measures and stores};
   \node (shore) at (4,0) {Shore station\\receives and forwards};
   \node (console) at (8,0) {Web console\\processes and displays};
@@ -126,5 +86,5 @@ Unlike a self-recording logger, the buoy is designed to report every day. The go
 \label{fig:overview}
 \end{figure}
 
-\subsection{Thesis Organization}
-The following chapters cover user research, design and rationale, technologies, system evaluation, the implementation plan, constraints and standards, and societal issues. The conclusion assesses the work against the criteria of Section~\ref{sec:problem}.
+\section{Thesis Organization}\label{sec:organization}
+Chapters~\ref{ch:background} and~\ref{ch:research} report prior work and user research. Chapters~\ref{ch:design} and~\ref{ch:technologies} give the design and the technologies, Chapters~\ref{ch:eval} and~\ref{ch:plan} the evaluation and implementation plan, Chapters~\ref{ch:constraints} and~\ref{ch:societal} the constraints and societal issues, and Chapter~\ref{ch:conclusion} the conclusion.

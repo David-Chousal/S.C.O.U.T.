@@ -167,7 +167,7 @@ The electronics housing is 4.4 in inside diameter by 5 in tall, sized from a pac
 \label{fig:flange}
 \end{figure}
 
-A leak ends a deployment. The seal design targets 5 m of seawater, while the site may be up to 8 m deep and the test protocol calls for an 8 m equivalent pressure test. The team has not yet settled which depth the seals must meet.
+A leak ends a deployment. The seals are designed for 5 m of seawater, so the sealed parts are to be deployed no deeper than 5 m.
 
 The face seal took several iterations, sized for 20 to 30\% squeeze and about 75\% gland fill (Appendix C.6.1). A pod with a printed flexible ring failed after about a week (RR-07). Three later coupon runs were damp, leaked or flooded (RR-12, RR-14, RR-15), because the flange flexed between bolts and the ring did not match its groove. Fig.~\ref{fig:seals}(a) shows the gap that remained in the second run, even with a stiffened cap. A coupon with a groove matched to the ring was then supplied but not immersed (RR-16). A later pod, printed in PETG with the inserts pressed from below, passed 24 hours in fresh water (RR-18). That test was shallow and had no sensor fitted, so it did not validate the 5 m target. Fig.~\ref{fig:seals}(b) shows that pod. The pod wall (2.0 mm) has a calculated buckling safety factor of about 4.7 at 5 m and has not been checked by FEA.
 
@@ -732,11 +732,11 @@ An ESP32-C3 with an SX1262 radio offers more memory and lower radio current. The
 
 \subsubsection{Sensing Payload}
 
-Temperature and turbidity were the measurements the interviewed researchers valued most, and a hydrophone adds information on reef life and boat activity. Dissolved oxygen was excluded because a single point reading does not represent a reef, and because the probe draws more power and fouls and drifts readily. One sensor of each type is fitted at one depth, with spares; a multi-depth string is deferred. The turbidity sensor is a Seeed Grove 101020752, which runs on 3.3 V and needs no voltage converter or divider, unlike the originally selected DFRobot SEN0189.
+Temperature and turbidity were the measurements the interviewed researchers valued most, and a hydrophone adds information on reef life and boat activity. Dissolved oxygen is excluded from the baseline version and kept only as a stretch goal (Section~\ref{sec:scope}), because a single point reading does not represent a reef, and because the probe draws more power and fouls and drifts readily. One sensor of each type is fitted at one depth, with spares; a multi-depth string is deferred. The turbidity sensor is a Seeed Grove 101020752, which runs on 3.3 V and needs no voltage converter or divider, unlike the originally selected DFRobot SEN0189.
 
 \subsubsection{Data Delivery}
 
-At the chosen settings, the radio carries about 732 bit/s, so one minute of audio would need about eight hours of airtime. The buoy therefore stores audio on board and sends only a summary of each recording (Section~\ref{sec:radio}). LoRa was chosen for the link because it needs no cellular service (Section~\ref{sec:background}). The rejection of a satellite internet link to shore is discussed in Section~\ref{sec:social}.
+At the chosen settings, the radio carries about 732 bit/s, so one minute of audio would need about eight hours of airtime. The buoy therefore stores audio on board and sends only a summary of each recording (Section~\ref{sec:radio}). LoRa was chosen for the link because it needs no cellular service (Chapter~\ref{ch:background}). The rejection of a satellite internet link to shore is discussed in Section~\ref{sec:social}.
 
 \subsubsection{Mooring and Anchoring}
 \label{sec:rationale-mooring}

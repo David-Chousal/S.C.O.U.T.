@@ -12,7 +12,7 @@ follow them; the earlier drafts were moved in on 2026-12-28.
 
 ## Current version and status (2026-12-28)
 
-**The correct thesis is the nine SCU CSEN template chapters** (`01-` to `09-` in this folder, compiled from
+**The correct thesis is the SCU CSEN template chapters, plus an added Chapter 2 (Background and Literature Review, `latex/0150-background.tex`)** (`01-` to `09-` in this folder, compiled from
 [`latex/`](latex/README.md)). The earlier 11-chapter files were removed; do not recreate them. Work from an up-to-date `main`.
 Update this table in the same PR as any thesis edit.
 
@@ -31,6 +31,8 @@ mirrored read-only in [`overleaf/`](overleaf/README.md) since 2026-12-30. See it
 [comparison](overleaf/README.md#this-is-not-the-same-text-as-latex) before merging.
 
 **Filling in Chapters 1 to 3:** use the [framework](framework-chapters-1-3.md).
+
+**Requirements:** the [SCU thesis guide](reference/scu-engineering-thesis-guide-2025-11-18.pdf), the [Chapters 1 and 2 assignment and rubric](reference/chapter-1-2-assignment-and-rubric.md) and the [compliance plan](guide-compliance-plan.md) (written before Chapter 2 was added).
 
 ## How to write here
 

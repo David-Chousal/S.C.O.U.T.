@@ -21,14 +21,15 @@ The chapters of the SCU CSEN template in [`docs/thesis/latex/`](../thesis/latex/
 (legal and regulatory, budget, team roles, conclusion subsections) are kept as extra sections:
 
 1. Introduction: Problem Statement, Background or Related Work, Objectives, Our Approach
-2. User Research: Methods, Stakeholder Needs, User Stories
-3. Design and Rationale: Design, Use Case Overview, Use Case Descriptions, Use Case Diagrams, Class Diagram, Sequence Diagram, State Diagram, Component Diagram, Functional Requirements, Non-functional Requirements, Rationale
-4. Technologies: System Components
-5. System Evaluation: Internal Testing, External Testing, Unit Testing, Integration Tests
-6. Implementation Plan: Timeline, Agile Software Development, Project Risks, Budget, Team Roles and Contributions
-7. Constraints and Standards: Constraints, Standards
-8. Societal Issues: Ethical, Social, Political, Economic, Health and Safety, Manufacturability, Sustainability, Environmental Impact, Legal and Regulatory Compliance, Usability, Lifelong Learning, Compassion
-9. Conclusion: Summary of Contributions, Requirements Met, Lessons Learned, Future Work and Recommendations
+2. Background and Literature Review: added for the Chapters 1 and 2 assignment; not a template chapter
+3. User Research: Methods, Stakeholder Needs, User Stories
+4. Design and Rationale: Design, Use Case Overview, Use Case Descriptions, Use Case Diagrams, Class Diagram, Sequence Diagram, State Diagram, Component Diagram, Functional Requirements, Non-functional Requirements, Rationale
+5. Technologies: System Components
+6. System Evaluation: Internal Testing, External Testing, Unit Testing, Integration Tests
+7. Implementation Plan: Timeline, Agile Software Development, Project Risks, Budget, Team Roles and Contributions
+8. Constraints and Standards: Constraints, Standards
+9. Societal Issues: Ethical, Social, Political, Economic, Health and Safety, Manufacturability, Sustainability, Environmental Impact, Legal and Regulatory Compliance, Usability, Lifelong Learning, Compassion
+10. Conclusion: Summary of Contributions, Requirements Met, Lessons Learned, Future Work and Recommendations
 
 Acknowledgments, References and Appendices follow.
 
