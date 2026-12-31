@@ -15,6 +15,7 @@ import { LayoutDialogs, type LayoutDialog } from "./layout-dialogs";
 import { useBayResize } from "./use-bay-resize";
 import { useBoardDrag, type DragSource } from "./use-board-drag";
 import { ViewTabs } from "./view-tabs";
+import { morph } from "@/lib/morph";
 
 interface LayoutBoardProps {
   views: SavedView[];
@@ -57,12 +58,14 @@ export function LayoutBoard({ views, data, canEdit, onChanged, filters }: Layout
 
   function enter(startFrom: BayConfig[] = saved) {
     if (!canEdit) return;
-    setDraft(startFrom);
-    setPicked(null);
-    setEditing(true);
+    morph(() => {
+      setDraft(startFrom);
+      setPicked(null);
+      setEditing(true);
+    });
   }
 
-  const cancel = () => { setEditing(false); setPicked(null); };
+  const cancel = () => morph(() => { setEditing(false); setPicked(null); });
 
   async function run(work: () => Promise<void>, failTitle: string) {
     setBusy(true);
@@ -79,11 +82,11 @@ export function LayoutBoard({ views, data, canEdit, onChanged, filters }: Layout
   const save = () => run(async () => {
     if (view.id === DEFAULT_VIEW_ID) {
       const { id } = await api.createDashboard("My dashboard", false, draft);
-      setActiveViewId(id);
+      morph(() => { setActiveViewId(id); setEditing(false); });
     } else {
       await api.saveDashboard(view.id, draft);
+      morph(() => setEditing(false));
     }
-    setEditing(false);
     onChanged();
     show({ tone: "ok", title: view.id === DEFAULT_VIEW_ID ? "Saved as My dashboard" : `Saved ${view.name}` });
   }, `Couldn't save ${view.name}`);

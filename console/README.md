@@ -112,8 +112,10 @@ pages (Letter or A4).
   pressed; its fonts are cut by `web/scripts/build-report-fonts.py`). **Print** uses the browser.
   Neither stores anything. **CSV** is stored in R2 for 2 days behind a link that works for an hour
   without a session: 20 a day per person, at most 50,000 rows, with formula-like cells neutralised.
-- **Templates and saved reports** are in D1: five built-in templates, the team's and your own. An
-  admin can make a team template the default. Unsaved work is kept as a draft in the browser, and the
+- **Templates and saved reports** are in D1: five built-in templates, the team's and your own. The
+  left panel's **Templates** tab lists them; a click uses one and keeps the buoys and dates. It asks
+  first when the report has been customized or is a saved report. A saved template's ⋯ deletes it or,
+  for admins, makes a team one the default. **Saved reports** open from the toolbar's ⋯. Unsaved work is kept as a draft in the browser, and the
   page's link carries the report, buoys, range and time zone.
 - **Images:** PNG or JPEG up to 1 MB, uploaded by members.
 

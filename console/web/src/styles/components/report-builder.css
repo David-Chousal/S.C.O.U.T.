@@ -176,9 +176,17 @@
   .sc-rb-outline__row { height: var(--control-touch); }
   .sc-rb-outline__grip { width: var(--control-touch); opacity: 1; }
 }
-/* Templates and saving (step 8). */
-.sc-rb-templates { display: grid; gap: var(--space-2); }
-.sc-rb-templates > .sc-label { margin: var(--space-3) 0 0; }
+/* Saving (step 8). A team template's row in the Templates tab keeps its ⋯ at the end, as the Outline keeps its grip. */
+.sc-rb-reports { display: grid; gap: var(--space-2); }
+.sc-rb-template { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-radius: var(--radius-sm); }
+.sc-rb-template > .sc-tip-host { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.sc-rb-template > .sc-menu-anchor { padding: 0 var(--space-1); opacity: 0; }
+.sc-rb-template:is(:hover, :focus-within, :has([aria-expanded="true"])) > .sc-menu-anchor { opacity: 1; }
+@media (pointer: coarse) { .sc-rb-template > .sc-menu-anchor { opacity: 1; } }
+.sc-rb-template .sc-tile-pick { cursor: pointer; }
+.sc-rb-template .sc-tile-pick__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-rb-template.is-active { background: var(--accent-soft); }
+.sc-rb-template.is-active .sc-tile-pick__glyph { stroke: var(--accent); }
 .sc-rb-row-keys { flex-wrap: nowrap; gap: var(--space-1); }
 .sc-rb-save-state { white-space: nowrap; }
 .sc-rb-save-state.is-dirty { color: var(--caution); }
@@ -190,29 +198,10 @@
 .sc-rb-image figcaption { color: var(--ink-muted); font: var(--type-print-11); }
 .sc-lib__item--pick.is-active { background: var(--accent-soft); }
 
-/* Template cards: the first page drawn small above the name, two to a row (audit 1, RP5). */
-.sc-rb-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-4); }
-.sc-rb-tcard { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
-.sc-rb-tcard__keys { margin-top: auto; padding-top: var(--space-2); }
-.sc-rb-tcard.is-active { border-color: var(--accent); background: var(--accent-soft); }
-.sc-rb-tcard__name { font: var(--type-small-medium); }
-.sc-thumb { width: 100%; height: auto; }
-.sc-thumb__paper { fill: var(--surface); stroke: var(--line); }
-.sc-thumb rect:not(.sc-thumb__paper, .sc-thumb__soft) { fill: var(--ink-muted); }
-.sc-thumb__soft { fill: var(--surface-sunken); }
-.sc-thumb__line { fill: none; stroke: var(--accent); stroke-width: 1.5; }
-
-/* Templates dialog: saved reports as a list, templates as a grid, a replace prompt in place. */
-.sc-rb-templates { display: grid; gap: var(--space-3); }
+/* Saved reports dialog: a list, with the replace prompt in place. */
 .sc-rb-confirm { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--caution-soft); }
 .sc-rb-confirm .sc-help { margin: 0; }
 
-/* A template previewed: the page larger beside its name and the blocks it holds. */
-.sc-rb-tpreview { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
-.sc-rb-tpreview__about { display: grid; gap: var(--space-2); }
-.sc-rb-tpreview__name { margin: 0; font: var(--type-title); }
-.sc-rb-tpreview__about .sc-help { margin: 0; }
-.sc-rb-tpreview__blocks { margin: 0 0 var(--space-2); padding-left: var(--space-5); font: var(--type-small); }
 /* Inspector: a quiet header, groups titled in plain words, the print switch last. */
 .sc-inspector__head { display: grid; gap: var(--space-0-5); }
 .sc-inspector__head .sc-help { margin: 0; }

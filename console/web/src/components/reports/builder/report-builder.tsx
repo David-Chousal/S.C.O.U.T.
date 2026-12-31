@@ -3,9 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { Banner } from "@/components/feedback/banner";
 import { ActionMenu, type ActionMenuItem } from "@/components/overlays/action-menu";
-import { Dialog } from "@/components/overlays/dialog";
 import { Key } from "@/components/ui/key";
-import { plainStart, type SavedLayout, type Start } from "@/lib/report/saved";
+import { isCustomized, plainStart, type SavedLayout, type Start } from "@/lib/report/saved";
 import { Inspector } from "./inspector";
 import { BlocksTab, LibraryPanel } from "./library-panel";
 import { OutlineTab } from "./outline-tab";
@@ -16,9 +15,11 @@ import { ReportPreview } from "./report-preview";
 import { ReportToolbar } from "./report-toolbar";
 import { useReportContent, type ReportBuoy } from "./use-report-content";
 import { useReportEditor } from "./use-report-editor";
+import { SavedReportsDialog } from "./saved-reports-dialog";
 import { SaveAsDialog, SaveState } from "./save-controls";
 import { TemplatesTab } from "./templates-tab";
 import { useSavedReport } from "./use-saved-report";
+import type { ReportDocument } from "@/lib/report/document";
 import { periodMismatch } from "@/lib/report/period";
 
 interface ReportBuilderProps {
@@ -61,12 +62,11 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
   const selected = doc.blocks.find((b) => b.id === selectedId) ?? null;
   const mismatch = periodMismatch(doc.title, doc.variables.range);
   const { area: dropArea, pointer: drag } = useBlockDrag(dispatch, setSelectedId);
-  // Templates and saved reports open in their own dialog, so the left panel is only Blocks and Outline (RP5).
-  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [reportsOpen, setReportsOpen] = useState(false);
   const [savingAs, setSavingAs] = useState(false);
   const { menuItems, download, printing } = useReportActions({ content, printPages, columns, canDownload, loading, onCreated });
   const more: ActionMenuItem[] = [
-    { label: "Templates", icon: "layout", onSelect: () => setTemplatesOpen(true) },
+    { label: "Saved reports", icon: "reports", onSelect: () => setReportsOpen(true) },
     ...(canEdit && saving.saved ? [{ label: "Save as…", icon: "document" as const, onSelect: () => setSavingAs(true) }] : []),
     ...menuItems,
   ];
@@ -86,6 +86,7 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
       {printing}
     </>
   );
+  const openLayout = (next: ReportDocument, id: string | null) => { saving.open(next, id); setSelectedId(null); };
   const title = (
     <>
       <input className="sc-report-bar__name" aria-label="Report title" value={doc.title} maxLength={80}
@@ -105,6 +106,8 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
             setSelectedId(block.id);
           }} /> },
           { id: "outline", label: "Outline", icon: "table", content: <OutlineTab blocks={doc.blocks} selectedId={selected?.id ?? null} canEdit={canEdit} onSelect={setSelectedId} dispatch={dispatch} /> },
+          { id: "templates", label: "Templates", icon: "document", content: <TemplatesTab doc={doc} layouts={layouts} canEdit={canEdit} isAdmin={isAdmin}
+            customized={isCustomized(doc, layouts)} saved={saving.saved} dirty={saving.dirty} onUse={(next) => openLayout(next, null)} onLayoutsChanged={onLayoutsChanged} /> },
         ]} />
       </aside>
       <div className="sc-report-stage">
@@ -117,10 +120,8 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
         <MeasureColumn content={content} columnRef={column} />
       </div>
       {savingAs && <SaveAsDialog suggested={saving.saved ? `${saving.saved.name} copy` : doc.title} onClose={() => setSavingAs(false)} onSaveAs={saving.saveAs} />}
-      <Dialog open={templatesOpen} title="Templates" wide onClose={() => setTemplatesOpen(false)}>
-        <TemplatesTab layouts={layouts} variables={doc.variables} canEdit={canEdit} isAdmin={isAdmin} dirty={saving.dirty}
-          onOpen={(next, id) => { saving.open(next, id); setSelectedId(null); setTemplatesOpen(false); }} onLayoutsChanged={onLayoutsChanged} />
-      </Dialog>
+      {reportsOpen && <SavedReportsDialog layouts={layouts} openId={saving.reportId} canEdit={canEdit} dirty={saving.dirty} onClose={() => setReportsOpen(false)}
+        onOpen={(report) => { openLayout(report.doc, report.id); setReportsOpen(false); }} onLayoutsChanged={onLayoutsChanged} />}
       <aside className="sc-report-side sc-report-side--right" aria-label="Block options">
         {!canEdit ? <p className="sc-help">View only: change the buoys, dates and page above to preview, print and download. Editing blocks needs the member role.</p>
           : selected ? <Inspector block={selected} report={doc.variables} buoys={buoys} columns={columns} dispatch={dispatch} />

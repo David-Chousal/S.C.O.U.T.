@@ -1,140 +1,92 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { useToast } from "@/components/feedback/toaster";
+import { useState } from "react";
+import { ActionMenu, type ActionMenuItem } from "@/components/overlays/action-menu";
+import { Dialog } from "@/components/overlays/dialog";
 import { Key } from "@/components/ui/key";
+import { PickTile } from "@/components/ui/pick-tile";
 import { api } from "@/lib/api/client";
-import { BLOCK_INFO, type Block, type ReportDocument } from "@/lib/report/document";
-import type { SavedLayout } from "@/lib/report/saved";
+import type { BlockKind, ReportDocument } from "@/lib/report/document";
+import { layoutOwner, sameLayout, type SavedLayout } from "@/lib/report/saved";
 import { BUILT_IN_TEMPLATES, builtInDocument, fromTemplate } from "@/lib/report/templates";
-import type { ReportVariables } from "@/lib/report/variables";
-import { TemplateThumb } from "./template-thumb";
+import { BLOCK_GLYPHS } from "./block-glyphs";
+import { useLayoutAction } from "./use-layout-action";
 
 interface TemplatesTabProps {
+  doc: ReportDocument;
   layouts: SavedLayout[];
-  variables: ReportVariables;
   canEdit: boolean;
   isAdmin: boolean;
-  /** True when the current report has changes that replacing it would lose. */
+  /** The layout on the page is someone's own work, so replacing it asks first. */
+  customized: boolean;
+  /** The saved report on the page, if it is one. */
+  saved: SavedLayout | null;
   dirty: boolean;
-  onOpen: (doc: ReportDocument, reportId: string | null) => void;
+  onUse: (doc: ReportDocument) => void;
   onLayoutsChanged: () => void;
 }
 
-interface Choice { label: string; doc: ReportDocument; reportId: string | null }
+interface Choice { id: string; name: string; description: string; glyph: BlockKind; doc: ReportDocument; layout?: SavedLayout }
 
-function Row({ name, detail, active = false, children }: { name: string; detail: string; active?: boolean; children: ReactNode }) {
-  return (
-    <div className={`sc-lib__item sc-lib__item--pick${active ? " is-active" : ""}`} aria-current={active ? "true" : undefined}>
-      <span className="sc-lib__text"><strong>{name}</strong><span className="sc-lib__desc">{active ? "In use · " : ""}{detail}</span></span>
-      <span className="sc-row sc-rb-row-keys">{children}</span>
-    </div>
-  );
+/** A saved template is drawn as its first block that says what it is about. */
+const glyphOf = ({ blocks }: ReportDocument): BlockKind =>
+  (blocks.find((b) => b.kind !== "title" && b.kind !== "text") ?? blocks[0])?.kind ?? "title";
+
+function whatIsLost(saved: SavedLayout | null, dirty: boolean): string {
+  if (!saved) return "This report has been customized, and the template replaces its blocks.";
+  return dirty ? `Your changes to “${saved.name}” are not saved, and the template replaces them on the page.` : `“${saved.name}” stays saved; the template takes its place on the page.`;
 }
 
-/** A template as a card: its first page drawn small above its name, in a two-column grid (audit 1, RP5). */
-function Card({ name, detail, blocks, active = false, onPreview, children }: { name: string; detail: string; blocks: readonly Block[]; active?: boolean; onPreview: () => void; children: ReactNode }) {
-  return (
-    <div className={`sc-rb-tcard${active ? " is-active" : ""}`} aria-current={active ? "true" : undefined}>
-      <TemplateThumb blocks={blocks} />
-      <strong className="sc-rb-tcard__name">{name}</strong>
-      <span className="sc-lib__desc">{active ? "In use · " : ""}{detail}</span>
-      {/* The keys sit on the card's bottom edge, level across the row, whatever the text above. */}
-      <span className="sc-row sc-rb-tcard__keys"><Key onClick={onPreview}>Preview</Key>{children}</span>
-    </div>
-  );
-}
-
-interface Preview { name: string; detail: string; blocks: readonly Block[]; choice: Choice }
-
-/** One template larger, with the blocks it holds in order, before using it. */
-function TemplatePreview({ preview, onBack, onUse }: { preview: Preview; onBack: () => void; onUse: () => void }) {
-  return (
-    <section className="sc-rb-tpreview" aria-label={`Preview of ${preview.name}`}>
-      <TemplateThumb blocks={preview.blocks} />
-      <div className="sc-rb-tpreview__about">
-        <h3 className="sc-rb-tpreview__name">{preview.name}</h3>
-        <p className="sc-help">{preview.detail}</p>
-        <span className="sc-help">What it holds</span>
-        <ol className="sc-rb-tpreview__blocks">{preview.blocks.map((b) => <li key={b.id}>{BLOCK_INFO[b.kind].label}</li>)}</ol>
-        <span className="sc-row">
-          <Key onClick={onBack}>Back to templates</Key>
-          <Key variant="primary" onClick={onUse}>Use this template</Key>
-        </span>
-      </div>
-    </section>
-  );
-}
-
-const owner = (l: SavedLayout) => `${l.shared ? "Team" : "Only you"}${l.author ? ` · ${l.author}` : ""}${l.is_default ? " · default for new reports" : ""}`;
-
-/** Saved reports to open, then templates to start from: the five built-ins, then the team's and your own. */
-export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOpen, onLayoutsChanged }: TemplatesTabProps) {
-  const { show } = useToast();
+/** Every template as a slim row, like the Blocks tab's: click one to use it. Another template, or a
+ * new report nobody has edited, is replaced at once; a customized report asks first. */
+export function TemplatesTab({ doc, layouts, canEdit, isAdmin, customized, saved, dirty, onUse, onLayoutsChanged }: TemplatesTabProps) {
   const [pending, setPending] = useState<Choice | null>(null);
-  // The template or report last opened here is marked "In use" (audit 2, P2-57).
-  const [inUse, setInUse] = useState<string | null>(null);
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const open = (choice: Choice) => { setInUse(choice.label); onOpen(choice.doc, choice.reportId); };
-  const choose = (choice: Choice) => (dirty ? setPending(choice) : open(choice));
-  const reports = layouts.filter((l) => l.kind === "report");
-  const templates = layouts.filter((l) => l.kind === "template");
-  const act = async (work: () => Promise<unknown>, done: string) => {
-    try {
-      await work();
-      onLayoutsChanged();
-      show({ tone: "ok", title: done });
-    } catch (failure) {
-      show({ tone: "failed", title: "That did not work", detail: failure instanceof Error ? failure.message : undefined });
-    }
+  const [deleting, setDeleting] = useState<SavedLayout | null>(null);
+  const act = useLayoutAction(onLayoutsChanged);
+  const builtIn = BUILT_IN_TEMPLATES.map((t): Choice => ({ id: t.id, name: t.name, description: t.description, glyph: t.glyph, doc: builtInDocument(t, doc.variables) }));
+  const own = layouts.filter((l) => l.kind === "template")
+    .map((l): Choice => ({ id: l.id, name: l.name, description: layoutOwner(l), glyph: glyphOf(l.doc), doc: fromTemplate(l.doc, doc.variables), layout: l }));
+  const groups = [{ title: "Built in", choices: builtIn }, { title: "Saved", choices: own }].filter((g) => g.choices.length > 0);
+
+  const pick = (choice: Choice) => {
+    if (sameLayout(choice.doc, doc)) return;
+    if (customized) setPending(choice);
+    else onUse(choice.doc);
   };
+  const manage = (layout: SavedLayout): ActionMenuItem[] => [
+    ...(isAdmin && layout.shared ? [{ label: layout.is_default ? "Stop using as default" : "Make default", icon: "check" as const,
+      onSelect: () => void act(() => api.setDefaultTemplate(layout.id, !layout.is_default), layout.is_default ? "No default template now" : `“${layout.name}” starts new reports`) }] : []),
+    { label: "Delete", icon: "trash", danger: true, onSelect: () => setDeleting(layout) },
+  ];
 
   return (
-    <div className="sc-rb-templates">
-      {preview && !pending && <TemplatePreview preview={preview} onBack={() => setPreview(null)} onUse={() => { choose(preview.choice); }} />}
-      {/* Asked here, in place, rather than in a second dialog over the Templates one. */}
-      {pending && (
-        <section className="sc-rb-confirm" role="group" aria-label="Replace this report?">
-          <strong>Replace this report?</strong>
-          <p className="sc-help">The report on the page has changes that are not saved. {pending.reportId
-            ? `Opening “${pending.label}” replaces it, and the changes are lost.`
-            : `Starting from “${pending.label}” replaces its layout; undo brings it back.`}</p>
-          <span className="sc-row">
-            <Key onClick={() => setPending(null)}>Keep editing</Key>
-            <Key variant="primary" onClick={() => { open(pending); setPending(null); }}>Replace</Key>
-          </span>
-        </section>
-      )}
-      {!preview && (<>
-      <h3 className="sc-label">Saved reports</h3>
-      {reports.length === 0 && <p className="sc-help">None yet. Save this one from the toolbar.</p>}
-      {reports.map((l) => (
-        <Row key={l.id} name={l.name} detail={owner(l)} active={inUse === l.name}>
-          <Key onClick={() => choose({ label: l.name, doc: l.doc, reportId: l.id })}>Open</Key>
-          {canEdit && <Key variant="danger" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
-        </Row>
+    <div className="sc-palette-groups">
+      {groups.map(({ title, choices }) => (
+        <div key={title} className="sc-palette-group" role="group" aria-label={`${title} templates`}>
+          <span className="sc-tag" aria-hidden="true">{title}</span>
+          <div className="sc-palette sc-palette--rows">
+            {choices.map((choice) => {
+              const isActive = sameLayout(choice.doc, doc);
+              return (
+                <div key={choice.id} className={`sc-rb-template${isActive ? " is-active" : ""}`} aria-current={isActive || undefined}>
+                  <PickTile name={choice.name} label={`Use ${choice.name}`} description={choice.description} glyph={BLOCK_GLYPHS[choice.glyph]} onPick={() => pick(choice)} />
+                  {canEdit && choice.layout && <ActionMenu label={`${choice.name} actions`} alwaysMenu items={manage(choice.layout)} />}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ))}
-      <h3 className="sc-label">Templates</h3>
-      <div className="sc-rb-tgrid">
-      {BUILT_IN_TEMPLATES.map((t) => (
-        <Card key={t.id} name={t.name} detail={t.description} blocks={t.blocks()} active={inUse === t.name}
-          onPreview={() => setPreview({ name: t.name, detail: t.description, blocks: t.blocks(), choice: { label: t.name, doc: builtInDocument(t, variables), reportId: null } })}>
-          <Key onClick={() => choose({ label: t.name, doc: builtInDocument(t, variables), reportId: null })}>Use</Key>
-        </Card>
-      ))}
-      {templates.map((l) => (
-        <Card key={l.id} name={l.name} detail={owner(l)} blocks={l.doc.blocks} active={inUse === l.name}
-          onPreview={() => setPreview({ name: l.name, detail: owner(l), blocks: l.doc.blocks, choice: { label: l.name, doc: fromTemplate(l.doc, variables), reportId: null } })}>
-          <Key onClick={() => choose({ label: l.name, doc: fromTemplate(l.doc, variables), reportId: null })}>Use</Key>
-          {isAdmin && l.shared && (
-            <Key aria-pressed={l.is_default} onClick={() => act(() => api.setDefaultTemplate(l.id, !l.is_default),
-              l.is_default ? "No default template now" : `“${l.name}” starts new reports`)}>{l.is_default ? "Default" : "Make default"}</Key>
-          )}
-          {canEdit && <Key variant="danger" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
-        </Card>
-      ))}
-      </div>
-      </>)}
+      <Dialog open={pending !== null} confirm title="Replace this report?" onClose={() => setPending(null)}
+        footer={<><Key onClick={() => setPending(null)}>Keep editing</Key>
+          <Key variant="primary" onClick={() => { if (pending) onUse(pending.doc); setPending(null); }}>Use template</Key></>}>
+        <p>{whatIsLost(saved, dirty)} The buoys and dates stay, and Undo brings the layout back.</p>
+      </Dialog>
+      <Dialog open={deleting !== null} confirm title={`Delete ${deleting?.name}?`} onClose={() => setDeleting(null)}
+        footer={<><Key onClick={() => setDeleting(null)}>Cancel</Key>
+          <Key variant="danger" onClick={() => { if (deleting) void act(() => api.deleteReportLayout(deleting.id), `Deleted “${deleting.name}”`); setDeleting(null); }}>Delete template</Key></>}>
+        <p>This deletes the template for everyone who can see it. Reports made from it are not affected.</p>
+      </Dialog>
     </div>
   );
 }
