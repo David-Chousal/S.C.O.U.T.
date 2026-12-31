@@ -147,17 +147,27 @@
 .sc-rb-block.is-drop-before::before { top: -14px; }
 .sc-rb-block.is-drop-after::after { bottom: -14px; }
 .sc-report-pages.is-dragging-over { cursor: grabbing; }
-/* Rows touch: each row's own divider sits under it, so a selected row's shade fills it edge to edge. */
-.sc-rb-outline { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.sc-rb-outline li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-1); }
+/* The Outline's rows match the Blocks tab's: slim and borderless, the drawing beside the name. The
+   grip shows on hover or focus, and always on touch, where it is the only way to drag. */
+.sc-rb-outline { display: grid; gap: 0; margin: 0 calc(-1 * var(--space-2)); padding: 0; list-style: none; }
+.sc-rb-outline li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-radius: var(--radius-sm); }
+.sc-rb-outline li:hover { background: var(--surface-sunken); }
+.sc-rb-outline li:has([aria-current="true"]) { background: var(--accent-soft); }
 .sc-rb-outline li.is-lifted { opacity: .4; }
-.sc-rb-outline li.is-drop-before::before { content: ""; position: absolute; top: -2px; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm); background: var(--accent); }
-.sc-rb-outline__grip { display: grid; place-items: center; width: 20px; color: var(--ink-muted); cursor: grab; touch-action: none; }
-.sc-rb-outline__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-2); min-width: 0; padding: var(--space-2); border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; font: var(--type-small); cursor: pointer; }
-.sc-rb-outline__row:hover { background: var(--surface-sunken); }
-.sc-rb-outline__row[aria-current="true"] { background: var(--accent-soft); }
-.sc-rb-outline__row strong { font-weight: 500; }
-.sc-rb-outline__row span:not(.sc-rb-tag) { color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.sc-rb-outline li.is-drop-before::before, .sc-rb-outline li.is-drop-before::before { top: -2px; }
+.sc-rb-outline li.is-drop-after::after { bottom: -2px; }
+.sc-rb-outline__row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; height: var(--control); padding: 0 var(--space-2); border: 0; background: none; color: var(--ink); text-align: left; font: var(--type-small); cursor: pointer; user-select: none; }
+.sc-rb-outline__row strong { flex: none; font: var(--type-small-medium); }
+.sc-rb-outline__glyph { flex: none; width: 32px; height: 16px; margin-right: var(--space-1); fill: none; stroke: var(--ink-muted); stroke-linecap: round; stroke-linejoin: round; }
+.sc-rb-outline__glyph * { stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.sc-rb-outline li:is(:hover, :has([aria-current="true"])) .sc-rb-outline__glyph { stroke: var(--accent); }
+.sc-rb-outline__about { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-muted); text-overflow: ellipsis; white-space: nowrap; }
+.sc-rb-outline__grip { display: grid; place-items: center; width: 28px; height: 100%; color: var(--ink-muted); cursor: grab; opacity: 0; touch-action: none; }
+.sc-rb-outline li:is(:hover, :focus-within) .sc-rb-outline__grip { opacity: 1; }
+@media (pointer: coarse) {
+  .sc-rb-outline__row { height: var(--control-touch); }
+  .sc-rb-outline__grip { width: var(--control-touch); opacity: 1; }
+}
 /* Templates and saving (step 8). */
 .sc-rb-templates { display: grid; gap: var(--space-2); }
 .sc-rb-templates > .sc-label { margin: var(--space-3) 0 0; }
@@ -170,7 +180,6 @@
 .sc-rb-image img { display: block; object-fit: contain; }
 .sc-rb-image__empty { display: grid; place-items: center; padding: var(--space-2); box-sizing: border-box; border: 1px dashed var(--line-strong); color: var(--ink-muted); font: var(--type-print-11); text-align: center; }
 .sc-rb-image figcaption { color: var(--ink-muted); font: var(--type-print-11); }
-.sc-rb-outline li.is-drop-after::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm); background: var(--accent); }
 .sc-lib__item--pick.is-active { background: var(--accent-soft); }
 
 /* Template cards: the first page drawn small above the name, two to a row (audit 1, RP5). */
