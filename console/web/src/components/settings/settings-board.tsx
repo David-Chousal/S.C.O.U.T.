@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { TabStrip } from "@/components/ui/tab-strip";
 import { AccountPanel } from "@/components/account/account-panel";
 import { BrowserSettingsPanel } from "./browser-settings";
 import { NotificationsPanel } from "./notifications-panel";
@@ -62,7 +63,7 @@ export function SettingsBoard() {
 
   return (
     <>
-      <div className="sc-tabs sc-settings-tabs" role="tablist" aria-label="Settings" onKeyDown={onKeyDown}>
+      <TabStrip label="Settings" className="sc-settings-tabs" onKeyDown={onKeyDown}>
         {TABS.map((tab) => (
           <button key={tab.id} ref={(el) => { buttons.current[tab.id] = el; }} id={`tab-${tab.id}`} className="sc-tab"
             type="button" role="tab" aria-selected={active === tab.id} aria-controls={`panel-${tab.id}`}
@@ -70,7 +71,7 @@ export function SettingsBoard() {
             {tab.label}
           </button>
         ))}
-      </div>
+      </TabStrip>
       {TABS.map((tab) => (
         <div key={tab.id} id={`panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} hidden={active !== tab.id}
           className="sc-tabpanel sc-settings-panel">

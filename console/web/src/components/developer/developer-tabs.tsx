@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { TabStrip } from "@/components/ui/tab-strip";
 import { can, useSession } from "@/lib/session";
 import { DeveloperBoard } from "./developer-board";
 import { StoragePanel } from "./storage-panel";
@@ -59,7 +60,7 @@ export function DeveloperTabs() {
 
   return (
     <>
-      <div className="sc-tabs" role="tablist" aria-label="Developer" onKeyDown={onKeyDown}>
+      <TabStrip label="Developer" onKeyDown={onKeyDown}>
         {TABS.map((tab) => (
           <button key={tab.id} ref={(el) => { buttons.current[tab.id] = el; }} id={`tab-${tab.id}`} className="sc-tab"
             type="button" role="tab" aria-selected={active === tab.id} aria-controls={`panel-${tab.id}`}
@@ -67,7 +68,7 @@ export function DeveloperTabs() {
             {tab.label}
           </button>
         ))}
-      </div>
+      </TabStrip>
       {TABS.map((tab) => (
         <div key={tab.id} id={`panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} hidden={active !== tab.id}
           className="sc-tabpanel">
