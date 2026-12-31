@@ -39,6 +39,8 @@ If it is significant enough for an ADR, write the ADR first, then link it here.
 
 | Date | Area | Decision | Record |
 |---|---|---|---|
+| 2026-12-31 | cross-discipline | **Seals are designed and tested to 5 m, and deployment is 2 to 5 m** (was 2 to 8 m) (John) | [facts](facts.md) |
+| 2026-12-31 | docs | **Reported by John: the thesis goal levels are advisor-approved (advisor and date not recorded); every MVP function works except the hydrophone, which is ordered; the three NOAA interviewees have not yet been asked to be named** | [thesis](../thesis/README.md) |
 | 2026-12-31 | csen | **Each buoy gets a field log in the console, as a Log tab on its page, not a separate page** (David). Members and admins write, guests read. Entries carry the time the work happened and are marked on that buoy's charts, so a cleaning can be told apart from a real change. Photos are kept 2 years with their location data removed. Shore stations have no log yet | [SCO-344](https://linear.app/scout1/issue/SCO-344), [console README](../../console/README.md#field-log) |
 | 2026-12-31 | process | **Tabs hover gray like buttons, the gray box glides from tab to tab, and the selected line slides to the pressed tab** (David). One shared component on Settings, Buoy, Developer, Dashboard views and Reports; Reduce motion turns the glide off | [CLAUDE.md, standing rule 11](../../CLAUDE.md#standing-rules) |
 | 2026-12-31 | csen | **Recent CSVs on the Reports page lists only files that can still be downloaded** (David). A CSV drops off the list when its file is deleted after 2 days, instead of staying with a Deleted badge | [`reports-board.tsx`](../../console/web/src/components/reports/reports-board.tsx) |

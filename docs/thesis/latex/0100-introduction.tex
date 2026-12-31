@@ -18,7 +18,7 @@ The problem this project addresses can therefore be stated as follows. Coral ree
     \item \textbf{Cost.} The complete system must cost less than \$5{,}000 per buoy. This is the team's engineering target; a target below that figure was discussed in one interview \cite{pc_barkley}.
     \item \textbf{Endurance.} The buoy must run unattended for at least one year, with no recharging, battery change or cleaning visit in that time.
     \item \textbf{Data access.} Measurements must reach a shore station at least once a day, without relying on cellular coverage or an internet connection at the buoy.
-    \item \textbf{Measurements.} The buoy must measure, at minimum, water temperature and turbidity at reef depths of 2 to 8\,m, the two signals the researchers valued most \cite{pc_shantz,pc_barkley,pc_oliver}, and must accept further sensors. A hydrophone for reef sound is also planned for the first sensing payload.
+    \item \textbf{Measurements.} The buoy must measure, at minimum, water temperature and turbidity at reef depths of 2 to 5\,m, the two signals the researchers valued most \cite{pc_shantz,pc_barkley,pc_oliver}, and must accept further sensors. A hydrophone for reef sound is also planned for the first sensing payload.
     \item \textbf{Survival.} The buoy must stay afloat, moored and watertight in nearshore waves, salt water and biological growth for the full deployment.
     \item \textbf{Usable output.} The data must arrive in a form researchers can use directly, such as the heat-stress measure used by NOAA Coral Reef Watch, rather than as raw sensor readings.
 \end{enumerate}
@@ -39,12 +39,12 @@ The overall goal is a moored reef buoy that runs unattended and delivers in-wate
     \item \textbf{Record reef sound} (target). One-minute clips of 1,323,000 samples with none dropped, the correct test-tone frequency and a recording current of at most about 76\,mA.
     \item \textbf{Size the power system} (target). A seven-day run on the cells that extrapolates to at least 12 months.
     \item \textbf{Build the shore side} (MVP: packet link; target: dashboard). Less than 1\% packet loss on the bench, an outdoor range of at least 500\,m, and a dashboard that shows readings and heat stress.
-    \item \textbf{Design and build the buoy body} (MVP: flotation; target: sealing). The buoy rights itself unaided; the sealed parts stay dry for 24 hours and then one week in salt water, and for 24 hours at the pressure of 8\,m of water.
+    \item \textbf{Design and build the buoy body} (MVP: flotation; target: sealing). The buoy rights itself unaided; the sealed parts stay dry for 24 hours and then one week in salt water, and for 24 hours at the pressure of 5\,m of water.
     \item \textbf{Integrate and test} (target). A sealed run of at least four weeks with no resets and at least 95\% of packets received, then a field prototype early in 2027.
     \item \textbf{Deploy and evaluate} (target). Subject to permitting, deploy at a reef in Hawaii and compare readings with established NOAA temperature records.
 \end{enumerate}
 
-Some pass marks are still open: the hydrophone noise floor, the agreement limit against NOAA records and the seal depth (Section~\ref{sec:sealing}).
+Some pass marks are still open: the hydrophone noise floor and the agreement limit against NOAA records.
 
 \subsection{Scope}\label{sec:scope}
 The six criteria of Section~\ref{sec:problem} bound the work. Table~\ref{tab:scope} gives the three levels of the team's execution plan.
@@ -63,10 +63,10 @@ Excluded & pH and nutrient sensing; raw audio over radio; solar recharging; cell
 \end{tabular}
 \end{table}
 
-Stretch items are outside the baseline version; the over-the-air update code is written but untested on hardware. The MVP had not been reported complete at the time of writing. The later gates are a sealed housing by 15 January 2027, field testing by 26 February, shipment by 19 March and live operation in Hawaii from 22 March to 28 May.
+Stretch items are outside the baseline version; the over-the-air update code is written but untested on hardware. As of 31 December 2026 the team reports every MVP function working except the hydrophone, which has been ordered and not yet arrived; Chapter~\ref{ch:eval} gives what is backed by test records. The later gates are a sealed housing by 15 January 2027, field testing by 26 February, shipment by 19 March and live operation in Hawaii from 22 March to 28 May.
 
-Advisor approval of these levels has not been recorded.
-% TEAM INPUT NEEDED: advisor approval of the MVP, target and stretch goals
+The three levels are advisor-approved.
+% TEAM INPUT NEEDED: name the approving advisor and date
 
 \section{Our approach}\label{sec:approach}
 The approach rests on one idea: a buoy that uses very little energy and needs no care can be built from inexpensive parts and still stay in the water for a year. It uses an Adafruit Feather M0 with an RFM95 LoRa radio, common sensors and a 3D-printed hull that needs no molds. It wakes about every 30 minutes, stores the full record on board and sends short summaries to shore, powered by two primary lithium cells. Shore software applies the NOAA Coral Reef Watch heat-stress calculation \cite{liu2014}, and a separate sensor pod lets sensors be added without redesigning the buoy. Fig.~\ref{fig:overview} shows the path of a measurement.
