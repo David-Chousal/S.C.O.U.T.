@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { CopyCommand } from "./copy-command";
-import { useActiveSection } from "@/lib/active-section";
+import { PageIndex } from "./page-index";
 import {
   BUOY_STEPS, PROBLEMS, ROLES, SHORE_STEPS, SHORTCUTS, TASKS, USB_FALLBACK_COMMAND, type HelpStep,
 } from "./help-content";
@@ -87,35 +87,6 @@ function TaskPicker() {
               <Icon name="chevron-right" />
             </a>
           </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-const PAGE_INDEX = [
-  { id: "flow", label: "How readings reach the console" },
-  { id: "shore", label: "Connect a shore station" },
-  { id: "buoy", label: "Add a buoy" },
-  { id: "settings", label: "Change how a buoy behaves" },
-  { id: "trouble", label: "Fix something that looks wrong" },
-  { id: "fred", label: "Ask Fred" },
-  { id: "roles", label: "Who can do what" },
-  { id: "keys", label: "Keyboard shortcuts" },
-  { id: "api", label: "Scripts and notebooks" },
-];
-
-const INDEX_IDS = PAGE_INDEX.map((entry) => entry.id);
-
-/** "On this page", with the section being read marked as you scroll (2026-12-08). */
-function PageIndex() {
-  const active = useActiveSection(INDEX_IDS);
-  return (
-    <nav className="sc-guide__index" aria-label="On this page">
-      <span className="sc-guide__eyebrow">On this page</span>
-      <ul>
-        {PAGE_INDEX.map((entry) => (
-          <li key={entry.id}><a href={`#${entry.id}`} aria-current={active === entry.id ? "location" : undefined}>{entry.label}</a></li>
         ))}
       </ul>
     </nav>
