@@ -123,6 +123,14 @@ invites and resets (capped at 50 a day). Readings arrive through the device API
 - Security emails about sign-in changes come out of the invite and reset budget
   ([ADR-0014](0014-console-email-delivery.md)), not this one.
 
+## Amendment 2026-12-31: shore station offline
+
+- A fifth rule kind, `station`, fires when any shore station has not checked in for N hours (preset
+  2 h). It watches every station, so it takes no buoy. A revoked or never-connected station does
+  not fire. The hourly check runs it, so an email can come up to an hour late.
+- A dead station also silences its buoys. The station email names the cause.
+- D1 migration `0026-problems-and-station-alerts.sql`; the caps above are unchanged.
+
 ## Sources
 
 `resend-send-email-headers`, `cloudflare-multiple-cron-triggers`,

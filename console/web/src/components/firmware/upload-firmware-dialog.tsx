@@ -26,7 +26,7 @@ export function UploadFirmwareDialog({ buoy, onClose, onUploaded }: UploadFirmwa
     setError("");
     try {
       const { job } = await api.uploadFirmware(buoy.buoy_id, file);
-      show({ tone: "ok", title: `${job.version} is waiting for the shore station` });
+      show({ tone: "ok", title: `${job.version} uploaded` });
       onUploaded();
       onClose();
     } catch (failure) {
@@ -45,7 +45,7 @@ export function UploadFirmwareDialog({ buoy, onClose, onUploaded }: UploadFirmwa
           <span className="sc-help">The .scoutfw file that <code>ota_release.py</code> makes, with a version above the one the buoy runs.</span>
         </label>
         <p className="sc-help">The console checks that the file is whole and meant for this buoy. It cannot check the signature; the station and the buoy do, and refuse a bundle your team did not sign.</p>
-        <p className="sc-help">It replaces an update the buoy has not accepted yet, and takes a day or two to arrive.</p>
+        <p className="sc-help">It replaces an update the buoy has not accepted yet.</p>
         {error && <Banner tone="failed">{error}</Banner>}
       </div>
     </Dialog>

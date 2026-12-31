@@ -20,10 +20,10 @@ function open(jobs: FirmwareJob[], { role = "admin", disconnected = null }: { ro
 afterEach(() => vi.restoreAllMocks());
 
 describe("FirmwareTab", () => {
-  test("shows what the buoy runs, says updates are untried, and what each one is doing", async () => {
+  test("shows what the buoy runs, says stations cannot fetch updates yet, and what each one is doing", async () => {
     open([JOB, { ...JOB, id: "j0", version: "v0.2.0", state: "rolled_back", detail: "no packet in 3 slots" }]);
     expect(await screen.findByText("Firmware v0.2.0 in the newest reading")).toBeDefined();
-    expect(screen.getByText(/has not been tried on a real buoy yet/)).toBeDefined();
+    expect(screen.getByText(/Shore stations can't fetch updates from here yet/)).toBeDefined();
     expect(screen.getByText("At the station")).toBeDefined();
     expect(screen.getByText(/Reported: no packet in 3 slots\./)).toBeDefined();
     expect(screen.getAllByRole("button", { name: /^Cancel v/ })).toHaveLength(1);

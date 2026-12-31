@@ -20,7 +20,7 @@ import { UploadFirmwareDialog } from "./upload-firmware-dialog";
 const POLL_MS = 60 * 1000;
 
 export const STATES: Record<FirmwareState, { word: string; dot: SignalState; means: string }> = {
-  pending: { word: "Waiting for the station", dot: "stale", means: "The buoy's shore station has not fetched it yet." },
+  pending: { word: "Waiting for the station", dot: "stale", means: "The shore station has not fetched it." },
   staged: { word: "At the station", dot: "stale", means: "The station has it and offers it at the buoy's next transmit." },
   offering: { word: "Offered to the buoy", dot: "stale", means: "The buoy has not accepted it yet." },
   transferring: { word: "Sending to the buoy", dot: "stale", means: "It goes over in pieces, a few at each transmit." },
@@ -101,7 +101,7 @@ export function FirmwareTab({ buoy }: { buoy: Buoy }) {
         <span className="sc-help">{running ? `Firmware ${running} in the newest reading` : "No version reported yet"}</span>
         {data.jobs.length > 0 && add}
       </div>
-      <Banner tone="caution">Updating over the air has not been tried on a real buoy yet. Try it on the bench before sending one to a buoy at sea.</Banner>
+      <Banner tone="caution">Shore stations can&apos;t fetch updates from here yet, so an upload waits until that is built. Until then, load the bundle into the station over USB. Updating over the radio has also never been tried on a real buoy.</Banner>
       {data.jobs.length === 0
         ? <EmptyState status="No updates" title="Nothing has been sent to this buoy" action={add}>An update goes to the buoy&apos;s shore station, then to the buoy over the radio.</EmptyState>
         : (
