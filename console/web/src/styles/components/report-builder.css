@@ -147,7 +147,6 @@
 .sc-rb-block.is-drop-before::before { top: -14px; }
 .sc-rb-block.is-drop-after::after { bottom: -14px; }
 .sc-report-pages.is-dragging-over { cursor: grabbing; }
-.sc-lib__item--drag { cursor: grab; touch-action: none; }
 /* Rows touch: each row's own divider sits under it, so a selected row's shade fills it edge to edge. */
 .sc-rb-outline { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .sc-rb-outline li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-1); }
@@ -197,9 +196,6 @@
 .sc-rb-tpreview__name { margin: 0; font: var(--type-title); }
 .sc-rb-tpreview__about .sc-help { margin: 0; }
 .sc-rb-tpreview__blocks { margin: 0 0 var(--space-2); padding-left: var(--space-5); font: var(--type-small); }
-/* The block library reads as a dense list, like the console's tables (pic 4). */
-.sc-rb-lib-item.sc-lib__item--pick { padding-block: var(--space-1); align-items: center; }
-
 /* Inspector: a quiet header, groups titled in plain words, the print switch last. */
 .sc-inspector__head { display: grid; gap: var(--space-0-5); }
 .sc-inspector__head .sc-help { margin: 0; }

@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { Toaster } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
 import type { Buoy } from "@/lib/api/types";
+import { BLOCK_INFO } from "@/lib/report/document";
+import { LIBRARY } from "./library-panel";
 import { ReportBuilder } from "./report-builder";
 
 afterEach(() => vi.restoreAllMocks());
@@ -47,6 +49,14 @@ describe("Block library", () => {
     await userEvent.clear(title);
     await userEvent.type(title, "Weekly");
     expect((screen.getAllByLabelText("Report title")[0] as HTMLInputElement).value).toBe("Weekly");
+  });
+
+  test("every block kind is offered once, in titled groups, and works from the keyboard", async () => {
+    await renderBuilder();
+    expect(LIBRARY.flatMap((group) => group.kinds).sort()).toEqual(Object.keys(BLOCK_INFO).sort());
+    within(screen.getByRole("group", { name: "Layout" })).getByRole("button", { name: "Add Divider" }).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(paper().getByRole("group", { name: "Divider block" })).toBeDefined();
   });
 
   test("guests see the library but cannot add from it", async () => {

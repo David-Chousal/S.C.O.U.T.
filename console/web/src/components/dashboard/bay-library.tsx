@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useRef, type MouseEvent, type PointerEvent } from "react";
-import { Icon } from "@/components/ui/icon";
+import type { PointerEvent } from "react";
+import { PickTile } from "@/components/ui/pick-tile";
 import type { Buoy } from "@/lib/api/types";
 import { BAY_KINDS, freeOptions, type BayConfig, type BayKind } from "@/lib/dashboard/layout";
 import { GLYPHS } from "./bay-sketch";
@@ -16,42 +16,19 @@ interface BayLibraryProps {
   onReveal: (id: string) => void;
 }
 
-const DRAG_PX = 5;
-
-/** One bay kind as a tile: its wireframe and name, the description as a hover tip. Click adds it at
- * the top, drag places it. A kind already on the board (with no choice left) is faded with a ✓,
- * and clicking it shows that bay instead. Buoy and metric are chosen on the bay itself. */
+/** One bay kind as a tile. Click adds it at the top, drag places it. A kind already on the board
+ * (with no choice left) is faded with a ✓, and clicking it shows that bay instead. Buoy and metric
+ * are chosen on the bay itself. */
 function LibraryTile({ kind, bays, buoys, onAdd, onDragStart, onReveal }: BayLibraryProps & { kind: BayKind }) {
-  const info = BAY_KINDS[kind];
-  const tipId = useId();
-  const down = useRef<{ x: number; y: number } | null>(null);
+  const { name, description } = BAY_KINDS[kind];
   const options = freeOptions(bays, kind, buoys);
-  const placed = options === null ? bays.find((bay) => bay.kind === kind) : undefined;
-  const canAdd = options !== null;
-
-  function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
-    down.current = { x: event.clientX, y: event.clientY };
-    if (canAdd && event.pointerType !== "touch") onDragStart(kind, options, event);
+  if (options === null) {
+    const placed = bays.find((bay) => bay.kind === kind);
+    return <PickTile name={name} label={`${name}, on the board: show it`} description={description} glyph={GLYPHS[kind]} placed
+      onPick={() => { if (placed) onReveal(placed.id); }} />;
   }
-  function onClick(event: MouseEvent<HTMLButtonElement>) {
-    const start = down.current;
-    // A press that travelled was a drag; its drop already placed the bay.
-    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= DRAG_PX) return;
-    if (canAdd) onAdd(kind, options);
-    else if (placed) onReveal(placed.id);
-  }
-
-  return (
-    <span className="sc-tip-host">
-      <button type="button" className={canAdd ? "sc-tile-pick" : "sc-tile-pick is-placed"} aria-describedby={tipId}
-        aria-label={canAdd ? `Add ${info.name}` : `${info.name}, on the board: show it`} onPointerDown={onPointerDown} onClick={onClick}>
-        <svg className="sc-tile-pick__glyph" viewBox="0 0 64 32" aria-hidden="true">{GLYPHS[kind]}</svg>
-        <span className="sc-tile-pick__name">{info.name}</span>
-        {!canAdd && <span className="sc-tile-pick__check"><Icon name="check" /></span>}
-      </button>
-      <span id={tipId} className="sc-tip sc-tip--hover">{info.description}</span>
-    </span>
-  );
+  return <PickTile name={name} label={`Add ${name}`} description={description} glyph={GLYPHS[kind]}
+    onPick={() => onAdd(kind, options)} onDragStart={(event) => onDragStart(kind, options, event)} />;
 }
 
 /** Every bay the board can show, as a palette of tiles. */

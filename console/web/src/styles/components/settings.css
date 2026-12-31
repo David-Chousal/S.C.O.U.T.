@@ -20,7 +20,8 @@ a.sc-tab { text-decoration: none; }
    fold into one when the page (not the window) is under 840 px, too narrow for both. */
 .sc-tabpanel.sc-settings-panel { gap: var(--space-10); max-width: 1040px; }
 .sc-setsection { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: start; gap: var(--space-4) var(--space-10); min-width: 0; }
-/* The title stays in view beside its card until the next section takes over (David, 2026-12-30). */
+/* The title stays in view beside its card until the next section takes over; not where
+   the two stack, on a phone (David, 2026-12-30). */
 .sc-setsection__head { position: sticky; top: var(--bar-h); display: grid; justify-items: start; gap: var(--space-4); min-width: 0; padding-top: var(--space-4); }
 .sc-setsection__text { display: grid; gap: var(--space-1); min-width: 0; }
 .sc-setsection__title { margin: 0; font: var(--type-title); letter-spacing: var(--track-snug); }
@@ -79,13 +80,10 @@ label.sc-setrow__title { cursor: pointer; }
 
 @container page (max-width: 839px) {
   .sc-tabpanel.sc-settings-panel { gap: var(--space-8); }
-  /* Stacked: only the title and its key stick, over the rows; the description scrolls away. */
-  .sc-setsection { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); }
-  .sc-setsection__head, .sc-setsection__text { display: contents; }
-  .sc-setsection__title { position: sticky; top: var(--bar-h); z-index: 1; grid-area: 1 / 1 / auto / -1; padding: var(--space-2) 0; background: var(--bg); }
-  .sc-setsection__head > .sc-key { position: sticky; top: calc(var(--bar-h) + var(--space-2)); z-index: 2; grid-area: 1 / 2; align-self: center; }
-  .sc-setsection__text > .sc-help { grid-column: 1 / -1; padding-bottom: var(--space-3); }
-  .sc-setcard { grid-column: 1 / -1; }
+  /* Stacked: the title scrolls with its card (David, 2026-12-30). */
+  .sc-setsection { grid-template-columns: minmax(0, 1fr); }
+  .sc-setsection__head { position: static; display: flex; justify-content: space-between; align-items: center; padding-top: 0; }
+  .sc-setsection__head > .sc-key { flex: none; }
 }
 @container page (max-width: 639px) {
   .sc-settings-form { grid-template-columns: minmax(0, 1fr); }
