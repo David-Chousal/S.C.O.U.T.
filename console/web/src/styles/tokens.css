@@ -57,6 +57,9 @@
   --seq-2: #4a9c97;
   --seq-3: #1f6763;
   --seq-4: #0d3d3b;
+  --on-image: #fcf9f5;
+  --on-image-muted: #cbcac8;
+  --scrim-image: #050f14;
   --bevel: inset 0 -2px 0 var(--line);
   --bevel-primary: inset 0 -2px 0 rgba(0,0,0,0.28);
   --bevel-pressed: inset 0 -1px 0 rgba(0,0,0,0.28);
@@ -64,6 +67,7 @@
   --shadow-pop: 0 8px 24px rgba(43,37,32,0.12);
   --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus);
   --rule-under: inset 0 -1px 0 var(--line);
+  --shadow-float: 0 1px 2px rgba(43,37,32,.06), 0 8px 24px -12px rgba(43,37,32,.16);
   --type-display: 700 32px/40px var(--font-sans);
   --type-value: 700 24px/32px var(--font-sans);
   --type-title: 600 16px/24px var(--font-sans);
@@ -94,9 +98,16 @@
   --type-print-22-700: 700 22px/28px var(--font-sans);
   --type-print-24-700: 700 24px/30px var(--font-sans);
   --type-print-28-700: 700 28px/32px var(--font-sans);
+  --type-brand-display: 500 clamp(48px, 31.1px + 4.51vw, 96px)/1.05 var(--font-sans);
+  --type-brand-title: 500 clamp(40px, 31.5px + 2.25vw, 64px)/1.1 var(--font-sans);
+  --type-brand-heading: 500 clamp(28px, 23.8px + 1.13vw, 40px)/1.2 var(--font-sans);
+  --type-lead: 400 18px/28px var(--font-sans);
+  --type-prose: 400 16px/24px var(--font-sans);
   --track-tight: -0.02em;
   --track-snug: -0.01em;
   --track-caps: 0.06em;
+  --track-brand-display: -0.03em;
+  --track-brand-title: -0.025em;
   --space-0-5: 2px;
   --space-1: 4px;
   --space-2: 8px;
@@ -107,6 +118,9 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-section: clamp(var(--space-12), 31.1px + 4.51vw, var(--space-24));
   --stroke-1: 1px;
   --stroke-2: 2px;
   --stroke-3: 3px;
@@ -124,6 +138,9 @@
   --dialog-wide: 960px;
   --content: 1040px;
   --icon: 16px;
+  --content-wide: 1280px;
+  --measure: 64ch;
+  --control-lg: 40px;
   --dur-1: 80ms;
   --dur-2: 160ms;
   --dur-3: 240ms;
@@ -132,6 +149,7 @@
   --delay-tip: 400ms;
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --dur-arrive: 480ms;
   --z-sticky: 10;
   --z-drag: 20;
   --z-drawer: 30;
@@ -201,6 +219,9 @@
     --seq-2: #5c5c5c;
     --seq-3: #858585;
     --seq-4: #d9d9d9;
+    --on-image: #fcf9f5;
+    --on-image-muted: #cbcac8;
+    --scrim-image: #050f14;
     --bevel: inset 0 -2px 0 var(--line);
     --bevel-primary: inset 0 -2px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
     --bevel-pressed: inset 0 -1px 0 rgba(0,0,0,0.5);
@@ -208,6 +229,7 @@
     --shadow-pop: 0 8px 24px rgba(0,0,0,0.5);
     --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus);
     --rule-under: inset 0 -1px 0 var(--line);
+    --shadow-float: 0 1px 2px rgba(43,37,32,.06), 0 8px 24px -12px rgba(43,37,32,.16);
   }
 }
 
@@ -268,6 +290,9 @@
   --seq-2: #5c5c5c;
   --seq-3: #858585;
   --seq-4: #d9d9d9;
+  --on-image: #fcf9f5;
+  --on-image-muted: #cbcac8;
+  --scrim-image: #050f14;
   --bevel: inset 0 -2px 0 var(--line);
   --bevel-primary: inset 0 -2px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
   --bevel-pressed: inset 0 -1px 0 rgba(0,0,0,0.5);
@@ -275,5 +300,6 @@
   --shadow-pop: 0 8px 24px rgba(0,0,0,0.5);
   --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus);
   --rule-under: inset 0 -1px 0 var(--line);
+  --shadow-float: 0 1px 2px rgba(43,37,32,.06), 0 8px 24px -12px rgba(43,37,32,.16);
 }
 

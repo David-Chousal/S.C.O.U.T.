@@ -39,7 +39,10 @@ this week?", sat under Developer.
 2. **Tokens are generated, never hand-edited.** Colour, type, space and motion come from
    `analytics/telemetry/site/theme/tokens.py` through `scripts/export_console_tokens.py`. A
    stylelint rule refuses raw px or hex in font, spacing, radius, shadow and duration
-   declarations.
+   declarations. *Note, 2026-12-30:* the night theme's neutrals have been charcoal, not Tideline's
+   abyss, since 2026-12-08. They were first edited into `tokens.css` by hand; they now live in the
+   exporter, and a console test fails if `tokens.css` is not what the generator writes. This is a
+   console-only exception to the rejected "console-only colour overrides" below.
 3. **Colour-blind safety is tested.** `test_console_tokens.py` simulates deuteranopia and
    protanopia (Machado 2009) and fails any status pair under ΔE 20 or chart-series pair under
    ΔE 15. Status is always glyph, word and colour together.

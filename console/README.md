@@ -89,9 +89,11 @@ bar on phones) and adapts it:
 
 - **Colour is Tideline's.** `scripts/export_console_tokens.py` computes every colour from the
   site's tokens (`analytics/telemetry/site/theme/tokens.py`): stone ground and lagoon accent by
-  day, abyss and foam by night, Tideline's status hues and Okabe–Ito series.
+  day, Tideline's status hues and Okabe–Ito series. The night theme's neutrals are the console's
+  own charcoal greys, set in the script (`_CHARCOAL`).
   `analytics/telemetry/tests/test_console_tokens.py` fails on drift or on any text pair under
-  WCAG AA in either theme. Then `cd web && npm run tokens` writes `src/styles/tokens.css`.
+  WCAG AA in either theme. Then `cd web && npm run tokens` writes `src/styles/tokens.css`;
+  `tokens-css-test.ts` fails if that file is edited by hand.
 - **Type is Tideline's:** DM Sans and JetBrains Mono, self-hosted (OFL licences beside the files).
 - **Only tokens in the CSS.** The same script writes the type scale (`--type-display`, `-value`,
   `-title`, `-body` with `-medium` and `-strong`, `-small` with `-medium`, `-label`, `-mono`; brand
