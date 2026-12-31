@@ -95,7 +95,7 @@ _SHADOWS = (
 
 # Tokens only the console reads. The site declares every other name, and its CSS is at its transfer
 # budget (test_performance.py), so theme/shared.py leaves these out.
-_CONSOLE_ONLY = {"dur-reveal"}
+_CONSOLE_ONLY = {"dur-reveal", "type-page"}
 
 
 def _pair(light: str, dark: str, usage: str) -> dict:
@@ -169,7 +169,8 @@ def tokens() -> dict:
         },
         # Type, space, size, shape and motion follow the console design contract (ADR-0019,
         # audit 2 section 6). Components use these and nothing else (stylelint enforces it).
-        "typeScale": {"tokens": [{"name": f"type-{n}", "value": v} for n, v in _TYPE]},
+        "typeScale": {"tokens": [{"name": f"type-{n}", "value": v,
+                                  **({"scope": "console"} if f"type-{n}" in _CONSOLE_ONLY else {})} for n, v in _TYPE]},
         "track": {"tokens": [{"name": f"track-{n}", "value": v} for n, v in (
             ("tight", "-0.02em"), ("snug", "-0.01em"), ("caps", "0.06em"))]},
         "spacing": {"tokens": [{"name": f"space-{n}", "value": f"{px}px"} for n, px in (
