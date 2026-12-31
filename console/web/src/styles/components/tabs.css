@@ -1,8 +1,17 @@
 /* ───── Tabs ───── */
-.sc-tabs { display: flex; flex-wrap: wrap; gap: var(--space-6); border-bottom: 1px solid var(--line); }
-.sc-tab { position: relative; padding: var(--space-2) 0 var(--space-3); border: 0; background: none; color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; cursor: pointer; }
-.sc-tab:hover { color: var(--ink); }
-.sc-tab[aria-selected="true"] { color: var(--ink); }
-.sc-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--rail); }
+/* One tab bar, TabStrip (ui/tab-strip.tsx). Each tab carries its half of the gap as padding, so the
+   gray hover box has room and the mouse never leaves a tab while crossing; the strip starts that
+   much further left, so the first label still lines up with the page. The rule beneath is a
+   background, so it starts at the label and stays put where the strip scrolls sideways. */
+.sc-tabs { --tab-pad: var(--space-3); position: relative; isolation: isolate; display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--tab-pad)); background: linear-gradient(var(--line) 0 0) var(--tab-pad) 100% / 100% var(--stroke-1) no-repeat; }
+.sc-tab { position: relative; padding: var(--space-2) var(--tab-pad) var(--space-3); border: 0; background: none; color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; cursor: pointer; }
+.sc-tab:hover, .sc-tab[aria-selected="true"] { color: var(--ink); }
+/* The two markers TabStrip moves over the tabs: the gray hover box (the buttons' hover gray) and
+   the current tab's line, which spans its label. */
+.sc-tabs__hover, .sc-tabs__line { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; }
+.sc-tabs__hover { width: var(--tab-w); height: calc(var(--tab-h) - var(--space-1)); border-radius: var(--radius-sm); background: var(--surface-sunken); transform: translate(var(--tab-x), var(--tab-y)); transition: transform var(--dur-3) var(--ease-out), width var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
+.sc-tabs__line { width: calc(var(--tab-w) - 2 * var(--tab-pad)); height: var(--stroke-2); background: var(--rail); transform: translate(calc(var(--tab-x) + var(--tab-pad)), calc(var(--tab-y) + var(--tab-h) - var(--stroke-2))); transition: transform var(--dur-3) var(--ease-out), width var(--dur-3) var(--ease-out); }
+.sc-tabs > [data-shown] { opacity: 1; }
+.sc-tabs > [data-instant] { transition: none; }
 .sc-tab .count { margin-left: var(--space-2); color: var(--ink-muted); }
 @media (pointer: coarse) { .sc-tab { min-height: var(--control-touch); } }

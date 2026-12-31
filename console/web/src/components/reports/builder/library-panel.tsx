@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { TabStrip } from "@/components/ui/tab-strip";
 import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { PickTile } from "@/components/ui/pick-tile";
@@ -74,12 +75,12 @@ export function LibraryPanel({ tabs, footer, collapsed = false, onExpand }: Libr
   }
   return (
     <>
-      <div className="sc-tabs" role="tablist" aria-label="Report library" onKeyDown={onKey}>
+      <TabStrip label="Report library" onKeyDown={onKey}>
         {tabs.map((tab) => (
           <button key={tab.id} type="button" role="tab" className="sc-tab" data-tab={tab.id} aria-selected={tab.id === current?.id}
             tabIndex={tab.id === current?.id ? 0 : -1} onClick={() => setActive(tab.id)}>{tab.label}</button>
         ))}
-      </div>
+      </TabStrip>
       <div role="tabpanel" aria-label={current?.label}>{current?.content}</div>
       {footer}
     </>

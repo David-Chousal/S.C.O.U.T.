@@ -2,6 +2,7 @@
 
 import { GUEST_LOCK } from "@/lib/session";
 import type { ReactNode } from "react";
+import { TabStrip } from "@/components/ui/tab-strip";
 import { Key } from "@/components/ui/key";
 import type { SavedView } from "@/lib/dashboard/layout";
 
@@ -27,7 +28,7 @@ export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNe
       {views.length < 2 ? (
         canEdit && !editing ? <button type="button" className="sc-link" onClick={onNew}>+ New view</button> : <span />
       ) : (
-      <div className="sc-tabs" role="tablist" aria-label="Dashboard views">
+      <TabStrip label="Dashboard views">
         {views.map((view) => (
           <button key={view.id} type="button" role="tab" className="sc-tab" aria-selected={view.id === activeViewId}
             disabled={editing && view.id !== activeViewId} onClick={() => view.id !== activeViewId && onSelect(view.id)}>
@@ -35,7 +36,7 @@ export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNe
           </button>
         ))}
         {canEdit && <button type="button" className="sc-tab" disabled={editing} onClick={onNew}>+ New view</button>}
-      </div>
+      </TabStrip>
       )}
       {editing ? editActions : (
         <span className="sc-viewbar__end">
