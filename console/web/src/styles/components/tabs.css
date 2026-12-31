@@ -1,16 +1,18 @@
 /* ───── Tabs ───── */
-/* One tab bar, TabStrip (ui/tab-strip.tsx). Each tab carries its half of the gap as padding, so the
-   gray hover box has room and the mouse never leaves a tab while crossing; the strip starts that
-   much further left, so the first label still lines up with the page. The rule beneath is a
-   background, so it starts at the label and stays put where the strip scrolls sideways. */
-.sc-tabs { --tab-pad: var(--space-3); position: relative; isolation: isolate; display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--tab-pad)); background: linear-gradient(var(--line) 0 0) var(--tab-pad) 100% / 100% var(--stroke-1) no-repeat; }
-.sc-tab { position: relative; padding: var(--space-2) var(--tab-pad) var(--space-3); border: 0; background: none; color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; cursor: pointer; }
+/* One tab bar, TabStrip (ui/tab-strip.tsx). A tab is its label plus the same padding each side; the
+   gray hover box and the current tab's line are both exactly that wide, so they always line up, and
+   the first tab starts at the page's edge. The rule beneath is a background, so it stays put where
+   the strip scrolls sideways. */
+.sc-tabs { --tab-gap: var(--space-2); position: relative; isolation: isolate; display: flex; flex-wrap: wrap; column-gap: var(--tab-gap); background: linear-gradient(var(--line) 0 0) 0 100% / 100% var(--stroke-1) no-repeat; }
+.sc-tab { position: relative; padding: var(--space-2) var(--space-2) var(--space-3); border: 0; background: none; color: var(--ink-muted); font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; cursor: pointer; }
+/* Each tab answers for half the gap beside it, so the hover box never blinks as the mouse crosses. */
+.sc-tab::after { content: ""; position: absolute; inset: 0 calc(var(--tab-gap) / -2); }
 .sc-tab:hover, .sc-tab[aria-selected="true"] { color: var(--ink); }
 /* The two markers TabStrip moves over the tabs: the gray hover box (the buttons' hover gray) and
-   the current tab's line, which spans its label. */
+   the current tab's line, as wide as the box. */
 .sc-tabs__hover, .sc-tabs__line { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; }
 .sc-tabs__hover { width: var(--tab-w); height: calc(var(--tab-h) - var(--space-1)); border-radius: var(--radius-sm); background: var(--surface-sunken); transform: translate(var(--tab-x), var(--tab-y)); transition: transform var(--dur-3) var(--ease-out), width var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
-.sc-tabs__line { width: calc(var(--tab-w) - 2 * var(--tab-pad)); height: var(--stroke-2); background: var(--rail); transform: translate(calc(var(--tab-x) + var(--tab-pad)), calc(var(--tab-y) + var(--tab-h) - var(--stroke-2))); transition: transform var(--dur-3) var(--ease-out), width var(--dur-3) var(--ease-out); }
+.sc-tabs__line { width: var(--tab-w); height: var(--stroke-2); background: var(--rail); transform: translate(var(--tab-x), calc(var(--tab-y) + var(--tab-h) - var(--stroke-2))); transition: transform var(--dur-3) var(--ease-out), width var(--dur-3) var(--ease-out); }
 .sc-tabs > [data-shown] { opacity: 1; }
 .sc-tabs > [data-instant] { transition: none; }
 .sc-tab .count { margin-left: var(--space-2); color: var(--ink-muted); }

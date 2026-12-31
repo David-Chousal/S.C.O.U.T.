@@ -79,8 +79,7 @@
 .sc-guide__problem summary, .sc-guide__more summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; font: var(--type-title); cursor: pointer; list-style: none; }
 .sc-guide__problem summary::-webkit-details-marker, .sc-guide__more summary::-webkit-details-marker { display: none; }
 .sc-guide__problem summary:hover, .sc-guide__more summary:hover { color: var(--accent); }
-.sc-guide__problem summary .sc-ico, .sc-guide__more summary .sc-ico { flex: none; color: var(--ink-muted); transition: transform var(--dur-1) var(--ease-out); }
-.sc-guide__problem[open] summary .sc-ico, .sc-guide__more[open] summary .sc-ico { transform: rotate(180deg); }
+.sc-guide__problem summary .sc-ico, .sc-guide__more summary .sc-ico { flex: none; color: var(--ink-muted); }
 .sc-guide__problem > p { padding: 0 0 var(--space-4); }
 .sc-guide__more-body { display: grid; gap: var(--space-3); padding-bottom: var(--space-4); }
 

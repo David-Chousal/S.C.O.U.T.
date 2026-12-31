@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { FadeAway } from "@/components/overlays/fade-away";
 import { MenuSheet } from "@/components/overlays/menu-sheet";
 import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-paths";
@@ -56,6 +57,7 @@ interface SubmenuRowProps { spec: SubmenuSpec; open: boolean; value: string; onO
 /** A row that opens its choices beside the menu (inline beneath it on a phone): hover, click, or →. */
 function SubmenuRow({ spec, open, value, onOpen, onToggle, onPick }: SubmenuRowProps) {
   const subId = useId();
+  const subRef = useRef<HTMLDivElement>(null);
   // A mouse has already opened the row by hovering, so its click keeps it open; a tap toggles it.
   const pointer = useRef("");
   const current = spec.choices.find((c) => c.value === value);
@@ -72,7 +74,7 @@ function SubmenuRow({ spec, open, value, onOpen, onToggle, onPick }: SubmenuRowP
         <Icon name="chevron-right" />
       </button>
       {open && (
-        <div id={subId} role="menu" aria-label={spec.label} className="sc-menu sc-account__sub">
+        <FadeAway of={subRef}><div ref={subRef} id={subId} role="menu" aria-label={spec.label} className="sc-menu sc-account__sub">
           {spec.choices.map((choice) => (
             <button key={choice.value} type="button" role="menuitemradio" aria-checked={choice.value === value}
               className="sc-account__link sc-account__option" onClick={() => onPick(choice.value)}>
@@ -80,7 +82,7 @@ function SubmenuRow({ spec, open, value, onOpen, onToggle, onPick }: SubmenuRowP
               <span className="sc-account__check">{choice.value === value && <Icon name="check" />}</span>
             </button>
           ))}
-        </div>
+        </div></FadeAway>
       )}
     </div>
   );
@@ -204,7 +206,7 @@ export function AccountMenu({ user }: { user: User }) {
         <span className="sc-top__account-name">{user.name || user.email}</span>
         <Icon name="chevron-down" size={16} />
       </button>
-      {open && (phone ? <MenuSheet onClose={() => close(true)}>{panel}</MenuSheet> : panel)}
+      {open && (phone ? <MenuSheet onClose={() => close(true)}>{panel}</MenuSheet> : <FadeAway of={panelRef}>{panel}</FadeAway>)}
     </span>
   );
 }

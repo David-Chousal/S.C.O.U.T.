@@ -85,7 +85,7 @@ label.sc-setrow__title { cursor: pointer; }
 }
 @container page (max-width: 639px) {
   .sc-settings-form { grid-template-columns: minmax(0, 1fr); }
-  .sc-settings-tabs { --tab-pad: var(--space-2); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .sc-settings-tabs { --tab-gap: 0px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .sc-settings-tabs .sc-tab { flex: none; }
   .sc-setcard { padding: 0 var(--space-4); }
   /* Stacked: the control fills the card's width under its text. */

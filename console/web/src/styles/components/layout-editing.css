@@ -1,5 +1,5 @@
 /* ───── Layout editing (COR's, for dashboards, Phase C) ───── */
-.sc-editbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.sc-editbar { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-bottom: var(--space-2); }
 .sc-bay--edit { position: relative; border-top-style: dashed; outline: 1px dashed var(--line-strong); outline-offset: 6px; }
 .sc-bay__grip { display: inline-flex; color: var(--ink-muted); cursor: grab; }
 .sc-bay__resize { position: absolute; right: -6px; bottom: -6px; width: 10px; height: 10px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); cursor: nwse-resize; }
@@ -13,9 +13,14 @@
 .sc-viewbar .sc-tabs { background: none; }
 .sc-viewbar .sc-tab:disabled { opacity: .45; cursor: not-allowed; }
 .sc-viewbar > .sc-key, .sc-viewbar__end { margin-bottom: var(--space-2); }
-.sc-viewbar__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.sc-viewbar__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-left: auto; }
 /* On a phone the keys drop their icons, so the range, Customize and New view stay on one row. */
-@media (max-width: 639px) { .sc-viewbar__end > .sc-key > .sc-ico { display: none; } }
+@media (max-width: 639px) {
+  .sc-viewbar__end > .sc-key > .sc-ico { display: none; }
+  .sc-viewbar__end { margin-left: 0; }
+  .sc-editbar { justify-content: flex-start; }
+  .sc-editbar__dirty { flex-basis: 100%; }
+}
 /* Entering and leaving Customize is a view transition (lib/morph.ts). Keys are named by their place
    from the right, so each morphs into the one that takes its place (New view into Save view,
    Customize into Cancel); a key with no counterpart glides out from behind its neighbour. */
@@ -27,6 +32,8 @@
 .sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(4) { view-transition-name: viewbar-4; }
 .sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(5) { view-transition-name: viewbar-5; }
 .sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(6) { view-transition-name: viewbar-6; }
+/* The note at the far left is not a key: it only fades. */
+.sc-viewbar .sc-editbar > .sc-editbar__dirty { view-transition-name: none; }
 .sc-layout > .sc-grid12 { view-transition-name: board; }
 .sc-layout--editing > .sc-lib-rail { view-transition-name: bay-library; }
 /* Fixed parts of the page get their own pictures, so a scrolled board stays beneath them. */
@@ -56,7 +63,8 @@
 @keyframes sc-key-in { to { opacity: 0; transform: translateX(48px); } }
 @keyframes sc-rail-in { from { opacity: 0; transform: translateX(32px); } }
 @keyframes sc-rail-out { to { opacity: 0; transform: translateX(32px); } }
-.sc-editbar__dirty.sc-editbar__dirty { color: var(--caution); }
+/* Far left, level with the keys, so it moves none of them when it appears. */
+.sc-editbar__dirty.sc-editbar__dirty { margin-right: auto; color: var(--caution); }
 .sc-layout { display: grid; gap: var(--space-8); }
 .sc-layout--editing { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
 /* The library stays in view while the board scrolls, capped to the window with its own scroller,
@@ -85,8 +93,6 @@
 .sc-lib__text { display: grid; gap: var(--space-0-5); min-width: 0; }
 .sc-lib__text strong { font: var(--type-body-medium); }
 .sc-lib__desc { font: var(--type-small); color: var(--ink-muted); }
-/* Keyboard: focusing an item's + shows its description too. */
-.sc-lib__item:focus-within .sc-tip--hover { opacity: 1; visibility: visible; transition: opacity var(--dur-2) var(--ease-out) var(--delay-tip), visibility 0s linear var(--delay-tip); }
 .sc-lib__state { margin-top: var(--space-0-5); }
 .sc-lib__choices { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-2); }
 /* The heat-stress bay (SCO-314): CRW alert chips, the now-table, reference lines and the charts. */
