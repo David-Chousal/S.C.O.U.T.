@@ -9,6 +9,7 @@ interface AccountDialogProps {
   title: string;
   submitLabel: string;
   formId: string;
+  /** Takes something away: a red key, and a centred box on a phone. */
   danger?: boolean;
   onClose: () => void;
   /** Throws when refused: the dialog stays open and says why. */
@@ -34,7 +35,7 @@ export function AccountDialog({ title, submitLabel, formId, danger = false, onCl
   }
 
   return (
-    <Dialog open title={title} onClose={onClose}
+    <Dialog open confirm={danger} title={title} onClose={onClose}
       footer={<><Key onClick={onClose}>Cancel</Key><Key variant={danger ? "danger" : "primary"} type="submit" form={formId} disabled={busy}>{submitLabel}</Key></>}>
       <form className="sc-alert-builder" id={formId} onSubmit={submit}>
         {children}
