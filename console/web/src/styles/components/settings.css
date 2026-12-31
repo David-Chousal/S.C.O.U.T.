@@ -38,13 +38,10 @@ label.sc-setrow__title { cursor: pointer; }
 .sc-setrow__firing { color: var(--caution); }
 .sc-setrow__control { flex: none; min-width: 0; max-width: 100%; }
 /* One control column: every key, select and choice has the same width and height, its label centred,
-   so their edges line up down the card. A row's ⋯ has no box until it is
-   pointed at or open, so its dots sit level with the switch beside it and end on the same edge. */
+   so their edges line up down the card. */
 .sc-setrow__control > :is(.sc-key, .sc-input--select, .sc-seg), .sc-setcard__more > .sc-key { box-sizing: border-box; width: 176px; }
 .sc-setrow__control > .sc-seg > button { flex: 1 1 0; min-width: 0; }
 .sc-settings-panel .sc-key:not(.sc-key--icon) { justify-content: center; padding-inline: var(--space-3); }
-.sc-settings-panel .sc-menu-anchor > .sc-key--icon { width: var(--control); height: var(--control); margin-right: calc(var(--space-2) * -1); padding: 0; }
-.sc-settings-panel .sc-menu-anchor > .sc-key--icon:not(:hover, [aria-expanded="true"]) { border-color: transparent; background: none; box-shadow: none; }
 .sc-setrow > .sc-switch, .sc-setrow__when { flex: none; }
 
 /* Theme: three small pages to pick from. The pictures use the browser's own page and text colours

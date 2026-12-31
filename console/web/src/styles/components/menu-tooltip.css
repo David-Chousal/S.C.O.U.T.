@@ -12,6 +12,15 @@
 .sc-menu__head { padding: var(--space-2) var(--space-2) var(--space-1); }
 .sc-tip { display: inline-block; max-width: 240px; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font: var(--type-small); }
 .sc-menu-anchor { position: relative; display: inline-flex; }
+/* A row's ⋯: only the dots until it is pointed at or open (David, 2026-12-30), so it sits level with
+   the text and switches around it. The dots, not the unseen box, end on the row's edge. */
+.sc-menu-key { margin-right: calc((var(--control-sm) - var(--space-4)) / -2); padding: 0; }
+.sc-menu-key:not(:hover, [aria-expanded="true"]) { border-color: transparent; background: none; box-shadow: none; }
+@media (pointer: coarse) {
+  .sc-menu-key { margin-right: calc((var(--control) - var(--space-4)) / -2); }
+  /* The tap target leans inward, so it never widens a table past its frame. */
+  .sc-menu-key::after { right: calc(var(--space-0-5) * -1); left: calc(var(--control) - var(--control-touch) + var(--space-0-5)); }
+}
 .sc-menu--floating { position: absolute; top: calc(100% + 4px); right: 0; z-index: var(--z-menu); }
 /* A menu or list rendered into <body> and placed by use-popover.ts: above every other layer, dialogs
    included, and never clipped by a scroll box. */

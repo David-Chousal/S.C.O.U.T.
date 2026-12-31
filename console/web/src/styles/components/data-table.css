@@ -121,7 +121,7 @@
 .sc-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: var(--type-small-medium); white-space: nowrap; }
 .sc-assign { display: grid; gap: var(--space-0-5); margin: var(--space-3) 0 0; padding: 0; border: 0; }
 .sc-assign__row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-.sc-table td.sc-stations-table__actions { text-align: right; }
+.sc-table :is(td.sc-stations-table__actions, td.sc-team-table__menu) { text-align: right; }
 @container page (max-width: 639px) {
   .sc-stations-table { table-layout: auto; }
   .sc-stations-table th:nth-child(n) { width: auto; }
