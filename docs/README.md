@@ -48,6 +48,7 @@ High-level project definition and status.
 
 | Document | Contents |
 |---|---|
+| [Project Brief](overview/project-brief.md) | S.C.O.U.T. in one page, in plain language. The public site's assistant reads it first, so update it when a headline fact changes |
 | [MVP System Overview](overview/mvp-system-overview.md) | Project vision, primary mission, sensing payload, power strategy, communications, mechanical design, shore station, long-term vision |
 | [Project Update — July 2026](overview/project-update-2026-07.md) | Stakeholder findings, engineering progress, and a proposed broadening of scope toward nearshore environmental monitoring (a dated update, not current status) |
 
