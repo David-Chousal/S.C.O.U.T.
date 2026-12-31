@@ -35,7 +35,7 @@
 /* ───── Phones: three ways to open, and no others (decided 2026-12-30) ─────
    A dialog or a menu is a sheet from the bottom; a wide dialog (charts, tables) is a page with
    Back; a confirmation of something destructive stays a centred box. Each scrolls inside itself
-   under a pinned title, and the page beneath holds still. */
+   (a dialog under its pinned title; a menu has none), and the page beneath holds still. */
 @keyframes sc-sheet-in { from { transform: translateY(100%); } }
 @media (max-width: 639px) {
   html:has(.sc-scrim--fixed) { overflow: hidden; }
@@ -50,9 +50,7 @@
   .sc-scrim--confirm .sc-dialog__head { border-bottom: 0; }
 
   .sc-scrim--menu { z-index: var(--z-menu); }
-  .sc-menu--sheet { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-2) max(var(--space-2), env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; animation: sc-sheet-in var(--dur-3) var(--ease-out); }
-  .sc-menu__title { position: sticky; top: 0; margin: 0; padding: var(--space-3) var(--space-2) var(--space-2); background: var(--surface); color: var(--ink-muted); font: var(--type-small-medium); }
-  .sc-menu__list { display: grid; }
+  .sc-menu--sheet { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-1) var(--space-2) max(var(--space-1), env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; animation: sc-sheet-in var(--dur-3) var(--ease-out); }
   .sc-menu--sheet .sc-menu__item { height: var(--control-touch); }
 }
 @media (prefers-reduced-motion: reduce) {

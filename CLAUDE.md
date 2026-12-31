@@ -627,7 +627,9 @@ still works as an alias ([SCO-26](https://linear.app/scout1/issue/SCO-26), 2026-
       phone, and never open a sheet on top of a sheet. A dropdown inside a sheet stays a popover.
     - Use the shared components in `console/web/src/components/overlays/`; do not hand-build an
       overlay or restyle one for a single screen. Their phone styles live in `overlays.css`.
-    - Every sheet scrolls inside itself under a pinned title, and its menu rows are at least 44 px.
+    - Every sheet scrolls inside itself. A dialog keeps its title pinned. A menu shows only its
+      rows, 44 px each with little space around them: no "Actions for X" title, only an
+      `aria-label` for screen readers.
     - Check any new or changed overlay at 375 px wide before opening the PR.
     - Page dropdowns (`Select`) and the account menu predate this rule and still open the old way.
       Move them to a sheet when you next change how they open; do not copy them.

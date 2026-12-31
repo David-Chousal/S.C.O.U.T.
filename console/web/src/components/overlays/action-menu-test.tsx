@@ -60,11 +60,12 @@ describe("ActionMenu", () => {
 describe("ActionMenu on a phone", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  test("opens as a sheet titled with what it acts on", async () => {
+  test("opens as a sheet of actions only, named for screen readers", async () => {
     stubPhone();
     const { trigger } = setup();
     await userEvent.click(trigger);
-    expect(screen.getByText("Meta Ads actions")).toBeTruthy();
+    expect(screen.getByRole("menu", { name: "Meta Ads actions" }).className).toContain("sc-menu--sheet");
+    expect(screen.queryByText("Meta Ads actions")).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Sync now" }));
   });
 

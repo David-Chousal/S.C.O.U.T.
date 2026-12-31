@@ -35,7 +35,7 @@ function menuItems(menu: HTMLElement | null): HTMLElement[] {
 }
 
 /** A row's actions, always behind ⋯ even when there is one, so every row reads the same (decided 2026-12-08).
- * On a phone the menu is a sheet from the bottom, titled with what it acts on. */
+ * On a phone the menu is an untitled sheet from the bottom; its label is for screen readers only. */
 export function ActionMenu({ label, items, disabled = false, icon = "more", trigger = "key" }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -71,7 +71,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
   }
 
   const menu = (
-    <div ref={menuRef} id={menuId} role="menu" aria-label={label} className={phone ? "sc-menu__list" : "sc-menu sc-popover"} onKeyDown={onMenuKeyDown}>
+    <div ref={menuRef} id={menuId} role="menu" aria-label={label} className={phone ? "sc-menu sc-menu--sheet" : "sc-menu sc-popover"} onKeyDown={onMenuKeyDown}>
       {items.map((item) => {
         const className = item.danger ? "sc-menu__item sc-menu__item--danger" : "sc-menu__item";
         const content = (
@@ -120,10 +120,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
       </button>
       {open && createPortal(phone ? (
         <div className="sc-scrim sc-scrim--fixed sc-scrim--menu" onClick={(event) => event.target === event.currentTarget && close(true)}>
-          <div className="sc-menu sc-menu--sheet">
-            <p className="sc-menu__title" aria-hidden="true">{label}</p>
-            {menu}
-          </div>
+          {menu}
         </div>
       ) : menu, document.body)}
     </span>
