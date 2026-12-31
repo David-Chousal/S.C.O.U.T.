@@ -45,14 +45,14 @@ async function settingRows(db, buoyId = null) {
  * (null = default), the snapshot it should run, that snapshot's digest and the overall state. */
 const WEEK_MS = 7 * 86400_000;
 
-/** Each buoy's newest battery voltage (as the row carries it) and how many readings arrived in the
- * last 7 days, for Fleet's Battery and Readings columns (audit 1, F4). */
+/** Each buoy's newest battery voltage (as the row carries it) and how many readings arrived by radio
+ * in the last 7 days (an imported SD card is old news), for Fleet's Battery and Readings columns (audit 1, F4). */
 async function recentByBuoy(db, now) {
   // One pass: with MAX(), SQLite takes the bare battery column from the newest row of each buoy.
   const { results } = await db.prepare(
     `SELECT buoy_id, MAX(received_at) AS newest, json_extract(row_json, '$.battery_v') AS battery_v,
        SUM(received_at >= ?) AS readings_7d
-     FROM readings GROUP BY buoy_id`,
+     FROM readings WHERE source = 'radio' GROUP BY buoy_id`,
   ).bind(now - WEEK_MS).all();
   return new Map(results.map((r) => [r.buoy_id, { battery_v: r.battery_v || null, readings_7d: r.readings_7d }]));
 }

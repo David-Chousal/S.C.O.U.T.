@@ -24,6 +24,9 @@ export interface QcResult {
 const NEIGHBOUR_MS = 26 * 3600 * 1000;
 const RATE_SIGMAS = 3;
 const MIN_RATE_POINTS = 8;
+// Six equal readings are two days by radio but three hours on an SD card, where calm water at night can
+// hold one value that long. A stuck sensor also holds it through a day's cycle.
+const FLAT_MIN_MS = 24 * 3600 * 1000;
 
 function standardDeviation(values: number[]): number {
   const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
@@ -76,7 +79,7 @@ function flatRuns(points: Point[], eps: number, count: number): Set<number> {
         continue;
       }
     }
-    if (i - start >= count) for (let k = start; k < i; k += 1) hit.add(k);
+    if (i - start >= count && points[i - 1].t - points[start].t >= FLAT_MIN_MS) for (let k = start; k < i; k += 1) hit.add(k);
     start = i;
     if (i < points.length) [lo, hi] = [points[i].v, points[i].v];
   }

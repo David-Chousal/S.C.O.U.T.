@@ -277,6 +277,17 @@ export class ApiError extends Error {
 /** One stored reading: the schema row the shore station sent (shore/scout_shore/schema.py). */
 export type Reading = Record<string, string>;
 
+/** What a batch of SD card rows changed, or would change (worker/card-import.js). */
+export interface CardCounts {
+  /** Readings the radio never delivered. */
+  added: number;
+  /** Readings already here that gained values from the card. */
+  completed: number;
+  unchanged: number;
+  /** Rows refused as unreadable. */
+  skipped: number;
+}
+
 export interface ApiToken {
   id: string;
   name: string;

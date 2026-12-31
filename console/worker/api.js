@@ -13,6 +13,7 @@ import { sendTestEmail } from "./alerts/send.js";
 import { handleAssistant } from "./assistant/route.js";
 import { usageToday } from "./assistant/usage.js";
 import { recent } from "./audit.js";
+import { CARD_JSON_BYTES, importCard } from "./card-import.js";
 import { constantTimeEqual } from "./crypto.js";
 import { createDevice, deleteDevice, listDevices, requestWifiSetup, revokeDevice } from "./device.js";
 import {
@@ -49,9 +50,14 @@ import {
 
 const MAX_JSON_BYTES = 16_384;
 
-/** Saved report documents (worker/report-layouts.js) may be up to 64 KB; everything else 16 KB. */
+/** Saved report documents (worker/report-layouts.js) may be up to 64 KB, a batch of SD card rows
+ * (card-import.js) 240 KB; everything else 16 KB. */
 const REPORT_JSON_BYTES = 64 * 1024 + 1024;
-const jsonLimit = (path) => (path.startsWith("/api/report-layouts") ? REPORT_JSON_BYTES : MAX_JSON_BYTES);
+const CARD_IMPORT = /^\/api\/fleet\/buoys\/(\d{1,5})\/card$/;
+function jsonLimit(path) {
+  if (CARD_IMPORT.test(path)) return CARD_JSON_BYTES;
+  return path.startsWith("/api/report-layouts") ? REPORT_JSON_BYTES : MAX_JSON_BYTES;
+}
 
 /** The body as text, read a chunk at a time and abandoned once it passes `limit` bytes, so an
  * oversized request is never buffered whole. Null when it is too large. */
@@ -241,6 +247,7 @@ const WRITES = [
     if (!result.error) await guardedDelete(env, photos);
     return result;
   }],
+  [CARD_IMPORT, "card.import", (db, b, m, a) => importCard(db, a, m[1], b)],
   [/^\/api\/field-log\/buoys\/(\d{1,5})$/, "fieldlog.write", (db, b, m, a) => addFieldLogEntry(db, a, m[1], b)],
   [/^\/api\/field-log\/photos\/([\w-]{1,64})\/delete$/, "fieldlog.write", (db, b, m, a, env) => deleteFieldLogPhoto(env, a, m[1])],
   [/^\/api\/field-log\/([\w-]{1,64})\/delete$/, "fieldlog.write", (db, b, m, a, env) => deleteFieldLogEntry(env, a, m[1])],

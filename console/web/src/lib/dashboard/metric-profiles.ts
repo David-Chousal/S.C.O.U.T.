@@ -19,7 +19,8 @@ export interface MetricProfile {
   expected?: [number, number];
   /** QARTOD spike: a point this far from its neighbours' mean is Suspect. */
   spike?: number;
-  /** QARTOD flat line: `count` readings in a row within `eps` of each other is Suspect (a stuck sensor). */
+  /** QARTOD flat line: `count` readings in a row within `eps` of each other is Suspect (a stuck sensor),
+   * once the run has lasted a day (qc.ts). */
   flat?: { eps: number; count: number };
   /** Acoustic: a reading whose recording clipped heavily is Suspect (QARTOD's multi-variate idea). */
   clipAware?: boolean;

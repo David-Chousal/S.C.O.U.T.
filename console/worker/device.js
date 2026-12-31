@@ -156,7 +156,9 @@ async function storeRows(db, deviceId, parsed, rows) {
   if (parsed.length === 0) return 0;
   const now = Date.now();
   const inserts = parsed.map((p, i) =>
-    db.prepare("INSERT OR IGNORE INTO readings (buoy_id, record_seq, timestamp_utc, row_json, received_at) VALUES (?, ?, ?, ?, ?)")
+    db.prepare("INSERT INTO readings (buoy_id, record_seq, timestamp_utc, row_json, received_at) VALUES (?, ?, ?, ?, ?) " +
+      // A reading already imported from the SD card (card-import.js) keeps the card's fuller row.
+      "ON CONFLICT (buoy_id, record_seq, timestamp_utc) DO UPDATE SET source = 'radio', received_at = excluded.received_at WHERE source = 'card'")
       .bind(p.buoyId, p.seq, p.timestamp, JSON.stringify(rows[i]), now));
   const results = await db.batch([...inserts, ...receptionStatements(db, deviceId, parsed, now)]);
   return results.slice(0, inserts.length).reduce((n, r) => n + (r.meta?.changes ?? 0), 0);

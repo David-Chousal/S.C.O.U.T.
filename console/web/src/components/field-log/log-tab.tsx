@@ -14,21 +14,28 @@ import { useApi } from "@/lib/use-api";
 import { useStamp } from "@/lib/preferences-context";
 import { DeleteEntryDialog } from "./delete-entry-dialog";
 import { EntryDialog } from "./entry-dialog";
+import { ImportCardDialog } from "./import-card-dialog";
 import { EntryRow, PhotoView, type OpenPhoto } from "./entry-row";
 
-/** A buoy's Log tab: what people did to it, newest work first. */
+/** A buoy's Log tab: what people did to it, newest work first, and where its SD card is imported. */
 export function LogTab({ buoy }: { buoy: { buoy_id: number; label: string } }) {
   const { user } = useSession();
   const stamp = useStamp();
   const { data, error, updatedAt, reload } = useApi<{ entries: FieldLogEntry[] }>(() => api.fieldLog(buoy.buoy_id));
   const [editing, setEditing] = useState<FieldLogEntry | "new" | null>(null);
   const [deleting, setDeleting] = useState<FieldLogEntry | null>(null);
+  const [importing, setImporting] = useState(false);
   const [photo, setPhoto] = useState<OpenPhoto | null>(null);
   const pages = usePages(data?.entries ?? []);
 
   if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={4} label="Loading the log" />;
   const canWrite = can(user.role, "fieldlog.write");
-  const add = <Key variant="primary" icon="plus" locked={lockReason(user.role, "fieldlog.write")} onClick={() => setEditing("new")}>Log a visit</Key>;
+  const add = (
+    <span className="sc-row">
+      <Key icon="data" locked={lockReason(user.role, "card.import")} onClick={() => setImporting(true)}>Import SD card</Key>
+      <Key variant="primary" icon="plus" locked={lockReason(user.role, "fieldlog.write")} onClick={() => setEditing("new")}>Log a visit</Key>
+    </span>
+  );
 
   return (
     <section className="sc-bay sc-bay--lead" aria-labelledby="log-title">
@@ -51,6 +58,7 @@ export function LogTab({ buoy }: { buoy: { buoy_id: number; label: string } }) {
         </>
       )}
       {editing && <EntryDialog buoy={buoy} entry={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSaved={reload} />}
+      {importing && <ImportCardDialog buoy={buoy} onClose={() => setImporting(false)} />}
       {deleting && <DeleteEntryDialog entry={deleting} onClose={() => setDeleting(null)} onDone={reload} />}
       {photo && (
         <Dialog open wide title={`${kindLabel(photo.entry.kind)}, ${stamp(photo.entry.happened_at)}`} onClose={() => setPhoto(null)}>

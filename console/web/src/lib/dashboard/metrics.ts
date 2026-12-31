@@ -71,10 +71,13 @@ export function expectedReadings(txPerDay: number | null, from: number, to: numb
   return Math.max(1, Math.round((txPerDay ?? DEFAULT_TX_PER_DAY) * (Math.max(0, to - from) / DAY_MS)));
 }
 
-/** Packets stored between `from` and `to` (Unix ms) against what the buoy's transmit count promises. */
+/** Came only from an imported SD card, so the radio never delivered it. */
+export const isCardOnly = (row: Reading): boolean => row.source === "card";
+
+/** Packets delivered between `from` and `to` (Unix ms) against what the buoy's transmit count promises. */
 export function delivery(rows: Reading[], buoy: Pick<Buoy, "tx_count_reported">, from: number, to: number): Delivery {
   // Stored readings are keyed on (record_seq, timestamp_utc): a cold start restarts record_seq.
-  const received = new Set(rows.map((r) => `${r.record_seq}|${r.timestamp_utc}`)).size;
+  const received = new Set(rows.filter((r) => !isCardOnly(r)).map((r) => `${r.record_seq}|${r.timestamp_utc}`)).size;
   const expected = expectedReadings(buoy.tx_count_reported, from, to);
   return { received, expected, ratio: expected ? Math.min(1, received / expected) : 0 };
 }

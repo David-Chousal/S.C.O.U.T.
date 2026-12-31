@@ -27,6 +27,7 @@ const VERBS: Record<string, string> = {
   "buoy.log_delete": "deleted a log entry for {target}",
   "buoy.log_photo": "added photos to the log of {target}",
   "buoy.log_photo_delete": "removed a photo from the log of {target}",
+  "buoy.card_import": "imported an SD card into {target}",
   "device.create": "made a station token for {target}",
   "device.revoke": "revoked the station token for {target}",
   "device.delete": "deleted the station {target}",

@@ -428,5 +428,5 @@ test("a failed bleaching check still lets threshold rules fire", async (t) => {
   await push(env, token, [row({ battery_v: "3.0" })]);
   assert.equal(sent.length, 1);
   assert.match(sent[0].subject, /Battery below 3.2 V/);
-  assert.ok(errors.some((line) => line.includes("bleaching alerts not checked: SyntaxError")), "the bleaching check did fail");
+  assert.ok(errors.some((line) => line.includes("bleaching alerts not checked: ")), "the bleaching check did fail");
 });

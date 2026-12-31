@@ -15,6 +15,7 @@ import {
   type FieldLogInput,
   type Device,
   type BuoySettings,
+  type CardCounts,
   type Fleet,
   type FredCard,
   type FredContext,
@@ -243,6 +244,10 @@ export const api = {
   revokeDevice: (id: string) => call<{ ok: true }>("POST", `/api/devices/${encodeURIComponent(id)}/revoke`),
   requestWifiSetup: (id: string) => call<{ ok: true }>("POST", `/api/devices/${encodeURIComponent(id)}/wifi-setup`),
   deleteDevice: (id: string) => call<{ ok: true }>("POST", `/api/devices/${encodeURIComponent(id)}/delete`),
+
+  /** One batch of a retrieved SD card's rows; with `preview` nothing is stored. */
+  importCard: (buoyId: number, rows: readonly string[][], preview: boolean) =>
+    call<CardCounts>("POST", `/api/fleet/buoys/${buoyId}/card`, { rows, preview }),
 
   /** Work done on one buoy, or on every buoy. */
   fieldLog: (buoyId?: number) => call<{ entries: FieldLogEntry[] }>("GET", buoyId === undefined ? "/api/field-log" : `/api/field-log?buoy=${buoyId}`),

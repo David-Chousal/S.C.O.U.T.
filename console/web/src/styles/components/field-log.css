@@ -26,3 +26,11 @@
   .sc-buoy__head + .sc-tabs { --tab-pad: var(--space-2); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .sc-buoy__head + .sc-tabs .sc-tab { flex: none; }
 }
+
+/* What an SD card would change, before it is imported. */
+.sc-card-import { display: grid; margin: 0; }
+.sc-card-import > div { display: grid; grid-template-columns: minmax(80px, auto) minmax(56px, auto) 1fr; align-items: baseline; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+.sc-card-import > div:last-child { border-bottom: 0; }
+.sc-card-import dt { font: var(--type-body); font-weight: 500; }
+.sc-card-import dd { margin: 0; }
+.sc-card-import dd:nth-of-type(1) { font: var(--type-body); font-variant-numeric: tabular-nums; text-align: right; }

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Key } from "@/components/ui/key";
 import { RangeSelect } from "@/components/ui/range-select";
+import { isCardOnly } from "@/lib/dashboard/metrics";
 import { phraseIn, rangeFromSearch, requestBounds, rangeOption, type RangeId } from "@/lib/dashboard/range";
 import { mergePage, olderBound, qcMarks, readingsCsv, rowKey, type QcMarks } from "@/lib/readings/explorer";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -81,6 +82,8 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
   const total = `${readings.length}${hasOlder ? "+" : ""}`;
   // A column with no value in any loaded reading becomes one sentence, not a column of blanks (CP5).
   const columns = COLUMNS.filter((c) => readings.some((r) => measured(r, c.key)));
+  // How each reading got here matters only once an SD card has been imported.
+  const fromCard = readings.some(isCardOnly);
   const unmeasured = COLUMNS.filter((c) => !columns.includes(c)).map((c) => c.label.toLowerCase());
   return (
     <section className="sc-bay" aria-labelledby="readings-title">
@@ -99,6 +102,7 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
             <tr>
               <SortHeader column="timestamp_utc" sort={sort} onSort={onSort}>{utcZone ? "Taken (UTC)" : "Taken"}</SortHeader>
               {columns.map((column) => <SortHeader key={column.key} column={column.key} sort={sort} onSort={onSort} numeric>{column.label} ({column.unit})</SortHeader>)}
+              {fromCard && <th scope="col">Came by</th>}
               <th scope="col">Flags</th>
             </tr>
           </thead>
@@ -117,6 +121,7 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
                     </td>
                   );
                 })}
+                {fromCard && <td><span className="sub">{isCardOnly(reading) ? "SD card" : "Radio"}</span></td>}
                 <td><span className="sub">{reading.flags?.replaceAll("|", " · ") || "None"}</span></td>
               </tr>
             ))}
