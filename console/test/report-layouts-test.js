@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { REPORT_BLOCK_KINDS, validateReportDocument } from "../worker/report-layouts.js";
+import { RANGE_PRESETS, REPORT_BLOCK_KINDS, validateReportDocument } from "../worker/report-layouts.js";
 import { makeEnv, signedIn } from "./helpers.js";
 
 const DOC = {
@@ -106,4 +106,17 @@ test("the server knows the same block kinds as the front end", () => {
   const info = source.slice(source.indexOf("export const BLOCK_INFO"), source.indexOf("};", source.indexOf("export const BLOCK_INFO")));
   const kinds = [...info.matchAll(/^\s{2}(\w+): \{ label/gm)].map((m) => m[1]);
   assert.deepEqual([...kinds].sort(), [...REPORT_BLOCK_KINDS].sort());
+});
+
+test("the server accepts every range preset the front end offers, for a report and for one block", () => {
+  const read = (file) => readFileSync(new URL(`../web/src/lib/report/${file}`, import.meta.url), "utf8");
+  const presets = (source, declaration) => [...source.match(declaration)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]).sort();
+  const offered = presets(read("variables.ts"), /export type RangePreset = ([^;]+);/);
+  assert.deepEqual(presets(read("saved.ts"), /const PRESETS: RangePreset\[\] = \[([^\]]+)\]/), offered);
+  assert.deepEqual([...RANGE_PRESETS].sort(), offered);
+  for (const preset of offered) {
+    const range = { preset, from: "", to: "" };
+    const doc = { ...DOC, variables: { ...DOC.variables, range }, blocks: [{ ...DOC.blocks[1], override: { range } }] };
+    assert.deepEqual(validateReportDocument(doc), doc);
+  }
 });
