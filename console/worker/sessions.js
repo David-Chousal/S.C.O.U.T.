@@ -32,7 +32,7 @@ export async function createSession(db, userId, request, now = Date.now()) {
     .prepare("INSERT INTO sessions (token_hash, user_id, csrf, created_at, expires_at, device, last_seen_at, confirmed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(await sha256Hex(token), userId, csrf, now, now + SESSION_TTL_MS, deviceLabel(request.headers.get("User-Agent")), now, now)
     .run();
-  return { token, csrf };
+  return { token, csrf, hash: await sha256Hex(token) };
 }
 
 /** The signed-in user and session for a request, or null. */
@@ -42,7 +42,8 @@ export async function loadSession(db, request, now = Date.now()) {
   const row = await db
     .prepare(
       "SELECT s.token_hash, s.csrf, s.expires_at, s.last_seen_at, s.confirmed_at, u.id, u.email, u.name, u.role, u.disabled, " +
-        "u.password_hash IS NOT NULL AS has_password, u.github_id, u.google_sub, u.self_signup " +
+        "u.password_hash IS NOT NULL AS has_password, u.github_id, u.google_sub, u.self_signup, " +
+        "EXISTS (SELECT 1 FROM two_factor t WHERE t.user_id = u.id AND t.enabled_at IS NOT NULL) AS two_factor " +
         "FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
     )
     .bind(await sha256Hex(token))
@@ -57,6 +58,7 @@ export async function loadSession(db, request, now = Date.now()) {
     confirmedAt: row.confirmed_at,
     user: { id: row.id, email: row.email, name: row.name, role: row.role,
       hasPassword: Boolean(row.has_password), github: Boolean(row.github_id), google: Boolean(row.google_sub),
+      twoFactor: Boolean(row.two_factor),
       selfSignup: Boolean(row.self_signup) },
   };
 }
@@ -68,8 +70,12 @@ export async function destroySession(db, sessionHash) {
   await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(sessionHash).run();
 }
 
+/** Every session, and any sign-in still waiting for its code. */
 export async function destroyUserSessions(db, userId) {
-  await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId).run();
+  await db.batch([
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId),
+    db.prepare("DELETE FROM sign_in_challenges WHERE user_id = ?").bind(userId),
+  ]);
 }
 
 async function failuresSince(db, key, since) {

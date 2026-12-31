@@ -7,6 +7,7 @@ import {
 import { apiError, clientIp, json } from "./http.js";
 import { startUrl } from "./oauth.js";
 import { sessionMark } from "./sessions.js";
+import { newRecoveryCodes, startSetup, turnOff, turnOn } from "./two-factor-settings.js";
 
 export async function readAccount(env, path, session) {
   if (path === "/api/account") return json(await accountView(env, session));
@@ -26,9 +27,13 @@ function startConnect(env, session, provider) {
 
 async function change(request, env, path, session, actor, body) {
   if (path === "/api/account/name") return renameSelf(env.DB, session, actor, body.name);
-  if (path === "/api/account/confirm") return confirmIdentity(env.DB, session, body.password, clientIp(request));
+  if (path === "/api/account/confirm") return confirmIdentity(env, session, body.password, body.code, clientIp(request));
   if (path === "/api/account/password") return changePassword(env, session, actor, body.password);
   if (path === "/api/account/sessions/end-others") return endOtherSessions(env.DB, session);
+  if (path === "/api/account/two-factor/setup") return startSetup(env, session);
+  if (path === "/api/account/two-factor/on") return turnOn(env, session, actor, body.code);
+  if (path === "/api/account/two-factor/off") return turnOff(env, session, actor);
+  if (path === "/api/account/two-factor/codes") return newRecoveryCodes(env, session, actor);
   const ended = /^\/api\/account\/sessions\/([0-9a-f]{16})\/end$/.exec(path);
   if (ended) return endSession(env.DB, session, ended[1]);
   const disconnect = /^\/api\/account\/(github|google)\/disconnect$/.exec(path);

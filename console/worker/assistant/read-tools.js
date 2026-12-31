@@ -199,10 +199,10 @@ export const READ_TOOLS = [
       target: { type: "string", description: "Only entries whose target contains this" },
       limit: { type: "integer", description: "At most this many (default 20, max 50)" },
     } },
-    run: async ({ env }, args) => {
+    run: async ({ env, user }, args) => {
       const names = await nameMap(env.DB);
       const limit = Math.min(50, Math.max(1, Number(args.limit) || 20));
-      const entries = (await recent(env.DB, 500))
+      const entries = (await recent(env.DB, user, 500))
         .filter((e) => !args.action || e.action.startsWith(args.action))
         .filter((e) => !args.target || String(e.target).toLowerCase().includes(String(args.target).toLowerCase()))
         .slice(0, limit);

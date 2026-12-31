@@ -32,6 +32,7 @@ function renderBoard(role: Role, update = vi.fn(), preferences: Preferences = DE
   vi.spyOn(api, "account").mockResolvedValue({
     account: { name: "U", email: "u@scout.test", role, created_at: 0, self_signup: false },
     methods: { password: true, github: { connected: false, available: false }, google: { connected: false, available: false } },
+    two_factor: { on: false, available: true, enabled_at: null, codes_left: 0 },
     confirmed: true, sessions: [],
   });
   const session: Session = { csrf: "t", user: { id: "u", email: "u@scout.test", name: "U", role, hasPassword: true, github: false, google: false, selfSignup: false } };

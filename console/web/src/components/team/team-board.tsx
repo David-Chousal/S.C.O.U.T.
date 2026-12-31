@@ -19,6 +19,7 @@ import { useWhen } from "@/lib/preferences-context";
 import { useApi } from "@/lib/use-api";
 import { DeliveryNote } from "./delivery-note";
 import { InviteDialog } from "./invite-dialog";
+import { TwoFactorOffDialog } from "./two-factor-off-dialog";
 import { Ago } from "@/components/ui/ago";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 
@@ -36,6 +37,7 @@ export function TeamBoard() {
   const [inviting, setInviting] = useState(false);
   const [resetLink, setResetLink] = useState<LinkIssued | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
+  const [lockedOut, setLockedOut] = useState<Member | null>(null);
   const canManage = can(user.role, "invites.write");
   const phone = useMediaQuery(PHONE_QUERY);
 
@@ -66,11 +68,12 @@ export function TeamBoard() {
     }));
   }
 
-  /** A row's ⋯ menu: role changes on a phone, a reset link, and Remove. Removed people leave the
+  /** A row's ⋯ menu: role changes on a phone, a reset link, turning off two-factor for someone locked out, and Remove. Removed people leave the
    * list (the audit log keeps them). */
   function actionsFor(member: Member): ActionMenuItem[] {
     const items: ActionMenuItem[] = roleItems(member);
     if (!member.self_signup) items.push({ label: "Reset link", icon: "lock", onSelect: () => makeResetLink(member) });
+    if (member.has_two_factor && member.id !== user.id) items.push({ label: "Turn off two-factor", icon: "lock", danger: true, onSelect: () => setLockedOut(member) });
     if (member.id !== user.id) {
       items.push({ label: "Remove", icon: "trash", danger: true, onSelect: () => setRemoving(member) });
     }
@@ -161,6 +164,7 @@ export function TeamBoard() {
         )}
       </section>
       <InviteDialog open={inviting} onClose={() => setInviting(false)} onInvited={reload} />
+      {lockedOut && <TwoFactorOffDialog member={lockedOut} onClose={() => setLockedOut(null)} onDone={() => { setLockedOut(null); reload(); }} />}
       <Dialog open={removing !== null} confirm title={`Remove ${removing?.name || removing?.email || ""}?`} onClose={() => setRemoving(null)}
         footer={<>
           <Key onClick={() => setRemoving(null)}>Cancel</Key>

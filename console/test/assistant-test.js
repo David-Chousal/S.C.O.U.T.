@@ -85,7 +85,7 @@ test("get_audit replaces every email with a name", async () => {
   const { client } = await signedIn(env, "admin", "ada@scout.test");
   env.DB.raw.prepare("UPDATE users SET name = 'Ada' WHERE email = 'ada@scout.test'").run();
   await client.post("/api/team/invites", { email: "new.person@example.com", role: "member" });
-  const got = await tool("get_audit").run(ctxFor(env, {}), { action: "invite" });
+  const got = await tool("get_audit").run(ctxFor(env, { id: "u1", role: "admin" }), { action: "invite" });
   const text = JSON.stringify(got);
   assert.ok(got.entries.length >= 1);
   assert.ok(!text.includes("@"), text);

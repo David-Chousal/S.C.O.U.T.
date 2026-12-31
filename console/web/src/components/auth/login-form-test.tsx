@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { api } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/types";
 import { LoginForm } from "./login-form";
 
 const replace = vi.fn();
@@ -94,5 +95,51 @@ describe("LoginForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(signIn).toHaveBeenCalledWith("isa@scu.test", "tide-pool");
     expect(replace).toHaveBeenCalledWith("/dashboard/");
+  });
+
+  async function reachCodeStep() {
+    vi.spyOn(api, "signIn").mockResolvedValue({ ok: true, needs_code: true });
+    renderForm();
+    await userEvent.type(screen.getByLabelText("Email", { selector: "[name=email]" }), "isa@scu.test");
+    await userEvent.type(screen.getByLabelText("Password"), "tide-pool");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await screen.findByRole("heading", { level: 1, name: "Enter your code" });
+  }
+
+  test("with two-factor on, asks for the code before opening the console", async () => {
+    const signInCode = vi.spyOn(api, "signInCode").mockResolvedValue({ ok: true });
+    await reachCodeStep();
+    expect(replace).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByLabelText("Code"));
+    await userEvent.type(screen.getByLabelText("Code"), "123 456");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(signInCode).toHaveBeenCalledWith("123456");
+    expect(replace).toHaveBeenCalledWith("/dashboard/");
+  });
+
+  test("a wrong code can be tried again, or swapped for a recovery code", async () => {
+    vi.spyOn(api, "signInCode").mockRejectedValue(new ApiError(400, "That code isn't right."));
+    await reachCodeStep();
+    await userEvent.type(screen.getByLabelText("Code"), "123456");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText("That code isn't right.")).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Use a recovery code" }));
+    expect(document.activeElement).toBe(screen.getByLabelText("Recovery code"));
+  });
+
+  test("a sign-in that timed out goes back to the first step and says so", async () => {
+    vi.spyOn(api, "signInCode").mockRejectedValue(new ApiError(410, "Your sign-in timed out. Start again."));
+    await reachCodeStep();
+    await userEvent.type(screen.getByLabelText("Code"), "123456");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText("Your sign-in timed out. Start again.")).toBeDefined();
+    expect(screen.getByRole("heading", { level: 1, name: "Sign in" })).toBeDefined();
+  });
+
+  test("coming back from GitHub or Google opens straight on the code", async () => {
+    window.history.replaceState(null, "", "/login/?step=code");
+    renderForm();
+    expect(await screen.findByRole("heading", { level: 1, name: "Enter your code" })).toBeDefined();
+    expect(window.location.search).toBe("");
   });
 });

@@ -32,12 +32,13 @@ import { b64url, constantTimeEqual, fromB64url } from "./crypto.js";
 import { handleDeviceApi } from "./device.js";
 import { FIRMWARE_UPLOAD, MAX_BUNDLE_BYTES } from "./firmware.js";
 import {
-  apiError, bodyWithin, clearCookie, clientIp, json, OAUTH_COOKIE, readCookie, redirect, SESSION_COOKIE, setCookie,
+  apiError, bodyWithin, clearCookie, clientIp, json, OAUTH_COOKIE, readCookie, redirect, setCookie,
 } from "./http.js";
 import { configured, connectMark, finish, startUrl } from "./oauth.js";
 import { handleRest } from "./rest.js";
 import { pruneReceptions } from "./routing.js";
-import { createSession, loadSession, SESSION_TTL_MS, sessionMark } from "./sessions.js";
+import { loadSession, sessionMark } from "./sessions.js";
+import { beginSignIn } from "./two-factor.js";
 import { userForIdentity } from "./users.js";
 
 const FLASH_TTL_S = 300;
@@ -88,8 +89,8 @@ async function oauthRoute(request, env, key, callback) {
   const result = await userForIdentity(env.DB, done.identity, done.inviteToken, env, { guest: done.guest, ip: clientIp(request) });
   if (result.error) return backToLogin(result.error);
   if (result.user.disabled) return backToLogin("This account is disabled.");
-  const { token } = await createSession(env.DB, result.user.id, request);
-  return redirect("/", {}, [setCookie(SESSION_COOKIE, token, SESSION_TTL_MS / 1000), clearCookie(OAUTH_COOKIE)]);
+  const { needsCode, cookie } = await beginSignIn(request, env, result.user);
+  return redirect(needsCode ? "/login/?step=code" : "/", {}, [cookie, clearCookie(OAUTH_COOKIE)]);
 }
 
 function flash(request) {

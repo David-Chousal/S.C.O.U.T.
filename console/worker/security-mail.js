@@ -11,14 +11,16 @@ const DAY_MS = 24 * 3600 * 1000;
 
 const when = (ms) => `${new Date(ms).toISOString().slice(0, 16).replace("T", " ")} UTC`;
 
-export function noticeMessage(env, what, now) {
+const CHANGED = "The way you sign in to the S.C.O.U.T. Console changed.";
+
+export function noticeMessage(env, what, now, about = CHANGED) {
   const signIn = new URL("/login/", env.APP_URL).toString();
   const notes = ["If this was you, there is nothing to do.",
     "If it wasn't, use \"Forgot your password?\" on the sign-in page to take the account back, and tell an admin."];
   return {
     subject: `${what}: S.C.O.U.T. Console`,
-    text: [`${what}, on ${when(now)}.`, "", ...notes, "", `Sign-in page: ${signIn}`].join("\n"),
-    html: emailHtml({ title: what, intro: ["The way you sign in to the S.C.O.U.T. Console changed."],
+    text: [`${what}, on ${when(now)}.`, "", ...(about === CHANGED ? [] : [about, ""]), ...notes, "", `Sign-in page: ${signIn}`].join("\n"),
+    html: emailHtml({ title: what, intro: [about],
       facts: [["When", when(now)]], action: { label: "Open the sign-in page", href: signIn }, notes }),
   };
 }
@@ -29,15 +31,16 @@ async function overPersonalCap(db, userId, now) {
   return Number(n) >= MAX_PER_PERSON;
 }
 
-/** Never throws, and never blocks the change it reports. */
-export async function sendSecurityNotice(env, actor, what, now = Date.now()) {
+/** Never throws, and never blocks the change it reports. `about` says what happened when it was not a
+ * change to how the person signs in. */
+export async function sendSecurityNotice(env, actor, what, now = Date.now(), about = undefined) {
   if (!configured(env)) return { status: "not_configured" };
   let status = "sent";
   if (await overPersonalCap(env.DB, actor.id, now) || await linkEmailsSpent(env, now)) {
     status = "rate_limited";
   } else {
     try {
-      await deliver(env, { to: actor.email, ...noticeMessage(env, what, now) });
+      await deliver(env, { to: actor.email, ...noticeMessage(env, what, now, about) });
     } catch (error) {
       status = "failed";
       console.error(`console: security.email not sent: ${typeof error?.code === "string" ? error.code.slice(0, 64) : "unknown"}`);

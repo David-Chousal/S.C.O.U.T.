@@ -20,7 +20,8 @@ html_handling = "auto-trailing-slash"
 
 # Public config only. Secrets are set with `wrangler secret put` and never committed:
 #   GITHUB_CLIENT_SECRET, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY (Fred; locally in .dev.vars),
-#   RESEND_API_KEY (invite and reset emails, ADR-0014; a send-only key; locally in .dev.vars)
+#   RESEND_API_KEY (invite and reset emails, ADR-0014; a send-only key; locally in .dev.vars),
+#   TWO_FACTOR_KEY (two-factor sign-in, README; never change it once set)
 [vars]
 APP_URL = "https://console.scoutscu.com"
 BOOTSTRAP_ADMIN_EMAIL = ""                              # first admin; only used while no users exist

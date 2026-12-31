@@ -20,8 +20,8 @@ const TEAM: Team = {
   invites: [],
 };
 
-function renderBoard(role: Role = "admin") {
-  vi.spyOn(api, "team").mockResolvedValue(TEAM);
+function renderBoard(role: Role = "admin", team: Team = TEAM) {
+  vi.spyOn(api, "team").mockResolvedValue(team);
   const session: Session = { csrf: "t", user: { id: "me", email: "me@scout.test", name: "Ada", role, hasPassword: true, github: false, google: false, selfSignup: false } };
   render(<SessionContext value={session}><Toaster><TeamBoard /></Toaster></SessionContext>);
 }
@@ -67,6 +67,19 @@ describe("TeamBoard actions menu", () => {
     await userEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(setDisabled).not.toHaveBeenCalled();
+  });
+
+  test("someone locked out of two-factor: the admin proves who they are, then turns it off", async () => {
+    const confirm = vi.spyOn(api, "confirmIdentity").mockResolvedValue({ ok: true });
+    const off = vi.spyOn(api, "turnOffTwoFactorFor").mockResolvedValue({ ok: true });
+    renderBoard("admin", { ...TEAM, members: [member("john", "John", { has_two_factor: 1 })] });
+    await userEvent.click(await menuFor("John"));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Turn off two-factor" }));
+    const box = within(screen.getByRole("dialog", { name: "Turn off two-factor for John?" }));
+    await userEvent.type(box.getByLabelText("Current password"), "the admin passphrase");
+    await userEvent.click(box.getByRole("button", { name: "Turn off" }));
+    expect(confirm).toHaveBeenCalledWith("the admin passphrase");
+    expect(off).toHaveBeenCalledWith("john");
   });
 
   test("Reset link shows the link to send", async () => {

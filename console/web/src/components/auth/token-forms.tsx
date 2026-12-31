@@ -66,8 +66,8 @@ export function InviteForm() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      await api.acceptInvite(token, name.trim(), password);
-      router.replace(startPath());
+      const { needs_code: codeNext } = await api.acceptInvite(token, name.trim(), password);
+      router.replace(codeNext ? "/login/?step=code" : startPath());
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The account was not created.");
     }
@@ -179,8 +179,8 @@ function SetPasswordForm({ token }: SetPasswordFormProps) {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      await api.resetPassword(token, password);
-      router.replace(startPath());
+      const { needs_code: codeNext } = await api.resetPassword(token, password);
+      router.replace(codeNext ? "/login/?step=code" : startPath());
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The password was not changed.");
     }

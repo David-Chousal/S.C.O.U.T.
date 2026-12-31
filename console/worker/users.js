@@ -9,6 +9,7 @@ import { isRole } from "./roles.js";
 import { guestFor, tooManyGuests } from "./guests.js";
 import { sendSecurityNotice } from "./security-mail.js";
 import { destroyUserSessions } from "./sessions.js";
+import { isOn } from "./two-factor.js";
 
 export const INVITE_TTL_MS = 7 * 24 * 3600 * 1000;
 export const RESET_TTL_MS = 24 * 3600 * 1000;
@@ -64,7 +65,8 @@ const reclaimable = (user) => Boolean(user.self_signup || user.disabled);
 
 /** Claim an existing account through an invite. A removed person comes back on the same account
  * (the audit log keeps referring to it) but starts clean: old password and sign-in links are
- * dropped, and only the credential used to accept the invite is kept. */
+ * dropped, and only the credential used to accept the invite is kept. Two-factor stays on: otherwise removing and
+ * re-inviting someone would take it off without the proof and the email that needs (two-factor-settings.js). */
 async function claimForInvite(db, user, changes) {
   const cleared = { password_hash: null, github_id: null, google_sub: null, disabled: 0 };
   return claimSelfSignup(db, user, user.disabled ? { ...cleared, ...changes } : changes);
@@ -103,6 +105,11 @@ export async function userForIdentity(db, identity, inviteToken, env, { guest = 
   if (bySubject) return { user: bySubject };
   const byEmail = await db.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
   if (byEmail && !byEmail[column]) {
+    // Linking here changes how the account is opened on the strength of an email alone.
+    if (await isOn(db, byEmail.id)) {
+      const label = identity.provider === "github" ? "GitHub" : "Google";
+      return { error: `Your account has two-factor sign-in on, so ${label} can't be added from here. Sign in the way you usually do, then connect ${label} in Settings.` };
+    }
     await db.prepare(`UPDATE users SET ${column} = ? WHERE id = ?`).bind(identity.subject, byEmail.id).run();
     // A guest stays a guest (masked, never promoted; David, 2026-12-10), now with a proven email.
     // Sessions opened before the link end, in case someone else had used the address.
@@ -250,11 +257,13 @@ export async function resetPassword(db, token, password) {
 
 /** The team: everyone with a real account. People who signed in as a guest with just a name and
  * an email are visitors, not team members, so they are left out, and so are removed (disabled)
- * accounts. The audit log still names both. */
-export async function listUsers(db) {
+ * accounts. The audit log still names both. Who has two-factor on is for admins only
+ * (`withTwoFactor`): to anyone else it would point out the easier accounts. */
+export async function listUsers(db, { withTwoFactor = false } = {}) {
   const { results } = await db
     .prepare("SELECT id, email, name, role, disabled, created_at, password_hash IS NOT NULL AS has_password, " +
       "github_id IS NOT NULL AS has_github, google_sub IS NOT NULL AS has_google, self_signup, " +
+      (withTwoFactor ? "EXISTS (SELECT 1 FROM two_factor t WHERE t.user_id = users.id AND t.enabled_at IS NOT NULL) AS has_two_factor, " : "") +
       // Last active: their newest sign-in or audited change, whichever is later (audit 1, TM1).
       "NULLIF(MAX(COALESCE((SELECT MAX(created_at) FROM sessions s WHERE s.user_id = users.id), 0), " +
       "COALESCE((SELECT MAX(at) FROM audit_log a WHERE a.actor_id = users.id), 0)), 0) AS last_active_at FROM users " +

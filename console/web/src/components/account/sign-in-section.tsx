@@ -8,6 +8,8 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { AccountView, Provider } from "@/lib/api/types";
 import { AccountDialog } from "./account-dialog";
+import { useIdentityProof } from "./identity-proof";
+import { TwoFactorRow } from "./two-factor-row";
 
 const LABEL: Record<Provider, string> = { github: "GitHub", google: "Google" };
 const PROVIDERS: readonly Provider[] = ["github", "google"];
@@ -48,14 +50,12 @@ export function SignInSection({ view, onChanged }: SignInSectionProps) {
           </SettingsRow>
         );
       })}
+      <TwoFactorRow view={view} onChanged={onChanged} />
       {open?.kind === "password" && <PasswordDialog view={view} onClose={close} onDone={done} />}
       {(open?.kind === "connect" || open?.kind === "disconnect") && <ProviderDialog view={view} provider={open.provider} connect={open.kind === "connect"} onClose={close} onDone={done} />}
     </SettingsSection>
   );
 }
-
-/** Shown to someone with no password whose sign-in is too old to count as proof. */
-const SIGN_IN_AGAIN = "To protect your account, sign out and sign in again, then do this within 10 minutes.";
 
 interface MethodDialogProps {
   view: AccountView;
@@ -67,12 +67,12 @@ function PasswordDialog({ view, onClose, onDone }: MethodDialogProps) {
   const { show } = useToast();
   const formId = useId();
   const had = view.methods.password;
-  const [current, setCurrent] = useState("");
+  // Someone with a password always types the current one; without one, only an old sign-in is a problem.
+  const proof = useIdentityProof({ hasPassword: had, twoFactor: view.two_factor.on, confirmed: !had && view.confirmed });
   const [next, setNext] = useState("");
 
   async function save() {
-    if (had) await api.confirmIdentity(current);
-    await api.changePassword(next);
+    await proof.run(() => api.changePassword(next));
     show({ tone: "ok", title: had ? "Password changed" : "Password set", detail: "Your other devices are signed out." });
     onDone();
   }
@@ -81,9 +81,9 @@ function PasswordDialog({ view, onClose, onDone }: MethodDialogProps) {
     <AccountDialog title={had ? "Change password" : "Set a password"} submitLabel={had ? "Change password" : "Set password"} formId={formId} onClose={onClose} onSubmit={save}>
       {/* For password managers: which account the new password belongs to. */}
       <input type="text" name="username" autoComplete="username" value={view.account.email} readOnly hidden />
-      {had && <PasswordField label="Current password" autoComplete="current-password" value={current} onChange={setCurrent} />}
+      {proof.fields}
       <PasswordField label="New password" autoComplete="new-password" minLength={MIN_PASSWORD} value={next} onChange={setNext} />
-      <p className="sc-help">At least {MIN_PASSWORD} characters. A few unrelated words work well. {!had && !view.confirmed && SIGN_IN_AGAIN}</p>
+      <p className="sc-help">At least {MIN_PASSWORD} characters. A few unrelated words work well.</p>
     </AccountDialog>
   );
 }
@@ -96,18 +96,16 @@ interface ProviderDialogProps extends MethodDialogProps {
 function ProviderDialog({ view, provider, connect, onClose, onDone }: ProviderDialogProps) {
   const { show } = useToast();
   const formId = useId();
-  const [current, setCurrent] = useState("");
+  const proof = useIdentityProof({ hasPassword: view.methods.password, twoFactor: view.two_factor.on, confirmed: view.confirmed });
   const label = LABEL[provider];
-  const askPassword = !view.confirmed && view.methods.password;
 
   async function go() {
-    if (askPassword) await api.confirmIdentity(current);
     if (connect) {
-      const { url } = await api.connectProvider(provider);
+      const { url } = await proof.run(() => api.connectProvider(provider));
       window.location.assign(url);
       return;
     }
-    await api.disconnectProvider(provider);
+    await proof.run(() => api.disconnectProvider(provider));
     show({ tone: "ok", title: `${label} disconnected` });
     onDone();
   }
@@ -118,10 +116,9 @@ function ProviderDialog({ view, provider, connect, onClose, onDone }: ProviderDi
       <p>
         {connect
           ? `You go to ${label} to approve it, then come back here. The console reads only your ${label} account ID, name and verified email.`
-          : `You can't sign in with ${label} until you connect it again. Signing in with a ${label} account that uses ${view.account.email} also connects it again.`}
+          : `You can't sign in with ${label} until you connect it again.${view.two_factor.on ? "" : ` Signing in with a ${label} account that uses ${view.account.email} also connects it again.`}`}
       </p>
-      {askPassword && <PasswordField label="Current password" autoComplete="current-password" value={current} onChange={setCurrent} />}
-      {!view.confirmed && !view.methods.password && <p className="sc-help">{SIGN_IN_AGAIN}</p>}
+      {proof.fields}
     </AccountDialog>
   );
 }

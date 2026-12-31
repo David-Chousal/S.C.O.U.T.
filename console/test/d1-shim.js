@@ -34,20 +34,27 @@ export function makeD1(migrationPaths) {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   for (const path of migrationPaths) db.exec(readFileSync(path, "utf8"));
+  // D1 runs one batch at a time; requests in parallel wait their turn.
+  let last = Promise.resolve();
+  async function runBatch(statements) {
+    db.exec("BEGIN");
+    try {
+      const out = [];
+      for (const s of statements) out.push(await s.run());
+      db.exec("COMMIT");
+      return out;
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  }
   return {
     raw: db,
     prepare: (sql) => new Statement(db, sql),
-    async batch(statements) {
-      db.exec("BEGIN");
-      try {
-        const out = [];
-        for (const s of statements) out.push(await s.run());
-        db.exec("COMMIT");
-        return out;
-      } catch (error) {
-        db.exec("ROLLBACK");
-        throw error;
-      }
+    batch(statements) {
+      const result = last.then(() => runBatch(statements));
+      last = result.catch(() => undefined);
+      return result;
     },
   };
 }

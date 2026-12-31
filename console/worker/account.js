@@ -1,8 +1,9 @@
 /* Settings → Account (SCO-341, SCO-342): a person's own name, password, sign-in methods, sessions
  * and data. Every query is scoped to the signed-in person.
  *
- * Changing how an account is opened (its password, a connected GitHub or Google) needs a recent
- * proof of identity: a sign-in, or the current password, in the last 10 minutes. So a browser left
+ * Changing how an account is opened (its password, a connected GitHub or Google, two-factor) needs a
+ * recent proof of identity: a sign-in, or the current password (and a code, with two-factor on), in the
+ * last 10 minutes. So a browser left
  * open is not enough to take the account over. Each such change is audited and emailed to its
  * owner (security-mail.js). The last way to sign in can never be removed. */
 
@@ -11,6 +12,8 @@ import { hashPassword, passwordProblem } from "./crypto.js";
 import { configured, PROVIDERS } from "./oauth.js";
 import { sendSecurityNotice } from "./security-mail.js";
 import { passwordSignIn } from "./sessions.js";
+import { twoFactorAvailable } from "./totp.js";
+import { checkCode } from "./two-factor.js";
 import { PROVIDER_COLUMN } from "./users.js";
 
 export const CONFIRM_TTL_MS = 10 * 60 * 1000;
@@ -19,12 +22,12 @@ const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 // Enough of the SHA-256 to name one of a person's sessions; the hash itself opens nothing.
 const SESSION_ID = "substr(token_hash, 1, 16)";
 
-const isConfirmed = (session, now) => session.confirmedAt !== null && now - session.confirmedAt < CONFIRM_TTL_MS;
+export const isConfirmed = (session, now) => session.confirmedAt !== null && now - session.confirmedAt < CONFIRM_TTL_MS;
 
-const NOT_CONFIRMED = {
+export const NOT_CONFIRMED = {
   error: "Confirm it's you first: enter your current password, or sign out and in again if you don't have one.", status: 403,
 };
-const GUEST = { error: "Guests who signed themselves in can't change this. Ask an admin for an invite.", status: 403 };
+export const GUEST = { error: "Guests who signed themselves in can't change this. Ask an admin for an invite.", status: 403 };
 
 /** Everything the Account tab shows. */
 export async function accountView(env, session, now = Date.now()) {
@@ -37,9 +40,16 @@ export async function accountView(env, session, now = Date.now()) {
       github: { connected: user.github, available: configured("github", env) },
       google: { connected: user.google, available: configured("google", env) },
     },
+    two_factor: await twoFactorView(env, user.id),
     confirmed: isConfirmed(session, now),
     sessions: await listSessions(env.DB, session, now),
   };
+}
+
+async function twoFactorView(env, userId) {
+  const row = await env.DB.prepare("SELECT enabled_at, (SELECT COUNT(*) FROM two_factor_codes c WHERE c.user_id = t.user_id AND c.used_at IS NULL) AS codes_left " +
+    "FROM two_factor t WHERE t.user_id = ? AND t.enabled_at IS NOT NULL").bind(userId).first();
+  return { on: Boolean(row), available: twoFactorAvailable(env), enabled_at: row?.enabled_at ?? null, codes_left: row?.codes_left ?? 0 };
 }
 
 async function listSessions(db, session, now) {
@@ -57,8 +67,10 @@ export async function endSession(db, session, id) {
 }
 
 export async function endOtherSessions(db, session) {
-  const { meta } = await db.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?")
-    .bind(session.user.id, session.sessionHash).run();
+  const [{ meta }] = await db.batch([
+    db.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(session.user.id, session.sessionHash),
+    db.prepare("DELETE FROM sign_in_challenges WHERE user_id = ?").bind(session.user.id),
+  ]);
   return { ended: meta.changes };
 }
 
@@ -74,15 +86,21 @@ export async function renameSelf(db, session, actor, name) {
   return { name: typed };
 }
 
-/** Prove it is still you with the current password. Same limits and same hash check as signing in.
+/** Prove it is still you with the current password, and a code when two-factor is on: as much as
+ * signing in takes. Same limits and same checks as signing in.
  * Its own request, so no request ever runs more than one PBKDF2 (crypto.js: the CPU limit). */
-export async function confirmIdentity(db, session, password, ip, now = Date.now()) {
+export async function confirmIdentity(env, session, password, code, ip, now = Date.now()) {
+  const db = env.DB;
   if (!session.user.hasPassword) return NOT_CONFIRMED;
   if (typeof password !== "string" || !password) return { error: "Enter your current password." };
   const result = await passwordSignIn(db, session.user.email, password, ip, now);
   if (!result.user) {
     const wrong = result.error.startsWith("Wrong");
     return { error: wrong ? "That's not your current password." : "Too many attempts. Wait 15 minutes and try again.", status: wrong ? 400 : 429 };
+  }
+  if (session.user.twoFactor) {
+    const checked = await checkCode(env, session.user, code, now);
+    if (checked.error) return checked;
   }
   await db.prepare("UPDATE sessions SET confirmed_at = ? WHERE token_hash = ?").bind(now, session.sessionHash).run();
   return {};
@@ -100,6 +118,7 @@ export async function changePassword(env, session, actor, password, now = Date.n
     db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(passwordHash, session.user.id),
     db.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(session.user.id, session.sessionHash),
     db.prepare("DELETE FROM password_resets WHERE user_id = ? AND used_at IS NULL").bind(session.user.id),
+    db.prepare("DELETE FROM sign_in_challenges WHERE user_id = ?").bind(session.user.id),
   ]);
   await record(db, { actor, action: session.user.hasPassword ? "user.password_change" : "user.password_set", target: session.user.email });
   await sendSecurityNotice(env, actor, session.user.hasPassword ? "Your password was changed" : "A password was added to your account", now);
@@ -145,6 +164,7 @@ export async function disconnectProvider(env, session, actor, provider, now = Da
       ? { error: `${label} is your only way to sign in. Set a password first.`, status: 409 }
       : { error: `${label} is not connected.`, status: 409 };
   }
+  await env.DB.prepare("DELETE FROM sign_in_challenges WHERE user_id = ?").bind(session.user.id).run();
   await record(env.DB, { actor, action: "user.unlink", target: provider });
   await sendSecurityNotice(env, actor, `${label} was disconnected from your account`, now);
   return {};
@@ -153,11 +173,11 @@ export async function disconnectProvider(env, session, actor, provider, now = Da
 /** A copy of what the console keeps about this person. No hashes, tokens or provider IDs. */
 export async function exportAccount(env, session, now = Date.now()) {
   const mine = async (sql) => (await env.DB.prepare(sql).bind(session.user.id).all()).results;
-  const { account, methods, sessions } = await accountView(env, session, now);
+  const { account, methods, sessions, two_factor: twoFactor } = await accountView(env, session, now);
   return {
     exported_at: new Date(now).toISOString(),
     account,
-    sign_in_methods: { password: methods.password, github: methods.github.connected, google: methods.google.connected },
+    sign_in_methods: { password: methods.password, github: methods.github.connected, google: methods.google.connected, two_factor: twoFactor.on },
     sessions: sessions.map(({ device, created_at, last_seen_at }) => ({ device, created_at, last_seen_at })),
     alert_settings: await mine("SELECT enabled, paused_until, quiet_start, quiet_end, quiet_zone, weekly_summary FROM alert_prefs WHERE user_id = ?"),
     alerts: await mine("SELECT buoy_id, kind, metric, op, value, remind_hours, enabled, created_at FROM alert_rules WHERE user_id = ?"),

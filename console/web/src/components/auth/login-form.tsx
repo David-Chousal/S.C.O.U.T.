@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type M
 import { Banner } from "@/components/feedback/banner";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
+import { CodeForm } from "./code-form";
 import { GuestSignIn } from "./guest-sign-in";
 import { PasswordField } from "./password-field";
 import { ProviderLinks } from "./provider-links";
@@ -26,12 +27,23 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
   const guestKey = useRef<HTMLButtonElement>(null);
   const guestField = useRef<HTMLInputElement>(null);
   const forgotLink = useRef<HTMLAnchorElement>(null);
   const forgotField = useRef<HTMLInputElement>(null);
   const lastAway = useRef<Exclude<View, "team">>("guest");
   const turned = useRef(false);
+
+  // Back from GitHub, Google or a reset link with two-factor on: only the code is missing.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("step") !== "code") return;
+    url.searchParams.delete("step");
+    window.history.replaceState(null, "", url);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known in the browser; this page is prerendered
+    setNeedsCode(true);
+  }, []);
 
   useEffect(() => {
     fetch("/api/flash", { credentials: "same-origin" })
@@ -70,14 +82,24 @@ export function LoginForm() {
     event.preventDefault();
     setBusy(true);
     try {
-      await api.signIn(email.trim(), password);
-      router.replace(startPath());
+      const { needs_code: codeNext } = await api.signIn(email.trim(), password);
+      if (!codeNext) return router.replace(startPath());
+      setError("");
+      setPassword("");
+      setBusy(false);
+      setNeedsCode(true);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Sign-in failed.");
       setBusy(false);
     }
   }
 
+  function startOver(message = "") {
+    setError(message);
+    setNeedsCode(false);
+  }
+
+  if (needsCode) return <CodeForm onBack={startOver} />;
   return (
     <div className="sc-auth-card" data-view={view} onKeyDown={onKeyDown}>
       <div className="sc-auth-card__face" data-pane="team" inert={view !== "team"} aria-hidden={view !== "team"}>

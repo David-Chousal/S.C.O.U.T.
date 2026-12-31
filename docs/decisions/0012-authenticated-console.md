@@ -135,7 +135,43 @@ disconnect GitHub and Google, and sign out single devices ([SCO-341](https://lin
 - The last way to sign in cannot be removed.
 - Every such change is audited and emailed to the account's owner, and a new password signs out
   every other device.
-- Closing an account stays a request to an admin by email. Two-factor sign-in is not built.
+- Closing an account stays a request to an admin by email. Two-factor sign-in was left out,
+  and follows in the next amendment.
+
+## Amendment 2026-12-30: optional two-factor sign-in
+
+Anyone with an invited account can ask for a 6-digit code from an authenticator app at sign-in, on top of
+their password, GitHub or Google ([SCO-343](https://linear.app/scout1/issue/SCO-343)).
+It is off until the person turns it on, and nobody is made to use it.
+
+**Authenticator codes, not passkeys.** Codes (TOTP, RFC 6238) work with any phone and any laptop, cost
+the Worker almost no CPU, and need no new Worker dependency. Passkeys are stronger, because a fake
+sign-in page cannot reuse one, but need WebAuthn verification code and leave more ways to be locked out
+across devices. They are the upgrade to make if the console ever needs protection from targeted phishing.
+
+The rules:
+
+- **Every way in asks for the code**: password, GitHub, Google and a reset link. With two-factor on, a
+  GitHub or Google account that merely has the same email no longer connects itself; it is connected
+  from Settings. API tokens are for machines and are not affected.
+- Turning it on or off, or making new recovery codes, needs a sign-in or the current password within the
+  last 10 minutes. While it is on, that proof needs a code too. Each change is audited and emailed to
+  the owner, and turning it on signs out their other devices.
+- Ten recovery codes, each good once, are shown once and stored as hashes. A used app code cannot be
+  used again.
+- Five wrong app codes in 15 minutes stop app codes for that account, and the owner is emailed.
+  Recovery codes still work, so someone who knows the password cannot lock the owner out.
+- **Lost phone and codes:** the person speaks to an admin, in person or on a call. The admin turns their
+  two-factor off on the Team page, after proving their own identity. Removing and re-inviting someone
+  does not turn it off. If the only admin is locked out, the Cloudflare account owner clears it in D1
+  ([README](../../console/README.md#two-factor-sign-in)).
+- Only admins can see who has it on, so nobody else learns which accounts are easier to attack.
+- The app's secret has to be readable by the Worker, so it is encrypted with `TWO_FACTOR_KEY`, a Worker
+  secret kept out of D1 and its backups. Without the key the feature is hidden, and accounts that
+  already use it still need a recovery code: nothing falls back to one step.
+
+**Accepted:** a code can be phished and relayed within its 30 seconds, and an admin without two-factor
+can turn it off for someone else with a password alone.
 
 ## References
 
@@ -144,6 +180,7 @@ disconnect GitHub and Google, and sign out single devices ([SCO-341](https://lin
 - OWASP Password Storage Cheat Sheet (PBKDF2-HMAC-SHA256 ≥ 600,000) —
   <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html>
 - NIST SP 800-63B §5.1.1 (length over composition rules) — <https://pages.nist.gov/800-63-3/sp800-63b.html>
+- RFC 6238, *TOTP: Time-Based One-Time Password Algorithm* — <https://www.rfc-editor.org/rfc/rfc6238>
 - [OTA firmware update design](../engineering/ota-firmware-update-design.md) §3 and §5 (command
   frame, HMAC keys)
 - [`console/README.md`](../../console/README.md)
