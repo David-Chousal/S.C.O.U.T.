@@ -20,7 +20,7 @@ function fakeBucket() {
 }
 
 function seed(env) {
-  const insert = env.DB.raw.prepare("INSERT INTO readings VALUES (?, ?, ?, ?, ?)");
+  const insert = env.DB.raw.prepare("INSERT INTO readings (buoy_id, record_seq, timestamp_utc, row_json, received_at) VALUES (?, ?, ?, ?, ?)");
   const rows = [
     [1, 1, "2026-10-29T00:10:00Z", { temp_c: "26.0", battery_v: "3.31", flags: "" }],
     [1, 2, "2026-10-30T00:10:00Z", { temp_c: "26.2", battery_v: "3.30", flags: "LOW_BATT" }],

@@ -40,6 +40,12 @@ describe("QARTOD-style quality control", () => {
     expect(qc.byTest["Flat line"]).toBe(6);
   });
 
+  test("six equal half-hourly readings from an SD card are calm water; a day of them is a stuck sensor", () => {
+    const steady = (count: number) => Array.from({ length: count }, (_, i) => ({ t: i * HOUR / 2, v: 26.3 }));
+    expect(qualityControl(steady(6), METRIC_PROFILES.temp_c).byTest["Flat line"]).toBeUndefined();
+    expect(qualityControl(steady(49), METRIC_PROFILES.temp_c).byTest["Flat line"]).toBe(49);
+  });
+
   test("acoustic values from a clipped recording are suspect", () => {
     const qc = qualityControl(pts([-2000, -2100]), METRIC_PROFILES.lvl_bio_cdb, new Set([8 * HOUR]));
     expect(qc.flags[1].tests).toEqual(["Clipped recording"]);

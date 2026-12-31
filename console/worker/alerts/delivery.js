@@ -8,6 +8,11 @@ const HOUR_MS = 3600 * 1000;
 export const PAUSE_HOURS = [0, 1, 8, 24, 168];
 const EMPTY = { paused_until: null, quiet_start: null, quiet_end: null, quiet_zone: null, weekly_summary: 0 };
 
+/** SQL: whether user `u` (their prefs `p`, which may be missing) gets rule `r` by email. A person's own
+ * rules need their switch on; a team rule (no owner) reaches everyone who has not turned those off. */
+export const GETS_RULE = "u.disabled = 0 AND u.role IN ('member', 'admin') AND " +
+  "CASE WHEN r.user_id IS NULL THEN COALESCE(p.team, 1) ELSE COALESCE(p.enabled, 0) END = 1";
+
 export async function deliveryOf(db, userId) {
   return (await db.prepare("SELECT paused_until, quiet_start, quiet_end, quiet_zone, weekly_summary FROM alert_prefs WHERE user_id = ?")
     .bind(userId).first()) ?? EMPTY;

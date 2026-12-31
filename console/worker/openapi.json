@@ -133,6 +133,11 @@
           "type": "string"
         },
         "properties": {
+          "source": {
+            "type": "string",
+            "enum": ["radio", "card"],
+            "description": "How the reading reached the console: by radio, or only from an imported SD card."
+          },
           "buoy_id": {
             "type": "string"
           },

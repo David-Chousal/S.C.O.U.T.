@@ -15,7 +15,7 @@ const utc = (ms) => `${new Date(ms).toISOString().slice(0, 16).replace("T", " ")
 async function buoyWeeks(db, since) {
   const { results } = await db.prepare(
     "SELECT b.buoy_id, b.label, b.last_seen_at, " +
-    "(SELECT COUNT(*) FROM readings r WHERE r.buoy_id = b.buoy_id AND r.received_at >= ?) AS readings, " +
+    "(SELECT COUNT(*) FROM readings r WHERE r.buoy_id = b.buoy_id AND r.source = 'radio' AND r.received_at >= ?) AS readings, " +
     "(SELECT json_extract(r.row_json, '$.battery_v') FROM readings r WHERE r.buoy_id = b.buoy_id ORDER BY r.timestamp_utc DESC LIMIT 1) AS battery_v " +
     "FROM buoys b WHERE b.disconnected_at IS NULL ORDER BY b.buoy_id").bind(since).all();
   return results;

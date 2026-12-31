@@ -21,6 +21,8 @@ interface AlertDialogProps {
   buoys: readonly AlertBuoy[];
   /** The alert to edit, or null to add one. */
   rule: AlertRule | null;
+  /** For the whole team, not just this person. */
+  team: boolean;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -41,7 +43,7 @@ const OWN = "own";
 
 /** Adds or edits one alert. Presets fill the form in; nothing is saved until the person saves, and
  * a refused save keeps the dialog open with the reason. */
-export function AlertDialog({ catalog, buoys, rule, onClose, onSaved }: AlertDialogProps) {
+export function AlertDialog({ catalog, buoys, rule, team, onClose, onSaved }: AlertDialogProps) {
   const formId = useId();
   const [draft, setDraft] = useState(() => (rule ? draftOfRule(rule) : emptyDraft(catalog)));
   const [preset, setPreset] = useState(OWN);
@@ -63,7 +65,7 @@ export function AlertDialog({ catalog, buoys, rule, onClose, onSaved }: AlertDia
     setBusy(true);
     try {
       if (rule) await api.updateAlertRule(rule.id, input);
-      else await api.createAlertRule(input);
+      else await api.createAlertRule({ ...input, team });
       onSaved();
     } catch (failure) {
       setProblem(failure instanceof Error ? failure.message : "The console did not answer. Try again.");
@@ -71,10 +73,12 @@ export function AlertDialog({ catalog, buoys, rule, onClose, onSaved }: AlertDia
     }
   }
 
+  const noun = team ? "team alert" : "alert";
   return (
-    <Dialog open title={rule ? "Edit alert" : "Add alert"} onClose={onClose}
-      footer={<><Key onClick={onClose}>Cancel</Key><Key variant="primary" type="submit" form={formId} disabled={busy}>{rule ? "Save changes" : "Add alert"}</Key></>}>
+    <Dialog open title={rule ? `Edit ${noun}` : `Add ${noun}`} onClose={onClose}
+      footer={<><Key onClick={onClose}>Cancel</Key><Key variant="primary" type="submit" form={formId} disabled={busy}>{rule ? "Save changes" : `Add ${noun}`}</Key></>}>
       <form className="sc-alert-builder" id={formId} onSubmit={submit}>
+        {team && <p>Emails every member and admin, except anyone who turned team alerts off for themselves.</p>}
         {!rule && (
           <div className="sc-fieldset">
             <span className="sc-fieldset__label"><span className="sc-tag">Start from</span></span>

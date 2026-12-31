@@ -2,7 +2,8 @@
  * ADR-0017). heat-stress.js does the science; this file reads D1 and shapes the reply.
  *
  * DHW on a day looks back 84 days, so a 12-week DHW trend needs 168 days of readings. At 1–3
- * transmits a day that is at most ~500 rows a buoy. */
+ * transmits a day that is at most ~500 rows a buoy, or ~8,000 where SD cards were imported, so only
+ * the cells the method needs are read. */
 
 import { DEFAULT_TX_COUNT } from "./fleet.js";
 import { ALERT_LEVELS, alertIndex, bleachingThreshold, DHW_WINDOW_DAYS, heatStressFromRows } from "./heat-stress.js";
@@ -18,9 +19,24 @@ const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 const withLevel = (d) => ({ ...d, level: alertIndex(d.alert) });
 
 async function rowsSince(db, buoyId, since) {
-  const { results } = await db.prepare("SELECT row_json FROM readings WHERE buoy_id = ? AND timestamp_utc >= ? ORDER BY timestamp_utc")
-    .bind(buoyId, since).all();
-  return results.map((r) => JSON.parse(r.row_json));
+  const { results } = await db.prepare("SELECT timestamp_utc, source, json_extract(row_json, '$.temp_c') AS temp_c, " +
+    "json_extract(row_json, '$.flags') AS flags, json_extract(row_json, '$.tx_count') AS tx_count " +
+    "FROM readings WHERE buoy_id = ? AND timestamp_utc >= ? ORDER BY timestamp_utc").bind(buoyId, since).all();
+  return withoutPartDays(results);
+}
+
+const quarterOf = (row) => Math.floor(Number(row.timestamp_utc.slice(11, 13)) / 6);
+
+/** Half-hourly SD card rows (card-import.js) would pass the coverage floor, which counts transmits,
+ * within an hour: a card pulled at 02:00 would make a whole day out of a night. A day's card rows
+ * count only when its readings reach three of its four quarters; its radio rows always do. */
+export function withoutPartDays(rows) {
+  const quarters = new Map();
+  for (const row of rows) {
+    const day = row.timestamp_utc.slice(0, 10);
+    quarters.set(day, (quarters.get(day) ?? new Set()).add(quarterOf(row)));
+  }
+  return rows.filter((row) => row.source !== "card" || quarters.get(row.timestamp_utc.slice(0, 10)).size >= 3);
 }
 
 /** One buoy's heat stress: its MMM, the state on its newest day, and the last 84 days. */

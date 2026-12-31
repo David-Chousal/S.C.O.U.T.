@@ -26,6 +26,14 @@ function moveTo(marker: HTMLElement | null, tab: HTMLElement, instant: boolean):
   marker.removeAttribute("data-instant");
 }
 
+/** On a phone the strip scrolls sideways: bring a current tab that is cut off, as when a link opens
+ * it, back into view without moving the page. */
+function reveal(strip: HTMLElement, tab: HTMLElement): void {
+  const end = tab.offsetLeft + tab.offsetWidth;
+  if (tab.offsetLeft < strip.scrollLeft) strip.scrollLeft = tab.offsetLeft;
+  else if (end > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = end - strip.clientWidth;
+}
+
 /** The console's one tab bar. A gray box follows the mouse from tab to tab, and the line under the
  * current tab glides to the one pressed. */
 export function TabStrip({ label, children, className, onKeyDown }: TabStripProps) {
@@ -33,11 +41,16 @@ export function TabStrip({ label, children, className, onKeyDown }: TabStripProp
   const lineRef = useRef<HTMLSpanElement>(null);
   const hoverRef = useRef<HTMLSpanElement>(null);
   const isPlaced = useRef(false);
+  const shownRef = useRef<HTMLElement | null>(null);
 
   function placeLine(instant: boolean) {
     const selected = stripRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     lineRef.current?.toggleAttribute("data-shown", Boolean(selected));
-    if (selected) moveTo(lineRef.current, selected, instant);
+    if (!selected) return;
+    moveTo(lineRef.current, selected, instant);
+    // Only when the tab changed, so the strip never fights someone scrolling it.
+    if (stripRef.current && shownRef.current !== selected) reveal(stripRef.current, selected);
+    shownRef.current = selected;
   }
 
   // After every render, since any of them may have changed the current tab or a tab's name.

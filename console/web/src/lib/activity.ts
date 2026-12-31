@@ -27,6 +27,7 @@ const VERBS: Record<string, string> = {
   "buoy.log_delete": "deleted a log entry for {target}",
   "buoy.log_photo": "added photos to the log of {target}",
   "buoy.log_photo_delete": "removed a photo from the log of {target}",
+  "buoy.card_import": "imported an SD card into {target}",
   "device.create": "made a station token for {target}",
   "device.revoke": "revoked the station token for {target}",
   "device.delete": "deleted the station {target}",
@@ -66,10 +67,17 @@ const VERBS: Record<string, string> = {
   "report_report.create": "saved the report {target}",
   "report_template.create": "saved the template {target}",
   "report_image.upload": "uploaded a report image",
-  "firmware.upload": "uploaded firmware {target}",
-  "firmware.cancel": "cancelled a firmware update",
+  "firmware.upload": "uploaded firmware for {target}",
+  "firmware.cancel": "canceled a firmware update for {target}",
+  "firmware.confirmed": "confirmed new firmware on {target}",
+  "firmware.rolled_back": "reported a firmware rollback on {target}",
+  "firmware.rejected": "reported that {target} refused new firmware",
   "alert.email": "was emailed an alert",
   "alert.switch": "turned email alerts on or off",
+  "alert.team.switch": "turned team alerts on or off for themselves",
+  "alert.team.create": "added the team alert {target}",
+  "alert.team.edit": "changed the team alert {target}",
+  "alert.team.delete": "deleted the team alert {target}",
 };
 
 const KINDS: [RegExp, ActivityKind][] = [

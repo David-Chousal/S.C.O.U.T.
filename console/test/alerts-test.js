@@ -325,7 +325,7 @@ test("presets take their numbers from the firmware defaults or the CRW scale, or
   const { member } = await setup(t);
   const { presets } = (await member.client.get("/api/alerts")).body;
   const byId = Object.fromEntries(presets.map((p) => [p.id, p.value]));
-  assert.deepEqual(byId, { "battery-low": 3.2, "humidity-high": 70, "water-warm": null, "bleaching-alert": 3, "buoy-silent": null });
+  assert.deepEqual(byId, { "battery-low": 3.2, "humidity-high": 70, "water-warm": null, "bleaching-alert": 3, "buoy-silent": null, "station-offline": 2 });
 });
 
 test("with the master switch off nothing is sent", async (t) => {
@@ -428,5 +428,5 @@ test("a failed bleaching check still lets threshold rules fire", async (t) => {
   await push(env, token, [row({ battery_v: "3.0" })]);
   assert.equal(sent.length, 1);
   assert.match(sent[0].subject, /Battery below 3.2 V/);
-  assert.ok(errors.some((line) => line.includes("bleaching alerts not checked: SyntaxError")), "the bleaching check did fail");
+  assert.ok(errors.some((line) => line.includes("bleaching alerts not checked: ")), "the bleaching check did fail");
 });

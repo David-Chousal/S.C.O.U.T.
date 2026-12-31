@@ -17,8 +17,9 @@ vi.mock("next/navigation", () => ({
 
 const VIEW: AlertsView = {
   enabled: true,
+  team_enabled: true,
   email: "u@scout.test",
-  rules: [{ id: "r1", buoy_id: 1, kind: "threshold", metric: "battery_v", op: "below", value: 3.2, remind_hours: null, enabled: true,
+  rules: [{ id: "r1", team: false, buoy_id: 1, kind: "threshold", metric: "battery_v", op: "below", value: 3.2, remind_hours: null, enabled: true,
     description: "Battery below 3.2 V", firing: true, firing_on: [{ buoy_id: 1, since: Date.UTC(2026, 10, 6, 0, 10) }] }],
   history: [
     { id: 2, rule_id: "r1", buoy_id: 1, at: Date.UTC(2026, 10, 6, 8, 10), kind: "alert", summary: "SCOUT-01: Battery below 3.2 V · 3.1 V", status: "rate_limited", reason: "your daily cap of 10" },
@@ -97,7 +98,7 @@ describe("NotificationsPanel", () => {
     expect((screen.getByLabelText("Value in %") as HTMLInputElement).value).toBe("70");
     expect(screen.getByText("Placeholder until SCO-204.")).toBeDefined();
     await submit();
-    expect(create).toHaveBeenCalledWith({ buoy_id: null, remind_hours: null, kind: "threshold", metric: "internal_humidity_pct", op: "above", value: 70 });
+    expect(create).toHaveBeenCalledWith({ buoy_id: null, remind_hours: null, kind: "threshold", metric: "internal_humidity_pct", op: "above", value: 70, team: false });
   });
 
   test("a preset with no canonical number leaves the value empty and says so", async () => {
@@ -124,7 +125,7 @@ describe("NotificationsPanel", () => {
     await userEvent.type(screen.getByLabelText("Hours without a packet"), "18");
     await userEvent.type(screen.getByLabelText("Remind every (hours)"), "12");
     await submit();
-    expect(create).toHaveBeenCalledWith({ buoy_id: 1, remind_hours: 12, kind: "silence", metric: null, op: null, value: 18 });
+    expect(create).toHaveBeenCalledWith({ buoy_id: 1, remind_hours: 12, kind: "silence", metric: null, op: null, value: 18, team: false });
   });
 
   test("builds a flag rule", async () => {
@@ -136,7 +137,7 @@ describe("NotificationsPanel", () => {
     await userEvent.click(screen.getByLabelText("Flag"));
     await userEvent.click(screen.getByRole("option", { name: "Clock lost · RTC_LOST" }));
     await submit();
-    expect(create).toHaveBeenCalledWith({ buoy_id: null, remind_hours: null, kind: "flag", metric: "RTC_LOST", op: null, value: null });
+    expect(create).toHaveBeenCalledWith({ buoy_id: null, remind_hours: null, kind: "flag", metric: "RTC_LOST", op: null, value: null, team: false });
   });
 
   test("builds a bleaching rule at a CRW alert level, starting from Alert Level 1", async () => {
@@ -149,7 +150,7 @@ describe("NotificationsPanel", () => {
     await userEvent.click(screen.getByLabelText("Bleaching alert level"));
     await userEvent.click(screen.getByRole("option", { name: "Alert Level 2" }));
     await submit();
-    expect(create).toHaveBeenCalledWith({ buoy_id: null, remind_hours: null, kind: "bleaching", metric: null, op: null, value: 4 });
+    expect(create).toHaveBeenCalledWith({ buoy_id: null, remind_hours: null, kind: "bleaching", metric: null, op: null, value: 4, team: false });
   });
 
   test("an alert is switched off in place", async () => {
@@ -220,6 +221,30 @@ describe("NotificationsPanel", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Send test email" }));
     expect(send).toHaveBeenCalled();
     expect(await screen.findByText("Test email sent")).toBeDefined();
+  });
+
+  const TEAM_VIEW: AlertsView = { ...VIEW, rules: [...VIEW.rules, { ...VIEW.rules[0], id: "t1", team: true, description: "Quiet for 18 h", firing: false, firing_on: [] }] };
+
+  test("a member sees the team's alerts but cannot change them, and can stop getting them", async () => {
+    const stop = vi.spyOn(api, "setTeamAlerts").mockResolvedValue({ enabled: false });
+    renderPanel("member", TEAM_VIEW);
+    const team = within(await screen.findByRole("list", { name: "Team alerts" }));
+    expect(team.getByText("Quiet for 18 h")).toBeDefined();
+    expect(team.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add team alert" })).toBeNull();
+    expect(within(screen.getByRole("list", { name: "Your alerts" })).queryByText("Quiet for 18 h")).toBeNull();
+    await userEvent.click(screen.getByRole("switch", { name: /Email me team alerts/ }));
+    expect(stop).toHaveBeenCalledWith(false);
+  });
+
+  test("an admin adds an alert for the whole team, told who it emails", async () => {
+    const create = vi.spyOn(api, "createAlertRule").mockResolvedValue({ id: "t2" });
+    renderPanel("admin");
+    await userEvent.click(await screen.findByRole("button", { name: "Add team alert" }));
+    expect(dialog().getByText(/Emails every member and admin/)).toBeDefined();
+    await startFrom("Battery low");
+    await submit("Add team alert");
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ team: true, metric: "battery_v" }));
   });
 
   test("a guest is told what alerts do and who to ask, with no form they cannot use (audit 2, P2-43)", async () => {
