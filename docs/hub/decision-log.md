@@ -39,6 +39,8 @@ If it is significant enough for an ADR, write the ADR first, then link it here.
 
 | Date | Area | Decision | Record |
 |---|---|---|---|
+| 2026-12-31 | process | **Tabs hover gray like buttons, the gray box glides from tab to tab, and the selected line slides to the pressed tab** (David). One shared component on Settings, Buoy, Developer, Dashboard views and Reports; Reduce motion turns the glide off | [CLAUDE.md, standing rule 11](../../CLAUDE.md#standing-rules) |
+| 2026-12-31 | csen | **Recent CSVs on the Reports page lists only files that can still be downloaded** (David). A CSV drops off the list when its file is deleted after 2 days, instead of staying with a Deleted badge | [`reports-board.tsx`](../../console/web/src/components/reports/reports-board.tsx) |
 | 2026-12-30 | csen | **The console's charcoal night theme, shipped 2026-12-08, is now in the token generator**, as a console-only exception to "no console-only colour overrides". `tokens.css` had been edited by hand, so regenerating it would have brought the teal night back; a test now fails on any hand edit | [ADR-0019, decision 2](../decisions/0019-console-design-contract.md#decision) |
 | 2026-12-30 | csen | **Buttons keep the key look; labels are centred and the lip is 2 px, not 3 px**, on the console and the public site. No brand-wide restyle | [ADR-0019 addendum](../decisions/0019-console-design-contract.md) |
 | 2026-12-30 | process | **Every session checks how far its checkout is behind `origin/main` before describing or judging anything**, and checks the live site for anything visible. A session had reviewed the buttons from a checkout 228 commits behind | [CLAUDE.md, session start](../../CLAUDE.md#session-start-protocol) |

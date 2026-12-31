@@ -657,6 +657,7 @@ still works as an alias ([SCO-26](https://linear.app/scout1/issue/SCO-26), 2026-
     | **Text box** | `sc-input`, the same height as the buttons and dropdowns beside it | Its own height on one page |
     | **Dropdown** | `Select`: white, compact, everywhere. In a form's field it fills the width | `<select>`, a grey dropdown, or a second variant |
     | **Two or three choices** | `Segmented` | Hand-built toggles |
+    | **Tabs** | `TabStrip` with `.sc-tab` buttons: a gray hover box that glides between tabs, and a line that glides to the current one | A hand-built `role="tablist"`, or a line that jumps |
     | **Row menu (⋯)** | `ActionMenu`: a small boxed key at the row's right edge, in line with any other row key such as the trash. With only one action it turns into a plain button by itself, except in a table whose other rows have more (Team), where `alwaysMenu` keeps the column uniform | A menu holding one item anywhere else, bare dots, or its own size on one page |
 
     - A page's CSS may **place or stretch** a control (width, margin, alignment). It may not

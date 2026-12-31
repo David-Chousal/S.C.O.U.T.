@@ -13,9 +13,11 @@ import { chooseStart, readDraft, type SavedLayout } from "@/lib/report/saved";
 import { ReportBuilder } from "./builder/report-builder";
 import { dayMonth } from "@/lib/format";
 
-function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; canDownload: boolean; now: number }) {
+/** The CSVs still stored. One whose file has been deleted is not listed. */
+export function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; canDownload: boolean; now: number }) {
   const when = useWhen();
   const { show } = useToast();
+  const kept = reports.filter((report) => report.expires_at > now);
   async function freshLink(report: ReportItem) {
     try {
       window.location.assign((await api.reportLink(report.id)).link);
@@ -27,23 +29,18 @@ function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; c
     <section className="sc-bay" aria-labelledby="recent-title">
       <div className="sc-bay__head"><h2 className="sc-bay__title" id="recent-title">Recent CSVs</h2><span className="sc-tag">Files kept 2 days</span></div>
       <div className="sc-list">
-        {reports.length === 0 && <p className="sc-help">None yet.</p>}
-        {reports.map((report) => {
-          const kept = report.expires_at > now;
-          return (
-            <div key={report.id} className="sc-list__row">
-              <span className="sc-list__main">
-                <strong>{dayMonth(Date.parse(report.params.from))} to {dayMonth(Date.parse(report.params.to))}</strong>
-                <span>{report.rows.toLocaleString("en-US")} readings · buoys {report.params.buoys.join(", ")} · made {when(report.created_at)}</span>
-              </span>
-              <span className="sc-list__end">
-                {kept
-                  ? <Key icon="export" locked={canDownload ? undefined : GUEST_LOCK} onClick={() => freshLink(report)}>Download</Key>
-                  : <span className="sc-badge sc-badge--muted">Deleted</span>}
-              </span>
-            </div>
-          );
-        })}
+        {kept.length === 0 && <p className="sc-help">None right now.</p>}
+        {kept.map((report) => (
+          <div key={report.id} className="sc-list__row">
+            <span className="sc-list__main">
+              <strong>{dayMonth(Date.parse(report.params.from))} to {dayMonth(Date.parse(report.params.to))}</strong>
+              <span>{report.rows.toLocaleString("en-US")} readings · buoys {report.params.buoys.join(", ")} · made {when(report.created_at)}</span>
+            </span>
+            <span className="sc-list__end">
+              <Key icon="export" locked={canDownload ? undefined : GUEST_LOCK} onClick={() => freshLink(report)}>Download</Key>
+            </span>
+          </div>
+        ))}
       </div>
     </section>
   );

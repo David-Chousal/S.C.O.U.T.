@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { TabStrip } from "@/components/ui/tab-strip";
 import { ActivityFeed } from "@/components/activity/activity-feed";
 import { StatusDot } from "@/components/dashboard/status-dot";
 import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
@@ -102,14 +103,14 @@ export function BuoyPage({ buoyId }: { buoyId: number }) {
         <StatusDot state={health.state} word={health.word} />
         <span className="sc-help">{heard ? `last heard ${agoWords(heard, now)}` : "never heard"} · ID {buoy.buoy_id}</span>
       </header>
-      <div className="sc-tabs" role="tablist" aria-label={buoy.label} onKeyDown={onKeyDown}>
+      <TabStrip label={buoy.label} onKeyDown={onKeyDown}>
         {TABS.map((t) => (
           <button key={t.id} ref={(el) => { buttons.current[t.id] = el; }} id={`buoy-tab-${t.id}`} className="sc-tab" type="button"
             role="tab" aria-selected={tab === t.id} aria-controls={`buoy-panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1} onClick={() => choose(t.id)}>
             {t.label}
           </button>
         ))}
-      </div>
+      </TabStrip>
       <div id={`buoy-panel-${tab}`} role="tabpanel" aria-labelledby={`buoy-tab-${tab}`} className="sc-tabpanel">
         {tab === "overview" && <Overview buoy={buoy} data={data} now={now} />}
         {tab === "settings" && (
