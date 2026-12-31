@@ -48,16 +48,16 @@ These are targets, not results. The canonical values and their sources are in
 ## How it works
 
 ```mermaid
-flowchart LR
-    subgraph buoy["Buoy"]
-        sensors["Temperature<br/>Turbidity<br/>Hydrophone"] --> mcu["Feather M0<br/>sleep, sense, log, send"]
-        power["Two lithium D cells<br/>(working plan)"] --> mcu
-        mcu --> sd["microSD<br/>full log and raw audio"]
-    end
-    mcu -- "LoRa, 46-byte packet<br/>3 times a day" --> shore["Shore station<br/>ESP32-S3"]
-    shore -- "WiFi" --> console["Team console<br/>charts, alerts, settings"]
-    console -. "settings" .-> shore
-    shore -. "settings and time" .-> mcu
+flowchart TB
+    sensors["Buoy sensors: temperature, turbidity, hydrophone"]
+    mcu["Buoy controller: sleep, sense, log, send"]
+    sd["microSD card: full log and raw audio"]
+    shore["Shore station"]
+    console["Team console: charts, alerts, settings"]
+    sensors --> mcu
+    mcu --> sd
+    mcu -- "LoRa, 46-byte packet, 3 times a day" --> shore
+    shore -- "WiFi" --> console
 ```
 
 1. **Sense.** The buoy wakes about every 30 minutes to read water temperature and turbidity. A
