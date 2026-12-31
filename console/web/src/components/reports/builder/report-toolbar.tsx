@@ -67,7 +67,9 @@ interface ReportToolbarProps {
   onVariables: (variables: ReportVariables) => void;
   page: PageSetup;
   onPage: (page: PageSetup) => void;
-  /** Undo, CSV, Print, Download PDF: whatever the builder offers at this step. */
+  /** Undo, redo and the ⋯ menu. */
+  tools: ReactNode;
+  /** Save and Download PDF. */
   actions: ReactNode;
 }
 
@@ -82,11 +84,12 @@ export function settingsSummary(buoys: Pick<Buoy, "buoy_id" | "label">[], variab
 }
 
 /** The report-wide controls: every block takes these unless it overrides them. */
-export function ReportToolbar({ title, buoys, variables, onVariables, page, onPage, actions }: ReportToolbarProps) {
+export function ReportToolbar({ title, buoys, variables, onVariables, page, onPage, tools, actions }: ReportToolbarProps) {
   const pageValue = `${page.size}-${page.orientation}` as PageValue;
   return (
     <div className="sc-report-bar" role="toolbar" aria-label="Report">
       <div className="sc-report-bar__title">{title}</div>
+      <div className="sc-report-bar__tools">{tools}</div>
       {/* One compact group that opens below the bar, so the bar stays on one row (audit 1, RP1). */}
       <details className="sc-report-settings">
         {/* A fixed label, so the key never changes width as settings change; the summary is its tooltip (pic 6). */}

@@ -16,7 +16,8 @@ describe("Print", () => {
       canDownload canEdit now={Date.parse("2026-10-31T12:00:00Z")} onCreated={vi.fn()} recent={null} /></Toaster>);
     await userEvent.click(await screen.findByRole("group", { name: "Readings table block" }));
     await userEvent.click(screen.getAllByRole("button", { name: "Hide in PDF" })[0]);
-    const print = screen.getByRole("button", { name: "Print" }) as HTMLButtonElement;
+    await userEvent.click(screen.getByRole("button", { name: "More report actions" }));
+    const print = screen.getByRole("menuitem", { name: "Print" }) as HTMLButtonElement;
     await waitFor(() => expect(print.disabled).toBe(false));
     await userEvent.click(print);
     await waitFor(() => expect(printed).toHaveBeenCalledTimes(1));

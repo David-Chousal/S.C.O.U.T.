@@ -14,6 +14,8 @@ interface ActionMenuItemBase {
   icon?: IconName;
   meta?: string;
   danger?: boolean;
+  /** Shown but not available right now. */
+  disabled?: boolean;
 }
 
 /** An item either runs a callback or navigates. */
@@ -36,11 +38,11 @@ interface ActionMenuProps {
 /** The one action of a row, as a key. */
 function SingleAction({ item, label, disabled }: { item: ActionMenuItem; label: string; disabled: boolean }) {
   if (item.href) return <Link className="sc-key" href={item.href} aria-description={label}>{item.label}</Link>;
-  return <Key variant={item.danger ? "danger" : "default"} disabled={disabled} aria-description={label} onClick={item.onSelect}>{item.label}</Key>;
+  return <Key variant={item.danger ? "danger" : "default"} disabled={disabled || item.disabled} aria-description={label} onClick={item.onSelect}>{item.label}</Key>;
 }
 
 function menuItems(menu: HTMLElement | null): HTMLElement[] {
-  return menu ? [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')] : [];
+  return menu ? [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)')] : [];
 }
 
 /** A row's actions behind ⋯, or a plain key when there is only one: a menu of one is a wasted click (David, 2026-12-30).
@@ -101,6 +103,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
             type="button"
             role="menuitem"
             className={className}
+            disabled={item.disabled}
             onClick={() => {
               close(true);
               item.onSelect?.();
