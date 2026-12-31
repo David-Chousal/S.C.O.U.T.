@@ -8,6 +8,7 @@ const PAGE_INDEX = [
   { id: "shore", label: "Connect a shore station" },
   { id: "buoy", label: "Add a buoy" },
   { id: "settings", label: "Change how a buoy behaves" },
+  { id: "log", label: "Log work on a buoy" },
   { id: "trouble", label: "Fix something that looks wrong" },
   { id: "fred", label: "Ask Fred" },
   { id: "roles", label: "Who can do what" },

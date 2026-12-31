@@ -20,6 +20,7 @@ export function BlockUnit({ view, unit, rows }: BlockUnitProps) {
     case "readingsTable":
     case "buoyHealth":
     case "alerts":
+    case "fieldLog":
       return <TableUnit view={view} unit={unit} rows={rows} />;
     case "title": return <TitleUnit view={view} />;
     case "text": return <TextUnit view={view} unit={unit} />;

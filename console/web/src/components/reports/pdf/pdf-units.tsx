@@ -12,6 +12,7 @@ export function PdfBlockUnit({ view, unit, rows }: PdfBlockUnitProps) {
     case "readingsTable":
     case "buoyHealth":
     case "alerts":
+    case "fieldLog":
       return <PdfTableUnit view={view} unit={unit} rows={rows} />;
     case "title": return <PdfTitle view={view} />;
     case "text": return <PdfTextBlock view={view} unit={unit} />;

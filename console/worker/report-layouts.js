@@ -5,7 +5,7 @@
 import { record } from "./audit.js";
 
 export const REPORT_BLOCK_KINDS = ["title", "text", "keyFigures", "timeSeries", "summaryTable", "readingsTable",
-  "heatStress", "buoyHealth", "alerts", "image", "pageBreak", "divider"];
+  "heatStress", "buoyHealth", "alerts", "fieldLog", "image", "pageBreak", "divider"];
 export const RANGE_PRESETS = ["24h", "7d", "30d", "90d", "1y", "all", "custom"];
 const MAX_BLOCKS = 60;
 const MAX_DOC_BYTES = 64 * 1024;

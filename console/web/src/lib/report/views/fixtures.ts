@@ -1,5 +1,5 @@
 // Sample console data for view-model and screen-versus-PDF tests. Imported only by tests.
-import type { AlertHistoryItem, HeatStressDay, HeatStressView } from "@/lib/api/types";
+import type { AlertHistoryItem, FieldLogEntry, HeatStressDay, HeatStressView } from "@/lib/api/types";
 import type { Remote, ViewContext } from "./types";
 
 export const FLEET: ViewContext["fleet"] = [
@@ -28,5 +28,14 @@ export const ALERTS: Remote<AlertHistoryItem[]> = {
   data: [
     { id: 1, rule_id: "r1", buoy_id: 1, at: Date.parse("2026-11-15T03:00:00Z"), kind: "alert", summary: "Water temperature above 29 °C", status: "sent", reason: null },
     { id: 2, rule_id: null, buoy_id: null, at: Date.parse("2026-11-16T03:00:00Z"), kind: "test", summary: "Test email", status: "sent", reason: null },
+  ],
+};
+
+export const FIELD_LOG: Remote<FieldLogEntry[]> = {
+  status: "ready",
+  data: [
+    { id: "f1", buoy_id: 1, kind: "cleaned", happened_at: Date.parse("2026-11-15T18:30:00Z"), note: "Wiped the turbidity window", author: "John", photos: [], created_at: 1, updated_at: 1 },
+    { id: "f2", buoy_id: 2, kind: "sd_swapped", happened_at: Date.parse("2026-11-14T18:30:00Z"), note: "", author: "John", photos: [], created_at: 1, updated_at: 1 },
+    { id: "f3", buoy_id: 1, kind: "deployed", happened_at: Date.parse("2026-08-01T18:30:00Z"), note: "", author: "John", photos: [], created_at: 1, updated_at: 1 },
   ],
 };

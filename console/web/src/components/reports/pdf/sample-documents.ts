@@ -23,6 +23,7 @@ export const SAMPLE_DOCUMENTS: ReportDocument[] = [
     createBlock("heatStress", "h"),
     createBlock("buoyHealth", "b"),
     { ...createBlock("alerts", "a"), options: { includeTests: true } },
+    createBlock("fieldLog", "f"),
     createBlock("divider", "d"),
     createBlock("image", "i0"),
     { ...createBlock("image", "i1"), options: { assetId: "abc", alt: "Reef", caption: "The north reef at low tide", width: "full", ratio: 0.5 } },

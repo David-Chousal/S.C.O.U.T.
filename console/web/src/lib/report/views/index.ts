@@ -1,6 +1,6 @@
 import type { Block } from "../document";
 import { keyFiguresView, timeSeriesView } from "./figures";
-import { alertsView, buoyHealthView, heatStressView } from "./fleet";
+import { alertsView, buoyHealthView, fieldLogView, heatStressView } from "./fleet";
 import { readingsTableView, summaryTableView } from "./tables";
 import { imageView, textView, titleView } from "./text";
 import type { BlockView, ViewContext } from "./types";
@@ -17,6 +17,7 @@ export function buildView(block: Block, ctx: ViewContext): BlockView | null {
     case "heatStress": return heatStressView(block, ctx);
     case "buoyHealth": return buoyHealthView(block, ctx);
     case "alerts": return alertsView(block, ctx);
+    case "fieldLog": return fieldLogView(block, ctx);
     case "pageBreak":
     case "divider": return { kind: block.kind };
     case "image": return imageView(block, ctx);

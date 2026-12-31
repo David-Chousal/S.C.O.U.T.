@@ -20,6 +20,7 @@ export interface BlockOptions {
   heatStress: { charts: boolean };
   buoyHealth: NoOptions;
   alerts: { includeTests: boolean };
+  fieldLog: NoOptions;
   /** `ratio` is height ÷ width, read at upload, so the page can lay the image out before it loads. */
   image: { assetId: string | null; alt: string; caption: string; width: ImageWidth; ratio: number };
   pageBreak: NoOptions;
@@ -63,6 +64,7 @@ export const BLOCK_INFO: Record<BlockKind, { label: string; description: string;
   heatStress: { label: "Heat stress", description: "MMM, hot spot and degree heating weeks", data: true },
   buoyHealth: { label: "Buoy health", description: "Battery, housing humidity, last heard, settings", data: true },
   alerts: { label: "Alerts in range", description: "Alerts that fired in the period", data: true },
+  fieldLog: { label: "Field log", description: "Work done on the buoys in the period, with notes", data: true },
   image: { label: "Image", description: "A logo or photo", data: false },
   pageBreak: { label: "Page break", description: "Start the next block on a new page", data: false },
   divider: { label: "Divider", description: "A thin rule between sections", data: false },
@@ -78,6 +80,7 @@ const DEFAULT_OPTIONS: { [K in BlockKind]: () => BlockOptions[K] } = {
   heatStress: () => ({ charts: true }),
   buoyHealth: () => ({}),
   alerts: () => ({ includeTests: false }),
+  fieldLog: () => ({}),
   image: () => ({ assetId: null, alt: "", caption: "", width: "medium", ratio: 0.5 }),
   pageBreak: () => ({}),
   divider: () => ({}),

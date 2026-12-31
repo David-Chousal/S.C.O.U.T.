@@ -3,8 +3,9 @@ import type { Reading } from "@/lib/api/types";
 import { createBlock } from "../document";
 import type { ReadingsEntry } from "../readings-store";
 import { readingsTableView, sample, summaryTableView } from "./tables";
+import { fieldLogView } from "./fleet";
 import type { ViewContext } from "./types";
-import { ALERTS, FLEET, HEAT } from "./fixtures";
+import { ALERTS, FIELD_LOG, FLEET, HEAT } from "./fixtures";
 
 const row = (iso: string, temp: string): Reading => ({ timestamp_utc: iso, record_seq: iso, temp_c: temp, battery_v: "3.7" });
 const ROWS = [row("2026-11-17T00:10:00Z", "27"), row("2026-11-17T00:40:00Z", "28"), row("2026-11-17T05:00:00Z", "29")];
@@ -13,7 +14,7 @@ function context(entries: Record<number, ReadingsEntry>, buoys = [1]): ViewConte
   return {
     report: { buoys, range: { preset: "7d", from: "", to: "" }, zone: "utc" },
     now: Date.parse("2026-11-18T00:00:00Z"),
-    buoyLabel: (id) => `Buoy ${id}`, title: "Weekly", contentWidth: 720, fleet: FLEET, heat: HEAT, alerts: ALERTS,
+    buoyLabel: (id) => `Buoy ${id}`, title: "Weekly", contentWidth: 720, fleet: FLEET, heat: HEAT, alerts: ALERTS, fieldLog: FIELD_LOG,
     readings: (id) => entries[id] ?? { status: "loading" },
   };
 }
@@ -55,5 +56,20 @@ describe("readingsTableView", () => {
   test("hourly sampling keeps the last reading in each hour", () => {
     expect(sample(ROWS, "hourly", "utc").map((r) => r.temp_c)).toEqual(["28", "29"]);
     expect(sample(ROWS, "daily", "utc").map((r) => r.temp_c)).toEqual(["29"]);
+  });
+});
+
+describe("fieldLogView", () => {
+  test("lists the work done on the report's buoys inside its range, oldest first", () => {
+    const view = fieldLogView(createBlock("fieldLog"), context({}, [1, 2]));
+    expect(view.sections[0].body?.rows).toEqual([
+      ["2026-11-14 18:30", "Buoy 2", "SD card swapped", "—", "John"],
+      ["2026-11-15 18:30", "Buoy 1", "Cleaned", "Wiped the turbidity window", "John"],
+    ]);
+  });
+
+  test("says so when nothing was logged, and while the log is loading", () => {
+    expect(fieldLogView(createBlock("fieldLog"), context({}, [3])).sections[0].message).toBe("No work logged in this range.");
+    expect(fieldLogView(createBlock("fieldLog"), { ...context({}), fieldLog: { status: "loading" } }).sections[0].status).toBe("loading");
   });
 });

@@ -2,6 +2,7 @@
 // people read "Transmit count requested: nothing → 2", not {"requested":null} → {"requested":2}.
 
 import type { AuditEntry } from "./api/types";
+import { kindLabel } from "./field-log";
 
 const ACTIONS: Record<string, string> = {
   "buoy.add": "Added buoy",
@@ -44,6 +45,9 @@ const FIELDS: Record<string, string> = {
   requested: "Requested",
   reported: "Reported",
   station: "Station",
+  work: "Work",
+  done: "Done",
+  note: "Note",
 };
 
 export function actionLabel(action: string): string {
@@ -65,8 +69,9 @@ function parse(json: string | null): Record<string, unknown> {
   }
 }
 
-function show(value: unknown): string {
-  if (value === null || value === undefined) return "nothing";
+function show(value: unknown, key = ""): string {
+  if (value === null || value === undefined || value === "") return "nothing";
+  if (key === "work") return kindLabel(String(value));
   if (typeof value === "number" && !Number.isNaN(value)) return String(value);
   return typeof value === "string" ? value : JSON.stringify(value);
 }
@@ -81,6 +86,6 @@ export function changeLines(entry: Pick<AuditEntry, "before_json" | "after_json"
     .filter((key) => !(key in before) || show(before[key]) !== show(after[key]))
     .map((key) => {
       const name = FIELDS[key] ?? key;
-      return key in before ? `${name}: ${show(before[key])} → ${show(after[key])}` : `${name}: ${show(after[key])}`;
+      return key in before ? `${name}: ${show(before[key], key)} → ${show(after[key], key)}` : `${name}: ${show(after[key], key)}`;
     });
 }

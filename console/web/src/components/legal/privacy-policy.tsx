@@ -5,7 +5,7 @@ import { LegalContact as Contact, LegalPage } from "./legal-page";
  * page in the same PR. Light and readable without signing in, like the other signed-out pages. */
 export function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy" updated="30 December 2026">
+    <LegalPage title="Privacy" updated="31 December 2026">
       <p>
         The S.C.O.U.T. Console (console.scoutscu.com) is where the S.C.O.U.T. team, a Santa Clara University senior design
         project, watches its reef-monitoring buoys. This page says what the console keeps about the people who use it, why,
@@ -46,6 +46,11 @@ export function PrivacyPolicy() {
         <li>
           <strong>Reports and images:</strong> a downloaded CSV is deleted after 2 days; an image you add to a report is kept
           with the report, for up to a year.
+        </li>
+        <li>
+          <strong>Field log entries:</strong> the work you log on a buoy, your name and your note, kept until someone deletes them or
+          the buoy; photos are kept up to 2 years. Location data is removed from a photo before it leaves your device. Everyone who
+          can sign in, guests included, can see the log.
         </li>
         <li>
           <strong>Your network address:</strong> used only to limit repeated sign-in attempts, and kept 15 minutes.

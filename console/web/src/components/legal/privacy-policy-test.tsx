@@ -6,7 +6,7 @@ describe("PrivacyPolicy", () => {
   test("is one page with one H1, a date, and a contact address that is a link", () => {
     render(<PrivacyPolicy />);
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Privacy"]);
-    expect(screen.getByText(/Last updated 30 December 2026/)).toBeDefined();
+    expect(screen.getByText(/Last updated 31 December 2026/)).toBeDefined();
     const contact = screen.getAllByRole("link", { name: "console@scoutscu.com" })[0];
     expect(contact.getAttribute("href")).toBe("mailto:console@scoutscu.com");
   });

@@ -9,7 +9,7 @@ const INNER = W - 2 * PAD;
 /** How tall each kind is drawn, in thumbnail units. */
 const HEIGHT: Record<BlockKind, number> = {
   title: 12, text: 14, keyFigures: 16, timeSeries: 30, summaryTable: 22, readingsTable: 28, heatStress: 24,
-  buoyHealth: 22, alerts: 14, image: 28, pageBreak: 0, divider: 4,
+  buoyHealth: 22, alerts: 14, fieldLog: 22, image: 28, pageBreak: 0, divider: 4,
 };
 
 function Mark({ kind, y }: { kind: BlockKind; y: number }) {

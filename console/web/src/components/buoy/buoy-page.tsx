@@ -6,6 +6,7 @@ import { TabStrip } from "@/components/ui/tab-strip";
 import { ActivityFeed } from "@/components/activity/activity-feed";
 import { StatusDot } from "@/components/dashboard/status-dot";
 import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
+import { LogTab } from "@/components/field-log/log-tab";
 import { HeatStressSettings } from "@/components/settings/heat-stress-settings";
 import { RemoteSettings } from "@/components/settings/remote-settings";
 import { api } from "@/lib/api/client";
@@ -20,6 +21,7 @@ const TABS = [
   { id: "overview", label: "Overview" },
   { id: "settings", label: "Settings" },
   { id: "heat", label: "Heat stress" },
+  { id: "log", label: "Log" },
   { id: "activity", label: "Activity" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
@@ -55,7 +57,7 @@ function Overview({ buoy, data, now }: { buoy: Buoy; data: BuoySettings; now: nu
 }
 
 /** One buoy's page (audit 1, N3 and section 6.2; decided 2026-12-03): its status, then tabs for
- * its overview, its settings (moved here from Settings), its heat stress and its activity. The
+ * its overview, its settings (moved here from Settings), its heat stress, its field log and its activity. The
  * tab is kept in the address (?buoy=1&tab=settings), so every view can be linked. */
 export function BuoyPage({ buoyId }: { buoyId: number }) {
   const { user } = useSession();
@@ -118,6 +120,7 @@ export function BuoyPage({ buoyId }: { buoyId: number }) {
             slotsSod={data.firmware.slotsSod} estimates={data.estimates} canEdit={canEdit} onSaved={reload} />
         )}
         {tab === "heat" && <HeatStressSettings key={`${buoy.buoy_id}-heat-${buoy.mmm_set_at ?? 0}`} buoy={buoy} canEdit={canEdit} onSaved={reload} />}
+        {tab === "log" && <LogTab buoy={buoy} />}
         {tab === "activity" && <ActivityFeed buoy={{ id: buoy.buoy_id, label: buoy.label }} />}
       </div>
     </>

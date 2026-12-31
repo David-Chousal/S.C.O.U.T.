@@ -19,6 +19,10 @@ import {
   addBuoy, buoyConfig, deleteBuoy, disconnectBuoy, estimates, listBuoys, renameBuoy, requestSettings, requestTxCount,
   restoreDefaults, setCommandStation, SLOT_LABELS,
 } from "./fleet.js";
+import {
+  addFieldLogEntry, addFieldLogPhoto, buoyPhotoKeys, deleteFieldLogEntry, deleteFieldLogPhoto, editFieldLogEntry, listFieldLog,
+  MAX_PHOTO_BYTES, serveFieldLogPhoto,
+} from "./field-log.js";
 import { apiError, clearCookie, clientIp, CODE_COOKIE, json, sameOrigin, SESSION_COOKIE } from "./http.js";
 import { lastBackup } from "./backup.js";
 import { createDashboard, deleteDashboard, listDashboards, saveDashboard } from "./dashboards.js";
@@ -33,7 +37,7 @@ import { REQUEST_SENT, requestReset } from "./password-reset.js";
 import { createReport, download, listReports, newLink, REPORT_COLUMNS } from "./reports.js";
 import { configured } from "./oauth.js";
 import { can } from "./roles.js";
-import { BUDGET, usage } from "./storage.js";
+import { BUDGET, guardedDelete, usage } from "./storage.js";
 import { createToken, EXPIRY_DAYS, listTokens, revokeToken, SCOPES } from "./tokens.js";
 import { destroySession, destroyUserSessions, loadSession, passwordSignIn } from "./sessions.js";
 import { beginSignIn, finishSignIn } from "./two-factor.js";
@@ -204,6 +208,11 @@ async function reads(env, path, session, url) {
       return json({ reports: await listReports(env.DB, session.user.id), columns: REPORT_COLUMNS });
     case "/api/tokens":
       return json({ tokens: await listTokens(env.DB, session.user.id), scopes: SCOPES, expiryDays: EXPIRY_DAYS });
+    case "/api/field-log": {
+      const buoy = url.searchParams.get("buoy");
+      if (buoy !== null && !/^[1-9]\d{0,4}$/.test(buoy)) return apiError("Name a buoy: ?buoy=1", 400);
+      return json({ entries: await listFieldLog(env.DB, buoy === null ? null : Number(buoy)) });
+    }
     case "/api/readings": {
       const buoyId = Number(url.searchParams.get("buoy"));
       const query = readingsQuery(url.searchParams);
@@ -226,7 +235,16 @@ const WRITES = [
   [/^\/api\/fleet\/buoys\/(\d{1,5})\/command-station$/, "devices.write", (db, b, m, a) => setCommandStation(db, a, m[1], b.device_id)],
   [/^\/api\/fleet\/buoys$/, "buoys.add", (db, b, m, a) => addBuoy(db, a, b.buoy_id, String(b.label || "").trim())],
   [/^\/api\/fleet\/buoys\/(\d{1,5})\/disconnect$/, "buoys.add", (db, b, m, a) => disconnectBuoy(db, a, m[1])],
-  [/^\/api\/fleet\/buoys\/(\d{1,5})\/delete$/, "buoys.add", (db, b, m, a) => deleteBuoy(db, a, m[1])],
+  [/^\/api\/fleet\/buoys\/(\d{1,5})\/delete$/, "buoys.add", async (db, b, m, a, env) => {
+    const photos = await buoyPhotoKeys(db, m[1]);
+    const result = await deleteBuoy(db, a, m[1]);
+    if (!result.error) await guardedDelete(env, photos);
+    return result;
+  }],
+  [/^\/api\/field-log\/buoys\/(\d{1,5})$/, "fieldlog.write", (db, b, m, a) => addFieldLogEntry(db, a, m[1], b)],
+  [/^\/api\/field-log\/photos\/([\w-]{1,64})\/delete$/, "fieldlog.write", (db, b, m, a, env) => deleteFieldLogPhoto(env, a, m[1])],
+  [/^\/api\/field-log\/([\w-]{1,64})\/delete$/, "fieldlog.write", (db, b, m, a, env) => deleteFieldLogEntry(env, a, m[1])],
+  [/^\/api\/field-log\/([\w-]{1,64})$/, "fieldlog.write", (db, b, m, a) => editFieldLogEntry(db, a, m[1], b)],
   [/^\/api\/team\/invites$/, "invites.write", async (db, b, m, a, env) => {
     const result = await createInvite(db, a, String(b.email || "").trim(), b.role);
     if (result.error) return result;
@@ -306,17 +324,32 @@ async function alertOff(request, env, token) {
   return done.error ? apiError(done.error, done.status) : json(done);
 }
 
+/** An image going up as its raw bytes: the same checks as a JSON write, then `keep(actor, bytes)`. */
+async function imageUpload(request, env, session, { action, maxBytes, what }, keep) {
+  if (request.method !== "POST") return apiError("method not allowed", 405);
+  if (!sameOrigin(request, env.APP_URL)) return apiError("Requests must come from the console itself.", 403);
+  if (!constantTimeEqual(request.headers.get("X-CSRF-Token") || "", session.csrf)) return apiError("This page is out of date. Reload it and try again.", 403);
+  if (!can(session.user, action)) return apiError("Your role can view this but not change it.", 403);
+  if (Number(request.headers.get("Content-Length") || 0) > maxBytes) return apiError(`${what} are at most 1 MB. Make it smaller and try again.`, 413);
+  const result = await keep(actorOf(session), await request.arrayBuffer());
+  return result.error ? apiError(result.error, 400) : json({ id: result.id });
+}
+
 async function reportImage(request, env, id) {
   const session = await loadSession(env.DB, request);
   if (!session) return apiError("Sign in first.", 401);
   if (request.method === "GET" && id) return serveReportImage(env, id);
-  if (request.method !== "POST" || id) return apiError("method not allowed", 405);
-  if (!sameOrigin(request, env.APP_URL)) return apiError("Requests must come from the console itself.", 403);
-  if (!constantTimeEqual(request.headers.get("X-CSRF-Token") || "", session.csrf)) return apiError("This page is out of date. Reload it and try again.", 403);
-  if (!can(session.user, "reports.write")) return apiError("Your role can view this but not change it.", 403);
-  if (Number(request.headers.get("Content-Length") || 0) > MAX_IMAGE_BYTES) return apiError("Images are at most 1 MB. Make it smaller and try again.", 413);
-  const result = await uploadReportImage(env, session.user, await request.arrayBuffer());
-  return result.error ? apiError(result.error, 400) : json({ id: result.id });
+  if (id) return apiError("method not allowed", 405);
+  return imageUpload(request, env, session, { action: "reports.write", maxBytes: MAX_IMAGE_BYTES, what: "Images" },
+    (actor, bytes) => uploadReportImage(env, actor, bytes));
+}
+
+async function fieldLogPhoto(request, env, { photo, entry }) {
+  const session = await loadSession(env.DB, request);
+  if (!session) return apiError("Sign in first.", 401);
+  if (photo) return request.method === "GET" ? serveFieldLogPhoto(env, photo) : apiError("method not allowed", 405);
+  return imageUpload(request, env, session, { action: "fieldlog.write", maxBytes: MAX_PHOTO_BYTES, what: "Photos" },
+    (actor, bytes) => addFieldLogPhoto(env, actor, entry, bytes));
 }
 
 export async function handleApi(request, env, path) {
@@ -327,6 +360,9 @@ export async function handleApi(request, env, path) {
   // Report images: a raw PNG or JPEG body up, the file itself down (not JSON).
   const image = /^\/api\/report-images(?:\/([\w-]{1,64}))?$/.exec(path);
   if (image) return reportImage(request, env, image[1]);
+  // Field log photos work the same way: up to one entry, down by the photo's own id.
+  const photo = /^\/api\/field-log\/(?:photos\/(?<photo>[\w-]{1,64})|(?<entry>[\w-]{1,64})\/photos)$/.exec(path);
+  if (photo) return fieldLogPhoto(request, env, photo.groups);
   let body = {};
   if (request.method === "POST") {
     if (!sameOrigin(request, env.APP_URL)) return apiError("Requests must come from the console itself.", 403);

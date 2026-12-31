@@ -12,7 +12,7 @@ import type { BlockDrag } from "./use-block-drag";
 /** The kinds offered in the library, grouped by what they put on the page. */
 export const LIBRARY: { title: string; kinds: BlockKind[] }[] = [
   { title: "Content", kinds: ["title", "text", "image"] },
-  { title: "Data", kinds: ["keyFigures", "timeSeries", "summaryTable", "readingsTable", "heatStress", "buoyHealth", "alerts"] },
+  { title: "Data", kinds: ["keyFigures", "timeSeries", "summaryTable", "readingsTable", "heatStress", "buoyHealth", "alerts", "fieldLog"] },
   { title: "Layout", kinds: ["pageBreak", "divider"] },
 ];
 

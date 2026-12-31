@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 import { createBlock } from "../document";
-import { ALERTS, FLEET, HEAT } from "./fixtures";
+import { ALERTS, FIELD_LOG, FLEET, HEAT } from "./fixtures";
 import { imageView } from "./text";
 import type { ViewContext } from "./types";
 
 const ctx = (contentWidth: number, contentHeight: number): ViewContext => ({
   report: { buoys: [1], range: { preset: "7d", from: "", to: "" }, zone: "utc" }, now: 0, title: "T", contentWidth, contentHeight,
-  fleet: FLEET, heat: HEAT, alerts: ALERTS, buoyLabel: (id) => `Buoy ${id}`, readings: () => ({ status: "loading" }),
+  fleet: FLEET, heat: HEAT, alerts: ALERTS, fieldLog: FIELD_LOG, buoyLabel: (id) => `Buoy ${id}`, readings: () => ({ status: "loading" }),
 });
 
 test("a full-width square image on a landscape page is fitted to the page's height, keeping its shape", () => {

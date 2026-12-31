@@ -4,6 +4,7 @@ import type { BlockOfKind } from "../document";
 import { ANNOTATION_HEX, seriesHex } from "../palette";
 import { effectiveVariables, formatWhen, resolveRange, apiTime, zoneLabel } from "../variables";
 import type { BuoySection, HeatSection, HeatStressBlockView, Remote, TableBlockView, TableView, ViewContext } from "./types";
+import { kindLabel } from "@/lib/field-log";
 import { proseTime } from "@/lib/format";
 
 const num = (value: number | null | undefined, digits: number, unit = "") => (value === null || value === undefined ? "—" : `${value.toFixed(digits)}${unit}`);
@@ -86,4 +87,22 @@ export function alertsView(block: BlockOfKind<"alerts">, ctx: ViewContext): Tabl
     ? { heading: "Alerts in range", note: "", status: "empty", message: "No alerts in this range.", body: null }
     : { heading: "Alerts in range", note: `${fired.length} sent to you`, status: "ready", message: "", body: table };
   return { kind: "alerts", sections: [section], footnote: "Alerts the console emailed to you; it keeps 90 days." };
+}
+
+export function fieldLogView(block: BlockOfKind<"fieldLog">, ctx: ViewContext): TableBlockView {
+  const waiting = notReady(ctx.fieldLog, "Field log");
+  if (waiting || ctx.fieldLog.status !== "ready") return { kind: "fieldLog", sections: waiting ? [waiting] : [], footnote: "" };
+  const vars = effectiveVariables(ctx.report, block.override);
+  const range = resolveRange(vars.range, ctx.now, vars.zone);
+  const [from, to] = [Date.parse(range.from), Date.parse(range.to)];
+  const work = ctx.fieldLog.data
+    .filter((e) => e.happened_at >= from && e.happened_at <= to && vars.buoys.includes(e.buoy_id))
+    .sort((a, b) => a.happened_at - b.happened_at);
+  const table: TableView = { headers: [`Done (${zoneLabel(vars.zone)})`, "Buoy", "Work", "Note", "Logged by"],
+    numeric: [false, false, false, false, false], widths: [1.3, 1, 1.2, 2.6, 1],
+    rows: work.map((e) => [formatWhen(apiTime(e.happened_at), vars.zone), ctx.buoyLabel(e.buoy_id), kindLabel(e.kind), e.note.replace(/\s+/g, " ") || "—", e.author]) };
+  const section: BuoySection<TableView> = work.length === 0
+    ? { heading: "Field log", note: "", status: "empty", message: "No work logged in this range.", body: null }
+    : { heading: "Field log", note: `${work.length} logged`, status: "ready", message: "", body: table };
+  return { kind: "fieldLog", sections: [section], footnote: "" };
 }

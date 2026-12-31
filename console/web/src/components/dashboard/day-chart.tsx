@@ -1,5 +1,6 @@
 "use client";
 
+import { LogKey, LogMarks, useLogMarks } from "@/components/field-log/log-marks";
 import { PagedRows } from "@/components/table/paged-table";
 import { useEffect, useState, type PointerEvent } from "react";
 import { niceTicks } from "@/lib/chart/axes";
@@ -32,9 +33,13 @@ interface DayChartProps {
   floor?: number;
   digits: number;
   ariaLabel: string;
+  /** The buoy charted, so work logged on it is marked. */
+  buoy?: { buoy_id: number; label: string };
 }
 
-export function DayChart({ points, label, unit, color, references, floor, digits, ariaLabel }: DayChartProps) {
+export function DayChart({ points, label, unit, color, references, floor, digits, ariaLabel, buoy }: DayChartProps) {
+  const [first, last] = [points[0]?.day, points.at(-1)?.day];
+  const marks = useLogMarks(buoy ? [buoy] : [], first ? noon(first) : 0, last ? noon(last) : 0);
   // The wrapper is held in state, not a ref, so the observer attaches whenever it mounts: the
   // chart can render empty first and get its points later.
   const [box, setBox] = useState<HTMLDivElement | null>(null);
@@ -85,6 +90,7 @@ export function DayChart({ points, label, unit, color, references, floor, digits
             <text x={width - PAD.right + 6} y={y(r.value) + 4}>{r.label}</text>
           </g>
         ))}
+        <LogMarks marks={marks} x={x} top={PAD.top} bottom={HEIGHT - PAD.bottom} />
         <path className="sc-trace__line" d={d} style={{ stroke: color }} />
         {hovered && (
           <g>
@@ -97,8 +103,10 @@ export function DayChart({ points, label, unit, color, references, floor, digits
         <div className="sc-trace__tip" style={{ left: Math.min(x(hovered.t) + 12, width - 180) }}>
           <b>{dayMonth(hovered.t)} (UTC day)</b>
           <div>{label}: {hovered.v.toFixed(digits)} {unit}</div>
+          {marks.filter((mark) => Math.abs(mark.at - hovered.t) <= DAY_MS / 2).map((mark) => <div key={mark.id}>▼ {mark.text}</div>)}
         </div>
       )}
+      <LogKey marks={marks} />
       <TableDisclosure>
         <PagedRows rows={[...points].reverse()} noun="days">
           {(page) => (

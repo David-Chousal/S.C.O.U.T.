@@ -26,6 +26,7 @@ export const TASKS: readonly HelpTask[] = [
   { id: "shore", icon: "connections", title: "Connect a shore station", summary: "Get readings flowing from the pier to the console.", who: "Needs admin" },
   { id: "buoy", icon: "plus", title: "Add a buoy", summary: "Bring a new buoy online and give it a name.", who: "Needs member" },
   { id: "settings", icon: "settings", title: "Change how a buoy behaves", summary: "Change its schedule, interval or alerts by radio.", who: "Needs member" },
+  { id: "log", icon: "history", title: "Log work on a buoy", summary: "Record a visit, a cleaning or a part you swapped.", who: "Needs member" },
   { id: "trouble", icon: "warning", title: "Fix something that looks wrong", summary: "Stale buoys, rejected pushes, gaps in a chart.", who: "Anyone" },
 ];
 
@@ -157,7 +158,7 @@ export const PROBLEMS: readonly HelpProblem[] = [
 
 export const ROLES: readonly { role: string; can: string }[] = [
   { role: "Guest", can: "Sees every page and every control; trying to change something says who can. Signs in with a name and email, and cannot be promoted." },
-  { role: "Member", can: "Everything a guest can, plus changing buoy settings, dashboards, reports and API tokens." },
+  { role: "Member", can: "Everything a guest can, plus changing buoy settings, field logs, dashboards, reports and API tokens." },
   { role: "Admin", can: "Everything a member can, plus managing people on Team and shore stations on Stations." },
 ];
 
