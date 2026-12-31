@@ -613,6 +613,26 @@ still works as an alias ([SCO-26](https://linear.app/scout1/issue/SCO-26), 2026-
    in rule 6. **Do not install Gemini Code Assist**: it was uninstalled on 2026-11-12 because its
    GitHub reviewer needs a Google Cloud project with billing, and the team will not risk a charge.
 
+10. **On a phone, the console opens things in three ways, and no others.** Decided by David on
+    2026-12-30 ([decision log](docs/hub/decision-log.md)). Below 640 px, everything that opens
+    over a page in `console/web` is one of these:
+
+    | Pattern | Use it for | How to build it |
+    |---|---|---|
+    | **Sheet from the bottom** (the default) | Forms, information, row menus, More, pickers | `Dialog` or `ActionMenu`, no extra prop |
+    | **Full page with Back** | Real content: charts, tables, galleries. Ask Fred is also full screen and keeps its own Close | `Dialog` with `wide` |
+    | **Centred box** | Only confirming something destructive or hard to undo: delete, revoke, disconnect, remove, reset | `Dialog` with `confirm`, or `ConfirmKey` |
+
+    - **Never** add a new floating card, corner popover, side drawer or shrunken desktop box on a
+      phone, and never open a sheet on top of a sheet. A dropdown inside a sheet stays a popover.
+    - Use the shared components in `console/web/src/components/overlays/`; do not hand-build an
+      overlay or restyle one for a single screen. Their phone styles live in `overlays.css`.
+    - Every sheet scrolls inside itself under a pinned title, and its menu rows are at least 44 px.
+    - Check any new or changed overlay at 375 px wide before opening the PR.
+    - Page dropdowns (`Select`) and the account menu predate this rule and still open the old way.
+      Move them to a sheet when you next change how they open; do not copy them.
+    - Desktop is not covered. Changing this rule takes a new decision from David, logged in the Hub.
+
 ---
 
 ## Working with your Claude
