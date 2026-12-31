@@ -17,7 +17,7 @@ export const TIME_SCALES: readonly { value: TimeScale; label: string }[] = [
 ];
 
 export const DEFAULT_SCALE: TimeScale = "raw";
-const STORAGE_KEY = "scout-console-dashboard-scale";
+export const STORAGE_KEY = "scout-console-dashboard-scale";
 const DAY_MS = 24 * 3600 * 1000;
 /** Roughly one bucket's length, for lifting the pen across a missing bucket. */
 const BUCKET_MS: Record<Exclude<TimeScale, "raw">, number> = { day: DAY_MS, week: 7 * DAY_MS, month: 31 * DAY_MS, year: 366 * DAY_MS };

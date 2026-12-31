@@ -70,6 +70,9 @@ test("a threshold fires once on entering breach and re-arms only past the hyster
   assert.equal(sent.length, 0);
   await push(env, token, [row({ battery_v: "3.15" }, { at: Date.now() - 40 * 60_000 })]);
   assert.equal(sent.length, 1);
+  const [firing] = (await member.client.get("/api/alerts")).body.rules;
+  assert.deepEqual(firing.firing_on.map((s) => s.buoy_id), [1], "the view names the buoy it is firing on");
+  assert.equal(typeof firing.firing_on[0].since, "number");
   await push(env, token, [row({ battery_v: "3.14" }, { at: Date.now() - 30 * 60_000 })]);
   assert.equal(sent.length, 1, "still in breach: no second email");
   // 3.22 is above the line but inside the 50 mV margin: still firing, nothing sent.

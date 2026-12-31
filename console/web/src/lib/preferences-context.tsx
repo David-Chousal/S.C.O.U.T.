@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { local, utc } from "./format";
+import { hoverTime, hoverTimeLocal, local, utc } from "./format";
 import { DEFAULT_PREFERENCES, type Preferences } from "./preferences";
 
 interface PreferencesValue {
@@ -26,4 +26,10 @@ export function usePreferences(): PreferencesValue {
 export function useWhen(): (ms: number | null | undefined) => string {
   const { preferences } = usePreferences();
   return preferences.time === "local" ? (ms) => local(ms) : utc;
+}
+
+/** The same choice in the copy guide's words: "18 Nov 2026 21:03 UTC". */
+export function useStamp(): (ms: number) => string {
+  const { preferences } = usePreferences();
+  return preferences.time === "local" ? (ms) => hoverTimeLocal(ms) : hoverTime;
 }

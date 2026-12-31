@@ -1,7 +1,7 @@
 /* ───── Overlays ───── */
 .sc-scrim { display: grid; place-items: center; padding: var(--space-8) var(--space-6); background: var(--scrim); }
-.sc-dialog { box-sizing: border-box; display: grid; gap: var(--space-4); width: min(var(--dialog), 100%); padding: var(--space-4) var(--space-6) var(--space-6); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
-.sc-dialog--wide { width: min(var(--dialog-wide), 100%); max-height: calc(100vh - 2 * var(--space-6)); overflow-y: auto; }
+.sc-dialog { box-sizing: border-box; display: grid; gap: var(--space-4); width: min(var(--dialog), 100%); max-height: calc(100vh - 2 * var(--space-6)); overflow-y: auto; padding: var(--space-4) var(--space-6) var(--space-6); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
+.sc-dialog--wide { width: min(var(--dialog-wide), 100%); }
 .sc-dialog__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .sc-dialog__title { margin: 0; font: var(--type-title); letter-spacing: var(--track-snug); }
 /* A dialog's facts: label on the left, value on the right (station Info). */

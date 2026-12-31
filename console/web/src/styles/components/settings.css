@@ -15,56 +15,80 @@ a.sc-tab { text-decoration: none; }
 .sc-settings-choices { display: grid; align-content: start; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
 .sc-settings-choices legend { margin-bottom: var(--space-2); padding: 0; }
 
-/* Notifications: event name flexes, channel columns are fixed. */
-.sc-notify-table { table-layout: fixed; }
-.sc-notify-table__channel { width: 96px; }
+/* A Settings tab: a stack of sections, each with its title and purpose on the left and one card of
+   rows on the right. The card's border is the only box; a hairline parts its rows. The two columns
+   fold into one when the page (not the window) is under 840 px, too narrow for both. */
+.sc-tabpanel.sc-settings-panel { gap: var(--space-10); max-width: 1040px; }
+.sc-setsection { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: start; gap: var(--space-4) var(--space-10); min-width: 0; }
+.sc-setsection__head { display: grid; justify-items: start; gap: var(--space-4); min-width: 0; padding-top: var(--space-4); }
+.sc-setsection__text { display: grid; gap: var(--space-1); min-width: 0; }
+.sc-setsection__title { margin: 0; font: var(--type-title); letter-spacing: var(--track-snug); }
+.sc-setsection__text .sc-help { margin: 0; }
+.sc-setsection__fact { display: block; color: var(--ink); overflow-wrap: anywhere; }
+.sc-setcard { min-width: 0; padding: 0 var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.sc-setcard__body { margin: 0; padding: var(--space-4) 0; font: var(--type-body); }
+.sc-setcard__more { display: block; padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.sc-setcard > .sc-banner { margin-top: var(--space-4); }
+.sc-setrow { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-6); min-width: 0; min-height: var(--space-10); padding: var(--space-4) 0; }
+.sc-setrow + .sc-setrow { border-top: 1px solid var(--line); }
+.sc-setrow__text { display: grid; gap: var(--space-0-5); min-width: 0; }
+.sc-setrow__title { font: var(--type-body-medium); overflow-wrap: anywhere; }
+label.sc-setrow__title { cursor: pointer; }
+.sc-setrow__firing { color: var(--caution); }
+.sc-setrow__control { flex: none; min-width: 0; max-width: 100%; }
+.sc-setrow > .sc-switch, .sc-setrow__when { flex: none; }
+.sc-setfacts { display: grid; gap: var(--space-3); margin: 0; padding: var(--space-4) 0; font: var(--type-body); }
+.sc-setfacts > div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--space-4); }
+.sc-setfacts dt { color: var(--ink-muted); }
+.sc-setfacts dd { margin: 0; overflow-wrap: anywhere; }
 
-/* Alert builder: native selects and inputs dressed as slots. */
-.sc-alert-builder { display: grid; gap: var(--space-4); padding-bottom: var(--space-6); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
-select.sc-slot { appearance: none; padding-right: var(--space-6); background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%), linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%); background-position: calc(100% - 12px) 55%, calc(100% - 8px) 55%; background-size: 4px 4px; background-repeat: no-repeat; }
-select.sc-slot option { font: var(--type-body); color: var(--ink); background: var(--surface); }
-input.sc-slot { box-sizing: border-box; width: 96px; cursor: text; }
-input.sc-slot::placeholder { color: var(--ink-muted); }
-input.sc-slot::-webkit-inner-spin-button { appearance: none; margin: 0; }
-input.sc-slot--channel { width: 148px; }
-.sc-slot-number { display: inline-flex; align-items: baseline; gap: var(--space-1); font: var(--type-mono); color: var(--ink-muted); }
+/* Theme: three small pages to pick from. The pictures use the browser's own page and text colours
+   for each scheme, so Dark looks dark while the console is light. */
+.sc-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 88px)); gap: var(--space-3); }
+.sc-themes__choice { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); text-align: center; gap: var(--space-1); font: var(--type-small-medium); cursor: pointer; }
+.sc-themes__preview { display: flex; box-sizing: border-box; height: 56px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
+.sc-themes__preview > span { flex: 1; display: grid; align-content: center; gap: var(--space-1); padding: 0 var(--space-3); background: Canvas; color: CanvasText; }
+.sc-themes__preview > [data-scheme="light"] { color-scheme: light; }
+.sc-themes__preview > [data-scheme="dark"] { color-scheme: dark; }
+.sc-themes__preview i { height: 4px; border-radius: var(--radius-sm); background: currentColor; opacity: .3; }
+.sc-themes__preview i:first-child { width: 60%; opacity: .8; }
+.sc-themes__choice:hover .sc-themes__preview { border-color: var(--ink); }
+.sc-themes__choice input:checked + .sc-themes__preview { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
+.sc-themes__choice:has(input:checked) { color: var(--accent); }
+.sc-themes__choice input:focus-visible + .sc-themes__preview { box-shadow: var(--ring); }
 
-/* Alert list: fixed state, history and action columns. */
-.sc-alert-table { table-layout: fixed; }
-.sc-alert-table__state { width: 76px; }
-.sc-alert-table__fired { width: 196px; }
-.sc-alert-table__actions { width: 196px; }
-.sc-alert-table td .sc-list__main strong { white-space: normal; }
-.sc-alert-table__paused { color: var(--ink-muted); }
-.sc-alert-table__buttons { gap: var(--space-2); justify-content: flex-end; }
+.sc-setkeys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); margin: 0; padding: 0 0 var(--space-6); list-style: none; font: var(--type-body); }
+.sc-setkeys li { display: flex; align-items: center; gap: var(--space-3); }
+.sc-setkeys li > span { display: flex; gap: var(--space-1); min-width: var(--space-12); }
+.sc-setkeys kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: var(--type-label); color: var(--ink); }
 
-/* Alert builder rows: presets wrap; a condition, its value and unit sit on one line. */
-.sc-alert-presets { flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+/* Alerts: your list and what fired lately. */
+.sc-alerts { margin: 0; padding: 0; list-style: none; }
+.sc-alerts__controls { flex: none; display: flex; align-items: center; gap: var(--space-3); }
+
+/* The add/edit dialog: a condition and its value sit on one line. */
+.sc-alert-builder { display: grid; gap: var(--space-4); }
+.sc-alert-form { gap: var(--space-4); }
+.sc-alert-form .sc-fieldset { grid-template-columns: minmax(0, 1fr); }
 .sc-alert-form__value { gap: var(--space-2); align-items: center; flex-wrap: nowrap; }
-.sc-alert-form__value > .sc-input { width: 112px; flex: none; }
 .sc-alert-form__value > .sc-input--select { width: auto; min-width: 96px; }
 
-/* Recent alerts feed. */
-.sc-feed { display: grid; margin: 0; padding: 0; list-style: none; }
-.sc-feed__row { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); font: var(--type-body); }
-
+@container page (max-width: 839px) {
+  .sc-tabpanel.sc-settings-panel { gap: var(--space-8); }
+  .sc-setsection { grid-template-columns: minmax(0, 1fr); }
+  .sc-setsection__head { display: flex; justify-content: space-between; align-items: center; padding-top: 0; }
+  .sc-setsection__head > .sc-key { flex: none; }
+}
 @container page (max-width: 639px) {
   .sc-settings-form { grid-template-columns: minmax(0, 1fr); }
-  .sc-notify-table__channel { width: 72px; }
-  .sc-feed__row { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
-  .sc-alert-table, .sc-alert-table tbody { display: block; border: 0; }
-  .sc-alert-table colgroup, .sc-alert-table thead { display: none; }
   .sc-settings-tabs { flex-wrap: nowrap; gap: var(--space-4); overflow-x: auto; scrollbar-width: none; }
   .sc-settings-tabs .sc-tab { flex: none; }
-  .sc-alert-table tr { display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-areas: "state rule" "state fired" "state act"; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
-  .sc-alert-table td { border: 0; padding: 0; }
-  .sc-alert-table td:nth-child(1) { grid-area: state; align-self: start; }
-  .sc-alert-table td:nth-child(2) { grid-area: rule; }
-  .sc-alert-table td:nth-child(3) { grid-area: fired; }
-  .sc-alert-table td:nth-child(4) { grid-area: act; }
-  .sc-alert-table__buttons { justify-content: flex-start; }
+  .sc-setcard { padding: 0 var(--space-4); }
+  .sc-setrow:not(.sc-setrow--inline) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .sc-setfacts > div { grid-template-columns: 104px minmax(0, 1fr); }
 }
-.sc-sentence__part { white-space: nowrap; }
+/* Dialogs sit outside the page column, so its container query does not reach them. */
+@media (max-width: 639px) { .sc-alert-form { grid-template-columns: minmax(0, 1fr); } }
 
 /* The buoy editor's name row: label above, field and save key side by side. */
 .sc-rename { display: grid; gap: var(--space-2); max-width: 520px; margin-bottom: var(--space-4); }
