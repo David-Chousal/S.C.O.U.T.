@@ -3,7 +3,9 @@
 > **Summary** — Fusion 360 model of the printed float, copied from Test Assembly 9 on 2026-11-11 and reworked so it
 > fits a Bambu Lab P1S plate: a single-cone wall with the bottom radii brought in, a 0.20 in shorter wall, four hanging
 > loops rotated to 45 degrees, a 5.25 in housing compartment (5.0 in housing plus 0.25 in clearance), and a waterline scale to 3.5 in. All numbers come from
-> the Fusion model and a mesh export. **Not printed, not weighed, stability not re-run in the full solver.**
+> the Fusion model and a mesh export. **Not weighed.** The full solver was run on it on
+> 2026-11-13 (draft 2.89 in, GM 1.24 in, centre of gravity assumed), and a finned float was reported printed and
+> coated on 2026-12-04, with no build record saying which CAD version it was.
 >
 > Part of [floatation](README.md). Earlier hull study: [hull hydrodynamics](../../simulations/hull-hydrodynamics/README.md).
 

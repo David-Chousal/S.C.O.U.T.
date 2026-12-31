@@ -1,9 +1,10 @@
 # Hull Hydrodynamics (Capytaine)
 
-> **Summary** — First potential-flow (boundary element) study of the printed float, run with
-> [Capytaine](https://github.com/capytaine/capytaine) on the wetted hull of Test Assembly 9. It gives
-> heave and roll added mass, radiation damping and natural periods. It does **not** model the side
-> fins (their drag is viscous). **Unverified** until a tub roll-decay test agrees.
+> **Summary** — Two studies of how the printed float moves in water. **Capytaine** (potential flow) on Test
+> Assembly 9 gives heave and roll added mass, radiation damping and natural periods, without the fins.
+> **OpenFOAM** roll-decay runs compare fins and no fins; the newest is on the current float,
+> [Test Assembly 10](#test-assembly-10-multi-night-run-run-2026-11-12-to-2026-11-13): roll period 0.82 s, about
+> 1.2 % of critical damping with fins. **Unverified** until a tub roll-decay test agrees.
 >
 > Part of [`simulations`](../README.md). Statics come from the
 > [buoy-stability](../buoy-stability/README.md) solver.
@@ -92,8 +93,8 @@ are below.
 Assumptions to check: the centre of gravity is the Test Assembly 9 value (59.9 mm with fins, 60.8 mm without), as
 the Test Assembly 10 note says; the rigid-body inertia is unchanged (0.0131, 0.0131, 0.020 kg m^2); the hull is closed
 at 158 mm above the keel (loops, lip, bore and lettering are not modelled). With those, the hull geometry gives GM of
-1.25 in with fins and 1.27 in without, against the note's hand estimate of 1.30 in. The statics solver has **not**
-been re-run on Test Assembly 10.
+1.25 in with fins and 1.27 in without, against the note's hand estimate of 1.30 in. The statics solver was
+run on Test Assembly 10 afterwards (2026-11-13): draft 2.89 in, GM 1.24 in, with the same assumed centre of gravity.
 
 **Cost.** The 3 to 5 hours per case estimated from the start-up was too low: the step shrank to about 1.5e-4 s while
 the float swung hard, and the estimate briefly read 13 to 15 hours. Both cases then finished overnight. The fins case

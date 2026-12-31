@@ -31,12 +31,10 @@ The Hub **indexes**, it does not replace:
   worklist of decisions still to make; the Decision Log is the backward ledger of ones made.
 - The deep docs (EDD, methodology, interviews) remain authoritative on their topics; `facts.md`
   just holds the handful of cross-cutting values they must all agree on.
-- The [Linear Backlog](linear-backlog.md) stages issues that still need filing in the `scout1`
-  Linear workspace, each with its title/labels/owner/priority ready — a session with Linear
-  access files them from there and swaps in the `SCO-##` links.
-- The [Notion Sync Queue](notion-sync-queue.md) stages repo changes that still need mirroring
-  into Notion, for the same reason: a Claude session without access to the S.C.O.U.T. Notion
-  workspace leaves the mirror here rather than skipping it silently. Clear it, then tick it.
+- The [Linear Backlog](linear-backlog.md) is closed: a record of how the first issues were filed.
+  New work goes directly into Linear.
+- The [Notion Sync Queue](notion-sync-queue.md) lists repo changes that still need mirroring
+  into Notion. It is on hold while mirroring is paused (see [Notion](#notion) below).
 
 ---
 
@@ -65,9 +63,10 @@ default is that at least one applies.
 
 ## Roadmap
 
-- **Phase 1 (done):** the five surfaces exist and are seeded from the current docs.
-- **Phase 2:** the PR rule is wired into `CLAUDE.md` and `CONVENTIONS.md` (this PR).
-- **Phase 3:** [`status.md`](status.md) and the weekly [`journal/`](journal/) snapshot become
+- **Phase 1 (done):** the surfaces exist and are seeded from the current docs.
+- **Phase 2 (done):** the PR rule is wired into `CLAUDE.md` and `CONVENTIONS.md`, and CI checks
+  each PR for it (`check_knowledge_hub.py`).
+- **Phase 3 (not started):** [`status.md`](status.md) and the weekly [`journal/`](journal/) snapshot become
   **generated** from `git log` + Linear + the ADR index (a script + a scheduled routine), so
   the state surfaces can't rot.
 
@@ -75,6 +74,6 @@ default is that at least one applies.
 
 ## Notion
 
-Every Hub page mirrors to a Notion **Hub** section like the rest of `docs/`
-([CLAUDE.md → Notion conventions](../../CLAUDE.md#notion-conventions)). `facts.md`,
-`decision-log.md`, and `research/sources.md` convert cleanly into Notion databases.
+**Paused since 2026-10-23**: the workspace is out of free-plan blocks, so the repo is the only
+record and the Notion **Hub** pages are frozen and going stale. Read the Hub here on GitHub. How
+mirroring works when it resumes: [CLAUDE.md → Notion conventions](../../CLAUDE.md#notion-conventions).

@@ -1,26 +1,25 @@
 # Notion Sync Queue
 
-> **Summary** — Repo changes that still need mirroring into Notion. Staged here for sessions
-> whose Notion connector can't reach the S.C.O.U.T. workspace; a session with direct access
-> (confirmed working 2026-08-17) should just push the change directly and log it in **Done**
-> below, rather than adding a queue entry that then needs a second session to clear it. Each
-> entry names the target page, what changed, and — where the content needs reshaping for
-> Notion — the paste-ready text.
+> **Summary** — ⏸️ **Frozen. Do not add entries.** Notion mirroring has been paused since
+> 2026-10-23 because the workspace is out of free-plan blocks and refuses every write
+> ([decision log](decision-log.md)). The repo is the only record; read docs on GitHub.
 >
-> Part of the [Knowledge Hub](README.md). **As of 2026-10-15 — eleven entries pending**
-> (10 wedge v5, 11 decision sweep, 12 CAD updates, 13 site dramatic pass, 14 lean wedge bottom,
-> 15 through-bolted mooring bracket + full assembly, 16 the 2026-09-24 meeting, 17 electronics
-> housing packaging page, 18 the 2026-10-05 power budget, 19 the electronics build plan, 20 the electronics drawing set).
+> **What is left here:** eleven entries (10 to 20) that were queued between 2026-09-07 and
+> 2026-10-15 and never marked as mirrored, plus the record of what was mirrored before then. Nothing that
+> changed after that was queued, so this list is **not** a complete account of what Notion is
+> missing.
 >
-> ⛔ **Notion is currently write-blocked — the workspace has used all of its free-plan blocks.**
-> Confirmed 2026-09-24: every write is refused, including an in-place edit of an existing table
-> cell, so nothing below can be cleared until either the plan is upgraded or blocks are freed.
-> Nothing was half-written — the refused replace left the target page untouched. This is a team
-> decision (a paid plan, or deleting content to free blocks), not something a session can fix.
+> **If mirroring resumes** (the team pays for a plan or frees blocks), the steps below apply again.
+> Copy from the current `docs/` files, not from the payloads here: several describe designs that
+> have since changed.
+>
+> Part of the [Knowledge Hub](README.md).
 
 ---
 
 ## How to clear this queue
+
+*Only when mirroring resumes.*
 
 1. Open the Notion page named in the entry.
 2. Paste the payload (or copy the named sections straight from the `docs/` file).
@@ -38,6 +37,8 @@ full rule, including why a push through the Notion **API** needs the opposite tr
 ---
 
 ## Pending
+
+*Not mirrored when Notion was paused; kept as history.*
 
 > **Entries 5–9 were cleared 2026-09-01** by a session with a working connector, alongside the
 > Phase 0 / FCC / meeting-notes sync. Payloads below are retained only as a record of what was
@@ -531,7 +532,7 @@ Recorded here so the gap stays visible instead of being rediscovered every few w
 |---|---|
 | [`journal/`](journal/) | No Notion page. Dated status snapshots reach Notion only as the current `status.md` state |
 | [`research/open-questions.md`](research/open-questions.md) | No Notion page |
-| [`research/sources.md`](research/sources.md) + [`research/notes/`](research/notes/) | No Notion page. The whole research library — 13 sources, 9 reading notes — is repo-only |
+| [`research/sources.md`](research/sources.md) + [`research/notes/`](research/notes/) | No Notion page. The whole research library is repo-only |
 | [`linear-backlog.md`](linear-backlog.md) | No Notion page |
 | [`buoy-structural/`](../engineering/buoy-structural/) docs | No Notion pages. Content reaches Notion secondhand as GitHub links from Canonical Facts and Design Notes |
 

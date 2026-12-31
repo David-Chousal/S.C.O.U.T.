@@ -22,4 +22,4 @@ requirement for S.C.O.U.T.'s QC, not a nicety.
 S.C.O.U.T.'s low-cost turbidity sensor (the Grove 101020752) will foul *faster* in shallow nearshore water, not slower. The cross-comparison
 method assumes a reference S.C.O.U.T. may not have at a lone buoy — so it argues for building in a drift check
 (e.g. a periodic wiped/covered reference reading, or cross-signal consistency) rather than assuming clean
-turbidity. Mitigation *hardware* (copper, wipers) is the GENG lane and deliberately out of scope here.
+turbidity. Mitigation hardware is out of scope here; the coating chosen for the buoy is copper-free (2026-09-08).

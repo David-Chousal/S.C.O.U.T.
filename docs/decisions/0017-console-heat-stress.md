@@ -1,7 +1,8 @@
 # ADR-0017 — Console Heat Stress from NOAA Coral Reef Watch, with the MMM Looked Up per Buoy
 
-- **Status:** ✅ Accepted 2026-11-15 (David). Built on branch `analytics/console-heat-stress`;
-  not deployed; D1 migration `0017-heat-stress.sql` not applied remotely
+- **Status:** 🟢 Accepted 2026-11-15 (David)
+- **Update 2026-12-31:** built and deployed, migration `0017-heat-stress.sql` included
+  (PR [#340](https://github.com/David-Chousal/S.C.O.U.T./pull/340), 2026-11-15)
 - **Date raised:** 2026-11-15 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Implements:** [SCO-314](https://linear.app/scout1/issue/SCO-314)

@@ -1,9 +1,9 @@
 # ADR-0016 — Firmware Reaches the Shore Station over WiFi from the Console
 
-- **Status:** ✅ Accepted 2026-11-12 (David). Console side built on branch
-  `firmware/sco-312-wifi-firmware-delivery`; not deployed; D1 migration `0016-firmware-jobs.sql`
-  not applied remotely. The S3 side, the release tool's `upload` command and the S3's own WiFi
-  update are not built yet
+- **Status:** 🟢 Accepted 2026-11-12 (David)
+- **Update 2026-12-31:** the console side is deployed, migration `0016-firmware-jobs.sql` included
+  (PR [#320](https://github.com/David-Chousal/S.C.O.U.T./pull/320), 2026-11-12). The S3 side, the release tool's `upload` command and the S3's own
+  WiFi update are still not built
 - **Date raised:** 2026-11-12 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Implements:** [SCO-312](https://linear.app/scout1/issue/SCO-312)

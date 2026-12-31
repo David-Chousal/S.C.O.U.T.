@@ -7,17 +7,23 @@ design system in Tideline colour**. Decided in
 [SCO-198](https://linear.app/scout1/issue/SCO-198), the COR front end with
 [SCO-238](https://linear.app/scout1/issue/SCO-238).
 
-**Live at <https://console.scoutscu.com>** (custom domain since 2026-10-30; the old <https://scout-console.scout1.workers.dev> address sends browsers there and still takes shore-station pushes) since 2026-10-26; last deployed on 2026-11-04 from branch `console/account-help-devtabs` (PR #286, before merge; Worker version 2dc12949), with D1 migration 0009 applied (database exported first); every earlier migration was already applied. From 2026-11-04, a merge to `main` that touches `console/` deploys it automatically after a reviewer approves ([Automatic deploy](#automatic-deploy-on-merge-to-main)); this takes effect once the one-time setup there is done.
-The public dashboard stays a static GitHub Pages site. It never calls this Worker and holds no
-secret.
+**Live at <https://console.scoutscu.com>** since 2026-10-26, on that address since 2026-10-30. The
+old <https://scout-console.scout1.workers.dev> address sends browsers there and still takes
+shore-station pushes. A merge to `main` that touches `console/` tests, migrates and deploys it
+([Automatic deploy](#automatic-deploy-on-merge-to-main)).
+
+The public site (<https://scoutscu.com>) is a separate static GitHub Pages site. It links here but
+never calls this Worker and holds no secret.
 
 ```
 browser (team) ──sign in──►  Worker ─┬─ /api/*         JSON API          (worker/api.js)
                                      ├─ /auth/*        GitHub, Google    (worker/oauth.js)
-                                     ├─ /api/device/*  shore station     (worker/device.js) ◄── sync_console.py
+                                     ├─ /api/device/*  shore station     (worker/device.js) ◄── the S3 over WiFi, or sync_console.py
+                                     ├─ /api/v1/*      REST API          (worker/rest.js)
                                      └─ everything else: web/out, the static front end,
                                         each page given a fresh script nonce + CSP (worker/assets.js)
-                                     D1: users, sessions, invites, buoys, buoy_settings, devices, readings, audit
+                                     D1: accounts, buoys, settings, stations, readings, audit log and more (migrations/)
+                                     R2: backups, reports, report images, field photos (worker/storage.js)
 ```
 
 ## Layout
@@ -26,36 +32,97 @@ browser (team) ──sign in──►  Worker ─┬─ /api/*         JSON API 
 |---|---|
 | `worker/` | The Worker: JSON API, OAuth, device API, static assets. Plain ES modules, no build |
 | `worker/assistant/` | Fred, the assistant ([ADR-0013](../docs/decisions/0013-console-assistant-fred.md)): model interface, tools, confirm, brief |
-| `migrations/` | D1 schema |
+| `worker/alerts/` | Email alerts and the weekly summary ([ADR-0015](../docs/decisions/0015-console-email-alerts.md)) |
+| `migrations/` | D1 schema, `0001-init.sql` to `0024-field-log.sql`, applied in order |
+| `scripts/` | Fred's knowledge build, the first-admin script, Fred's eval run |
 | `test/` | Worker tests on Node's built-in SQLite (`npm test`) |
 | `web/` | The front end: Next.js 16 / React 19, **static export** to `web/out`, served by the Worker |
 | `web/design/tokens.json` | COR's token structure valued from Tideline, written by `scripts/export_console_tokens.py` |
 
 ## Pages
 
+The menu groups them as Monitor (Dashboard, Fleet, Stations, Readings, Activity), Produce (Reports)
+and Manage (Team, Settings, Developer), with Help at the foot
+([ADR-0019](../docs/decisions/0019-console-design-contract.md)). On phones a bottom bar holds
+Dashboard, Fleet, Readings, Activity and More.
+
 | Page | Who can change it | What it is |
 |---|---|---|
-| Dashboard | members and admins arrange; guests view | A **time range** above the views (24 h, 7 d, 30 d, 90 d, 1 y or **All** history; remembered per browser, 7 d by default) sets what every bay shows; All pages back through the readings API 1,000 rows at a time (up to 50,000 a buoy, and says so if cut), and each buoy then counts expected packets from its own first reading. Heat stress keeps CRW's fixed 12 weeks. The built-in **Overview** shows every metric the console holds, overview first and detail after: **Fleet status** (six headline numbers: buoys live (judged against each buoy's own transmit slots, as on Fleet), packets delivered against the transmit count over the range, lowest battery, worst heat stress, active issues, restarts; then one row per buoy: when it was last heard, packets, heat-stress alert and DHW, its transmit count with a note only when a command or settings change is pending or rejected, and every flag and SOH bit in the range, solid while the newest packet carries it; firmware, uptime and restarts sit under the buoy's name); **Every metric** (one tile per measured column, grouped as water, soundscape, power and housing: each buoy's newest value, its change from a day earlier, a sparkline over the range on a shared time and value scale with the range's IQR as a band and quality-flagged points marked, the median and IQR, and a trend verdict; a QC chip per tile; counts drawn as bars; tiles sit on even columns with every tile in a row the same height, and tiles are snug to their content by default (also after the time range changes), and each tile's bottom-right corner widens it by whole columns and adds up to 240 px of height, which goes into its charts (or Housing seal's row spacing), so snug is the floor and nothing is hidden (saved per browser; double-click to reset); a grip on each tile's top edge moves it within its own section by drag or the arrow keys, never into another section (order saved per browser); a **Housing seal** tile in Power and housing reads each buoy's humidity alarm flags (the %RH value stays on the SD card) as Sealed, Humidity high or Sensor failed, since when, and how many readings in range ran high; columns with nothing in 7 days are named, and the whole set opens as a table). Every value is quality-checked after IOOS QARTOD (gross range against the sensor → Fail and against the site → Suspect, spike, rate of change, flat line, and heavily clipped recordings for the acoustic columns; limits per metric in `web/src/lib/dashboard/metric-profiles.ts`, first-pass values to tune on real data). Trends are a Theil–Sen slope with a Mann–Kendall test run within each transmit hour (Seasonal Kendall) over two weeks or less, and over longer spans on daily medians after each transmit hour's typical offset is removed, so a steady daily cycle, or a change in which transmit hours arrive, does not show as a trend (a change in the cycle itself still can); failed values are left out of the statistics. Choosing a metric's name opens its **analysis**: every buoy on one common scale with QC marks, Sen trend lines and reference levels (battery thresholds, humidity alert), the daily cycle by hour of day, a robust statistics table (completeness, median, IQR, range, trend and p-value, days to the 3.1 V critical level for a falling battery) and which QC tests flagged what; then the water-temperature trend for every buoy over the range, **heat stress** and the first buoy's latest readings. Plus the team's **shared views** and **your own**. **Customize** (key E) is COR's layout editor. It opens on a **layout view**: each bay is one card (grip, name and remove, with a handle on its right edge: drag it and the width snaps to what the bay allows, or focus it and use the arrow keys; in **Content** a handle on its bottom edge gives the bay a minimum height in 20 px steps, saved with the view: it adds up to 480 px of room below the content and never hides any, and a double-click lets it fit its content again. Heat stress is full width only and Fleet half or full, the narrowest widths their tables fit) over a compact sketch of its kind, sized in proportion to the real bay, so the whole board fits on one screen; **Content** switches the cards to the real bays. Hold and drag a card (or a bay from the **Add a bay** library) and a ghost follows the pointer while a placeholder opens where it will land; release to drop, Escape or releasing off the board to cancel. **+** adds a bay at the top. From the keyboard, Space on a card's grip picks it up and the arrow keys move it. Remove bays, reset to the default, save (⌘S). Saving the Overview makes your own copy. Trend lines use one colour per buoy in a fixed order checked with the dataviz validator for colour-blind separation, with a legend, end labels, a hover crosshair and a table view; silence over 26 hours shows as a gap. Migration `0008-dashboards.sql`. **Heat stress** ([ADR-0017](../docs/decisions/0017-console-heat-stress.md), [SCO-314](https://linear.app/scout1/issue/SCO-314)): NOAA Coral Reef Watch's method on each buoy's own temperature (a port of `analytics/telemetry/bleaching.py`): every buoy's current alert level (CRW's colours, named on each chip, with a legend), DHW (°C-weeks), daily mean and MMM; then for one buoy the daily-mean temperature over 12 weeks with its MMM and MMM + 1 °C lines (the `annotation` token) and DHW over 12 weeks with CRW's Alert Level floors, under the same chart rules. A day's mean needs half of that day's transmits (2 of 3 by default, by the count its readings report). A buoy with no MMM says so and links to Settings → Buoys |
-| Reports | members make CSVs; everyone previews and prints | A report builder (SCO-317, being built in steps; [plan](../docs/engineering/console-report-builder-plan.md)). The toolbar holds the report-wide variables: buoys, a 24 h / 7 d / 30 d or custom range, UTC or local time, and page size. The centre is a live preview of real pages (Letter or A4, portrait or landscape, fit-width or 100 % zoom, page numbers) that redraws on every change; blocks keep whole and tables split by rows with their header repeated. It is made of blocks, added from the left panel's **Blocks** tab (drag one onto the page, or press +): Title, Text (heading, paragraph or callout, with merge fields such as `{buoys}` and `{period}`), Key figures, Time series (MMM line on water temperature), Summary table, Readings table (every reading or one an hour or a day, capped per buoy), Heat stress (MMM, hot spot, DHW and alert level, with a DHW chart), Buoy health, Alerts in range (the alerts emailed to you), Page break and Divider. Title and Text are typed in place on the page. Click a block to change it in the right panel, the inspector: **Data** shows the buoys and range it takes from the report, with **Override** to give it its own (tagged on the page), and **Display** holds its options. Blocks are reordered by dragging their grip (the dashboard's drag), by dragging rows in the **Outline** tab (which also lists every block and jumps to it), or with Alt+↑/↓. The selected block's toolbar moves it up or down, duplicates it, hides it from the PDF or deletes it; guests change only the toolbar's variables; undo and redo (⌘Z, ⇧⌘Z) cover every change, and the report title is edited in the toolbar. **CSV** stores the file in R2 (`reports/`, deleted after 2 days) and hands back a link that works for an hour, no session needed; 20 a day per person, at most 50,000 readings each; cells that a spreadsheet would run as formulas are neutralised. **Download PDF** saves those same pages as a file in one click, built in the browser with `@react-pdf/renderer` (loaded only when the button is pressed, about 440 KB gzipped) and DM Sans and JetBrains Mono embedded (static weights in `web/public/fonts/report/`, cut by `web/scripts/build-report-fonts.py`); a notification says when it is saved or why not. **Print** prints the same pages through the browser (paper, or the browser's Save as PDF), leaving out hidden blocks and every edit outline; nothing is stored. The left panel's **Templates** tab opens saved reports and starts from a template: five built-ins (Weekly field summary, Reef heat stress brief, Data appendix, One-page status, Blank) plus the team's and your own; using one keeps the report's buoys and dates and asks first if there are unsaved changes. **Save** and **Save as…** store a report or a template in D1 (`report_layouts`, migration `0019-report-layouts.sql`): shared with the whole team unless unticked, members edit and delete team ones, only the author changes who sees it, and an admin can make one team template the default for new reports. The page's link carries the report and its buoys, range and time zone (`?report=…&buoys=1,2&range=7d&zone=utc`), and unsaved work is kept as a draft in this browser. An **Image** block holds a logo or photo: members upload a PNG or JPEG of up to 1 MB to R2 (`report-images/`, migration `0020-report-images.sql`), set its width, description and caption, and it appears on the page, in Print and in Download PDF; anyone signed in can view it. Guests open, preview, print and download, and may change the variables, but cannot save. Recent CSVs, in the left panel, can get a fresh link while their file is kept |
-| Readings | (read only) | Each buoy's newest values (water temperature, turbidity, battery, housing humidity) and its last 50 readings, newest first, as the shore stations pushed them |
-| Fleet | admin (add, disconnect, delete); everyone (read) | One table, a row per buoy, refreshed every 30 s: how often it sends, when it was last heard, its **next transmission**, its **status** (Live, Late, Silent, Not heard or Disconnected), and a **⋯ menu**: **Buoy info** (Readings, opened on that buoy), **Settings**, and for admins **Disconnect**. Disconnect asks first, then says how to reconnect (Add buoy with the same ID); a disconnected buoy's packets are accepted but not stored, no station is sent its settings, and its row shows a **trash key** that deletes it with its settings, readings and field log after a confirmation (D1 migration `0013-buoy-disconnect.sql`). Members also get **Log a visit** there (see [Field log](#field-log)). **Add buoy** (admins) opens a dialog that ends in a success or error card, and reconnects a disconnected buoy. On phones: buoy, status and ⋯ |
-| Stations | admin (revoke, delete, assign); everyone (read) | One table of shore stations, refreshed every 30 s: name, last seen, status, and a **⋯ menu**: **Info** (a card: token status, made, last check-in, the buoys it **answers** and why, the buoys it **heard** in the last 24 h with packet counts, how it connects), **Assign buoys** (with two or more active stations: pins buoys to this station; an unpinned buoy goes to the station that hears it most) and for admins **Revoke**, which asks first and then says how to bring the station back (a new token in `shore_secrets.h`). A revoked station shows a trash key that deletes it after a confirmation. With two or more active stations, a warning names any connected buoy no station answers (none pinned, none heard in 24 h). **New token** opens a dialog that shows the token once, then watches for the first check-in. On phones: station, status and ⋯ |
-| Team | admin | People with a real account (not self-signed-up guests): person, role (the console's dropdown) and a **⋯ menu** with **Reset link**, **Turn off two-factor** (only for someone who has it on; see [Two-factor sign-in](#two-factor-sign-in)) and **Remove**. Remove disables the account after a confirmation (signed out everywhere, cannot sign in; there is no account deletion, since the audit log and station tokens refer to people) and the person leaves the list; the audit log records the removal ("Removed from team"). There is no Restore: to bring someone back, invite their email again. Accepting re-enables the same account with the invite's role and drops its old password and sign-in links, keeping only the credential used to accept and two-factor sign-in if it was on. You cannot remove yourself. **Invite** (single-use link, 7 days) shows just Guest, Member and Admin, each explained on hover **Invite and reset links are emailed** from `console@scoutscu.com` when email is set up ([below](#email-invites-and-reset-links-one-time-needs-the-account-owner), ADR-0014); the invite card and reset banner say "Email sent to …" or "Couldn't email …; copy the link instead", and the link is always shown once to copy |
-| Developer | member, admin (guests view); admins (Storage) | Three tabs. **API tokens:** a **New token** key in the header opens a card (name; 7, 30, 90 or 365 days, or never (migration `0009-tokens-never-expire.sql`); scopes `read:telemetry`, `write:settings`, `write:firmware`); the token is shown once on the page, stored hashed, revocable; and how to call `/api/v1`. **Audit log** (read only, `?tab=audit`): every change, who, what, before → after. The old `/audit/` address forwards here. **Storage** (admins only, `?tab=storage`): R2 writes, reads and stored bytes against the console's ceilings and the free tier, the newest nightly backup, and Fred's use today |
-| Settings | member (buoys); yourself (page) | **Buoys:** an overview table of every buoy (settings state, what differs from the defaults, last heard); picking one (kept as `?buoy=N`) opens its editor: its name and its **eight remote settings**; changing the transmit count first asks for confirmation, showing battery life before and after (estimate) (transmit count, slot phase, reading interval, hydrophone clip, power thresholds, conserve spacing, humidity alert; registry in `firmware/lib/scout_settings`, D1 migration `0010-remote-settings.sql`) with Pending/Confirmed from the digest in v5 packets and hold-to-restore-defaults; each setting's description appears on hover after a short delay. Below it, **Heat stress**: the buoy's position and its site **MMM** (°C). **Look up from NOAA** asks NOAA CRW's 5 km product for the cell at that position and stores MMM = CRW SST − CRW HotSpot; **Save MMM by hand** overrides it (e.g. from a CRW virtual station); **Clear MMM** removes it. Audited as `buoy.mmm`; guests see it read-only (D1 migration `0017-heat-stress.sql`). **Account** (`?tab=account`): edit your name; set or change your password; connect or disconnect GitHub and Google (never the last way in); see each device you're signed in on and sign out one, the others or all; download your data as JSON. [How it is protected](#your-account). **Notifications** (`?tab=notifications`, members and admins; guests see what alerts do): your own [email alerts](#email-alerts), added and edited in a dialog, with the buoys each is firing on; pause them, set quiet hours, and turn on a Monday summary. **This browser** (`?tab=browser`): theme (light by default), comfortable or compact table rows, reduced motion, UTC or local times, automatic refresh of Fleet and Stations, the start page, keyboard shortcuts, and **Reset to defaults** (also the menu width and dashboard layout), kept in this browser's storage |
-| Account menu | yourself | The account in the top bar opens a menu: your name, email and role, **Appearance** (light, dark, match system) and **Times** (UTC or your time zone), the same two settings as Settings → This browser, a link to Settings → Account, and **Sign out**. The old `/account/` address forwards to Settings → Account |
-| Ask Fred (top bar, every page) | members and admins confirm changes; guests ask only | The assistant ([below](#fred-the-assistant)): a panel docked on the right that squeezes the page as it opens (it floats over the page under 1024 px and is a full-screen sheet that fills a phone's screen), opened with **A** when shortcuts are on. Drag its left edge, or focus the edge and use the arrow keys, to resize it (320–720 px, never leaving the page under 420 px) |
-| Menu (left, every page) | yourself | Drag its right edge to narrow it, down to an icon rail; the panel icon at its foot collapses and expands it in one click. Both widths are remembered in this browser. Page layouts follow the room the page actually has (CSS container queries), not the window width |
-| Help | (read only) | Task-first guide: a picker of four tasks, then how data gets from the buoy to the console (diagram), connecting a shore station (S3 over WiFi, or the USB computer fallback), adding a buoy, changing its settings, troubleshooting by symptom, roles, keyboard shortcuts, and the API |
-| Sign in, invite, reset | — | The form on the left under the wordmark; on the right a muted, looping ocean video (`web/public/login/`, cut by `web/scripts/build-login-video.py`) with the brand copy over it, no controls: 810 × 1440 H.264 (hardware-decoded everywhere), loaded from script only when the panel shows and motion is allowed, played once it can play through, and faded in over its own first frame (the still, which stays under reduced motion); the form always centred both ways on its side (the wordmark floats above it); always light, whatever theme the reader saved (the theme boot script skips these pages, and they pin light while open, handing the saved theme back on leaving; the phone's browser bar stays white); on phones no panel and nothing of it fetched; Google and GitHub keys side by side with their marks (Google first) above a ruled "or continue with email", shown only for providers that are set up; GitHub, Google or password, or **Sign in as guest** (name and email, view only; it turns the whole card into the guest form in place, and Back or Escape turns it back); the invite and reset token is read from `?token=` |
-| Privacy | — | `/privacy/`, linked under the sign-in card beside Terms: what the console keeps, for how long, and who handles it (Cloudflare, Resend, Google and GitHub, Gemini for Fred); contact `console@scoutscu.com`. Readable signed out, always light. Google requires it before Google sign-in can be published. **Every period it states is what the Worker does: change the code, change the page in the same PR** |
-| Terms | — | `/terms/`, linked under the sign-in card beside Privacy: who may use the console (invited team members; guests view only), fair use (no getting past sign-in or limits, no wholesale scraping, no guest codes for other people's addresses), that readings are prototype research data and not for navigation or safety, that Fred can be wrong, and no promise of availability. Same frame as Privacy (`legal-page.tsx`) |
+| Dashboard | members and admins; guests view | Every metric over one time range. [More below](#dashboard) |
+| Fleet | admin (add, disconnect, delete); members (log a visit) | A row per buoy, refreshed every 30 s: how often it transmits, last heard, next packet, battery, 7-day readings and status (Live, Late, Silent, Not heard, Disconnected). The ⋯ menu opens the buoy's page, readings and settings, logs a visit, or disconnects it. A disconnected buoy's packets are accepted but not stored and no station is sent its settings; adding the same ID reconnects it, and its row's trash key deletes it with its settings, readings and field log |
+| Buoy page | members (settings, heat stress, log) | `/fleet/?buoy=N`, with tabs **Overview**, **Settings**, **Heat stress**, **Log** ([Field log](#field-log)) and **Activity**. [Settings and heat stress](#buoy-settings-and-heat-stress) |
+| Stations | admin | A row per shore station, refreshed every 30 s: name, last seen, status. The ⋯ menu has **Info** (token status, last check-in, the buoys it answers and why, the buoys it heard in 24 h), **Assign buoys**, **Change WiFi** and **Revoke**; a revoked station can be deleted. **New token** shows the token once, then watches for the first check-in. A warning names any connected buoy that no station answers |
+| Readings | (read only) | Each buoy's readings, newest first, loaded 100 at a time and further back on demand, with a time range, sorting and quality marks. `?buoy=N` opens one buoy |
+| Activity | (read only) | The audit log: every change, who, what, before → after, grouped by day and filtered by buoy, person and type. Sign-ins are hidden unless asked for |
+| Reports | members save and make CSVs; everyone previews and prints | The report builder. [More below](#reports) |
+| Team | admin | People with a real account (not self-signed-up guests): role, last active, and a ⋯ menu with **Reset link**, **Turn off two-factor** (see [Two-factor sign-in](#two-factor-sign-in)) and **Remove**. Remove disables the account and signs it out everywhere; it is not deleted, since the audit log refers to people. To bring someone back, invite the same email: the account returns with the invite's role and without its old password or sign-in links. You cannot remove yourself. **Invite** makes a single-use link, valid 7 days, [emailed](#email-invites-and-reset-links-one-time-needs-the-account-owner) when email is set up and always shown once to copy |
+| Settings | yourself | **Account** ([Your account](#your-account)), **Notifications** ([Email alerts](#email-alerts)) and **This browser** (theme, table density, reduced motion, UTC or local times, automatic refresh, start page, keyboard shortcuts, reset), kept in this browser's storage |
+| Developer | member, admin; Storage is admins only | **API tokens:** name, expiry (7, 30, 90 or 365 days, or never), scopes `read:telemetry`, `write:settings` and `write:firmware`; shown once, stored hashed, revocable. **Storage:** R2 use against the console's ceilings and the free tier, the newest backup, and Fred's use today |
+| Ask Fred (top bar) | members and admins confirm changes; guests ask only | The assistant ([below](#fred-the-assistant)), a resizable panel docked on the right; a full-screen sheet on phones |
+| Help | (read only) | Task-first guide: how data reaches the console, connecting a shore station, adding a buoy, changing its settings, troubleshooting, roles, shortcuts and the API |
+| Sign in, invite, reset | — | Google, GitHub or password, or **Sign in as guest**. A provider's key shows only when it is set up. The ocean video beside the form (`web/public/login/`) is cut by `web/scripts/build-login-video.py` |
+| Privacy | — | `/privacy/`: what the console keeps, for how long, and who handles it (Cloudflare, Resend, Google and GitHub, Gemini for Fred). Readable signed out; Google requires it for Google sign-in. **Every period it states is what the Worker does: change the code, change the page in the same PR** |
+| Terms | — | `/terms/`: who may use the console, fair use, that readings are prototype research data and not for navigation or safety, that Fred can be wrong, and no promise of availability |
 
-**Roles.** *Guest* sees every page and every setting, admin pages included, with the controls
-disabled and a "view only" banner. *Member* also changes buoy settings. *Admin* also manages
-people and devices. The Worker checks the role on every write ([`worker/roles.js`](worker/roles.js));
-the front end's `can()` ([`web/src/lib/session.tsx`](web/src/lib/session.tsx)) only mirrors it,
-and a test fails if the two disagree.
+Old addresses forward: `/audit/` and `/developer/?tab=audit` to Activity, `/account/` to Settings →
+Account, `/settings/?buoy=N` to the buoy's page.
+
+### Dashboard
+
+- **Range:** 24 h, 7 d, 30 d, 90 d, 1 y, All or custom, remembered per browser (7 d by default). All
+  loads up to 50,000 readings a buoy and says so if cut. Heat stress keeps CRW's fixed 12 weeks.
+- **Overview**, the built-in view, has **Fleet status** (six headline numbers, then each buoy's last
+  contact, packets, heat stress and flags), **Every metric** (a tile per measured column: newest
+  value, change, sparkline, median and IQR, trend, quality chip), the water-temperature trend, heat
+  stress and the latest readings. A metric's name opens its full analysis.
+- **Quality checks** follow IOOS QARTOD (gross range, spike, rate of change, flat line, and clipping
+  for the acoustic columns). The limits in `web/src/lib/dashboard/metric-profiles.ts` are first-pass
+  values to tune on real data. Failed values are left out of the statistics.
+- **Trends** are a Theil–Sen slope with a Mann–Kendall test (`web/src/lib/dashboard/stats.ts`), run
+  within each transmit hour (Seasonal Kendall) over two weeks or less and on daily medians beyond
+  that, so a steady daily cycle does not read as a trend.
+- **Housing seal** shows the humidity alarm flags; the %RH value stays on the SD card.
+- **Views:** the team's shared views and your own. **Customize** (key E) adds, moves, resizes and
+  removes bays; saving the Overview makes your own copy. Silence over 26 hours shows as a gap.
+
+### Buoy settings and heat stress
+
+- **Settings:** the buoy's name and its **eight remote settings** (transmit count, slot phase,
+  reading interval, hydrophone clip, power thresholds, conserve spacing, humidity alert; the
+  registry is `firmware/lib/scout_settings`). Each shows Pending until the settings digest in a v5
+  packet confirms it. Changing the transmit count first shows the estimated battery life before and
+  after. Remote settings have never been run on a real buoy.
+- **Heat stress** ([ADR-0017](../docs/decisions/0017-console-heat-stress.md)): NOAA Coral Reef
+  Watch's method on the buoy's own temperature, a port of `analytics/telemetry/bleaching.py`. It
+  needs the site's **MMM** (°C): **Look up from NOAA** works it out for the buoy's position from
+  CRW's 5 km product (MMM = CRW SST − CRW HotSpot), or type it by hand. A day's mean needs half of
+  that day's transmits. A buoy with no MMM says so.
+
+### Reports
+
+A builder ([plan](../docs/engineering/console-report-builder-plan.md)) around a live preview of real
+pages (Letter or A4).
+
+- **Report-wide settings:** buoys, time range (the Dashboard's presets or custom), UTC or local time,
+  page size. A block can override its buoys and range.
+- **Blocks:** Title, Text (with merge fields such as `{buoys}` and `{period}`), Key figures, Time
+  series, Summary table, Readings table, Heat stress, Buoy health, Alerts in range, Field log, Image,
+  Page break and Divider.
+- **Output:** **Download PDF** is built in the browser with `@react-pdf/renderer` (loaded only when
+  pressed; its fonts are cut by `web/scripts/build-report-fonts.py`). **Print** uses the browser.
+  Neither stores anything. **CSV** is stored in R2 for 2 days behind a link that works for an hour
+  without a session: 20 a day per person, at most 50,000 rows, with formula-like cells neutralised.
+- **Templates and saved reports** are in D1: five built-in templates, the team's and your own. An
+  admin can make a team template the default. Unsaved work is kept as a draft in the browser, and the
+  page's link carries the report, buoys, range and time zone.
+- **Images:** PNG or JPEG up to 1 MB, uploaded by members.
+
+**Roles.** *Guest* sees every page and the same controls as everyone else, but changes nothing: a
+control they cannot use says why when pressed. *Member* also changes buoy settings, writes the field
+log, and makes reports, dashboards, API tokens and email alerts. *Admin* also manages people, buoys,
+stations, file storage, firmware uploads and the default report template. The Worker checks the role on
+every write ([`worker/roles.js`](worker/roles.js)); the front end's `can()`
+([`web/src/lib/session.tsx`](web/src/lib/session.tsx)) only mirrors it.
 
 **Sign-in.** Accounts are **invite-only**. The one exception is the first admin, named by
 `BOOTSTRAP_ADMIN_EMAIL`, which works only while the database has no users. OAuth trusts only a
@@ -84,7 +151,8 @@ email was never proven.
 ## The design: COR, adapted
 
 The front end adopts COR's design system (rails and bays instead of cards, keys you press,
-signal meters for freshness, hold-to-confirm for destructive actions, a 12-column grid, a bottom
+signal meters for freshness, a red key and a one-click confirm dialog for destructive actions, a
+12-column grid, a bottom
 bar on phones) and adapts it:
 
 - **Colour is Tideline's.** `scripts/export_console_tokens.py` computes every colour from the
@@ -112,20 +180,25 @@ bar on phones) and adapts it:
 
 The front end calls only [`web/src/lib/api/client.ts`](web/src/lib/api/client.ts). Writes are JSON,
 same-origin, and carry the session's CSRF token in `X-CSRF-Token`; a cross-site HTML form can do
-none of that.
+none of that. The routes are all in [`worker/api.js`](worker/api.js) and the modules it calls; the main
+ones:
 
 | Read (GET) | Write (POST) |
 |---|---|
-| `/api/session`, `/api/providers`, `/api/flash` | `/api/login`, `/api/logout`, `/api/account/sign-out-everywhere` |
+| `/api/session`, `/api/providers`, `/api/flash` | `/api/login`, `/api/login/code` (two-factor), `/api/guest/code`, `/api/guest`, `/api/logout` |
+| `/api/account` | `/api/account/…` (name, password, sign-in methods, two-factor, sessions), `/api/account/sign-out-everywhere` |
+| `/api/settings` | `/api/settings/buoys/:id` |
 | `/api/fleet` (buoys + battery estimates + slot labels) | `/api/fleet/buoys`, `/api/fleet/buoys/:id/tx-count` |
 | `/api/team` | `/api/team/invites`, `…/invites/:id/revoke`, `…/users/:id/role`, `…/users/:id/reset`, `…/users/:id/disable` and `/enable` |
 | `/api/devices`, `/api/audit` | `/api/devices`, `/api/devices/:id/revoke`, `/api/devices/:id/wifi-setup` |
 | `/api/readings?buoy=&from=&to=&limit=`, `/api/tokens` | `/api/tokens`, `/api/tokens/:id/revoke` |
+| `/api/dashboards`, `/api/reports`, `/api/report-layouts`, `/api/alerts`, `/api/field-log`, `/api/storage` | writes under the same paths, except storage |
+| `/api/assistant/…` | `/api/assistant/…` (Fred) |
 | `/api/heat-stress` (every connected buoy, last 84 days) | `/api/settings/buoys/:id/mmm` (`{lookup: true, latitude, longitude}`, `{mmm_c, latitude?, longitude?}` or `{mmm_c: null}`) |
 | `/api/invites/:token`, `/api/resets/:token` | `/api/invites/:token/accept`, `/api/resets` (forgot password, `{email}`), `/api/resets/:token` |
 
 **REST API** (Phase B, [SCO-240](https://linear.app/scout1/issue/SCO-240)): `/api/v1/buoys`, `/api/v1/buoys/:id/readings`,
-`/api/v1/settings`, `/api/v1/heat-stress` and `/api/v1/buoys/:id/heat-stress` (scope `read:telemetry`; ADR-0017) and `POST /api/v1/buoys/:id/tx-count` (scope `write:settings`, owner
+`/api/v1/settings`, `/api/v1/heat-stress` and `/api/v1/buoys/:id/heat-stress` (scope `read:telemetry`; ADR-0017) and `POST /api/v1/buoys/:id/tx-count` and `/settings` (scope `write:settings`, owner
 must be a member or admin), with a personal token from the Developer page as `Authorization: Bearer sct_…`.
 A token acts with its owner's role at the time of use, so disabling or demoting someone limits
 their tokens at once. Described in [`worker/openapi.json`](worker/openapi.json), served publicly at
@@ -137,7 +210,9 @@ their tokens at once. Described in [`worker/openapi.json`](worker/openapi.json),
 `GET` the same path lists the buoy's jobs; `POST /api/v1/firmware/:job/cancel` withdraws one the buoy has
 not accepted. The console checks the bundle's layout and image hash, never its signature. The buoy's
 command station uses `GET /api/device/firmware`, `GET /api/device/firmware/:job` (the bytes) and
-`POST /api/device/firmware/:job/status` (`{"state", "detail"}`). Migration `0016-firmware-jobs.sql`.
+`POST /api/device/firmware/:job/status` (`{"state", "detail"}`). The S3 has no code that fetches a job
+yet, so a job stays pending; load bundles over USB with `shore/scripts/push_firmware.py`. Migration
+`0016-firmware-jobs.sql`.
 
 **Device API** (bearer token from the Stations page): `POST /api/device/readings`
 (`{"rows": [schema row, …]}`, ≤ 200 rows, ≤ 256 KB, repeats ignored) and `GET /api/device/settings`
@@ -223,7 +298,7 @@ tier of Google's Gemini API.
 - **Model:** `gemini-3.5-flash-lite` for everything. On the free tier the stronger
   `gemini-3.8-flash` allows only 20 requests a day per project, and one question takes 2–9 model
   calls. Model IDs live in one constant in `worker/assistant/model.js`; Google retires them often.
-  Eval score 2026-11-05: 41/41.
+  Eval score 2026-11-05: 39/41, then 41/41 once two checks were corrected.
 
 **Set up the key** (David's Google account, ADR-0013 decision 3). In Google AI Studio, create the
 key in a project **with no billing enabled**, or Google refuses every model instead of serving the
@@ -245,6 +320,7 @@ cd console && node scripts/run-assistant-evals.mjs --out /tmp/fred-evals.json
 
 ## Deploy (one-time, needs the account owner)
 
+**Done 2026-10-26.** Kept for rebuilding the console from nothing; day to day, merging deploys it.
 Claude cannot do these steps. They need your Cloudflare and OAuth accounts.
 
 ```bash
@@ -339,8 +415,7 @@ What a person can change about their own account ([SCO-341](https://linear.app/s
   the 50-a-day cap for invites and reset links, and stop at 5 per person a day.
 - **Devices** show the browser and system name, sign-in time and last use (good to an hour). No IP address is stored.
 - Guests who signed themselves in cannot change a name, password or sign-in method.
-- **Data:** D1 migration `0022-account-settings.sql`, which must be applied before the Worker is deployed. Existing
-  sessions stay signed in and show as "Unknown device".
+- **Data:** D1 migration `0022-account-settings.sql`. Sessions older than it show as "Unknown device".
 
 ### Two-factor sign-in
 
@@ -397,7 +472,7 @@ Claude cannot do steps 1–2; they need the Resend account and the Cloudflare da
    version of the live Worker with the secret; nothing else changes.
 4. **Test:** invite an address you control from Team. The card should say "Email sent to …",
    the message should arrive from `console@scoutscu.com` and pass SPF and DKIM (Gmail: **Show
-   original**), and Developer → Audit log should show `invite.email` with the address masked.
+   original**), and Activity should show `invite.email` with the address masked.
    If it says "Couldn't email", `npx wrangler tail` shows the code, e.g.
    `resend_403_validation_error` when the domain is not verified yet.
 
@@ -427,13 +502,17 @@ set, Resend is used even if the binding is on.
 
 [`console-deploy.yml`](../.github/workflows/console-deploy.yml) deploys the console whenever a
 merge to `main` touches `console/`, or when run by hand (**Actions → Console deploy → Run
-workflow**). It waits for a reviewer to approve it, then runs the tests and builds the front end.
+workflow**). It runs the tests and builds the front end.
 Next it exports the live D1 database to R2 (`backups/pre-deploy-<time>-<commit>.sql.gz`, deleted
 after 35 days), applies pending migrations, deploys the Worker and checks `/healthz`. The export
 goes to R2, never to a GitHub artifact, because the repo is public.
 
-**One-time setup, before the workflow first reaches `main`.** Claude cannot do it: it needs the
-Cloudflare account and repo admin (`David-Chousal`).
+**No approval step is active.** The 2026-11-04 decision was for a required reviewer to approve each
+deploy, but on 2026-12-31 the `production` environment had only its branch rule, so a merge deploys
+straight away. To add the gate, tick **Required reviewers** as in step 2.
+
+**One-time setup** (done; kept for redoing it). Claude cannot do it: it needs the Cloudflare account
+and repo admin (`David-Chousal`).
 
 1. **Cloudflare API token.** Dashboard → **My Profile → API Tokens → Create Token** → the
    **Edit Cloudflare Workers** template, then **add** *Account · D1 · Edit*. Limit *Account
@@ -446,9 +525,7 @@ Cloudflare account and repo admin (`David-Chousal`).
    *Selected branches* → `main`. Add the secrets `CLOUDFLARE_API_TOKEN` and
    `CLOUDFLARE_ACCOUNT_ID` here, as environment secrets, not repo secrets.
 
-Do step 2 first: GitHub creates a missing environment with no reviewer, so the first merge
-would deploy without approval. Without the secrets the job stops at its first check and deploys
-nothing.
+Without the secrets the job stops at its first check and deploys nothing.
 
 A manual `npx wrangler deploy` still works for a deploy from a branch. Export the database first,
 as the workflow does.
@@ -499,11 +576,11 @@ The custom domain (the rest of Phase E) is `console.scoutscu.com`; see below.
 ## Custom domain: scoutscu.com (one-time, needs the account owners)
 
 The public site lives at `scoutscu.com` (still built and hosted by GitHub Pages) and the console at
-`console.scoutscu.com` (this Worker). The site's navbar links to the console. The code side is
-done (`wrangler.toml` route and `APP_URL`, the site's **Console** link, the chat Worker's origin).
-Claude cannot do the steps below: they need the Cloudflare account, the GitHub repo admin, and a
-purchase. Do them in this order, because the site links to the console as soon as it is
-deployed.
+`console.scoutscu.com` (this Worker). The site's navbar links to the console.
+
+**Done 2026-10-30.** The steps are kept for moving to another domain. They need the Cloudflare
+account and the GitHub repo admin, so Claude cannot do them. Keep the order, because the site links
+to the console as soon as it is deployed.
 
 1. **Buy the domain.** Cloudflare dashboard → **Domain Registration → Register Domains** →
    `scoutscu.com`, in the same account that runs the console. Cloudflare then hosts its DNS.
@@ -523,7 +600,7 @@ deployed.
 6. **Re-point what holds the old console URL:** each shore station's `shore_secrets.h`
    (`SHORE_CONSOLE_URL`, then re-flash) and any `SCOUT_CONSOLE_URL` used with `sync_console.py`.
    Until then they keep working: the old address still takes device pushes.
-7. **When OAuth apps are set up**, use `https://console.scoutscu.com/auth/<github|google>/callback`.
+7. **Point the OAuth apps** at `https://console.scoutscu.com/auth/<github|google>/callback`.
 
 Sign-in sessions are per address, so everyone signs in once more on the new domain.
 
@@ -552,10 +629,3 @@ The Worker tests run the real migration against Node's built-in SQLite
 `python3 scripts/export_battery_life.py` regenerates from the analytics model; a test fails if the
 JSON drifts. After changing a Tideline colour, run `python3 scripts/export_console_tokens.py`, then
 `cd web && npm run tokens`.
-
-## Later phases (not built)
-
-B: API tokens + REST API + OpenAPI ([SCO-240](https://linear.app/scout1/issue/SCO-240)) · C:
-customizable dashboards · D: downloadable reports (R2) · E: nightly backups, custom domain
-([SCO-241](https://linear.app/scout1/issue/SCO-241)). COR's layout editor and report composer are
-the starting points for C and D. Fred, the assistant, was built 2026-11-05 (ADR-0013).

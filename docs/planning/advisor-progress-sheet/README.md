@@ -57,7 +57,8 @@ verbatim from `DATA.phases`.
    cross-checks it against Linear, git and the test register, fills the `DATA` block in [`template.html`](template.html), and saves the sheet outside the repo.
 3. **Save the commitments** from the sheet (one line each in
    `docs/planning/advisor-sheets/commitments-YYYY-MM-DD.md`) so next week's sheet can score
-   them. This is how plan vs. actual works.
+   them. This is how plan vs. actual works. The only one saved so far is
+   [2026-11-04](../advisor-sheets/commitments-2026-11-04.md).
 4. Open the HTML, check anything marked `suggested by sheet` or `[team to add]`, print to one
    landscape page.
 
@@ -77,10 +78,12 @@ verbatim from `DATA.phases`.
 
 ## Known gaps
 
-- Criteria are drafted from Linear milestones and the
-  [risk-reduction register](../../../mechanical/test/risk-reduction-register.md). Benchmarks are
-  provisional until [SCO-139](https://linear.app/scout1/issue/SCO-139) fixes them. Electronics
-  criteria have no register yet; add one so ECEN results can be read the same way.
+- Take benchmarks and results from the
+  [Requirements Test Matrix](../../engineering/requirements-test-matrix.md), which covers
+  mechanical, electronics and software, and the
+  [risk-reduction register](../../../mechanical/test/risk-reduction-register.md), which has
+  electronics rows since RR-25. [SCO-139](https://linear.app/scout1/issue/SCO-139), which defined
+  the numeric benchmarks, is Done.
 - Phase 2 criteria are drafted in [`phase-2-exit-criteria.md`](phase-2-exit-criteria.md) and
   need the team's edits before the sheet can use them.
 - No baseline ghost bar on the Gantt yet; it needs a saved snapshot of the original dates.

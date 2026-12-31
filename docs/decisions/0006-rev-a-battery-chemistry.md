@@ -8,6 +8,8 @@
 - **Owners:** ECE lead
 - **Blocks:** nothing on its own. It *informs* the deployment power budget, battery sizing, and
   the enclosure battery-bay dimensions ([SCO-49](https://linear.app/scout1/issue/SCO-49))
+- **Update 2026-12-31:** the LiPo and PID 6106 path recorded here was not ordered (2026-10-05). The
+  prototype's working plan is two primary D cells ([ADR-0007](0007-primary-cell-power-source.md), Open)
 
 ---
 

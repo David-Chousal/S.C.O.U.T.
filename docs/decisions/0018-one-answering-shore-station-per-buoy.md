@@ -1,7 +1,8 @@
 # ADR-0018 — One Answering Shore Station per Buoy, Chosen by Who Hears It Most
 
-- **Status:** ✅ Accepted 2026-11-15 (David). Built on branch `firmware/sco-316-one-answering-station`;
-  not deployed; D1 migration `0018-receptions.sql` not applied remotely; never run with two stations
+- **Status:** 🟢 Accepted 2026-11-15 (David)
+- **Update 2026-12-31:** built, and the console side deployed, migration `0018-receptions.sql` included
+  (PR [#345](https://github.com/David-Chousal/S.C.O.U.T./pull/345), 2026-11-16). No record of a run with two real stations
 - **Date raised:** 2026-11-15 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Implements:** [SCO-316](https://linear.app/scout1/issue/SCO-316), [SCO-290](https://linear.app/scout1/issue/SCO-290)

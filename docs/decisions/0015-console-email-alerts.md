@@ -1,7 +1,8 @@
 # ADR-0015 — Opt-In Email Alerts on the Console
 
-- **Status:** ✅ Accepted 2026-11-06 (David specified the design). Built on branch
-  `console/email-alerts`; not deployed; D1 migration `0014-email-alerts.sql` not applied remotely.
+- **Status:** 🟢 Accepted 2026-11-06 (David specified the design).
+- **Update 2026-12-31:** built and deployed, migration `0014-email-alerts.sql` and the hourly cron
+  included (PR [#300](https://github.com/David-Chousal/S.C.O.U.T./pull/300), 2026-11-06). "Not deployed" further down is history.
 - **Date raised:** 2026-11-06 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Implements:** [SCO-301](https://linear.app/scout1/issue/SCO-301)

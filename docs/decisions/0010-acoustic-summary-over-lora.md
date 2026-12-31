@@ -1,6 +1,8 @@
 # ADR-0010 — Acoustic Summary Over LoRa
 
 - **Status:** 🟢 Accepted — 2026-10-25 (field set fixed; additions pending in SCO-234). **Implemented in software 2026-10-25** ([SCO-233](https://linear.app/scout1/issue/SCO-233)): firmware library, packet and CSV v3, shore and dashboard; the audio capture path it plugs into ([SCO-231](https://linear.app/scout1/issue/SCO-231)) is written to [ADR-0011](0011-audio-capture-parameters.md) but has not run on hardware yet
+- **Update 2026-12-31:** the packet and CSV are now v5 (46 bytes); the acoustic fields are unchanged.
+  The hydrophone is ordered, not arrived
 - **Date raised:** 2026-10-25 (David Chousal Cantu, after the 2026-10-23 weekly meeting)
 - **Owners:** CS lead (David Chousal Cantu); ECE lead (Isabella Rodriguez) for the analog chain and the pending additions
 - **Implements:** [SCO-233](https://linear.app/scout1/issue/SCO-233) · **Pending:** [SCO-234](https://linear.app/scout1/issue/SCO-234)

@@ -26,13 +26,13 @@ does. The exemption removes the paperwork, not the engineering.
 equipment authorization becomes required. Designing to the rule now is what makes that transition a
 filing rather than a redesign.
 
-Two unresolved edges worth flagging before relying on this:
+Two edges the team raised before relying on this:
 
 - **"Not constructed from a kit"** — S.C.O.U.T. is assembled from commercial modules (Feather M0,
-  RFM95, FeatherWings). Modules are not obviously a "kit", but the team has not confirmed the
-  reading.
+  RFM95, FeatherWings). Modules are not obviously a "kit".
 - **"For personal use"** — a university capstone deployed at a research site is not obviously
   personal use either. If the deployment is institutional, the exemption may simply not apply.
 
-Neither has been checked with anyone qualified. Both belong in the same conversation as
-[SCO-19](https://linear.app/scout1/issue/SCO-19)'s faculty/lab confirmation.
+**Reviewed 2026-10-16:** Navid Shaghaghi confirmed that §15.23 applies to the prototype
+([FCC Review Brief](../../../research/fcc-review-brief.md#outcome--reviewed-2026-10-16)). That is an
+advisor's reading, not legal advice.

@@ -5,6 +5,10 @@
 - **Owners:** Team (SCOUT Weekly) — David Chousal Cantu (`csen`), John Ryan Myrdal (`geng`),
   Navid Shaghaghi (advisor). Isabella Rodriguez (`ece`) absent; no objection raised since.
 - **Affects:** BOM, power budget, housing envelope, CSV schema, analytics scope
+- **Update 2026-12-31:** parts chosen since: Seeed Grove 101020752 for turbidity, Aquarian H2dM
+  hydrophone (ordered, not arrived), SHT40 for housing temperature and humidity. The firmware reads the
+  SHT40, and its humidity alarm reached the console on the bench
+  ([RR-32](../../hardware/test/rr-32-shore-link-and-console-bench-2026-11-17.md))
 
 ## Context
 

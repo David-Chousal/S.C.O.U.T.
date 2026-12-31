@@ -16,6 +16,8 @@ needs the dependencies below.
 
 > ### ⚠️ On a Raspberry Pi, use the **64-bit** OS
 >
+> Only if you choose to run this on a Pi; the shore station is an ESP32-S3, not a Pi.
+>
 > The bioacoustic stack installs cleanly on **aarch64** (Raspberry Pi OS 64-bit) — every pinned
 > package and its compiled transitive dependencies publish an ARM wheel. On **armv7l** (the
 > 32-bit image, still the default in some Imager presets) **nine** of them have no wheel at all,
@@ -56,6 +58,9 @@ analytics/
 ├── run_longitudinal.py   Multi-session trend analysis → trend chart + results CSV
 ├── compare_sites.py      Side-by-side comparison of two recording sites
 ├── validate_acoustic_summary.py  Buoy acoustic summary vs shore NDSI/BI (ADR-0010)
+├── run_telemetry.py      Environmental telemetry analysis; `--web` also builds the public site
+├── telemetry/            Telemetry pipeline (QC, DHW, trends, drift, battery life) and its tests
+│   └── site/             The public site, scoutscu.com: pages, theme and static assets
 ├── utils/
 │   ├── acoustic_indices.py   Index computation, PCA health score, abiotic filtering
 │   ├── acoustic_summary.py   The buoy's 14-byte acoustic summary: the spec the firmware ports
@@ -65,7 +70,7 @@ analytics/
 │   └── download_sesoko.py    Dataset retrieval helper
 └── data/
     ├── longitudinal/     Per-session audio, one directory per month
-    ├── raw_audio/        Bulk archive (not tracked in git)
+    ├── raw_audio/        Bulk archive (not in git; create it for the default paths)
     └── processed/        Generated CSVs and figures
 ```
 
@@ -157,10 +162,13 @@ Writes `telemetry_daily.csv` (per-day temp, HotSpot, DHW, alert level, turbidity
 `--mmm` it still runs QC, aggregation, trends, and turbidity — only the DHW/bleaching stage is
 skipped (undefined without a climatology).
 
-**Live dashboard (GitHub Pages).** Add `--web <dir>` to also render a **self-contained static
-`index.html`** (inline SVG charts, no external requests) that the shore Raspberry Pi can push
-to GitHub Pages on a schedule — the publish loop is documented in
-[Live Dashboard](../docs/engineering/live-dashboard.md).
+**The public site.** `--web <dir>` also builds <https://scoutscu.com>: Home, Buoy, Science,
+Updates, About and Credits, plus forwarding pages for old addresses and the chat assistant's
+`chat-context.txt`. The site shows **no buoy data**, real or simulated
+([ADR-0020](../docs/decisions/0020-public-site-design-contract.md)); live readings are in the
+[team console](https://console.scoutscu.com). GitHub Actions
+([`pages.yml`](../.github/workflows/pages.yml)) builds and deploys it hourly and on every merge that
+touches `analytics/`, `shore/` or `docs/`.
 
 ```bash
 python run_telemetry.py --source ../shore/data --mmm 27.6 --web site
@@ -182,7 +190,8 @@ Writes `data/fleet/<buoy_id>/{telemetry_daily.csv,telemetry_summary.json}` per b
 Tests (standard-library `unittest`; `pytest` also runs them):
 
 ```bash
-python -m unittest discover -s telemetry/tests -t .
+python -m unittest discover -s telemetry/tests -t .    # telemetry and the site
+python -m unittest discover -s utils/tests -t .        # the acoustic summary reference
 ```
 
 ## Design decisions
