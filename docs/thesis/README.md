@@ -32,6 +32,8 @@ mirrored read-only in [`overleaf/`](overleaf/README.md) since 2026-12-30. See it
 
 **Filling in Chapters 1 to 3:** use the [framework](framework-chapters-1-3.md).
 
+**Requirements:** the [SCU thesis guide](reference/scu-engineering-thesis-guide-2025-11-18.pdf), the [Chapters 1 and 2 assignment and rubric](reference/chapter-1-2-assignment-and-rubric.md) and the [compliance plan](guide-compliance-plan.md) (written before Chapter 2 was added).
+
 ## How to write here
 
 - Write in the chapter file; keep `##` headings exactly as in the template.
