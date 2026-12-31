@@ -32,7 +32,7 @@ export function SignInSection({ view, onChanged }: SignInSectionProps) {
   const shown = PROVIDERS.filter((provider) => methods[provider].available || methods[provider].connected);
 
   return (
-    <SettingsSection title="Sign-in methods" about="Keep two, so losing one never locks you out. We email you whenever one changes.">
+    <SettingsSection title="Sign-in methods" about="Keep two, so losing one never locks you out.">
       <SettingsRow title="Password" help={methods.password ? "Set. Changing it signs out your other devices." : "Not set. Add one to sign in with your email too."}>
         <Key onClick={() => setOpen({ kind: "password" })}>{methods.password ? "Change password" : "Set password"}</Key>
       </SettingsRow>
