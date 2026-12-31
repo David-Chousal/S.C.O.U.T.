@@ -1,305 +1,230 @@
 # S.C.O.U.T.
 
+**Santa Clara Oceanic Utilities Transmitter**: a low-cost, battery-powered buoy that monitors
+shallow coastal water and radios its readings to shore.
+
 [![CI](https://github.com/David-Chousal/S.C.O.U.T./actions/workflows/ci.yml/badge.svg)](https://github.com/David-Chousal/S.C.O.U.T./actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Santa Clara Oceanic Utilities Transmitter** — a low-cost, battery-powered, modular
-**nearshore environmental monitoring platform**: one buoy carrying many sensing signals
-(temperature, turbidity, dissolved oxygen, and more), with coral-reef health as its first
-application.
+[Website](https://scoutscu.com) · [Team console](https://console.scoutscu.com) ·
+[Documentation](docs/README.md) · [Current status](docs/hub/status.md)
 
-Santa Clara University · Senior Design Capstone · 2026–2027
+<p align="center">
+  <img src="analytics/telemetry/site/static/img/buoy/ta10-hero-1000.webp" width="460"
+       alt="Render of the current S.C.O.U.T. buoy: a squat printed float with four hanging loops on top, stabilizing fins around the base and a draft scale on the side">
+</p>
 
----
+S.C.O.U.T. is a Santa Clara University Senior Design Capstone (2026–2027). Coral reef health is
+its first mission, with a first deployment planned in Hawaii in spring 2027. **It is a working
+bench prototype, not yet a deployed instrument.**
 
-## What S.C.O.U.T. is
-
-Coral reefs are among the most threatened ecosystems on Earth, and the instruments used to
-monitor them are expensive and rarely serviced. Existing monitoring buoys cost tens of
-thousands of dollars, and researchers interviewed for this project described sites where data
-is physically retrieved only every few years.
-
-S.C.O.U.T. is a small, modular, battery-powered buoy designed to be deployed adjacent to shallow
-reefs and left alone. It samples a stack of environmental signals — water temperature and
-turbidity today, with dissolved oxygen, light, chlorophyll, and reef soundscapes on the
-sensor roadmap — stores everything locally, and transmits a summarized daily packet to a
-shore station over LoRa radio, with no cellular service or internet required at the buoy.
-
-It is deliberately built as a **platform, not a single-purpose instrument**: the sensing
-payload is modular so the same buoy, power system, and shore link can be re-tasked across
-reef monitoring, water-quality tracking, and satellite ground-truthing. Coral reef health is
-the first mission, not the boundary. See the
-[MVP System Overview](docs/overview/mvp-system-overview.md) and
-[Sensor Selection](docs/engineering/sensor-selection.md) for the signal roadmap.
-
-**Design priorities:** affordable · durable · low power · modular · minimal maintenance ·
-scalable to many signals, many buoys, and many sites.
-
-**Target:** autonomous operation for 1+ year deployments at a total system cost well below
-the $5,000 figure researchers identified as the practical ceiling.
-
-### What makes it different
-
-Stakeholder interviews with three NOAA coral reef researchers pointed consistently at the
-same gap: the highest-value contribution is not replacing existing monitoring systems, but
-providing **affordable, accessible ground-truth measurements** — particularly in shallow
-nearshore water, where satellite products degrade badly due to bottom reflectance and coastal
-complexity. See [Stakeholder Interviews](docs/research/stakeholder-interviews.md).
+**Contents:** [Why](#why-it-exists) · [How it works](#how-it-works) · [Status](#status) ·
+[Quick start](#quick-start) · [Analysis](#what-happens-to-the-data) · [Repository](#repository-layout) ·
+[Data](#data) · [Documentation](#documentation) · [Contributing](#contributing) · [Team](#team)
 
 ---
+
+## Why it exists
+
+Satellites watch reefs from above, but their readings degrade in shallow water near the coast,
+where the seabed reflects light and conditions change over short distances. Those are the places
+many reefs live. Three NOAA coral reef researchers interviewed for this project pointed to the same
+gap: **affordable measurements taken in the water**, to check and complement the monitoring that
+already exists ([interviews](docs/research/stakeholder-interviews.md)).
+
+S.C.O.U.T. is designed around that gap:
+
+| Design target | Value |
+|---|---|
+| Unattended deployment | 1 year or more |
+| Total system cost | Under $5,000 |
+| Deployment depth | 2–5 m, with seals designed for 5 m |
+| Radio range to shore | About 2 km line of sight (published figure; not yet measured over seawater) |
+| Infrastructure at the buoy | No cellular service, internet or solar panel |
+
+These are targets, not results. The canonical values and their sources are in
+[Canonical Facts](docs/hub/facts.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph buoy["Buoy"]
+        sensors["Temperature<br/>Turbidity<br/>Hydrophone"] --> mcu["Feather M0<br/>sleep, sense, log, send"]
+        power["Two lithium D cells<br/>(working plan)"] --> mcu
+        mcu --> sd["microSD<br/>full log and raw audio"]
+    end
+    mcu -- "LoRa, 46-byte packet<br/>3 times a day" --> shore["Shore station<br/>ESP32-S3"]
+    shore -- "WiFi" --> console["Team console<br/>charts, alerts, settings"]
+    console -. "settings" .-> shore
+    shore -. "settings and time" .-> mcu
+```
+
+1. **Sense.** The buoy wakes about every 30 minutes to read water temperature and turbidity. A
+   hydrophone is designed to record one minute of reef sound three times a day. A humidity sensor
+   inside the housing gives early warning of a leak.
+2. **Log.** Every reading is saved to a microSD card on the buoy, so a lost radio packet does not
+   mean lost data.
+3. **Send.** Three times a day it sends one small packet over LoRa, a long-range, low-power radio.
+   Raw audio stays on the card because it is far too large to send; the packet carries a 14-byte
+   summary of the sound instead ([ADR-0010](docs/decisions/0010-acoustic-summary-over-lora.md)).
+4. **Relay.** The shore station receives the packet and forwards it over WiFi. It can also send
+   settings and clock corrections back to the buoy.
+5. **Read.** The team console charts the readings, tracks heat stress and emails alerts.
+
+When the battery runs low, the buoy sends less often before it gives up any local logging.
+
+The main parts of the current build:
+
+| Part | Choice | Why |
+|---|---|---|
+| Buoy controller and radio | Adafruit Feather M0 with RFM95 LoRa | [ADR-0001](docs/decisions/0001-mcu-and-radio-selection.md) |
+| Shore station | Adafruit ESP32-S3 Feather with a LoRa FeatherWing | [Shore station](docs/engineering/shore-station.md) |
+| Sensors | DS18B20 (temperature), Seeed Grove (turbidity), Aquarian H2dM (hydrophone) | [ADR-0005](docs/decisions/0005-v1-sensing-payload.md) |
+| Power | Two primary lithium D cells, no solar; final once sleep current is measured | [ADR-0007](docs/decisions/0007-primary-cell-power-source.md) |
+| Body | One-piece 3D-printed PETG float around a sealed electronics housing | [Mechanical](mechanical/README.md) |
+| Mooring | Existing moorings where possible, otherwise a mushroom anchor placed clear of coral | [ADR-0004](docs/decisions/0004-reef-safe-anchoring-and-mooring.md) |
 
 ## Status
 
-| Subsystem | Status |
-|---|---|
-| Stakeholder research | ✅ Complete — 3 NOAA researchers interviewed |
-| System architecture | ✅ Complete — [Engineering Design Document v0.2](docs/engineering/engineering-design-document.md) |
-| Acoustic analysis pipeline | ✅ Working — validated on 8 sessions of reef recordings |
-| Environmental telemetry pipeline | ✅ Working — QC, NOAA CRW Degree Heating Weeks + bleaching alerts, trends, and turbidity anomalies ([`analytics/telemetry/`](analytics/telemetry/)) |
-| Firmware | 🟡 Phase 1 in progress — state machine, drivers, verified packet codec + scheduler, standby sleep, watchdog, and battery-tiered adaptive transmission; hardware bring-up next ([`firmware/`](firmware/README.md)) |
-| Shore station | 🟡 In progress — simulated LoRa→CSV data path (packet codec, receiver, store) with tests ([`shore/`](shore/README.md)); real radio bring-up next |
-| Live dashboard | 🟢 In the [team console](https://console.scoutscu.com) (guests can sign in); the public site at [scoutscu.com](https://scoutscu.com) links there and no longer has its own Analytics page |
-| Ask S.C.O.U.T. chat | 🟢 Live — "Fred" widget backed by a Cloudflare Worker proxy, answers from the published Hub context ([`chatbot/`](chatbot/README.md)) |
-| Team console | 🟢 Live at [console.scoutscu.com](https://console.scoutscu.com) (not yet reviewed) — signed-in console (Workers + D1, COR design system in Tideline colour): transmit-count setting, roles, invites, audit log, shore-station API ([`console/`](console/README.md), [ADR-0012](docs/decisions/0012-authenticated-console.md)) |
-| Electrical design | 🟡 In progress — build platform decided ([ADR-0001](docs/decisions/0001-mcu-and-radio-selection.md)); power source moving to **two primary lithium D cells, no solar** ([ADR-0007](docs/decisions/0007-primary-cell-power-source.md), open until the sleep floor is measured); bench bring-up and PCB pending |
-| Mechanical design | 🟡 In progress — all five CAD categories documented ([SCO-50](https://linear.app/scout1/issue/SCO-50)): floatation, electronics housing, sensor/turbidity pod, stem, solar mount, in [`mechanical/cad/`](mechanical/cad/). Floatation family chosen 2026-08-17 (bolted wedge + bottom caps), first FEA pass complete ([`mechanical/test/`](mechanical/test/)). Open: buoyancy check, housing dimensions, chassis top-section access, mooring attachment hardware |
-| Field deployment | 🔴 Planned — Hawaii, Phase 6 (Mar–May 2027) |
+*As of 2026-12-31. [Project Status](docs/hub/status.md) is updated continuously and wins if the two
+ever differ.*
 
-**Latest decision:** the microcontroller and LoRa radio are now settled — **Feather M0 +
-RFM95 (Adafruit 3178)** as the confirmed build platform, with the ESP32-C3 + SX1262 retained
-as the future production-PCB target. This unblocks firmware and wiring. See
-[ADR-0001](docs/decisions/0001-mcu-and-radio-selection.md).
+On 2026-11-17 the whole chain ran on the bench for the first time: buoy, LoRa, shore station, WiFi,
+console ([test record](hardware/test/rr-32-shore-link-and-console-bench-2026-11-17.md)). On
+2026-12-20 an empty, coated float went into salt water at Kaneohe, Hawaii, for a four-week soak
+([test record](mechanical/test/rr-34-kaneohe-slip-float-2026-12-20.md)).
 
----
-
-## Team
-
-| Member | Discipline | Role |
+| Area | State | Next |
 |---|---|---|
-| Isabella Rodriguez | ECEN | Hardware lead — electrical design, PCB, power system |
-| John Ryan Myrdal | GENG | Field & mechanical lead — buoy structure, deployment |
-| David Chousal Cantu | CSEN | Software lead — firmware, data pipeline, shore station |
+| Electronics | 🟡 Temperature, humidity and radio running on the bench | Hydrophone arrival, sleep-current measurement, PCB review |
+| Firmware | 🟡 Sensing, logging, sending and remote settings written and unit-tested | Bench-test remote settings and over-the-air updates |
+| Shore station | 🟡 Receives packets and pushes them to the console over WiFi | Range test, two buoys on air together |
+| Mechanical | 🟡 Printed float in soak testing | Inspect the soaked float, prove the housing seals |
+| Team console | 🟢 Live | Ongoing features |
+| Analysis pipelines | 🟢 Working on published and simulated data | Run on S.C.O.U.T.'s own field data |
+| Field deployment | ⚪ Not started | Local field prototype, then Hawaii |
 
-**Faculty advisors:** Jes Kuczenski · Shoba Krishnan (ECEN) · Navid Shaghaghi
+**Roadmap**
 
----
+| Phase | Window |
+|---|---|
+| 0. Kickoff | Aug – Sep 2026, complete |
+| 1. Subsystem bring-up | Sep – Oct 2026, complete |
+| 2. System integration | Oct 22 – Dec 6, 2026, still open |
+| 3. Enclosure and waterproofing | Nov 30, 2026 – Jan 15, 2027 |
+| 4. Field prototype | Jan 18 – Feb 26, 2027 |
+| 5. Hawaii preparation | Mar 1 – 19, 2027 |
+| 6. Hawaii deployment | Mar 22 – May 28, 2027 |
 
-## Repository layout
-
-```
-S.C.O.U.T./
-├── docs/           All project documentation (Notion-compatible Markdown)
-│   ├── hub/            Knowledge Hub — facts, decisions, status, research library
-│   ├── overview/       Project vision, MVP definition, status updates
-│   ├── engineering/    Design document, sensor selection, architecture, shore station
-│   ├── research/       Stakeholder interviews, decision matrix
-│   ├── analysis/       Bioacoustic + telemetry methodology and citations
-│   ├── planning/       Timeline, meeting notes, administrative
-│   └── decisions/      Architecture Decision Records
-├── analytics/      Acoustic + environmental-telemetry pipelines (Python) — implemented
-├── shore/          Shore-station receiver, store, and packet codec (Python) — simulated path working
-├── firmware/       Buoy embedded software (SAMD21/PlatformIO) — Phase 1 in progress
-├── hardware/       Schematics, PCB, wiring diagrams — build platform + BOM confirmed, no schematics/PCB files yet
-├── mechanical/     CAD, hull design, mooring specs — all five CAD categories documented
-├── chatbot/        "Ask S.C.O.U.T." chat widget (Cloudflare Worker + Groq) — deployed
-├── console/        Team console: sign-in, roles, fleet settings (Cloudflare Worker + D1) — Phase A, not deployed
-├── assets/         Brand, diagrams, and presentations
-├── scripts/        Repo-level helper scripts (e.g. cross-language packet-contract guard)
-└── data/           Raw audio archive (excluded from git — see Data below)
-```
-
-Each subsystem directory has its own README describing scope, current status, and what
-it is blocked on.
-
----
+Details are in the [Team Timeline](docs/planning/team-timeline.md). What is still undecided is in
+[Open facts](docs/hub/facts.md#open-facts-deliberately-not-settled-yet).
 
 ## Quick start
 
-Several components run today with no hardware: the two analytics pipelines and the shore-station
-data path.
+You can run the data path and both analysis pipelines without any hardware. You need Python 3 and a
+clone of this repository, which includes about 250 MB of sample audio.
 
-**Acoustic pipeline** — five bioacoustic indices → PCA health score → dashboard figure, on the
-committed sample session:
-
-```bash
-cd analytics
-pip install -r requirements.txt
-python run_pipeline.py --audio-dir data/longitudinal/201708_20170801 \
-                       --output data/processed/results.csv
-```
-
-**Shore data path + environmental telemetry** — simulate a buoy, push the packets through the shore
-receiver into daily CSVs, then analyze them (QC, NOAA CRW Degree Heating Weeks, trends, turbidity):
+**Simulate a buoy and analyze its readings.** This creates 90 days of readings, passes them through
+the real packet format into daily CSV files, then checks quality, heat stress and trends:
 
 ```bash
 cd shore
 pip install -r requirements.txt
-python scripts/run_loopback.py --count 48 --out ./data     # sensor sim → encode → receive → store
-
+python scripts/run_loopback.py --count 4320 --out ./data
 cd ../analytics
-python run_telemetry.py --source ../shore/data --mmm 27.6 --dashboard
+python run_telemetry.py --source ../shore/data --mmm 27.6
 ```
 
-See [`analytics/README.md`](analytics/README.md) and [`shore/README.md`](shore/README.md) for the
-full options, and the [live telemetry dashboard](docs/engineering/live-dashboard.md) for the deployed view.
+`--mmm` is the site's normal warmest-month water temperature in °C, the baseline for heat stress.
 
----
+**Score real reef recordings.** From the repository root:
 
-## System architecture
-
-```
-   ┌─────────────────────────── BUOY ───────────────────────────┐
-   │                                                            │
-   │  2× primary Li-SOCl₂ D cells (no solar — ADR-0007, open)   │
-   │                                        │                   │
-   │                                        ▼                   │
-   │  Temperature (DS18B20 ×1) ──┐    Microcontroller           │
-   │  Turbidity  (Grove ×1)   ───┼──►  duty-cycle state machine │
-   │  Hydrophone (Aquarian) ─────┘     sleep / sense / log / TX │
-   │                                        │                   │
-   │                          Onboard flash ┤                   │
-   │                                        ▼                   │
-   │                                   LoRa radio               │
-   └────────────────────────────────────────┼───────────────────┘
-                                            │  46-byte packet, 3×/day
-                                            ▼
-                        ┌─────────── SHORE STATION ───────────┐
-                        │  Raspberry Pi receiver              │
-                        │  Packet validation → storage        │
-                        │  Statistical processing             │
-                        │  Future: dashboards, cloud, ML      │
-                        └─────────────────────────────────────┘
+```bash
+cd analytics
+pip install -r requirements.txt
+python run_pipeline.py --audio-dir data/longitudinal/201708_20170801 --output data/processed/results.csv
 ```
 
-**Sensing.** One sensor of each modality is sited at a single point beneath the buoy, with the
-electronics bay sealed above the waterline; spare temperature and turbidity units are kept for
-field replacement ([ADR-0003](docs/decisions/0003-single-point-sensing.md)). A vertical
-multi-depth string — measuring thermal and turbidity stratification — is a documented future
-concept, not the current build. See [Sensor String Architecture](docs/engineering/sensor-string-architecture.md).
+To build the firmware, see [`firmware/`](firmware/README.md). To run the console locally, see
+[`console/`](console/README.md).
 
-**Power.** The system sleeps most of the time, waking on an RTC alarm to sample, log, and
-periodically transmit. Under sustained cloud cover it degrades gracefully: transmission
-frequency drops first, local logging continues, and nonessential sensing pauses before core
-operation is compromised.
+## What happens to the data
 
-**Communications.** A single summarized 46-byte packet, sent in three fixed slots a day (140 B is the payload ceiling, set by the firmware's send timeout). Raw audio is **stored onboard
-and never transmitted** — moving waveform data over LoRa is not bandwidth-feasible, and this
-constraint is baked into the design.
+**Water readings.** The [telemetry pipeline](docs/analysis/telemetry-methodology.md) flags bad
+readings, then computes Degree Heating Weeks, NOAA Coral Reef Watch's measure of accumulated heat
+stress, and the matching bleaching alert level. It also looks for long-term trends and unusual
+turbidity.
 
----
+**Reef sound.** Healthy reefs are noisy: shrimp snap and fish call. The
+[acoustic pipeline](docs/analysis/coral-bioacoustic-methodology.md) computes five published sound
+indices per recording, combines them into one score and tests for change over months. It treats
+200–1,000 Hz as a mixed band, because the usual two-way split counted fish choruses as engine noise.
+Scores compare recordings within a session, not across sessions.
 
-## The acoustic pipeline
+![Three panels: a tenth of a second of raw reef sound, the same recording split into boat, fish and reef-life pitch bands, and one score per recording over an evening](assets/diagrams/reef-sound-to-health-figure-2026-11-30.png)
 
-The [`analytics/`](analytics/README.md) pipeline is the most mature part of the project. It
-processes 5-minute hydrophone recordings into reef health indicators using five established
-bioacoustic indices (ACI, BI, NDSI, H, ADI), reduces them via PCA to a single Acoustic
-Quality Score, and applies modified Mann-Kendall tests to detect multi-month trends.
+*Recordings from Sesoko Island, Japan, not from a S.C.O.U.T. buoy.*
 
-It was developed and validated against a published reef acoustic dataset from **Sesoko
-Island, Okinawa, Japan** — 8 monthly sessions spanning August 2017 to July 2018 — which
-serves as a stand-in until S.C.O.U.T. collects its own recordings.
+## Repository layout
 
-Notable design choices, documented in full in
-[Coral Bioacoustic Methodology](docs/analysis/coral-bioacoustic-methodology.md):
-
-- A **three-zone frequency model** that carves out a 200–1000 Hz mixed band and excludes it
-  from NDSI, because the conventional two-way split misclassified reef fish choruses as
-  anthropogenic noise.
-- **Session-local PCA** for health scoring, with a separately fit global PCA for longitudinal
-  trend detection — scores are explicitly not comparable across sessions.
-- **Median aggregation** and an **abiotic contamination filter** to stay robust against
-  wind- and rain-contaminated recordings at 1.5 m depth.
-
----
-
-## The environmental telemetry pipeline
-
-Alongside the acoustic work, [`analytics/telemetry/`](analytics/telemetry/) turns the buoy's daily
-CSV records into reef-relevant indicators. It quality-controls the series (QARTOD-style range, spike,
-flat-line, and gap flags), computes **NOAA Coral Reef Watch thermal-stress metrics** — HotSpot,
-Degree Heating Weeks, and the 4/8/12 °C-week bleaching alert levels — detects multi-month temperature
-and turbidity trends with modified Mann-Kendall, and flags turbidity anomalies. Run it with
-`run_telemetry.py`; the method is written up in
-[Environmental Telemetry Methodology](docs/analysis/telemetry-methodology.md), and the external
-research behind it (DHW, turbidity, LoRa-over-saltwater) lives in the
-[Knowledge Hub research library](docs/hub/research/sources.md).
-
-The [`shore/`](shore/README.md) package closes the loop: a packet codec (byte-identical to the
-firmware), a simulated LoRa link with configurable loss and corruption, a receiver, and a daily CSV
-store — so the whole buoy → shore → analysis path runs today without hardware.
-
----
+| Folder | Contents |
+|---|---|
+| [`firmware/`](firmware/README.md) | Buoy and shore station firmware (C++, PlatformIO) |
+| [`shore/`](shore/README.md) | Packet decoding, buoy simulator and USB data path (Python) |
+| [`analytics/`](analytics/README.md) | Acoustic and telemetry pipelines, and the public website generator (Python) |
+| [`console/`](console/README.md) | Team console (Cloudflare Workers, D1, Next.js) |
+| [`chatbot/`](chatbot/README.md) | Backend for Fred, the website's chat assistant (Cloudflare Worker) |
+| [`hardware/`](hardware/README.md) | Schematics, wiring, datasheets and electrical test records |
+| [`mechanical/`](mechanical/README.md) | CAD, simulations and mechanical test records |
+| [`docs/`](docs/README.md) | Design, research, planning, decisions and the thesis |
+| [`assets/`](assets/) | Brand files, diagrams, photos and presentations |
+| [`scripts/`](scripts/) | Repository-wide helper scripts |
 
 ## Data
 
-The raw audio archive is roughly 7 GB and is **not tracked in git**.
+The acoustic pipeline was developed on a public dataset, *Coral Reef Soundscapes off Sesoko Island,
+Okinawa, Japan* ([Lin et al., 2023](https://data.depositar.io/en/dataset/coral-reef-sesoko)). We use
+eight monthly sessions from August 2017 to July 2018.
 
-| What | Where | Tracked |
-|---|---|---|
-| Sample session (5 × 5-min WAV, ~252 MB) | `analytics/data/longitudinal/201708_20170801/` | ✅ Yes — so the pipeline is runnable on clone |
-| Full 8-session archive | `analytics/data/longitudinal/` | ❌ Excluded by size |
-| Bulk raw archive | `data/` | ❌ Excluded by size |
-| Generated results and figures | `analytics/data/processed/` | ✅ Yes |
-
-The full dataset is publicly available from its original authors — see the dataset citation
-in [Coral Bioacoustic Methodology](docs/analysis/coral-bioacoustic-methodology.md#data-sources).
-`analytics/utils/download_sesoko.py` assists with retrieval.
-
-**Known gap:** session `201807` has 4 of 5 files; one recording failed to download. The
-pipeline handles short sessions by taking the median of what is present.
-
----
+One session is committed so the pipeline runs on a fresh clone. The full archive is about 7 GB and
+is kept out of git; `analytics/utils/download_sesoko.py` helps fetch it. Session `201807` has four of
+its five recordings because one failed to download.
 
 ## Documentation
 
-Full index at [`docs/README.md`](docs/README.md). All documentation is Notion-compatible
-Markdown and can be imported directly.
-
-| Document | Why you'd read it |
+| To learn | Read |
 |---|---|
-| **[Knowledge Hub](docs/hub/README.md)** | **What's true, decided, and where the project stands right now — the always-current surface** |
-| **[Conventions](docs/CONVENTIONS.md)** | **Where files go, what to name them, formats, git, units — start here before adding anything** |
-| [MVP System Overview](docs/overview/mvp-system-overview.md) | What S.C.O.U.T. is and what it must do |
-| [Engineering Design Document](docs/engineering/engineering-design-document.md) | The authoritative technical baseline — 22 sections including full BOM |
-| [Stakeholder Interviews](docs/research/stakeholder-interviews.md) | What reef researchers actually need |
-| [Coral Bioacoustic Methodology](docs/analysis/coral-bioacoustic-methodology.md) | The science behind the acoustic analysis |
-| [Team Timeline](docs/planning/team-timeline.md) | Phase 0–6 plan through Hawaii deployment |
-| [Decision Records](docs/decisions/README.md) | Significant open and settled decisions |
+| What is true and decided right now | [Knowledge Hub](docs/hub/README.md) |
+| What the system is and must do | [MVP System Overview](docs/overview/mvp-system-overview.md) |
+| The full technical design | [Engineering Design Document](docs/engineering/engineering-design-document.md) (its electrical sections describe a future custom board, not this build) |
+| Why major choices were made | [Decision Records](docs/decisions/README.md) |
+| How each requirement is tested | [Requirements Test Matrix](docs/engineering/requirements-test-matrix.md) |
+| How to bring up the hardware | [Integration Runbook](docs/engineering/integration-runbook.md) |
 
----
+The [documentation index](docs/README.md) lists everything else.
 
-## Known inconsistencies
+## Contributing
 
-Surfaced during the August 2026 documentation audit. Resolved items are struck through with
-their resolution; the remaining open ones are marked ⏳ with an owner. Recorded here rather
-than silently reconciled, since resolving each required a team decision.
+Every change goes through a branch and a reviewed pull request. Read
+[Conventions](docs/CONVENTIONS.md) first for file placement, naming, units and the pull request
+format, and run the same check CI does before pushing:
 
-> The settled values now live in [`docs/hub/facts.md`](docs/hub/facts.md) (canonical) and the
-> open ones in [`facts.md` → Open facts](docs/hub/facts.md#open-facts-deliberately-not-settled-yet).
-> This table is the historical audit record; `facts.md` is what to check going forward.
+```bash
+python3 .github/scripts/check_conventions.py --base origin/main
+```
 
-| Issue | Detail |
-|---|---|
-| ~~**MCU and radio**~~ ✅ Resolved | Settled by [ADR-0001](docs/decisions/0001-mcu-and-radio-selection.md): Feather M0 + RFM95 is the build platform; ESP32-C3 + SX1262 is the future production target |
-| ~~**Deployment depth**~~ ✅ Resolved | **2–8 m** max, confirmed against the actual Hawaii site (was 5–8 m). The ~30 m on the sensor-string diagram image is outdated — PNG needs re-exporting |
-| ~~**LoRa range**~~ ✅ Resolved | Standardized to **~2 km line of sight** ([Adafruit RFM9x FAQ](https://learn.adafruit.com/adafruit-feather-m0-radio-with-lora-radio-module/radio-range-faq)); ~100 yd and 15–20 km figures corrected. Real over-saltwater range still to be measured in Phase 4 |
-| ~~**Sensor count**~~ ✅ Resolved | [ADR-0003](docs/decisions/0003-single-point-sensing.md): one sensor per modality deployed; extra DS18B20/SEN0189 are field spares; multi-depth string deferred |
-| ~~**Audio capture parameters**~~ ✅ Resolved | `config.h`, the power budget, the EDD and the build plan disagreed on schedule, sample rate and ADC. Settled 2026-10-25 by [ADR-0011](docs/decisions/0011-audio-capture-parameters.md): 3 × 60 s/day, 22.05 kHz, Feather 12-bit ADC on A2 |
-| ~~**Hydrophone part**~~ ✅ Resolved | **Resolved 2026-10-12: Aquarian H2dM** (3.5 mm plug-in power, 6 m cable; [SCO-8](https://linear.app/scout1/issue/SCO-8) Done 2026-10-16). Not bought yet: waits on funding ([SCO-158](https://linear.app/scout1/issue/SCO-158)) |
-| **Dissolved oxygen status** ⏳ ECE | Wanted (meeting notes, interviews), V1.5 in sensor-selection, absent from EDD/BOM. **Owner: Isabella (ECE)** — [SCO-11](https://linear.app/scout1/issue/SCO-11), `Needs Decision` |
-| ~~**Housing seal**~~ ✅ Resolved 2026-11-20 | Facts said O-ring (2026-10-16); the advisor meeting (2026-11-11) said epoxy-sealed, one-time-use. Newer wins: **epoxy**, confirmed by John. See the [decision log](docs/hub/decision-log.md) |
-| ~~**Transmit power**~~ ✅ Resolved 2026-11-20 | EDD tables said +14 dBm; the build is **+11 dBm** against the 11.6 dBm FCC grant limit. EDD rows annotated |
-| ~~**Sound band**~~ ✅ Resolved 2026-11-20 | A 10 to 20 kHz target conflicted with 22.05 kHz capture ([ADR-0011](docs/decisions/0011-audio-capture-parameters.md)); usable band is below about 11 kHz |
-| ~~**Academic year**~~ ✅ Resolved | **2026–2027**. No stray 2025–2027 remains in the docs |
-| ~~**Project name**~~ ✅ Resolved | **"Oceanic Utilities Transmitter"** (plural) — used consistently across all docs; no "Utility" (singular) instances remain |
+## Team
 
----
+| Member | Discipline | Leads |
+|---|---|---|
+| Isabella Rodriguez | Electrical and computer engineering | Electrical design, PCB, power |
+| John Ryan Myrdal | General engineering | Buoy structure, field deployment |
+| David Chousal Cantu | Computer science and engineering | Firmware, data pipeline, shore station, console |
 
-## Related
-
-- Team repository: [github.com/irodriguez-17/S.C.O.U.T.](https://github.com/irodriguez-17/S.C.O.U.T.)
-- Project proposal deck: [`assets/presentations/SCOUT-Proposal.pptx`](assets/presentations/)
+**Faculty advisors:** Jes Kuczenski (general engineering), Shoba Krishnan (electrical and computer
+engineering), Navid Shaghaghi (computer science and engineering)
 
 ## License
 
-Released under the [MIT License](LICENSE). Copyright (c) 2026 David Chousal Cantu,
-Isabella Rodriguez, John Ryan Myrdal.
+[MIT](LICENSE). Copyright (c) 2026 David Chousal Cantu, Isabella Rodriguez, John Ryan Myrdal.

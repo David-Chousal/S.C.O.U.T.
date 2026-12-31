@@ -39,6 +39,7 @@ If it is significant enough for an ADR, write the ADR first, then link it here.
 
 | Date | Area | Decision | Record |
 |---|---|---|---|
+| 2026-12-31 | docs | **The root README is a front page, not a tracker** (David): it explains the project and links to the Hub for detail. The August 2026 audit table of mostly resolved contradictions is removed; open contradictions are tracked only in `facts.md` → Open facts | [README](../../README.md), [Open facts](facts.md#open-facts-deliberately-not-settled-yet) |
 | 2026-12-31 | cross-discipline | **Seals are designed and tested to 5 m, and deployment is 2 to 5 m** (was 2 to 8 m) (John) | [facts](facts.md) |
 | 2026-12-31 | docs | **Reported by John: the thesis goal levels are advisor-approved (advisor and date not recorded); every MVP function works except the hydrophone, which is ordered; the three NOAA interviewees have not yet been asked to be named** | [thesis](../thesis/README.md) |
 | 2026-12-31 | csen | **Each buoy gets a field log in the console, as a Log tab on its page, not a separate page** (David). Members and admins write, guests read. Entries carry the time the work happened and are marked on that buoy's charts, so a cleaning can be told apart from a real change. Photos are kept 2 years with their location data removed. Shore stations have no log yet | [SCO-344](https://linear.app/scout1/issue/SCO-344), [console README](../../console/README.md#field-log) |

@@ -553,7 +553,7 @@ still works as an alias ([SCO-26](https://linear.app/scout1/issue/SCO-26), 2026-
 1. **Never silently reconcile a contradiction.** Multiple documents disagree on hardware,
    depth, LoRa range, and hydrophone part number. When you find a conflict, surface it and
    record it — do not pick one and move on. See
-   [Known inconsistencies](README.md#known-inconsistencies).
+   [Open facts](docs/hub/facts.md#open-facts-deliberately-not-settled-yet).
 2. **Raw audio never goes over LoRa.** This is settled design, not an open question
    ([EDD §10](docs/engineering/engineering-design-document.md)). Bandwidth makes it
    infeasible; the buoy stores audio locally and transmits a **46-byte** packet carrying a

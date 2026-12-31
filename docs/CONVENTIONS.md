@@ -516,7 +516,8 @@ Tell Claude and it will file an issue and flag every affected document. Silent r
 how we ended up with five contradictions running for months — including a BOM that disagreed
 with our own timeline about which microcontroller we were buying.
 
-Open contradictions are tracked in [README.md](../README.md#known-inconsistencies).
+Open contradictions are tracked in
+[`facts.md` → Open facts](hub/facts.md#open-facts-deliberately-not-settled-yet).
 
 ---
 
