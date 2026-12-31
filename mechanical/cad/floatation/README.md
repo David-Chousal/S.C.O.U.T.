@@ -2,15 +2,31 @@
 
 CAD models for the buoy's hull and flotation structure.
 
+## Current state (2026-12-31)
+
+The float being built is a **one-piece printed PETG float**, current CAD
+**[Test Assembly 10](test-assembly-10.md)** ([STEP](test-assembly-10-float-2026-11-13.step)). It has no
+foam, no ballast stem and no solar panel. It replaced the foam-filled wedge design on 2026-10-14 to 10-16
+([decision log](../../../docs/hub/decision-log.md)).
+
+| Item | Current |
+|---|---|
+| Size | 9.79 in across, 7.48 in tall from keel to loop top, 8 fins, 4 hanging loops at 45 degrees |
+| Draft and GM | 2.89 in and 1.24 in from the solver, with an assumed centre of gravity |
+| Printed and coated | A finned float was reported printed and coated with Flex Seal on 2026-12-04; no weight recorded |
+| In the water | A coated, empty float at Kaneohe Yacht Club since 2026-12-20 ([RR-34](../../test/rr-34-kaneohe-slip-float-2026-12-20.md)). Which print it is has not been recorded |
+| Previous printed floats | [Test Assembly 9](test-assembly-9-float-2026-11-13.step); regular and mushroom floats ([below](#float-files-from-the-2026-11-02-salt-float-test-unverified)); [v8 and v9](../../simulations/buoy-stability/printed-float-tip-explorer/README.md) |
+
+⚠️ **The [`current/`](current/) folder is not current.** It still holds the bolted-wedge v4 set. Do not
+print from it. Everything below, except the two printed-float sections at the end, records the
+wedge design and the concepts before it.
+
 ## `current/` — the active bolted-wedge v4 design
 
-Everything else in this folder is historical iteration (v1–v9, Outer Octagon, the pre-caps v3
-bolted/integrated pass) — see [Design iteration history](#design-iteration-history) below.
-**[`current/`](current/) holds only the design that's actually being built right now**, so
-there's no ambiguity about which files in this folder to open. Moved here 2026-08-21 once
-dimensioned drawings existed for the whole set.
+> **Superseded 2026-10-14 to 10-16 by the printed float.** The heading and folder name are kept because
+> other documents link to them. "Current" and "active" in this section mean August to October 2026.
 
-Dimensioned drawings for the **current bolted-wedge v4 design** (2026-08-22), paired with their
+Dimensioned drawings for the **bolted-wedge v4 design** (2026-08-22), paired with their
 matching STEP exports:
 
 - [`current/chassis-floatation-bolted-v4-wedge.pdf`](current/chassis-floatation-bolted-v4-wedge.pdf) / `.step` — the main wedge shell
@@ -26,12 +42,7 @@ These five drawings are the source data for the mass/buoyancy calculation in
 retiring the earlier calibration-factor estimate for the parts that didn't have their own
 slicer data yet. Full per-part detail: [`mechanical/test/print-weight-verification-2026-08-24.md`](../../test/print-weight-verification-2026-08-24.md).
 
-**When a newer design supersedes this one:** move `current/`'s contents out to a version-stamped
-name at the top level of this folder (matching the `-v3`/`-v9` pattern already used for history),
-then move the new design's files into a fresh `current/`. Don't let `current/` silently become
-stale — the whole point of the name is that it's always trustworthy.
-
-> **⚠️ A v5 revision is in progress and not yet in `current/` (updated 2026-09-08).** John Ryan
+> **History: the v5 revision was never moved into `current/` (note of 2026-09-08).** John Ryan
 > has reduced the wedge to 5.5 in ([SCO-110](https://linear.app/scout1/issue/SCO-110)), thinned
 > the walls to 0.095 in (outer) / 0.063 in (sides), and added an internal bracing web — see
 > [Thin-wall + DFM bracing-web iteration (v5)](#thin-wall--dfm-bracing-web-iteration-v5--2026-09-07)
@@ -161,7 +172,7 @@ acceptance criteria are still open — reconciling against the three-part `top`/
 PDF drawings, and checking buoyancy against the loaded electronics weight (itself waiting on
 [SCO-49](https://linear.app/scout1/issue/SCO-49), housing dimensions).
 
-**Print material still open.** PETG remains the current default; ABS and ASA are under
+**Print material, as of this entry (settled as PETG on 2026-09-08).** PETG remains the current default; ABS and ASA are under
 consideration (with SLA and nylon also flagged for comparison at the 2026-08-17 SCOUT Weekly).
 One sample per material is planned — see [SCO-64](https://linear.app/scout1/issue/SCO-64). The
 first FEA pass (below) used ABS material properties for the study; that is not a build-material
@@ -407,8 +418,9 @@ blank, so not released). These are the sheets the public site's gallery now show
 - [`float-a-dfm-assembly-3-drawing-2026-10-28.pdf`](float-a-dfm-assembly-3-drawing-2026-10-28.pdf) — Float A: Ø9.79 in at the top, 6.5 in tall, tapered sides with S.C.O.U.T. lettering, five bolt holes at 72°.
 - [`float-b-dfm-assembly-4-drawing-2026-10-28.pdf`](float-b-dfm-assembly-4-drawing-2026-10-28.pdf) — Float B: Ø9 in rounded float with a necked base (R3.46 in, 45° chamfer) and a bolted flange ring on top.
 
-The matching STEP files are not in the repo yet (the mushroom float STEP is
-[`float-mushroom.step`](float-mushroom.step) on the simulator branch, not on `main`).
+The mushroom float STEP is [`float-mushroom.step`](float-mushroom.step); the through-hole float used for
+the hang-hole FEA is [`float-hang-holes-2026-11-01.step`](float-hang-holes-2026-11-01.step). Both floats
+came before Test Assembly 10.
 
 ## Float files from the 2026-11-02 salt float test (unverified)
 

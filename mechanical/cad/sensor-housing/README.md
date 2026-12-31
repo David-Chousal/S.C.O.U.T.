@@ -1,7 +1,21 @@
 # Sensor Housing
 
 CAD models for the sensor/turbidity pod: mounting and housing for the sensors that sit
-underwater on the sensor stem. Narrated by John Ryan (field/mechanical lead).
+underwater, below the float. Narrated by John Ryan (field/mechanical lead).
+
+## Current state (2026-12-31)
+
+| Item | Current |
+|---|---|
+| Design | **One-time-use pod, potted with epoxy, printed in PETG, no O-ring** (2026-11-06, confirmed 2026-12-28, [decision log](../../../docs/hub/decision-log.md)) |
+| Sensor | Seeed Grove 101020752. Its board sits **inside the pod** and a cable carries the output to the electronics housing (2026-12-01) |
+| Fit | The second PLA print fits the real sensor ([RR-30](../../test/rr-30-turbidity-pod-pla-fit-2026-11-06.md)). Fit only: no cable exit and no seal tested |
+| CAD | **The potted pod is not in the repo yet.** Every STEP here is an earlier O-ring pod. The website and the 3D viewer draw the "Ribbed" v9 pod |
+| Seal evidence | One O-ring pod passed 24 h in fresh water in PETG, without a sensor ([RR-18](../../test/sensor-housing-petg-pass-2026-10-21.md)). No potted pod has been soaked on record |
+| Next | Cable exit, recorded clearances, then a soak of the final pod ([SCO-176](https://linear.app/scout1/issue/SCO-176)) |
+
+The sections below are the dated record of the O-ring and dry/flood-chamber designs that came first.
+The stem they mention was dropped with the printed float on 2026-10-14.
 
 > ✅ **Resolved 2026-08-15 (John Ryan):** [ADR-0003](../../../docs/decisions/0003-single-point-sensing.md)
 > stands — the current build deploys **one sensor per modality, single point**, multi-depth
@@ -91,16 +105,19 @@ multi-depth in a future revision, the pod itself won't be the blocker.
 
 ## Current components
 
+> **All of these are earlier O-ring designs**, superseded by the potted pod on 2026-11-06. The status column
+> says which was the last revision of its line.
+
 | File | Role | Status |
 |---|---|---|
-| [`sensor-housing-assembly-v9.step`](sensor-housing-assembly-v9.step) | **Turbidity sensor assembly, "Ribbed", Fusion export 2026-10-07** — John's redesign after the PLA pod leaked in the water: **6 bolts**, a **thicker cap**, and **thicker ribs** supporting the cap ([RR-15](../../test/risk-reduction-register.md)). Two bodies (`Body`, `Lid`), 6 bolt clearance holes read from the STEP. Thickness and rib dimensions not yet recorded. Filename `v9` is the next number after v8, not John's label | **Current** |
-| [`sensor-housing-body-short-v1.step`](sensor-housing-body-short-v1.step) | **Pod body for the real ring, shortened to save filament, Fusion export 2026-10-08** — groove Ø2.20 × Ø2.74 in, 6 bolts on a Ø3.10 in circle, for the 3/16 in cross-section ring ([RR-16](../../test/risk-reduction-register.md)). Body only; the matching cap is not in the repo yet | **Current** |
+| [`sensor-housing-assembly-v9.step`](sensor-housing-assembly-v9.step) | **Turbidity sensor assembly, "Ribbed", Fusion export 2026-10-07** — John's redesign after the PLA pod leaked in the water: **6 bolts**, a **thicker cap**, and **thicker ribs** supporting the cap ([RR-15](../../test/risk-reduction-register.md)). Two bodies (`Body`, `Lid`), 6 bolt clearance holes read from the STEP. Thickness and rib dimensions not yet recorded. Filename `v9` is the next number after v8, not John's label | Superseded; last full assembly |
+| [`sensor-housing-body-short-v1.step`](sensor-housing-body-short-v1.step) | **Pod body for the real ring, shortened to save filament, Fusion export 2026-10-08** — groove Ø2.20 × Ø2.74 in, 6 bolts on a Ø3.10 in circle, for the 3/16 in cross-section ring ([RR-16](../../test/risk-reduction-register.md)). Body only; the matching cap is not in the repo | Superseded; last body |
 | [`sensor-housing-assembly-v8.step`](sensor-housing-assembly-v8.step) | **Turbidity sensor assembly, Fusion export 2026-10-06** — the revision John called "most up to date", the PLA coupon in the water 2026-10-06 ([RR-14](../../test/risk-reduction-register.md)) — **leaked; superseded 2026-10-07 by `-v9`**. Three bodies, all created 2026-09-13 per the file's own part timestamps, so the geometry was edited after creation. See [revision labels](#revision-labels-added-2026-10-06) | Iteration |
-| [`sensor-housing-body-face-seal.step`](sensor-housing-body-face-seal.step) | Pod body, no port — **face-seal remodel, 2026-08-29** (see [below](#face-seal-remodel--2026-08-29)) | **Current** |
-| [`sensor-housing-sealed-cap-v2.step`](sensor-housing-sealed-cap-v2.step) | Sealed cap — mates to the body across the AS568-137 static face-seal O-ring. **Spigot re-cut 2026-09-02** (see [below](#sealed-cap-spigot-tolerance-tweak--2026-09-02)) | **Current** |
+| [`sensor-housing-body-face-seal.step`](sensor-housing-body-face-seal.step) | Pod body, no port — **face-seal remodel, 2026-08-29** (see [below](#face-seal-remodel--2026-08-29)) | Superseded |
+| [`sensor-housing-sealed-cap-v2.step`](sensor-housing-sealed-cap-v2.step) | Sealed cap — mates to the body across the AS568-137 static face-seal O-ring. **Spigot re-cut 2026-09-02** (see [below](#sealed-cap-spigot-tolerance-tweak--2026-09-02)) | Superseded |
 | [`sensor-housing-sealed-cap.step`](sensor-housing-sealed-cap.step) | Sealed cap, first face-seal revision — **superseded 2026-09-02** by `-v2` | Iteration |
-| [`sensor-housing-flood-chamber-cap.step`](sensor-housing-flood-chamber-cap.step) | Flood chamber cap — where the light-blocking geometry lives | Current (single version provided) |
-| [`sensor-housing-o-ring.step`](sensor-housing-o-ring.step) | O-ring seal, modeled directly | Current |
+| [`sensor-housing-flood-chamber-cap.step`](sensor-housing-flood-chamber-cap.step) | Flood chamber cap — where the light-blocking geometry lives | Superseded (single version provided) |
+| [`sensor-housing-o-ring.step`](sensor-housing-o-ring.step) | O-ring seal, modeled directly | Superseded |
 | [`sensor-housing-body-no-port-v3.step`](sensor-housing-body-no-port-v3.step) | Pod body, no port — **superseded 2026-08-29** by the face-seal remodel | Iteration |
 | [`sensor-housing-top-cap-v3.step`](sensor-housing-top-cap-v3.step) | Top cap — **superseded 2026-08-29** by `sensor-housing-sealed-cap.step` | Iteration |
 | [`sensor-housing-body-no-port-threaded.step`](sensor-housing-body-no-port-threaded.step) | Pod body, no port, threaded variant | Iteration |
@@ -350,7 +367,7 @@ isolation:
 Two Onshape shaded views of the printing article: an isometric view showing the lid's top face
 (3 bolt holes visible, spaced around the flange) and the body tube descending from it, and a
 bottom-up view showing the underside of the flange and the stepped boss at the far end — the
-probe-shaft penetration point, matching the [Ø24 mm hole](#4-penetration--probe-shaft-through-the-dry/flood-wall)
+probe-shaft penetration point, matching the [Ø24 mm hole](../../../docs/engineering/sensor-pod-packing-budget.md#4-penetration--probe-shaft-through-the-dryflood-wall)
 called out today. **Photos shared in chat, not yet saved as files in the repo** — same gap the
 2026-08-18 wedge cross-section fit-test photo and the 2026-09-12 O-ring failure photo had; add
 them here once available as actual image files rather than described secondhand.
@@ -409,8 +426,10 @@ DFRobot SEN0189 ×1 per [`facts.md`](../../../docs/hub/facts.md#sensing-single-p
 > the ≥Ø52 mm dry chamber, were derived from the SEN0189 and need re-checking against the Grove
 > probe once it is ordered ([SCO-189](https://linear.app/scout1/issue/SCO-189)). Isabella's Rev B
 > [drawing set](../../../docs/engineering/electronics-drawing-set.md) puts only the probe tip in the
-> water and the Grove board inside the electronics housing; where the board lives is still an
-> [open question](../../../docs/hub/research/open-questions.md) for John and Isabella.
+> water and the Grove board inside the electronics housing; where the board lives was still open then.
+>
+> **Closed 2026-12-01:** the sensor arrived, the second PLA print fits it
+> ([RR-30](../../test/rr-30-turbidity-pod-pla-fit-2026-11-06.md)), and the board sits in the pod.
 
 ## Revision labels (added 2026-10-06)
 

@@ -1,24 +1,34 @@
 # Test — Buoyancy, Structural, Pressure & Submersion Records
 
 Buoyancy, waterline, structural (FEA), pressure, and submersion test records for the buoy
-structure. First category populated 2026-08-17 with the initial floatation FEA pass.
+structure.
 
 **Owner:** GE lead (field & mechanical)
 
 ## Contents
 
-**Latest session:** [`test-session-log-2026-11-02.md`](../../docs/engineering/test-session-log-2026-11-02.md) ties together RR-20 to RR-23, the decisions, corrections and every saved photo. Float buoyancy runs are charted in [`float-displacement/`](../simulations/buoy-stability/float-displacement/README.md).
-
 **Start with the [risk-reduction register](risk-reduction-register.md)**: every prototype and
 risk-reduction test, run and planned, with its benchmark and result in one table.
 
+**Current:** [RR-34](rr-34-kaneohe-slip-float-2026-12-20.md), a coated empty float in salt water at
+Kaneohe Yacht Club from 2026-12-20 to 2027-01-17. Nothing is measured yet.
 
-**Test records follow the [Test Record Template](../../docs/engineering/test-record-template.md).** The 19 `rr-NN-*` files are the standard-format records; the rows below are the older narrative write-ups they link to.
+**Test records follow the [Test Record Template](../../docs/engineering/test-record-template.md).** The
+28 `rr-NN-*.md` files here are the standard-format records. RR-25, 26, 28 and 31 to 33 are electronics
+tests and live in [`hardware/test/`](../../hardware/test/). The
+[2026-11-02 session log](../../docs/engineering/test-session-log-2026-11-02.md) ties RR-20 to RR-23
+together, and float buoyancy runs are charted in
+[`float-displacement/`](../simulations/buoy-stability/float-displacement/README.md).
+
+The table below lists the older narrative write-ups that the standard records link to. Most cover the
+earlier foam-filled wedge buoy.
 
 | Record | Date | Summary |
 |---|---|---|
 | [`petg-water-absorption-soak-plan-2026-10-21.md`](petg-water-absorption-soak-plan-2026-10-21.md) | 2026-10-21 | Plan to weigh raw, uncoated PETG before and after a 24 hr soak, fresh then ~35 ppt salt water, with coupons as a control. **Not yet run** (RR-19, [SCO-219](https://linear.app/scout1/issue/SCO-219)) |
-| [`sensor-housing-oring-coupon-2026-10-01.md`](sensor-housing-oring-coupon-2026-10-01.md) | 2026-10-01 | Short sensor-housing coupon to test the face seal with a purchased 3/16 in plumbing O-ring, groove sized for 25% squeeze. **Not yet run** (RR-12, [SCO-108](https://linear.app/scout1/issue/SCO-108)) |
+| [`sensor-housing-oring-coupon-2026-10-01.md`](sensor-housing-oring-coupon-2026-10-01.md) | 2026-10-01 | Short sensor-housing coupon to test the face seal with a purchased 3/16 in plumbing O-ring, groove sized for 25% squeeze. Runs 1 to 3 leaked or flooded; the run 4 body (matched groove) has no result on record (RR-12, RR-14 to RR-16, [SCO-108](https://linear.app/scout1/issue/SCO-108)) |
+| [`buoy-assembly-2026-10-06.md`](buoy-assembly-2026-10-06.md) | 2026-10-06 | Build record, not a test: new wedge-buoy bottom sections, inside seams glued with Gorilla Glue and taped to cure |
+| [`wedge-drop-test-2026-09-25.md`](wedge-drop-test-2026-09-25.md) | 2026-09-25 | One printed v5 wedge dropped, no deformation. One sample, informal |
 | [`wedge-bottom-split-print-2026-09-23.md`](wedge-bottom-split-print-2026-09-23.md) | 2026-09-23 | Medium Prusa failed, running on a filament workaround. Lean v5 wedge bottom split into two parts, and half 1 started on a Prusa Mini. **2026-09-24: Mini prints failed repeatedly** (bed adhesion, Z calibration). The larger printer printed wedges well after a PTFE-tube feed fix ([SCO-111](https://linear.app/scout1/issue/SCO-111)) |
 | [`sensor-housing-petg-pass-2026-10-21.md`](sensor-housing-petg-pass-2026-10-21.md) | 2026-10-21 | Turbidity pod, PETG print with heat-set inserts pressed from the bottom: dry after 24 hr in fresh water, no sensor, negligible depth. **Pass.** Salt water, pressure and the electronics clamp still untested ([SCO-91](https://linear.app/scout1/issue/SCO-91), [SCO-108](https://linear.app/scout1/issue/SCO-108)) |
 | [`sensor-housing-tpu-oring-failure-2026-09-12.md`](sensor-housing-tpu-oring-failure-2026-09-12.md) | 2026-09-12 | Extended (~1 week) submersion of the turbidity sensor-housing prototype, sealed with a TPU-printed O-ring (shortcut, not the specified AS568-137). **Fail** — water got in, though the poor ring held out most water for most of the week first. Decision: no further housing submersion tests until a real, purchased O-ring is on hand ([SCO-106](https://linear.app/scout1/issue/SCO-106)) |
@@ -46,35 +56,32 @@ the committed artifact, paired with a Markdown summary for diffability and quick
 
 ## What's not yet covered
 
-**Update 2026-08-29** — the LC1–LC9 framework loads are computed
-([`force-budget.md`](../../docs/engineering/buoy-structural/force-budget.md)) and **LC2–LC9 +
-a service case have been run** — full results in [`fea-mooring-load-cases.md`](fea-mooring-load-cases.md).
-**The buoy structure passes every case** (min SF 10–1450). LC6/LC9 show min SF 1.5–1.7 at the
-`3076T33` stand-in ring's contact interface — examined and confirmed as a mesh/contact artifact,
-not the buoy. The final 316 pad-eye + LC7's moment get a dedicated re-run before deployment.
+For the current printed float:
 
-Still to do, per [design-notes.md](../../docs/hub/design-notes.md):
+- **Pressure:** no record of a sealed housing held at 5 m of water, the design depth
+  ([SCO-177](https://linear.app/scout1/issue/SCO-177)).
+- **Housing seal:** the last recorded test flooded
+  ([RR-23](rr-23-housing-cap-and-gland-seal-tests-2026-11-01.md)). The small-chamber retest
+  ([RR-27](rr-27-small-chamber-face-seal-test-2026-11-03.md)) has no result on record.
+- **Measured waterline** of the loaded buoy, and a tilt test with recorded angles.
+- **Impact:** the drop test on record is one wedge of the earlier design. An impact analysis with and
+  without fins is planned ([SCO-335](https://linear.app/scout1/issue/SCO-335)).
+- **Integrated run:** electronics sealed in a floating buoy
+  ([SCO-182](https://linear.app/scout1/issue/SCO-182)).
 
-- Max expected loads calculated from first principles — **methodology now formalized** in
-  [Buoy Structural Load Framework](../../docs/engineering/buoy-structural/structural-load-framework.md)
-  (corrected LC1–LC9 cases), but not yet run: several inputs are still open (mooring
-  scope/line weight, design wave values, final Cd/Cm/Ca coefficients — see the framework's
-  §12). The 300 N side load used in the 2026-08-17 study below was a test input, not a derived
-  design load.
-- FEA across additional planes/directions (top load, torsion, mooring-point pull)
-- Thermal analysis
-- A validated safety-factor target (this pass used **SF ≥ 4 as a pass/fail check for this
-  study only** — not yet an established, derived requirement). **2026-09-25:** left as a
-  study-only check. SCO-71 was closed on the v5 FEA margins plus a single-wedge
-  [drop test](wedge-drop-test-2026-09-25.md), without deriving a formal target
+### Earlier wedge design
 
-**2026-08-18 — validation-target pivot.** The SF 25.4 result above, read against the
-project's cost target, was judged over-engineered — see
-[`mechanical/cad/floatation/README.md`](../cad/floatation/README.md#cross-section-fit-test-print-and-a-validation-target-pivot--2026-08-18).
-Future studies target **impact survivability at controlled cost** (grounding, drops, ideally a
-boat strike) rather than continuing to push the static-load safety factor. FEA impact/drop-load
-simulation and bench impact tests on printed samples are planned:
-[SCO-71](https://linear.app/scout1/issue/SCO-71).
+Load cases LC2 to LC9 plus a service case were run on 2026-08-29
+([`fea-mooring-load-cases.md`](fea-mooring-load-cases.md), loads from the
+[Force Budget](../../docs/engineering/buoy-structural/force-budget.md)). The structure passed every case
+(min SF 10–1450). LC6 and LC9 show min SF 1.5–1.7 at the `3076T33` stand-in ring's contact interface,
+examined and confirmed as a mesh/contact artifact. No re-run on a final 316 pad-eye is on record.
+
+**SF ≥ 4 was a study-only check**, not a derived requirement.
+[SCO-71](https://linear.app/scout1/issue/SCO-71) was closed on 2026-09-25 on the v5 FEA margins plus a
+single-wedge [drop test](wedge-drop-test-2026-09-25.md), without deriving a formal target. Since
+2026-08-18 the aim has been impact survivability at controlled cost, not a higher static safety factor
+([why](../cad/floatation/README.md#cross-section-fit-test-print-and-a-validation-target-pivot--2026-08-18)).
 
 ### Stress plots for slides
 

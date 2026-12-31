@@ -5,6 +5,10 @@
 - **Owners:** John Ryan Myrdal (`geng`), confirmed by the team
 - **Affects:** mechanical mooring hardware, deployment logistics (Phase 3–6), environmental
   compliance at the Hawaii site
+- **Update 2026-12-31:** the current tests use no anchor. V1 tests hang the float from a dock or boat
+  (2026-10-27), and the spring break test hangs from John's boat (2026-12-22,
+  [deployment strategy](../planning/deployment-strategy.md#spring-break-test-hung-from-the-boat-draft-process)).
+  The route for the rest of the live deployment is not decided, so this ADR still governs any mooring
 
 ## Context
 

@@ -1,101 +1,88 @@
 # Mechanical — Buoy Structure & Marine Design
 
-CAD models, hull design, enclosure drawings, mooring specifications, and field test records.
+CAD models, enclosure drawings, simulations and test records for the S.C.O.U.T. buoy body.
 
-> **Status:** All five CAD categories populated — floatation, electronics housing,
-> sensor/turbidity housing, stem, solar mount (49 STEP/PDF files total, see
-> [`cad/README.md`](cad/README.md)). **Floatation family chosen 2026-08-17** — bolted wedge
-> variant with bottom caps ([`cad/floatation/README.md`](cad/floatation/README.md)), first FEA
-> pass complete ([`test/`](test/README.md)). **Chassis cap + wedge cap added 2026-08-20**
-> (first pass at the [SCO-53](https://linear.app/scout1/issue/SCO-53) cable-gland cap revision;
-> cable routing and cap OD still open). **Design panel review 2026-08-21** — architecture
-> confirmed, proceed to detailed design ([full write-up](../docs/engineering/reviews/buoy-preliminary-design-panel-review-2026-08.md)).
-> Dimensioned v4 drawings (wedge, wedge cap, wedge bottom, chassis, chassis cap) landed the
-> same day, giving a first-pass [mass/buoyancy budget](../docs/engineering/buoy-structural/mass-and-buoyancy-budget.md)
-> and confirming the buoy's overall diameter at 18 in. **All five parts now have real
-> slicer-measured weights (2026-08-24)** — whole shell ~5.49 kg, ~337.6 N net reserve buoyancy;
-> see [`test/print-weight-verification-2026-08-24.md`](test/print-weight-verification-2026-08-24.md).
-> **First waterproofing submersion test, 2026-08-24** — PLA sensor housing + TPU-printed O-ring
-> passed ~30 hr submerged; PETG (low print quality) and the electronics housing (no bolt-joint
-> washers on the tested article) both failed, see
-> [`test/waterproofing-submersion-test-2026-08-24.md`](test/waterproofing-submersion-test-2026-08-24.md).
-> **Electronics housing packing analysis, 2026-08-25** — real component dimensions from
-> Isabella's Rev A datasheets, three candidate cylindrical layouts computed, recommended
-> ~⌀100 mm × 110–130 mm (fits the existing ~4" PVC reference); see
-> [Electronics Housing Packing Budget](../docs/engineering/electronics-housing-packing-budget.md).
-> **Electronics housing static face-seal clamp, 2026-09-02** — new clamp + lid pair moving the
-> 6 fasteners **outside** the AS568-043 O-ring boundary and sizing the groove to the standard
-> ring (22.9 % squeeze, 75 % fill); closes the design panel review's lid-seal finding
-> ([SCO-68](https://linear.app/scout1/issue/SCO-68),
-> [`cad/electronics-housing/README.md`](cad/electronics-housing/README.md#static-face-seal-clamp--2026-09-02)).
-> Printed, slight O-ring tolerance trouble, **reprint pending**
-> ([SCO-105](https://linear.app/scout1/issue/SCO-105)). **Declared the housing baseline the same
-> day**, superseding the end-cap-into-cylinder scheme.
-> Print-structure spec (walls/infill per part) now lives in its own
-> [Print Settings](../docs/engineering/buoy-structural/print-settings.md) doc; the actual FEA load values will
-> land in [Force Budget](../docs/engineering/buoy-structural/force-budget.md) as their inputs arrive. Still
-> open: buoyancy check + PDF-drawing reconciliation on
-> [SCO-48](https://linear.app/scout1/issue/SCO-48), housing dimensions
-> ([SCO-49](https://linear.app/scout1/issue/SCO-49)), chassis top section — sealing/service
-> access ([SCO-68](https://linear.app/scout1/issue/SCO-68)), mooring/sensor-string attachment
-> hardware ([SCO-69](https://linear.app/scout1/issue/SCO-69)), and the items below.
+> **Status (2026-12-31):** the buoy body is a **one-piece printed PETG float**, current CAD
+> [Test Assembly 10](cad/floatation/test-assembly-10.md), with no foam, no ballast stem and no solar
+> panel. A finned float was reported printed and coated on 2026-12-04. A coated, empty float has been in
+> salt water at Kaneohe Yacht Club since 2026-12-20 for a four-week soak
+> ([RR-34](test/rr-34-kaneohe-slip-float-2026-12-20.md)); nothing has been measured yet.
+> The foam-filled bolted-wedge buoy is an earlier design; see [Earlier design](#earlier-design-foam-filled-wedge-buoy).
 
 **Owner:** GE lead (field & mechanical)
 
 ## Design baseline
 
-Specified in
-[Engineering Design Document §4](../docs/engineering/engineering-design-document.md) and
-[Sensor String Architecture](../docs/engineering/sensor-string-architecture.md).
-
 | Element | Current design |
 |---|---|
-| Main housing (electronics) | **Face-seal clamp + lid** (baseline 2026-09-02) — Ø114.3 mm OD × 118.11 mm, at the ~4" Schedule 40 PVC reference. Internal sizing still open ([SCO-49](https://linear.app/scout1/issue/SCO-49)) |
-| Sealing | **Static face seal, fasteners outside the O-ring boundary** — AS568-043 on the electronics housing, AS568-137 on the sensor pod. Supersedes the end-cap-into-cylinder scheme |
-| Cable entry | IP68 cable glands, marine epoxy |
-| Assembly | Heat-set inserts (replaced embedded nuts) |
-| Geometry | Cylindrical at waterline, tapered to mooring below and antenna above |
-| Sensor mounting | Modular vertical sensor string on multi-conductor cable |
-| Mooring | Fixed mooring, reef-safe anchoring |
+| Float | One printed PETG part around the electronics housing: 9.79 in across, 7.48 in tall from keel to loop top, 8 fins, 4 hanging loops. Buoyancy comes from sealed printed infill, not foam ([Test Assembly 10](cad/floatation/test-assembly-10.md)) |
+| Draft and stability | Solver: draft 2.89 in, GM 1.24 in, using a carried-over centre of gravity and without the fins and loops. Not checked against a weighed buoy |
+| Electronics housing | 4.4 in inside diameter × 5 in tall, closed by a **static O-ring face seal** so it can be opened for the SD card and cells ([details](cad/electronics-housing/README.md)). O-ring size still to confirm |
+| Turbidity pod | Printed in PETG, potted with epoxy and **one-time-use**, with no O-ring. The Grove sensor board sits inside it ([details](cad/sensor-housing/README.md)) |
+| Cable entry | One PG11 gland per sensor cable in the housing cap, rated 4 to 10 mm. Cables run through the float and out the bottom |
+| Coating | **Flex Seal** for this prototype. It is not rated for continuous submersion. The biofouling choice for a long deployment is separate: Sea Hawk Smart Solution, copper-free ([research](../docs/research/biofouling-antifouling-coatings.md#decision)) |
+| Hardware | 316 stainless, with 3M 5200 sealant over exposed bolt heads and joints |
+| Mooring | V1 hangs from a dock or boat line on the float's loops, with no anchor ([procedure](../docs/engineering/dock-hung-test-rig-procedure.md)). A moored deployment follows [ADR-0004](../docs/decisions/0004-reef-safe-anchoring-and-mooring.md); its attachment point on this float is open |
+| Depth | Deployment at 2 to 5 m; seals designed and tested to 5 m (decided 2026-12-31) |
 
 ## Requirements
 
 The structure must be waterproof, storm resistant, biofouling resistant, serviceable, and
-reef-safe, with long-term mooring stability and minimal reef disturbance.
+reef-safe, with long-term mooring stability and minimal reef disturbance. Pass marks are in the
+[Requirements Test Matrix](../docs/engineering/requirements-test-matrix.md).
+
+## Test evidence so far
+
+| Question | Evidence | State |
+|---|---|---|
+| Does the float stay dry for weeks? | [RR-34](test/rr-34-kaneohe-slip-float-2026-12-20.md), ends 2027-01-17 | Running, not opened or weighed |
+| Does it right itself? | [RR-29](test/rr-29-self-righting-tilt-regular-buoy-2026-11-06.md), regular buoy body | Pass, angles not recorded |
+| Do the hanging holes hold? | [RR-20](test/rr-20-hang-hole-fea-2026-10-30.md), FEA | Pass (analysis only) |
+| Does the housing seal? | [RR-23](test/rr-23-housing-cap-and-gland-seal-tests-2026-11-01.md): flooded through the cap face seal, glands dry | Fail; no passing record filed for the redesign |
+| Does the turbidity sensor fit the pod? | [RR-30](test/rr-30-turbidity-pod-pla-fit-2026-11-06.md), PLA | Pass (fit only, no seal) |
+| Do the fins help? | [Roll-decay CFD](simulations/hull-hydrodynamics/README.md#test-assembly-10-multi-night-run-run-2026-11-12-to-2026-11-13) | Keep them; benefit is an estimate |
+
+Every test, run or planned, is in the [risk-reduction register](test/risk-reduction-register.md).
+
+## Next
+
+- **RR-34:** weekly checks on 2027-01-03, 01-10 and 01-17, then weigh and open the float.
+- **Housing seal:** measure the O-ring and groove and settle the size
+  ([SCO-137](https://linear.app/scout1/issue/SCO-137)), then file a passing seal and 5 m pressure record
+  ([SCO-177](https://linear.app/scout1/issue/SCO-177), [SCO-293](https://linear.app/scout1/issue/SCO-293)).
+- **Turbidity pod:** add the cable exit, print in PETG, pot it and soak it
+  ([SCO-176](https://linear.app/scout1/issue/SCO-176)).
+- **Fins:** impact analysis with and without them ([SCO-335](https://linear.app/scout1/issue/SCO-335)),
+  and a tub roll-decay test.
+- **PCB housing:** waits for the board dimensions ([SCO-321](https://linear.app/scout1/issue/SCO-321)).
 
 ## Contents
 
 ```
 mechanical/
-├── cad/                        Source CAD models and exported STEP/STL
-│   ├── floatation/             Hull, float, and buoyancy structure
-│   ├── electronics-housing/    Sealed electronics bay enclosure
-│   ├── sensor-housing/         Sensor mounting and housing
-│   ├── stem/                   Structural member carrying the sensor pod underwater
-│   └── solar-mount/            Solar panel mounting bracket
-├── drawings/                   Dimensioned drawings, hull cross-sections
-├── mooring/                    Anchor, line, swivel, and shackle specifications
+├── cad/                        CAD models (STEP) and drawings (PDF)
+│   ├── floatation/             Current printed float, plus every earlier hull
+│   ├── electronics-housing/    Sealed electronics housing, and packaging/ for the stack inside it
+│   ├── sensor-housing/         Turbidity pod
+│   ├── stem/                   Earlier design: sensor stem
+│   └── solar-mount/            Earlier design: solar panel bracket
 ├── simulations/                Re-runnable calculators — see simulations/README.md
-│   └── buoy-stability/         Waterline, GM, GZ curve, self-righting, ballast sizing (+ interactive explorer)
-└── test/                       Buoyancy, waterline, pressure, and submersion test records
+│   ├── buoy-stability/         Waterline, GM, righting curve, interactive explorer
+│   ├── buoy-viewer/            3D viewer of every design
+│   └── hull-hydrodynamics/     Roll and heave: Capytaine and OpenFOAM
+└── test/                       Test records (rr-*.md) and the risk-reduction register
 ```
 
-## Open items
+## Earlier design: foam-filled wedge buoy
 
-- **Deployment depth is 2–8 m** (revised 2026-08-14, was 5–8 m), confirmed against the actual
-  Hawaii site — see [SCO-6](https://linear.app/scout1/issue/SCO-6). The ~30 m label on the
-  sensor-string diagram image is outdated and should be re-exported.
-- **Biofouling mitigation decided: Sea Hawk Smart Solution antifouling coating, 1 pint**
-  (copper-free) — over copper mesh, mechanical wipers, and copper-based coatings, which
-  conflict with the project's reef-safe design principle. See
-  [Biofouling Antifouling Coatings](../docs/research/biofouling-antifouling-coatings.md#decision)
-  ([SCO-15](https://linear.app/scout1/issue/SCO-15)).
-- Waterproofing must be pressure tested at 5 m water equivalent before deployment
-  ([Team Timeline](../docs/planning/team-timeline.md) Phase 5).
-- Sacrificial anodes and desiccant packs are noted in meeting notes but not yet in the BOM.
-- **Print material is still open** — PETG is the current default; ABS and ASA (and SLA/nylon
-  for comparison) are under evaluation, one sample per material
-  ([SCO-64](https://linear.app/scout1/issue/SCO-64)).
-- **Mooring/sensor-string attachment hardware** on the chassis bottom is not yet designed —
-  leading candidate is a stainless U-bolt with a mounting plate
-  ([SCO-69](https://linear.app/scout1/issue/SCO-69)).
+From August to mid-October 2026 the buoy was an 18 in ring of six foam-filled, bolted wedges around a
+chassis, later with a 24 in steel ballast stem. It was superseded by the printed float
+on 2026-10-14 to 10-16, when the buoy became battery-only. Its tasks are
+[shelved, not deleted](../docs/planning/shelved-wedge-foam-design-tasks.md).
+
+| Topic | Where the record lives |
+|---|---|
+| CAD and design reasoning | [floatation README](cad/floatation/README.md), [design notes](../docs/hub/design-notes.md) |
+| Loads, mass, stability, print settings | [Buoy Structural Engineering](../docs/engineering/buoy-structural/README.md) |
+| Design panel review, 2026-08-21 | [write-up](../docs/engineering/reviews/buoy-preliminary-design-panel-review-2026-08.md) |
+| FEA, weights, drop and buckling checks | [test README](test/README.md) |

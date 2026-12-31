@@ -1,8 +1,9 @@
 # ADR-0013 — Fred, the Console Assistant, on Gemini's Free Tier
 
 - **Status:** 🟡 Open — four of five decisions made 2026-11-05; decision 2 (is the free tier's
-  data use acceptable) waits on the advisors. Built on branch `console/fred-assistant`, not
-  deployed.
+  data use acceptable) waits on the advisors.
+- **Update 2026-12-31:** built and deployed with the console (PR [#295](https://github.com/David-Chousal/S.C.O.U.T./pull/295), 2026-11-05). The
+  Dashboard stopped showing the morning brief on 2026-12-09; the daily cron still writes it
 - **Date raised:** 2026-11-05 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Implements:** [SCO-299](https://linear.app/scout1/issue/SCO-299)

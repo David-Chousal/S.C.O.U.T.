@@ -1,22 +1,13 @@
 # Hardware — Electrical Design
 
-Schematics, PCB layout, wiring diagrams, and electrical test records for the SCOUT buoy.
+Schematics, wiring, datasheets, bench sketches and electrical test records for the S.C.O.U.T. buoy.
 
-> **Status:** Build platform and BOM confirmed (below). A Rev A prototype schematic now exists
-> (`schematics/scout-reva.kicad_sch`) — ERC-clean (0 violations) and reviewed against
-> manufacturer documentation. **This is schematic verification only: the Rev A electrical
-> system has not yet been physically assembled or tested.** PCB layout and physical wiring
-> diagrams are still not started. See **Rev A prototype schematic** below.
->
-> ⚠️ **Rev A is superseded for the prototype build (noted 2026-10-23).** The current wiring
-> reference is the **Rev B** [Electronics Drawing Set](../docs/engineering/electronics-drawing-set.md)
-> (2026-10-12). Three Rev A choices described below no longer apply: the turbidity sensor is the
-> **Seeed Grove 101020752 at 3.3 V, wired straight to A1 with no divider** (not the 5 V SEN0189),
-> the DS18B20 data line is **D12** in firmware and the Rev B set (the Rev A schematic, the
-> interconnect SVG and the Rev A notes below still say D5 — open for the ECE lead, see
-> [`facts.md`](../docs/hub/facts.md)), and power is **two primary Li-SOCl₂ D cells** ([ADR-0007](../docs/decisions/0007-primary-cell-power-source.md),
-> working), not the LiPo + PID 6106 path. The Rev A sections are kept as the record of that
-> design and its verification.
+> **Status (2026-12-31):** the electronics run on the bench as a breadboard build. Temperature,
+> turbidity and leak sensing work on the Feather M0, and packets reach the console through the
+> shore station. The hydrophone is ordered but has not arrived. Sleep current has not been measured,
+> so the power source is still a working decision. The current wiring reference is the **Rev B**
+> [Electronics Drawing Set](../docs/engineering/electronics-drawing-set.md). The KiCad schematic in
+> this folder is **Rev A**, an earlier design that was never built; see [Rev A history](#rev-a-history).
 
 **Owner:** ECE lead
 
@@ -25,71 +16,91 @@ Schematics, PCB layout, wiring diagrams, and electrical test records for the SCO
 Per [ADR-0001](../docs/decisions/0001-mcu-and-radio-selection.md) (accepted 2026-08-14) the
 project runs two platforms:
 
-- **Build platform (confirmed, purchased)** — Adafruit Feather M0 + RFM95 + Adalogger
-  FeatherWing. This is what gets wired, tested, and deployed for the capstone. See
-  **Confirmed hardware** below.
-- **Production target (future PCB)** — the discrete ESP32-C3 + SX1262 design the
-  [Engineering Design Document §5–7](../docs/engineering/engineering-design-document.md) is
-  built around. Documented, not being fabricated now. See **Production-target baseline**.
+- **Build platform** — Adafruit Feather M0 + RFM95 + Adalogger FeatherWing. This is what gets
+  wired, tested and deployed for the capstone.
+- **Production target (future PCB)** — the discrete ESP32-C3 + SX1262 design in the
+  [Engineering Design Document §5–7](../docs/engineering/engineering-design-document.md).
+  Documented, not being fabricated. See [Production-target baseline](#production-target-baseline-future-pcb-per-edd).
+
+The shore station uses different parts (ESP32-S3 Feather + LoRa FeatherWing); see
+[Shore Station](../docs/engineering/shore-station.md).
 
 ## Confirmed hardware (build platform)
 
-The team has committed to and purchased the following. Datasheet links are in the
-[source index](#datasheet--source-index).
+Prices, orders and spares are in the [Purchase Log](../docs/planning/purchase-log.md).
 
-| Function | Part | Adafruit/SKU | Notes |
+| Function | Part | SKU | State |
 |---|---|---|---|
-| MCU + LoRa radio | Feather M0 w/ RFM95 LoRa (900 MHz) | Adafruit 3178 | SAMD21G18 (Cortex-M0+), SX1276 radio, 32 KB SRAM |
-| SD logging + RTC | Adalogger FeatherWing | Adafruit 2922 | microSD + PCF8523 RTC (stacks on the Feather) |
-| Temperature | Waterproof DS18B20 (PTFE, high-temp) | Adafruit 3846 | 1-Wire, 3.0–5.0 V, 4.7 kΩ pullup |
-| Turbidity | Gravity Analog Turbidity Sensor | DFRobot SEN0189 | Analog out; needs 5 V rail + level-safe ADC input |
-| Battery | Rev A prototype implementation: 1S LiPo (PKCELL LP503035) via an external Adafruit PID 6106 charger/boost board | Adafruit 6106 | This is what Rev A's schematic actually implements, verified net-by-net. **Not the same as the production/deployment battery direction**, which remains a separate, open evaluation — see [ADR-0002](../docs/decisions/0002-lifepo4-charging-path.md) and [SCO-10](https://linear.app/scout1/issue/SCO-10) |
+| MCU + LoRa radio | Feather M0 with RFM95, 900 MHz (SAMD21G18, SX1276) | Adafruit 3178 | Running on the bench |
+| SD logging + clock | Adalogger FeatherWing (microSD + PCF8523) | Adafruit 2922 | Clock checked ([RR-25](test/rr-25-controller-and-sensor-bring-up-2026-10-29.md)); no microSD check on record ([SCO-152](https://linear.app/scout1/issue/SCO-152)) |
+| Water temperature | Waterproof DS18B20, 1-Wire, 4.7 kΩ pull-up | Adafruit 381 | Reads in water ([RR-26](test/rr-26-ds18b20-water-step-response-2026-11-03.md), [RR-28](test/rr-28-ds18b20-ice-point-rerun-2026-11-04.md)); ice point still inconclusive |
+| Turbidity | Seeed Grove turbidity sensor at 3.3 V, board switch on **A**, no divider. The board sits in the sensor pod | Seeed 101020752 | Reads at 3.3 V, clear water higher than coffee ([RR-31](test/rr-31-turbidity-sensor-bench-2026-11-15.md), Partial); not calibrated |
+| Leak detection (inside the housing) | SHT40 humidity + temperature, I²C 0x44 | Adafruit 4885 | Humidity flag shown end to end ([RR-32](test/rr-32-shore-link-and-console-bench-2026-11-17.md)); alert threshold is a placeholder |
+| Sensor power switches | High-side P-MOSFETs Q1 (turbidity) and Q2 (hydrophone), gate LOW = on | DMG2305UX in the drawings; Si2301CDS bought in its place, same pinout | Q1 not tested on the bench |
+| Hydrophone | Aquarian H2dM, 3.5 mm plug-in power, 6 m cable | — | Ordered, not arrived |
+| Power | Two primary Li-SOCl₂ D cells in parallel, no solar and no charging ([ADR-0007](../docs/decisions/0007-primary-cell-power-source.md)) | Cell part not settled, see [Open items](#open-items) | Working decision, still open |
 
-## Rev A prototype schematic
+There is no dissolved-oxygen sensor in V1 ([ADR-0005](../docs/decisions/0005-v1-sensing-payload.md)).
 
-A KiCad schematic for the confirmed build platform above now exists in
-[`schematics/`](schematics/), with a system interconnect diagram in [`wiring/`](wiring/) and
-local copies of the relevant manufacturer documentation in [`datasheets/`](datasheets/). The
-native `scout-reva.kicad_sch` is the **authoritative electrical source**; the exported PDF is
-its human-readable representation; the interconnect SVG is a communication/assembly aid and
-defers to the KiCad schematic if the two ever disagree.
+### Pin map
 
-**This is schematic-level verification, not physical validation.** KiCad ERC reports 0
-violations, and the connections below were checked against manufacturer datasheets — but the
-Rev A electrical system has not yet been physically built or bench-tested. Nothing here should
-be read as "hardware confirmed working."
+From the Rev B drawing set; the firmware's [`config.h`](../firmware/src/config.h) uses the same pins.
 
-Verified schematic connections:
+| Pin | Use |
+|---|---|
+| D12 | DS18B20 data |
+| A1 | Turbidity signal |
+| D11 | Q1, turbidity power (LOW = on) |
+| A2 | Hydrophone preamp output |
+| A3 | Q2, hydrophone power (LOW = on) |
+| D10 | microSD chip select |
+| D8, D4, D3 | RFM95 CS, RST, IRQ (on the board) |
+| A7 (D9) | Battery divider |
+| SDA, SCL | SHT40 and PCF8523 |
+| D5, D6 | Free |
 
-- **DS18B20:** powered from `3V3`; data line to Feather `D5` (`TEMP_DATA`); 4.7 kΩ pull-up
-  between `3V3` and `TEMP_DATA`, matching the "4.7 kΩ pullup" note in the Confirmed hardware
-  table above.
-- **SEN0189:** powered from a `SYSTEM_5V` rail; analog output (`TURB_RAW`) passes through a
-  10 kΩ/20 kΩ resistive divider before reaching Feather `A1` (`TURB_DATA`), scaling the
-  sensor's ~0–4.5 V swing down to ~0–3.0 V — inside the SAMD21's 3.3 V ADC range. A resistive
-  divider is linear and non-inverting, and the SEN0189's own manufacturer documentation
-  confirms its raw analog output *decreases* as turbidity increases. This is relevant to
-  [SCO-47](https://linear.app/scout1/issue/SCO-47) but does not close it — SCO-47 also
-  requires the polarity to be confirmed on the bench with real clear/turbid samples, which
-  hasn't happened yet. Firmware's `PIN_TURBIDITY` now matches this `A1` connection — an
-  earlier mismatch (firmware read `A0`, unconnected in Rev A) was found and fixed in
-  [SCO-85](https://linear.app/scout1/issue/SCO-85), merged via
-  [PR #103](https://github.com/David-Chousal/S.C.O.U.T./pull/103).
-- **Adalogger FeatherWing:** uses the Feather's SPI bus for the microSD card, with chip-select
-  on `D10`; RTC (PCF8523) on I²C. Matches the "stacks on the Feather" note above.
-- **Power path (recorded as [ADR-0006](../docs/decisions/0006-rev-a-battery-chemistry.md)):**
-  the Rev A
-  schematic charges a 3.7 V LiPo cell through an external Adafruit PID 6106 board — a BQ25185
-  charge/power-path stage feeding a separate TPS61023 boost converter — producing a regulated
-  5 V `SYSTEM_5V` rail into the Feather's `VBUS` and the SEN0189 supply. (An earlier pass of
-  this document assumed the boosted rail was ~4.5 V, taken from the bare BQ25185's internal
-  SYS spec; the board's actual exposed output, confirmed against Adafruit's own PID 6106
-  guide, is a genuinely regulated 5 V via the separate boost IC.) This is a different chemistry
-  and charge path than any option currently recorded in
-  [ADR-0002](../docs/decisions/0002-lifepo4-charging-path.md) — it's real schematic evidence
-  toward [SCO-10](https://linear.app/scout1/issue/SCO-10). ADR-0006 accepts it **for the Rev A
-  prototype only**, so the production/deployment battery direction remains open until that
-  issue is resolved and the LiFePO₄ row above stays the canonical fact.
+## Bench results
+
+| Record | What it showed | Result |
+|---|---|---|
+| [RR-25](test/rr-25-controller-and-sensor-bring-up-2026-10-29.md) | Feather, DS18B20, SHT40 and clock each answer on USB power | Pass |
+| [RR-26](test/rr-26-ds18b20-water-step-response-2026-11-03.md), [RR-28](test/rr-28-ds18b20-ice-point-rerun-2026-11-04.md) | DS18B20 in water: no dropouts, steady to one step; ice bath was not at 0 °C | Partial |
+| [RR-31](test/rr-31-turbidity-sensor-bench-2026-11-15.md) | Grove sensor reads at 3.3 V, 0.41 % spread in clear water, lower in coffee | Partial |
+| [RR-32](test/rr-32-shore-link-and-console-bench-2026-11-17.md) | Whole chain, buoy to console; 16 of 16 frames valid | Partial |
+| [RR-33](test/rr-33-lora-frame-loss-bench-2026-12-05.md) | 0 of 108 frames lost on one desk | Pass (bench loss only) |
+
+## Open items
+
+- **Sleep current is not measured** ([SCO-23](https://linear.app/scout1/issue/SCO-23)). The target is
+  < 5 mA; the estimate is about 0.5 mA ([Power Budget Update](../docs/engineering/power-budget-update-2026-10-05.md)).
+  It decides battery life, so ADR-0007 stays open until it is known.
+  [ADR-0002](../docs/decisions/0002-lifepo4-charging-path.md) (LiFePO₄ charging) is not yet formally superseded.
+- **D-cell part number.** The Rev B set and the build plan name the Saft LS33600; the 2026-10-27
+  [block diagram](../docs/engineering/drawings/scout-electrical-block-diagram.pdf) and the housing CAD
+  use the Tadiran TL5930/T ([SCO-267](https://linear.app/scout1/issue/SCO-267),
+  [SCO-158](https://linear.app/scout1/issue/SCO-158)).
+- **Never put a primary cell on the Feather's charger.** The deployment board must have its charger IC removed
+  ([ADR-0007](../docs/decisions/0007-primary-cell-power-source.md)).
+- **Turbidity:** a suspended-particle series and a calibration standard
+  ([SCO-271](https://linear.app/scout1/issue/SCO-271)), and the Q1 switch test.
+- **Hydrophone front end:** waits for the hydrophone.
+- **LoRa:** range, transmit current and airtime are not measured
+  ([SCO-155](https://linear.app/scout1/issue/SCO-155)).
+- **Custom PCB:** first review in week 1 of winter quarter, sent out by the end of January. The
+  protoboard build goes in the water first; the PCB goes in a later, final buoy
+  ([SCO-321](https://linear.app/scout1/issue/SCO-321)).
+
+## Contents
+
+```
+hardware/
+├── schematics/   Rev A KiCad schematic and PDF export (superseded, never built)
+├── wiring/       Rev A system interconnect diagram (superseded)
+├── datasheets/   Manufacturer documentation, Rev A and current parts
+└── test/         Bench test records (rr-*.md), evidence/, bench-sketches/, tools/
+```
+
+Rev B drawings are in [`docs/engineering/drawings/`](../docs/engineering/drawings/). No PCB files exist yet.
 
 ## Production-target baseline (future PCB, per EDD)
 
@@ -111,53 +122,45 @@ Retained for the eventual custom board; **not** the current build.
 
 | Ref | Component | Primary sources |
 |---|---|---|
-| REF-01 | Feather M0 LoRa (900 MHz) — Adafruit 3178 | [Product page](https://www.adafruit.com/product/3178) · pinouts/technical guide · PCB/CAD files (GitHub) |
-| REF-02 | Adalogger FeatherWing — Adafruit 2922 | [Product page](https://www.adafruit.com/product/2922) · overview/pinouts guide · PCF8523 RTC datasheet (NXP) |
-| REF-03 | Waterproof DS18B20 (PTFE, high-temp) — Adafruit 3846 | [Product page](https://www.adafruit.com/product/3846) — no standalone datasheet hosted; electrical specs (3.0–5.0 V, 4.7 kΩ pullup, 1-Wire) verified from the PVC-cable sibling [ID 381](https://www.adafruit.com/product/381), same DS18B20 die |
-| REF-04 | Gravity Analog Turbidity Sensor — DFRobot SEN0189 | [DFRobot product page](https://www.dfrobot.com/product-1394.html) · [DFRobot wiki (specs + example code)](https://wiki.dfrobot.com/Turbidity_sensor_SKU__SEN0189) |
+| REF-01 | Feather M0 LoRa (900 MHz) — Adafruit 3178 | [Product page](https://www.adafruit.com/product/3178) · [local PDF](datasheets/adafruit-feather-m0-radio-with-lora-radio-module.pdf) |
+| REF-02 | Adalogger FeatherWing — Adafruit 2922 | [Product page](https://www.adafruit.com/product/2922) · [local PDF](datasheets/adafruit-adalogger-featherwing.pdf) |
+| REF-03 | Waterproof DS18B20 — Adafruit 381 | [Product page](https://www.adafruit.com/product/381) · [chip datasheet](datasheets/maxim-ds18b20-digital-thermometer.pdf). The PTFE version ([3846](https://www.adafruit.com/product/3846)) was the original pick; the 381 is what was bought |
+| REF-04 | Grove turbidity sensor — Seeed 101020752 | [Seeed wiki](https://wiki.seeedstudio.com/Grove-Turbidity-Sensor-Meter-for-Arduino-V1.0/); no PDF datasheet is published |
+| REF-05 | Turbidity sensor — DFRobot SEN0189 (Rev A only, never bought) | [Product page](https://www.dfrobot.com/product-1394.html) · [wiki](https://wiki.dfrobot.com/Turbidity_sensor_SKU__SEN0189) |
 
-## Contents
+## Rev A history
 
-```
-hardware/
-├── schematics/     Native KiCad schematic (authoritative) + exported PDF — populated
-├── wiring/         System interconnect diagram — populated
-├── datasheets/     Local manufacturer documentation for Rev A's selected components — populated
-├── pcb/            Board layout, gerbers, fabrication files — not started
-└── test/           Power measurements, current draw logs, bring-up records — not started
-```
+Rev A was the first schematic (August 2026), kept as the record of that design and its checks. **It
+was superseded by Rev B on 2026-10-12 and never built.** Nothing below describes the current buoy.
 
-## Open items
+The native [`scout-reva.kicad_sch`](schematics/scout-reva.kicad_sch) is the authoritative source for
+Rev A; the PDF export and the interconnect SVG defer to it. KiCad ERC reported 0 violations and the
+connections were checked against manufacturer datasheets. That is schematic verification, not a
+physical test.
 
-- **Physical Rev A assembly and system-level testing** — the schematic is reviewed and
-  ERC-clean, but nothing has been physically built or bench-tested yet.
-- **Acoustic sensing is intentionally not part of Rev A.** Rev A deliberately scopes the first
-  electrical baseline to controller/radio, power, temperature, turbidity, and logging. The
-  hydrophone/audio front end is planned for a later revision once
-  [SCO-8](https://linear.app/scout1/issue/SCO-8) resolves — this is phased development, not a
-  missing requirement.
-- **Battery-voltage telemetry is currently absent.** Rev A leaves the Feather's `BAT`/`VBAT`
-  pin disconnected (the external pack is managed through PID 6106 instead), so the Feather's
-  normal onboard battery-sense path does not measure the Rev A pack. Tracked in
-  [SCO-83](https://linear.app/scout1/issue/SCO-83).
-- **Battery connector polarity requires physical confirmation before connection.** The PKCELL
-  LP503035 datasheet carries an explicit manufacturer "reverse the plug" warning. Tracked in
-  [SCO-84](https://linear.app/scout1/issue/SCO-84).
-- Sleep current target is **< 5 mA average** ([Team Timeline](../docs/planning/team-timeline.md) Phase 1, Week 3).
-- LoRa and flash share the SPI bus — chip-select conflict verification is required.
-- Battery and solar sizing remain provisional until the measured power budget replaces
-  analytical estimates.
-- **LiFePO₄ charging path (open) — [ADR-0002](../docs/decisions/0002-lifepo4-charging-path.md).**
-  The Feather M0's onboard charger targets 3.7 V LiPo and is **not** compatible with the
-  specified LiFePO₄ chemistry without modification. Options and the presumptive direction
-  (external charger + regulated feed to `3V3`) are recorded in the ADR. Owner: ECE lead. **A
-  Rev A prototype schematic now implements a different path (LiPo + external bq25185) as
-  evidence toward this decision — see Rev A prototype schematic above and
-  [SCO-10](https://linear.app/scout1/issue/SCO-10). Now recorded as
-  [ADR-0006](../docs/decisions/0006-rev-a-battery-chemistry.md) — accepted for the Rev A
-  prototype only; ADR-0002 and SCO-10 remain open for the deployment decision.**
-- **Turbidity sensor is 5 V analog.** SEN0189 outputs up to ~4.5 V; the SAMD21 ADC is 3.3 V
-  tolerant, so a divider or level-safe front end is required on the analog input. **Rev A's
-  schematic implements a non-inverting 10 kΩ/20 kΩ divider as a candidate — see Rev A
-  prototype schematic above and [SCO-47](https://linear.app/scout1/issue/SCO-47), which
-  remains open pending a bench polarity test.**
+What changed from Rev A to Rev B:
+
+| Item | Rev A | Rev B (current) |
+|---|---|---|
+| Turbidity | DFRobot SEN0189 at 5 V through a 10 kΩ/20 kΩ divider to A1 | Seeed Grove 101020752 at 3.3 V, straight to A1 |
+| DS18B20 data pin | D5 | D12 (the KiCad file still says D5) |
+| Power | 3.7 V LiPo + Adafruit PID 6106 charger and 5 V boost | Two primary D cells, 3.3 V rail only |
+| Sensor switching | None | P-MOSFETs on D11 and A3 |
+| Hydrophone | Left out on purpose | Aquarian H2dM and a 3.3 V preamp |
+
+Rev A connections, as verified:
+
+- **DS18B20:** powered from `3V3`; data to Feather `D5` (`TEMP_DATA`); 4.7 kΩ pull-up to `3V3`.
+- **SEN0189:** powered from `SYSTEM_5V`; output (`TURB_RAW`) through the divider to `A1`
+  (`TURB_DATA`), scaling about 0–4.5 V down to about 0–3.0 V. The divider does not invert, and the
+  sensor's output falls as turbidity rises. An earlier firmware mismatch (it read `A0`) was fixed in
+  [SCO-85](https://linear.app/scout1/issue/SCO-85),
+  [PR #103](https://github.com/David-Chousal/S.C.O.U.T./pull/103).
+- **Adalogger:** SPI for the microSD with chip-select on `D10`; PCF8523 on I²C.
+- **Power:** LiPo (PKCELL LP503035) through PID 6106, a BQ25185 charge stage feeding a TPS61023 boost
+  that gives a regulated 5 V to the Feather's `VBUS` and the SEN0189. An earlier pass assumed about
+  4.5 V from the bare BQ25185's spec. Accepted for the Rev A prototype only in
+  [ADR-0006](../docs/decisions/0006-rev-a-battery-chemistry.md).
+- **Known Rev A gaps:** the Feather's `BAT` pin was unconnected, so the pack voltage could not be read
+  ([SCO-83](https://linear.app/scout1/issue/SCO-83)), and the PKCELL datasheet warns that its plug may
+  be reversed ([SCO-84](https://linear.app/scout1/issue/SCO-84)).

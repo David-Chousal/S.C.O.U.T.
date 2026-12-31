@@ -17,7 +17,7 @@ The **PDF** is the artifact as delivered — unedited, so its exact wording and 
 preserved.
 
 The **Markdown file** is the same content transcribed into the repo's normal document
-structure (one H1, GFM tables, Notion-mirrorable) so it's diffable, searchable, and linkable
+structure (one H1, GFM tables) so it's diffable, searchable, and linkable
 from the [Knowledge Hub](../../hub/README.md) the way every other doc is. It's an independent
 copy, not a summary — nothing in the PDF is left out.
 

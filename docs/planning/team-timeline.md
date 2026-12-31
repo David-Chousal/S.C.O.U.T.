@@ -10,6 +10,13 @@
 > deliverables did not complete (firmware had not started), so the schedule was reset to run
 > **Aug 14, 2026 → May 28, 2027**. The windows below are the current plan. **Linear's phase
 > projects are the source of truth for these dates**; this page mirrors them.
+>
+> **The windows and status lines are current; the task bullets are the original plan.** Where they
+> disagree with [Canonical Facts](../hub/facts.md), the facts win. In particular: the shore station
+> is an ESP32-S3, not a Raspberry Pi; power is two primary D cells, with no solar panel or LiFePO₄
+> battery; the sensor power switches are on D11 and A3, not GPIO 26; battery voltage is read on A7,
+> not GPIO 35; the buoy wakes from the SAMD21's own clock; and tests hang the float from a dock or
+> boat, with no anchor. Work is tracked in Linear, not here.
 
 ---
 
@@ -166,6 +173,8 @@ every member completes before the next phase begins.
 ## PHASE 3
 
 **Window:** Nov 30, 2026 – Jan 15, 2027 (spans winter break)
+
+**Status:** 🟡 In progress in Linear, alongside Phase 2, which is still open past its Dec 6 end date.
 
 **Goal:** Enclosure Assembly · Waterproofing · First Submersion Test
 

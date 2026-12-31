@@ -46,13 +46,14 @@ better than before, and now inside the grant on both counts.
 - **The antenna cap (2.15 dBi) is the trap.** If [SCO-14](https://linear.app/scout1/issue/SCO-14)'s
   over-water range test disappoints, the instinctive fix is a higher-gain antenna — and that
   voids the grant. The compliant levers are spreading factor (already at SF12), antenna *height*,
-  and the buoy-relay topology. The same cap applies to the shore station if it uses this module,
-  which is awkward: the shore end is exactly where gain would be easiest to add.
+  and the buoy-relay topology. The same cap applies to the shore station's antenna, because the shore
+  transmits too since [ADR-0008](../../../decisions/0008-over-the-air-firmware-updates.md); its
+  FeatherWing's own grant is still unchecked ([open questions](../open-questions.md)).
 - **Co-location constrains future hardware.** Adding a second transmitter — cellular backhaul, a
   satellite fallback — needs FCC multi-transmitter procedures. GPS
   ([SCO-62](https://linear.app/scout1/issue/SCO-62)) is receive-only and does not trigger this.
 - **The label is a physical-design item with a deadline.** "Contains FCC ID: 2ASEORFM95C" must
-  appear on the enclosure; the housing is being engraved and printed now
+  appear on the enclosure, engraved with the lid text
   ([SCO-103](https://linear.app/scout1/issue/SCO-103)). Cheap today, a reprint later.
 
 Note the grant covers the **module**, not our end product. It survives integration only while the

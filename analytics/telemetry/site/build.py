@@ -37,7 +37,7 @@ _FORWARDS = {"analytics": "/dashboard/", "fleet": "/fleet/"}
 _RENAMED = {"technology": "buoy"}
 
 # Docs bundled into the chat assistant's knowledge, in priority order: the plain-language
-# overview and the Hub (the current source of truth) first, then core sensor/schema/decision
+# brief (never cut, because the caps drop most of the rest) and the Hub (the current source of truth) first, then core sensor/schema/decision
 # reference, then deep methodology docs last. Relative to the repo root; missing files skipped.
 #
 # The caps are sized for Groq's FREE-tier rate limit, not the model's context window. The whole
@@ -48,8 +48,9 @@ _RENAMED = {"technology": "buoy"}
 # ALL visitors to the public site -- the limit is per-organization, not per-user.
 # Lowest-priority docs fall off the end first when the total cap bites, so the essentials always
 # survive. If the account moves to a paid Groq tier, these caps can be raised well past this.
+_CHAT_BRIEF = "docs/overview/project-brief.md"
 _CHAT_DOCS = (
-    "docs/overview/mvp-system-overview.md",
+    _CHAT_BRIEF,
     "docs/hub/facts.md",
     "docs/hub/status.md",
     "docs/hub/decision-log.md",
@@ -58,9 +59,8 @@ _CHAT_DOCS = (
     "docs/hub/design-notes.md",
     "docs/hub/research/open-questions.md",
     "docs/decisions/0001-mcu-and-radio-selection.md",
-    "docs/decisions/0002-lifepo4-charging-path.md",
+    "docs/decisions/0007-primary-cell-power-source.md",
     "docs/decisions/0003-single-point-sensing.md",
-    "docs/overview/project-update-2026-07.md",
     "docs/engineering/shore-station.md",
     "docs/hub/research/sources.md",
     "docs/analysis/telemetry-methodology.md",
@@ -91,7 +91,7 @@ def _write_chat_context(out: Path) -> None:
             text = p.read_text(encoding="utf-8")
         except OSError:
             continue
-        if len(text) > _CHAT_PER_FILE_CAP:
+        if rel != _CHAT_BRIEF and len(text) > _CHAT_PER_FILE_CAP:
             text = text[:_CHAT_PER_FILE_CAP] + "\n…(truncated)…\n"
         block = f"\n\n===== {rel} =====\n{text}"
         if total + len(block) > _CHAT_CONTEXT_CAP:

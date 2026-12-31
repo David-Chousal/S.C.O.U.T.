@@ -1,5 +1,9 @@
 # Stem
 
+> **Earlier design, not in the current buoy.** The printed float has had no stem since 2026-10-14
+> ([decision log](../../../docs/hub/decision-log.md)); the turbidity pod hangs on its cable below the
+> float. "Current" in the table below means the last stem revision, not a part being built.
+
 CAD for the sensor stem — the structural member that hangs below the buoy and carries the
 sensor pod(s) underwater. See
 [Sensor Housing → System context](../sensor-housing/README.md#system-context) for how this

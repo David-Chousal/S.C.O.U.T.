@@ -17,10 +17,10 @@ header mode. Airtime is the sum, and it is **highly non-linear in SF** — each 
 **Why it matters to S.C.O.U.T.** Almost every question the project has asked about the radio turns out
 to be an airtime question in disguise, and airtime is cheap to compute and expensive to guess:
 
-- **Is the packet size a real constraint?** No. At the shipped config a 30-byte frame is ~559 ms once
-  per day — 0.0019% duty cycle, ~20 mAh per *year*. The 82 B "ceiling" was never where a limit sat
+- **Is the packet size a real constraint?** No. When the packet was 30 bytes and went once a day, it
+  took ~559 ms, a 0.0019% duty cycle. The 82 B "ceiling" was never where a limit sat
   ([SCO-40](https://linear.app/scout1/issue/SCO-40), [SCO-97](https://linear.app/scout1/issue/SCO-97)).
-  *Update 2026-10-23:* at three slots a day the packet now costs ~0.16 mAh/day (1.2% of the
+  *Update 2026-10-23:* at three slots a day the packet (smaller then; 46 bytes since v5) cost ~0.16 mAh/day (1.2% of the
   budget), and the ceiling is 140 B, set by the 2 s send timeout, not the 251 B frame.
 - **Can we raise SF for range?** Only off the hopping route. Under §15.247's 400 ms dwell the formula
   says SF10 puts a 30-byte frame past one dwell — which is what made BW500 the better fix
@@ -34,8 +34,8 @@ quoting numbers from this note.
 
 **Caveat / how to use it.** Two easy mistakes, both of which cost real accuracy:
 
-1. **Include the RadioHead header.** `RH_RF95` prepends 4 bytes (to/from/id/flags), so a 30-byte
-   S.C.O.U.T. packet is a 34-byte frame on air. Omitting it under-reports airtime by ~10%.
+1. **Include the RadioHead header.** `RH_RF95` prepends 4 bytes (to/from/id/flags), so a 46-byte
+   S.C.O.U.T. packet is a 50-byte frame on air. Omitting it under-reports airtime.
 2. **Do not forget `DE`.** LowDataRateOptimize is mandatory when symbol time exceeds 16 ms — true at
    BW125/SF11–12, false at BW500/SF12 (8.192 ms). Getting it wrong changes the payload-symbol count.
 

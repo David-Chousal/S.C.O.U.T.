@@ -1,6 +1,8 @@
 # ADR-0019 — Console Design Contract and Information Architecture
 
-- **Status:** ✅ Accepted 2026-12-03 (David)
+- **Status:** 🟢 Accepted 2026-12-03 (David)
+- **Update 2026-12-31:** built and deployed (PRs [#376](https://github.com/David-Chousal/S.C.O.U.T./pull/376), [#383](https://github.com/David-Chousal/S.C.O.U.T./pull/383) and [#384](https://github.com/David-Chousal/S.C.O.U.T./pull/384), 2026-12-04 to
+  2026-12-08)
 - **Date raised:** 2026-12-03 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Implements:** [SCO-323](https://linear.app/scout1/issue/SCO-323) to

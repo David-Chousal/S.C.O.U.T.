@@ -33,7 +33,8 @@ considerately it is used; there is no duty-cycle exemption. The 1% duty cycle pe
 **EU ETSI** regime ([`adelantado-2017`](adelantado-2017-lorawan-limits.md)), and it is a restriction
 there, not a permission here.
 
-This is a **student team's engineering reading of published law, not legal advice**, and nobody
-qualified has confirmed it — see [SCO-19](https://linear.app/scout1/issue/SCO-19). Note also that
+This is a **student team's engineering reading of published law, not legal advice**. Navid
+Shaghaghi confirmed it on 2026-10-16
+([FCC Review Brief](../../../research/fcc-review-brief.md#outcome--reviewed-2026-10-16)). Note also that
 §15.247 is about how the device *operates*; whether it must be *certified* is a separate question
 answered by [`cfr-15-23`](cfr-15-23-home-built-exemption.md).

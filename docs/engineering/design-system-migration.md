@@ -2,10 +2,11 @@
 
 > **Summary** — How the public site and dashboard move from today's "warm zen" CSS to
 > [Tideline](design-system.md): the exact token renames, what changes in `theme.py`,
-> `components.py` and the dashboard builders, and the order of the pull requests. **A proposal
-> awaiting approval — no site code has been changed.**
+> `components.py` and the dashboard builders, and the order of the pull requests. **Done;
+> kept as the record of the plan.**
 >
-> **Status** — Proposed 2026-10-19.
+> **Status** — Proposed 2026-10-19, merged 2026-10-21 in
+> [PR #191](https://github.com/David-Chousal/S.C.O.U.T./pull/191).
 
 ---
 
