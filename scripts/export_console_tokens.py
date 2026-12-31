@@ -70,9 +70,9 @@ _TYPE = _APP_TYPE + _BRAND_TYPE + _PRINT_TYPE
 # Elevation (audit 2, P2-24): bevel for keys, a lift for hover and cards, pop for menus and
 # dialogs, plus the focus ring and the hairline rule drawn under tab strips.
 _SHADOWS = (
-    ("bevel", "inset 0 -3px 0 var(--line)"),
-    ("bevel-primary", {"light": "inset 0 -3px 0 rgba(0,0,0,0.28)",
-                       "dark": "inset 0 -3px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)"}),
+    ("bevel", "inset 0 -2px 0 var(--line)"),
+    ("bevel-primary", {"light": "inset 0 -2px 0 rgba(0,0,0,0.28)",
+                       "dark": "inset 0 -2px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)"}),
     ("bevel-pressed", {"light": "inset 0 -1px 0 rgba(0,0,0,0.28)", "dark": "inset 0 -1px 0 rgba(0,0,0,0.5)"}),
     ("shadow-1", {"light": "0 3px 6px rgba(0,0,0,0.14)", "dark": "0 3px 6px rgba(0,0,0,0.4)"}),
     ("shadow-pop", {"light": "0 8px 24px rgba(43,37,32,0.12)", "dark": "0 8px 24px rgba(0,0,0,0.5)"}),

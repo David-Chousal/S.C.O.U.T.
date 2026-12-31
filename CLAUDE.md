@@ -151,7 +151,17 @@ Four tools. Each has exactly one job. Do not duplicate an artifact across two of
 because the user asked for something specific — do it first, briefly, then proceed.
 
 1. **Check repo state** — `git status` and `git log --oneline -5`. Report uncommitted work or
-   unpushed commits.
+   unpushed commits. **Then check how stale the checkout is:**
+
+   ```bash
+   git fetch origin && git rev-list --count HEAD..origin/main
+   ```
+
+   If the count is not 0, say so, and **do not describe, judge or change anything from the files
+   on disk**. Read the current version with `git show origin/main:<path>`, or work in a worktree
+   cut from `origin/main`. For anything a person sees (the site, the console), also check what is
+   live before giving an opinion on it. On 2026-12-30 a session reviewed the button design from a
+   checkout 228 commits behind, and several of the problems it reported were already fixed.
 2. **Check Linear** — list issues in `In Progress`, `Todo`, `Blocked`, `Needs Decision`, and
    `Waiting on Parts`. Report what is open and what is stale (no update in >7 days). The last
    three are the ones worth naming out loud: they are not moving, and somebody has to unstick
