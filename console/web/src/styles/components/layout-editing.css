@@ -16,6 +16,46 @@
 .sc-viewbar__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 /* On a phone the keys drop their icons, so the range, Customize and New view stay on one row. */
 @media (max-width: 639px) { .sc-viewbar__end > .sc-key > .sc-ico { display: none; } }
+/* Entering and leaving Customize is a view transition (lib/morph.ts). Keys are named by their place
+   from the right, so each morphs into the one that takes its place (New view into Save view,
+   Customize into Cancel); a key with no counterpart glides out from behind its neighbour. */
+.sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > * { view-transition-class: viewbar-extra; }
+.sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(-n + 3) { view-transition-class: viewbar-swap; }
+.sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(1) { view-transition-name: viewbar-1; }
+.sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(2) { view-transition-name: viewbar-2; }
+.sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(3) { view-transition-name: viewbar-3; }
+.sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(4) { view-transition-name: viewbar-4; }
+.sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(5) { view-transition-name: viewbar-5; }
+.sc-viewbar :is(.sc-viewbar__end, .sc-editbar) > :nth-last-child(6) { view-transition-name: viewbar-6; }
+.sc-layout > .sc-grid12 { view-transition-name: board; }
+.sc-layout--editing > .sc-lib-rail { view-transition-name: bay-library; }
+/* Fixed parts of the page get their own pictures, so a scrolled board stays beneath them. */
+.sc-top { view-transition-name: top-bar; view-transition-class: page-frame; }
+.sc-bottomnav { view-transition-name: bottom-nav; view-transition-class: page-frame; }
+.sc-fred-dock { view-transition-name: fred; view-transition-class: page-frame; }
+.sc-toasts { view-transition-name: toasts; view-transition-class: page-frame; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-out); }
+/* A swapped key keeps its box, drawn here, while one label leaves and the next arrives inside it. */
+::view-transition-group(.viewbar-swap) { z-index: 1; box-sizing: border-box; border-radius: var(--radius-sm); background: var(--surface); outline: 1px solid var(--line-strong); outline-offset: -1px; }
+::view-transition-group(viewbar-1) { background: var(--accent); outline: 0; }
+::view-transition-group(.page-frame) { z-index: 2; }
+::view-transition-old(.viewbar-swap), ::view-transition-new(.viewbar-swap) { width: 100%; height: 100%; mix-blend-mode: normal; }
+/* The board reflows, so its old picture leaves before the new one arrives: text is never doubled. */
+::view-transition-group(board) { overflow: clip; }
+::view-transition-old(board), ::view-transition-new(board) { width: auto; height: auto; mix-blend-mode: normal; }
+::view-transition-old(board), ::view-transition-old(.viewbar-swap) { animation: sc-swap-out var(--dur-1) var(--ease-in) both; }
+::view-transition-new(board), ::view-transition-new(.viewbar-swap) { animation: sc-swap-in var(--dur-2) var(--ease-out) var(--dur-1) both; }
+::view-transition-new(.viewbar-extra):only-child { animation-name: sc-key-out; }
+::view-transition-old(.viewbar-extra):only-child { animation-name: sc-key-in; }
+::view-transition-new(bay-library):only-child { animation: sc-rail-in var(--dur-2) var(--ease-out) var(--dur-1) both; }
+::view-transition-old(bay-library):only-child { animation: sc-rail-out var(--dur-1) var(--ease-in) both; }
+@keyframes sc-swap-out { to { opacity: 0; } }
+@keyframes sc-swap-in { from { opacity: 0; } }
+@keyframes sc-key-out { from { opacity: 0; transform: translateX(48px); } }
+@keyframes sc-key-in { to { opacity: 0; transform: translateX(48px); } }
+@keyframes sc-rail-in { from { opacity: 0; transform: translateX(32px); } }
+@keyframes sc-rail-out { to { opacity: 0; transform: translateX(32px); } }
 .sc-editbar__dirty.sc-editbar__dirty { color: var(--caution); }
 .sc-layout { display: grid; gap: var(--space-8); }
 .sc-layout--editing { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
