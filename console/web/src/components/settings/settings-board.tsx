@@ -39,12 +39,14 @@ export function SettingsBoard() {
     setSeenParam(tabParam);
     setActiveState(tabOf(tabParam));
   }
-  function setActive(id: TabId) {
+  // A click is a step Back can undo; arrowing past tabs is not, so it leaves no trail.
+  function setActive(id: TabId, how: "pushState" | "replaceState" = "pushState") {
+    if (id === active) return;
     setActiveState(id);
     const url = new URL(window.location.href);
     if (id === "account") url.searchParams.delete("tab");
     else url.searchParams.set("tab", id);
-    window.history.replaceState(null, "", url);
+    window.history[how](null, "", url);
   }
   const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -54,7 +56,7 @@ export function SettingsBoard() {
     if (next === undefined) return;
     event.preventDefault();
     const tab = TABS[(next + TABS.length) % TABS.length];
-    setActive(tab.id);
+    setActive(tab.id, "replaceState");
     buttons.current[tab.id]?.focus();
   }
 
@@ -71,7 +73,7 @@ export function SettingsBoard() {
       </div>
       {TABS.map((tab) => (
         <div key={tab.id} id={`panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} hidden={active !== tab.id}
-          className="sc-tabpanel">
+          className="sc-tabpanel sc-settings-panel">
           {tab.id === "account" ? <AccountPanel />
               : tab.id === "notifications" ? (active === "notifications" && <NotificationsPanel />) : <BrowserSettingsPanel />}
         </div>

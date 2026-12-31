@@ -103,5 +103,14 @@ export function hoverTime(ms: number): string {
   return `${tableTime(ms)} UTC`;
 }
 
+/** The same in this browser's zone (or a named one): "18 Nov 2026 13:03 PST". */
+export function hoverTimeLocal(ms: number, timeZone?: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "short",
+  }).formatToParts(new Date(ms));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("day")} ${get("month")} ${get("year")} ${get("hour")}:${get("minute")} ${get("timeZoneName")}`;
+}
+
 /** A transmit schedule in the copy guide's words: "1 packet a day", "3 packets a day". */
 export const packetsADay = (count: number): string => `${plural(count, "packet")} a day`;

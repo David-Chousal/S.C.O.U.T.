@@ -23,7 +23,7 @@ export const RANGES: readonly RangeOption[] = [
 ];
 
 export const DEFAULT_RANGE: RangeId = "7d";
-const STORAGE_KEY = "scout-console-dashboard-range";
+export const STORAGE_KEY = "scout-console-dashboard-range";
 const DAY_MS = 24 * 3600 * 1000;
 /** Where "all history" asks from: before any S.C.O.U.T. buoy could have sent a reading. */
 export const HISTORY_START = "2020-01-01T00:00:00Z";

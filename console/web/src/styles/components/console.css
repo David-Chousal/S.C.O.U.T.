@@ -8,16 +8,10 @@
 .sc-tx-option:has(input:disabled) { cursor: default; }
 .sc-tx-option input { margin: 0; accent-color: var(--accent); }
 .sc-tx-option__slots { font: var(--type-label); color: var(--ink-muted); text-align: right; }
-.sc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
-.sc-pair dt { margin: 0; }
-.sc-pair dd { margin: var(--space-1) 0 0; font: var(--type-value); letter-spacing: var(--track-tight); }
-.sc-pair dd small { display: block; font: var(--type-label); color: var(--ink-muted); letter-spacing: 0; }
 /* A secret shown once (invite link, reset link, device token). */
 .sc-secret { display: block; padding: var(--space-3); border: 1px dashed var(--line-strong); background: var(--surface-sunken); font: var(--type-mono); word-break: break-all; }
 .sc-login__slogan { margin: 0; font: var(--type-hero); font-style: italic; letter-spacing: var(--track-tight); }
 .sc-login__about { margin: 0; font: var(--type-title); opacity: .86; }
- @container page (max-width: 639px) { .sc-pair { gap: var(--space-4); } }
-.sc-pair .sc-account__value { font: var(--type-title); letter-spacing: 0; overflow-wrap: anywhere; }
 .sc-banner .sc-secret { margin-top: var(--space-2); }
 .sc-caption { caption-side: top; text-align: left; padding-bottom: var(--space-2); }
 /* Signed-out forms (login, invite, reset). */

@@ -10,10 +10,10 @@ import { capsOf, emailsToday } from "./send.js";
 const HISTORY_LIMIT = 25;
 const DAY_MS = 24 * 3600 * 1000;
 
-const publicRule = (rule) => ({
+const publicRule = (rule, firingOn) => ({
   id: rule.id, buoy_id: rule.buoy_id, kind: rule.kind, metric: rule.metric, op: rule.op, value: rule.value,
   remind_hours: rule.remind_hours, enabled: Boolean(rule.enabled), description: describeRule(rule),
-  firing: Boolean(rule.firing),
+  firing: firingOn.length > 0, firing_on: firingOn,
 });
 
 export async function alertsEnabled(db, userId) {
@@ -25,8 +25,11 @@ export async function alertsEnabled(db, userId) {
 export async function alertsView(env, user, now = Date.now()) {
   const db = env.DB;
   const { results: rules } = await db
-    .prepare("SELECT r.*, EXISTS (SELECT 1 FROM alert_state s WHERE s.rule_id = r.id AND s.firing = 1) AS firing " +
-      "FROM alert_rules r WHERE r.user_id = ? ORDER BY r.created_at")
+    .prepare("SELECT * FROM alert_rules WHERE user_id = ? ORDER BY created_at")
+    .bind(user.id).all();
+  const { results: firing } = await db
+    .prepare("SELECT s.rule_id, s.buoy_id, s.since FROM alert_state s JOIN alert_rules r ON r.id = s.rule_id " +
+      "WHERE r.user_id = ? AND s.firing = 1 ORDER BY s.buoy_id")
     .bind(user.id).all();
   const { results: history } = await db
     .prepare("SELECT id, rule_id, buoy_id, at, kind, summary, status, reason FROM alert_history WHERE user_id = ? ORDER BY id DESC LIMIT ?")
@@ -39,7 +42,8 @@ export async function alertsView(env, user, now = Date.now()) {
   return {
     enabled: await alertsEnabled(db, user.id),
     email: user.email,
-    rules: rules.map(publicRule),
+    rules: rules.map((rule) => publicRule(rule, firing.filter((s) => s.rule_id === rule.id)
+      .map(({ buoy_id, since }) => ({ buoy_id, since })))),
     history,
     caps: { person: caps.person, total: caps.total, sentToday: used.mine, cappedToday: Number(capped.n) },
     ...catalog(),

@@ -2,7 +2,7 @@
 // convenience kept in localStorage (tolerant of blocked storage). A tile only moves inside its own
 // section, so each section keeps its own list.
 
-const STORAGE_KEY = "scout-console-tile-order";
+export const STORAGE_KEY = "scout-console-tile-order";
 
 /** Section name → tile keys in the chosen order. */
 export type TileOrder = Record<string, string[]>;

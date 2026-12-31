@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import estimates from "../../../worker/battery-life.json";
 import { freshness } from "@/components/stations/stations-board";
 import type { Estimates } from "./api/types";
-import { agoWords, dayMonth, hoverTime, lastHeard, lifeFor, months, packetLabel, plural, proseTime, tableTime, utc } from "./format";
+import { agoWords, dayMonth, hoverTime, hoverTimeLocal, lastHeard, lifeFor, months, packetLabel, plural, proseTime, tableTime, utc } from "./format";
 import { can, needs } from "./session";
 
 const HOUR = 3600 * 1000;
@@ -104,5 +104,12 @@ describe("dayMonth", () => {
 describe("hoverTime", () => {
   test("writes a hover readout as a table cell with the zone", () => {
     expect(hoverTime(Date.UTC(2026, 10, 18, 21, 3))).toBe("18 Nov 2026 21:03 UTC");
+  });
+});
+
+describe("hoverTimeLocal", () => {
+  test("writes the same readout in a named zone, midnight as 00", () => {
+    expect(hoverTimeLocal(Date.UTC(2026, 10, 18, 21, 3), "America/Los_Angeles")).toBe("18 Nov 2026 13:03 PST");
+    expect(hoverTimeLocal(Date.UTC(2026, 10, 18, 8, 5), "America/Los_Angeles")).toBe("18 Nov 2026 00:05 PST");
   });
 });

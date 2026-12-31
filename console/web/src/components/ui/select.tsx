@@ -20,6 +20,8 @@ interface SelectProps<T extends string | number> {
   /** When no <label htmlFor> names it. */
   "aria-label"?: string;
   "aria-describedby"?: string;
+  /** Where a dialog puts the focus when it opens. */
+  "data-autofocus"?: "";
   className?: string;
   title?: string;
   /** "filter": a compact key with an icon before the value, for a page's view filters. */
@@ -87,7 +89,7 @@ export function Select<T extends string | number>({ value, options, onChange, id
     <>
       <button ref={triggerRef} type="button" id={id} className={`sc-input sc-input--select${variant === "filter" ? " sc-input--filter" : ""}${className ? ` ${className}` : ""}`}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} disabled={disabled} title={title}
-        aria-label={aria["aria-label"]} aria-describedby={aria["aria-describedby"]}
+        aria-label={aria["aria-label"]} aria-describedby={aria["aria-describedby"]} data-autofocus={aria["data-autofocus"]}
         onClick={() => setOpen((now) => !now)} onKeyDown={onTriggerKeyDown}>
         {icon && <Icon name={icon} />}
         <span className="sc-input--select__value">{current?.label ?? ""}</span>
