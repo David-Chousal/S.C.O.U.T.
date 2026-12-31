@@ -13,12 +13,12 @@
 
 *(To write after reading.)* The protocol S.C.O.U.T. is adapting for the buoy ↔ shore link. Core idea
 to capture: **sleep-wake synchronization** — how the buoy and shore station agree on when the
-radio is on, so both sleep as much as possible without missing the daily packet exchange.
+radio is on, so both sleep as much as possible without missing a packet exchange.
 
 ## Why it matters to S.C.O.U.T.
 
 The buoy's power budget depends on the radio being off almost all the time
-([facts.md](../../facts.md): 30-byte packet, 1×/day). This paper is the reference design for the
+([facts.md](../../facts.md): 46-byte packet, 3×/day by default). This paper is the reference design for the
 duty-cycled, energy-aware link that makes a 1+ year unattended deployment feasible. It directly
 informs the firmware TX state machine and the shore-station receive window.
 

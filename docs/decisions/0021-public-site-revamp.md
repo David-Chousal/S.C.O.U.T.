@@ -1,7 +1,9 @@
 # ADR-0021 — Public Site Revamp: Scenes, Media and the Buoy Page
 
-- **Status:** ✅ Accepted 2026-12-10 (David), decisions 1 to 6. Items marked † were proposed by
+- **Status:** 🟢 Accepted 2026-12-10 (David), decisions 1 to 6. Items marked † were proposed by
   Claude while writing this ADR and are confirmed in the review of the PR that carries it.
+- **Update 2026-12-31:** built and live (PR [#406](https://github.com/David-Chousal/S.C.O.U.T./pull/406), 2026-12-10). Changed since: phones get no
+  scroll effects (PR [#414](https://github.com/David-Chousal/S.C.O.U.T./pull/414), 2026-12-11), and photo credits sit on `/credits/`, not on the images
 - **Date raised:** 2026-12-10 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Amends:** [ADR-0020](0020-public-site-design-contract.md) §4 (ground), §8 (motion) and §11

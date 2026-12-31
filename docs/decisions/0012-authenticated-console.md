@@ -1,6 +1,9 @@
 # ADR-0012 — Authenticated Console (Team Back End)
 
-- **Status:** 🟢 Accepted — 2026-10-25 (Phase A built; not deployed)
+- **Status:** 🟢 Accepted — 2026-10-25
+- **Update 2026-12-31:** live since 2026-10-26, at `console.scoutscu.com` since 2026-10-30. Merges to
+  `main` deploy automatically. Optional two-factor sign-in is deployed (PR [#433](https://github.com/David-Chousal/S.C.O.U.T./pull/433)); it needs
+  the `TWO_FACTOR_KEY` secret, and whether that is set is not recorded
 - **Date raised:** 2026-10-25 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Implements:** Phase A in [SCO-198](https://linear.app/scout1/issue/SCO-198) (the daily

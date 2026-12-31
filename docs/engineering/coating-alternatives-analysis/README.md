@@ -11,6 +11,16 @@
 
 ---
 
+## Current state (2026-12-31)
+
+**The prototype is coated with Flex Seal, which this matrix did not score.** The provisional pick was LeakSeal
+(2026-10-31). Flex Seal was bought on 2026-11-06 as the closest product in stock, and John confirmed it as the final
+coating for this prototype on 2026-12-28 ([decision log](../../hub/decision-log.md)). It is not rated for continuous
+submersion and is untested for reef safety. A float with two layers is in salt water until 2027-01-17
+([RR-34](../../../mechanical/test/rr-34-kaneohe-slip-float-2026-12-20.md)); no 2-week coupon soak result is on record.
+
+The scoring below is unchanged. If it is finished for the thesis, Flex Seal needs a row.
+
 ## How to resume
 
 1. **Get the missing data sheets** (list in [Missing evidence](#missing-evidence)). Home Depot and Rust-Oleum block automated
@@ -28,13 +38,13 @@ boat tests lasting one to two months, hung by rope through the floatation holes 
 deployment coating or the antifouling choice.
 
 **Already logged:** the provisional pick is Rust-Oleum Stops Rust LeakSeal Black spray, one thick coat over sanded PETG
-([decision log, 2026-10-31](../../hub/decision-log.md)). It stays provisional until a sanded coupon survives a 2-week soak.
+([decision log, 2026-10-31](../../hub/decision-log.md)). It was provisional until a sanded coupon survived a 2-week soak; Flex Seal replaced it on 2026-11-06.
 
 ## Alternatives
 
 | Label | Alternative | Product (link) | Note |
 |---|---|---|---|
-| A | LeakSeal flexible rubber spray | [Rust-Oleum Stops Rust LeakSeal Black, 15 oz](https://www.homedepot.com/p/Rust-Oleum-Stops-Rust-15-oz-LeakSeal-Black-Flexible-Rubber-Coating-Spray-Paint-351903/312887769) | Current provisional pick |
+| A | LeakSeal flexible rubber spray | [Rust-Oleum Stops Rust LeakSeal Black, 15 oz](https://www.homedepot.com/p/Rust-Oleum-Stops-Rust-15-oz-LeakSeal-Black-Flexible-Rubber-Coating-Spray-Paint-351903/312887769) | Provisional pick of 2026-10-31, replaced by Flex Seal |
 | B | Marine topside paint | [Rust-Oleum Marine topside paint, 1 qt](https://homedepot.com/p/Rust-Oleum-Marine-1-qt-Gloss-White-Topside-Paint-206999/100130040) | Above the waterline only |
 | C | Marine spar varnish | [Rust-Oleum Marine spar varnish, 1 qt](https://homedepot.com/p/Rust-Oleum-Marine-1-qt-Clear-Gloss-Spar-Varnish-Coatings-207008/202520882) | Above the waterline only |
 | D | Clear coat spray | [Stops Rust Protective Enamel gloss crystal clear, 12 oz](https://www.homedepot.com/p/questions/Rust-Oleum-Stops-Rust-12-oz-Protective-Enamel-Gloss-Crystal-Clear-Spray-Paint-7701830/100176222/2) | Home Depot support says it will not adhere to plastic |

@@ -1,6 +1,8 @@
 # ADR-0009 — Tideline Design System for the Public Site and Dashboard
 
-- **Status:** 🟡 Open — proposed 2026-10-19; direction chosen by David, migration not yet approved
+- **Status:** 🟡 Open — proposed 2026-10-19; direction chosen by David, formal acceptance not recorded
+- **Update 2026-12-31:** the migration shipped (PR [#191](https://github.com/David-Chousal/S.C.O.U.T./pull/191), 2026-10-21) and
+  [ADR-0020](0020-public-site-design-contract.md) builds on it. Only the formal acceptance is missing
 - **Date raised:** 2026-10-19
 - **Owners:** CS lead (David Chousal Cantu)
 - **Blocks:** the eight migration PRs in

@@ -5,8 +5,11 @@
 > contrast. Components live in [Design System — Components](design-system-components.md);
 > chart rules in [Design System — Data Visualization](design-system-data-viz.md).
 >
-> **Status** — Proposed 2026-10-19. Not yet implemented: `analytics/telemetry/site/theme.py`
-> still emits the previous "warm zen" tokens. See the [migration plan](design-system-migration.md),
+> **Status** — Proposed 2026-10-19 and built the same week
+> ([PR #191](https://github.com/David-Chousal/S.C.O.U.T./pull/191), 2026-10-21). Later contracts
+> for the public site ([ADR-0020](../decisions/0020-public-site-design-contract.md),
+> [ADR-0021](../decisions/0021-public-site-revamp.md)) and the console
+> ([ADR-0019](../decisions/0019-console-design-contract.md)) win where they differ. See the [migration plan](design-system-migration.md),
 > [ADR-0009](../decisions/0009-tideline-design-system.md) and the [interactive spec](https://claude.ai/artifact/Tkzy6KmBdBMZ7JnvP5r41C) (private until shared).
 
 ---

@@ -2,9 +2,8 @@
 
 > **Summary**: One self-contained web page that shows the buoy CAD in 3D, styled in the site's Tideline design. Pick a design, drag to
 > turn it, switch parts off, spread them apart, or cut the model in half. Every shape is
-> tessellated from the committed STEP files, not redrawn. This is the standalone first version;
-> linking it to the stability explorer's design slider and putting it on the public site is the
-> next step.
+> tessellated from the committed STEP files, not redrawn. The public Buoy page
+> uses the same models in its own stage (see [On the website](#on-the-website)).
 
 ---
 
@@ -14,19 +13,19 @@ Open [`buoy-viewer.html`](buoy-viewer.html) in a browser. It makes no network re
 
 | Control | What it does |
 |---|---|
-| Design picker, arrow buttons, left and right arrow keys | Switch between the four models |
+| Design picker, arrow buttons, left and right arrow keys | Switch between the 20 models |
 | Drag, scroll, right-drag | Turn, zoom, move |
 | Part list | Tick to show or hide a part; hover to highlight it |
 | Spread apart | Pushes each part outward from the centre |
 | Cut through | Removes everything on one side of a vertical plane through the model |
 | Wireframe, Reset view | As named |
 
-The page reads `?model=<id>` and also accepts `postMessage({model: '<id>'})`, so the site and
-the stability explorer can later pick which design is shown.
+The page reads `?model=<id>` and also accepts `postMessage({model: '<id>'})`, so another
+page can pick which design is shown.
 
 ## Models
 
-All 15 designs in the stability simulator, plus two floats that are not in it. Newest first in the picker.
+All 18 designs in the stability simulator, plus two floats that are not in it. Newest first in the picker.
 
 | Id | Design | Source |
 |---|---|---|
@@ -81,7 +80,7 @@ at the waterline the stability simulator computes and tilts it. After changing a
 - **Part names come from the CAD.** Several parts are unnamed in the source (`Component1`,
   `=>[0:1:1:4]`), so the list shows them as "Unnamed part" with their volume. Naming them in the
   CAD fixes it everywhere. The list groups identical parts (for example six wedges, shown as ×6).
-- **Page size is about 7.6 MB** with all 17 models. Fine from disk; for the site it may be better to load models only when picked.
+- **Page size is about 9.2 MB** with all 20 models. Fine from disk; the website loads its models separately.
 - **Look:** colours, type and square hairline plates follow the Tideline tokens (`analytics/telemetry/site/theme/tokens.py`), light and dark. The fonts load from `../fonts/` once the page sits in the site's `assets/`; standalone it falls back to system fonts.
 - **Skipped on conversion:** `Wedge Bottom (1.5")` has no surfaces in the v6 and v7 STEP files, so
   it is not drawn. The conversion prints this each run.

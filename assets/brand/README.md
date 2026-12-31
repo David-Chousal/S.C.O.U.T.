@@ -20,4 +20,5 @@ No vector (SVG/AI) source is included yet — these are raster exports only.
 The website uses a trimmed, optimized square version of `scout-logo.png` (buoy + ripples, no
 reflection) as the header/footer brand mark, committed separately at
 `analytics/telemetry/site/static/img/brand/scout-mark.png` (with a WebP sibling). Regenerate that
-from the master if the logo changes.
+from the master if the logo changes, along with `touch-icon.png` beside it (the 180 px home-screen
+icon) and the console's copy, `console/web/public/brand/scout-mark.png`.

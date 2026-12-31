@@ -4,8 +4,11 @@
 > note. Tokens are defined in [Design System](design-system.md); chart rules in
 > [Design System — Data Visualization](design-system-data-viz.md).
 >
-> **Status** — Proposed 2026-10-19. Class names below are the target names; the migration plan
-> maps each one to today's class in `analytics/telemetry/site/`.
+> **Status** — Proposed 2026-10-19 and built the same week
+> ([PR #191](https://github.com/David-Chousal/S.C.O.U.T./pull/191), 2026-10-21); later contracts
+> ([ADR-0020](../decisions/0020-public-site-design-contract.md),
+> [ADR-0021](../decisions/0021-public-site-revamp.md)) win where they differ. The migration plan
+> maps each class below to the one it replaced in `analytics/telemetry/site/`.
 
 ---
 

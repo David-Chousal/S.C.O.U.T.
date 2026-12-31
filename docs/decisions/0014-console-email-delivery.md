@@ -1,8 +1,9 @@
 # ADR-0014 — Console Invite and Reset Emails Through Resend's Free Plan
 
-- **Status:** ✅ Accepted 2026-11-06 (David chose Resend so the account stays on Workers Free).
-  Built on branch `console/invite-email`; not deployed. `scoutscu.com` verified in Resend and
-  a local send accepted on 2026-11-06.
+- **Status:** 🟢 Accepted 2026-11-06 (David chose Resend so the account stays on Workers Free).
+  `scoutscu.com` verified in Resend and a local send accepted on 2026-11-06.
+- **Update 2026-12-31:** built and deployed (PR [#297](https://github.com/David-Chousal/S.C.O.U.T./pull/297), 2026-11-06; forgot-password flow
+  PRs [#417](https://github.com/David-Chousal/S.C.O.U.T./pull/417) and [#418](https://github.com/David-Chousal/S.C.O.U.T./pull/418), 2026-12-11).
 - **Amended 2026-12-11** (David): people can ask for their own reset link from the sign-in page
   ([below](#amendment-2026-12-11-forgot-your-password)).
 - **Date raised:** 2026-11-06 (David Chousal Cantu)

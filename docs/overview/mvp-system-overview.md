@@ -3,6 +3,10 @@
 > **Summary** — Defines the S.C.O.U.T. minimum viable product: mission, sensing payload, power strategy, communications, mechanical design, and shore station.
 >
 > **Source document** — `Project Description/Subsections, and MVP.docx`
+>
+> **This is the May 2026 plan, kept as written.** Since then the design has changed: no solar or
+> rechargeable battery, a one-piece printed float, and the hydrophone in the first version. For
+> current values use [Canonical Facts](../hub/facts.md); for progress, [Status](../hub/status.md).
 
 ---
 
@@ -12,7 +16,7 @@
 
 ---
 
-**https://github.com/irodriguez-17/S.C.O.U.T.**
+**https://github.com/David-Chousal/S.C.O.U.T.**
 
 Last Updated: May 2026
 

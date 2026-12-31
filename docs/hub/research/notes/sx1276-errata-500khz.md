@@ -19,18 +19,19 @@ available given the errata PDF itself was not retrievable.
 puts the link squarely in the band this erratum applies to. **It is a receive-side optimization**, and
 that asymmetry is the whole point of this note:
 
-- The **buoy is transmit-only** (`LoraLink` has no receive path), so it does not need these writes —
-  and does not make them.
-- The **shore station is the receiver**, so it does need them. Skipping them there costs sensitivity
+- The **buoy** needs these writes only for its listen window. `lora_link.h` makes them when built with
+  `SCOUT_DOWNLINK`, on in the shipped build since 2026-11-04.
+- The **shore station is the main receiver**, so it always needs them, and `shore_main.cpp` makes them.
+  Skipping them there costs sensitivity
   silently, on the exact side of the link that has none to spare: the buoy's antenna sits centimetres
   above conductive seawater and the shore station is the only end that can be given a good antenna and
   height.
 
-Recorded in `shore/scout_shore/receiver.py`'s docstring so it lands with
-[SCO-24](https://linear.app/scout1/issue/SCO-24) when the real receiver replaces the mock, rather than
-being rediscovered after a disappointing range test.
+The first bench run logged `errata=applied` on the shore
+([RR-32](../../../../hardware/test/rr-32-shore-link-and-console-bench-2026-11-17.md)). The Python
+fallback records the need in `shore/scout_shore/receiver.py`'s docstring.
 
-**Caveat / how to use it.** Unverified on hardware, like the rest of the BW500 change
+**Caveat / how to use it.** Applied and receiving on the bench, but the sensitivity gain is unmeasured
 ([SCO-98](https://linear.app/scout1/issue/SCO-98)). Two specific risks:
 
 - The datasheet **names but does not specify** these registers. Since Rev 6 (January 2019) it lists

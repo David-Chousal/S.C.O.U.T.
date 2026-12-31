@@ -14,9 +14,13 @@ Two versions of the thesis exist, and neither contains all of the other. Until 2
 only held an October copy of Overleaf, so the later Overleaf work was not visible here when the
 chapters in [`latex/`](../latex/README.md) were drafted on 2026-12-28.
 
+Section numbers below are Overleaf's. Since the repo added a Background chapter on 2026-12-31, its
+chapters from User Research on are numbered one higher.
+
 | Section | Overleaf (this folder) | Repo ([`latex/`](../latex/README.md)) |
 |---|---|---|
 | 1 Introduction | Written; 1.2 Background is template text | Written, including 1.2 |
+| Background and Literature Review | Not in Overleaf | Written as an added Chapter 2 (2026-12-31) |
 | 2 User Research | Written: methods, four stakeholder groups, five user stories, each with a paragraph | Written: methods, stakeholder table, six one-line user stories |
 | 3.1 Design, 3.11 Rationale | Template text | Written |
 | 3.2 to 3.4 Use cases | Five use cases and a use case diagram | Six different use cases and a diagram |

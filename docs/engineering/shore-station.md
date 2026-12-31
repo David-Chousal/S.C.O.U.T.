@@ -199,8 +199,8 @@ The station must:
 - use **915.0 MHz · BW 500 kHz · SF12 · CR 4/8** (`ModemConfig {0x98, 0xC4, 0x04}`), exactly as
   the buoy's `firmware/src/config.h`;
 - apply the **SX1276 500 kHz erratum** on receive (`0x36` ← `0x02`, `0x3A` ← `0x64`;
-  [reading note](../hub/research/notes/sx1276-errata-500khz.md)), which the transmit-only buoy
-  does not need;
+  [reading note](../hub/research/notes/sx1276-errata-500khz.md)), which the
+  shipped buoy also applies because it listens for commands;
 - listen around the slots of each buoy's transmit count, and transmit downlink messages
   (ADR-0008) at ≤ +11 dBm through a ≤ 2.15 dBi antenna;
 - if it decodes frames itself, match the 46-byte v5 layout in `firmware/lib/scout_packet/` and

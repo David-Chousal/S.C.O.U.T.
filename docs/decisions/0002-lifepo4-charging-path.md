@@ -5,6 +5,9 @@
 - **Owners:** ECE lead (hardware); CS lead consulted on battery-voltage telemetry
 - **Blocks:** power subsystem bench bring-up (Phase 2), battery/solar sizing validation,
   firmware battery-voltage thresholds
+- **Update 2026-12-31:** still Open, not formally superseded. The working plan since 2026-10-07 is
+  two primary D cells with no solar and no charging ([ADR-0007](0007-primary-cell-power-source.md),
+  also Open), which would remove this question if accepted
 
 ---
 

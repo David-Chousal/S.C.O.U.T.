@@ -4,6 +4,8 @@
 - **Date decided:** 2026-08-14
 - **Owners:** CS lead (David Chousal Cantu), confirmed by the team
 - **Affects:** sensor architecture, wiring, power budget, CSV schema, mechanical sensor mount
+- **Update 2026-12-31:** the turbidity sensor is now the Seeed Grove 101020752 (decided 2026-10-06),
+  not the SEN0189 named below; one per buoy still holds
 
 ---
 

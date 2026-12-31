@@ -1,38 +1,56 @@
 # Linear Backlog — Proposed Issues
 
-> **Summary** — A staging doc for Linear issues, written so a session *with access to the
-> `scout1` Linear workspace* could walk this list top to bottom and file each one with the right
-> title, labels, owner, priority, and project. It mirrored the
-> [Open Research Questions](research/open-questions.md), the open rows in [`facts.md`](facts.md)
-> and [`decision-log.md`](decision-log.md#pending-decisions-not-yet-made), the blockers in
-> [`status.md`](status.md), and the follow-on work implied by the merged PRs.
+> **Summary** — **Closed; not a queue.** A record of how the first Linear issues were derived in
+> August and September 2026. Do not add items here: file new work directly in Linear, which is the
+> source of truth for status. Issue text below is as written then, so its values and "blocked by"
+> lines are out of date.
 >
-> Part of the [Knowledge Hub](README.md). **As of 2026-08-14.**
+> **Outcome (checked against Linear 2026-12-31):** A1, A3, A4, B1–B11 and C1–C4 were filed on
+> 2026-08-14 as SCO-10 to SCO-27, and A2 was already SCO-8. A5 and C5–C8 (added 2026-09-10) have no
+> issue of their own; later decisions overtook them, as the table shows.
 >
-> ✅ **Filed 2026-08-14.** All 18 proposed issues below (A1, A3, A4, B1–B11, C1–C4) are now in
-> Linear as **SCO-10 through SCO-27** — each row's heading carries its `SCO-##` link. A2 was not
-> filed separately; it duplicates the pre-existing **SCO-8**. This doc is retained as the creation
-> record rather than deleted; new backlog items go straight into Linear from here on, not into
-> this file.
->
-> ✅ **Section D closed 2026-08-17.** [Section D](#d-staged--now-all-filed) was a staging area for
-> items raised by sessions that could not reach the `scout1` workspace. **It is now empty of
-> pending work** — D1 was resolved before it was ever filed, D2 is
-> [SCO-57](https://linear.app/scout1/issue/SCO-57) and D3 is
-> [SCO-58](https://linear.app/scout1/issue/SCO-58). It is kept as the derivation record, not as a
-> queue. Use it again only when Linear is genuinely unreachable — otherwise file directly, as the
-> note above says.
->
-> ⏳ **Five items added 2026-09-10 and NOT yet filed** — **A5** (the Rev A pin map conflict) and
-> **C5–C8** (the runbook's hardware-verification gates). They are here rather than in Linear
-> because this session's Linear connector resolves to a different workspace, not because the
-> "file directly" rule was ignored. **Someone with `scout1` access should file these five**;
-> A5 is `Urgent` and blocks all bring-up. Each carries its full title, labels, owner, priority,
-> project, acceptance criteria and source, so filing is transcription, not authorship.
+> Part of the [Knowledge Hub](README.md).
+
+---
+
+## Where each item ended up
+
+Linear statuses as read on 2026-12-31; Linear is current, this table is not kept in step.
+
+| Item | Issue | Linear status |
+|---|---|---|
+| A1 charging path | [SCO-10](https://linear.app/scout1/issue/SCO-10) | Canceled (working plan is primary D cells, [ADR-0007](../decisions/0007-primary-cell-power-source.md), still open) |
+| A2 hydrophone part | [SCO-8](https://linear.app/scout1/issue/SCO-8) | Done (Aquarian H2dM) |
+| A3 dissolved oxygen | [SCO-11](https://linear.app/scout1/issue/SCO-11) | Done (not in V1, [ADR-0005](../decisions/0005-v1-sensing-payload.md)) |
+| A4 turbidity units | [SCO-13](https://linear.app/scout1/issue/SCO-13) | Done (raw ADC counts) |
+| A5 pin map conflict | None found | Overtaken: DS18B20 stays on D12 (2026-10-12), and the wake moved to the SAMD21 RTC, so no `INT1` wire is needed ([SCO-196](https://linear.app/scout1/issue/SCO-196), Done). Left: the Rev A schematic's D5 label ([runbook G3](../engineering/integration-runbook.md)) |
+| B1 LoRa range over saltwater | [SCO-14](https://linear.app/scout1/issue/SCO-14) | Backlog |
+| B2 biofouling mitigation | [SCO-15](https://linear.app/scout1/issue/SCO-15) | Done |
+| B3 drift detection | [SCO-16](https://linear.app/scout1/issue/SCO-16) | Done |
+| B4 anchoring and mooring | [SCO-17](https://linear.app/scout1/issue/SCO-17) | Done |
+| B5 chlorophyll fluorometer | [SCO-18](https://linear.app/scout1/issue/SCO-18) | Canceled |
+| B6 915 MHz compliance | [SCO-19](https://linear.app/scout1/issue/SCO-19) | Done |
+| B7 turbidity calibration | [SCO-12](https://linear.app/scout1/issue/SCO-12) | Blocked (now the Grove sensor, not the SEN0189) |
+| B8 single-buoy drift reference | [SCO-20](https://linear.app/scout1/issue/SCO-20) | Deferred |
+| B9 packet delivery | [SCO-21](https://linear.app/scout1/issue/SCO-21) | In Test |
+| B10 nearest NOAA STR series | [SCO-22](https://linear.app/scout1/issue/SCO-22) | Backlog |
+| B11 sleep current | [SCO-23](https://linear.app/scout1/issue/SCO-23) | Todo |
+| C1 shore LoRa receiver | [SCO-24](https://linear.app/scout1/issue/SCO-24) | Done |
+| C2 driver validation on hardware | [SCO-25](https://linear.app/scout1/issue/SCO-25) | Blocked |
+| C3 `--audio_dir` flag | [SCO-26](https://linear.app/scout1/issue/SCO-26) | Done |
+| C4 missing Sesoko recording | [SCO-27](https://linear.app/scout1/issue/SCO-27) | Canceled |
+| C5 to C7, Raspberry Pi shore station | None found | Overtaken: the shore station is an ESP32-S3 Feather, run on the bench in [RR-32](../../hardware/test/rr-32-shore-link-and-console-bench-2026-11-17.md). The Pi code is an unrun fallback ([shore station](../engineering/shore-station.md)) |
+| C8 publishing without the sample banner | None found | Overtaken: the public site shows no buoy data; readings go to the [team console](../../console/README.md) |
+| D1 turbidity polarity | [SCO-41](https://linear.app/scout1/issue/SCO-41) | Filed after the fact as Done (2026-08-15) |
+| D2 drift on the Fleet page | [SCO-57](https://linear.app/scout1/issue/SCO-57) | Backlog (its Fleet page was deleted 2026-10-31) |
+| D3 PNG dashboard | SCO-58 | Recorded as filed 2026-08-17; not found in Linear on 2026-12-31 |
 
 ---
 
 ## How to file these (S.C.O.U.T. Linear conventions)
+
+*The conventions as used in August 2026. The current ones are in
+[CLAUDE.md → Linear conventions](../../CLAUDE.md#linear-conventions).*
 
 From [CLAUDE.md → Linear conventions](../../CLAUDE.md) and [CONVENTIONS.md](../CONVENTIONS.md):
 
@@ -77,7 +95,7 @@ explicitly mark "Needs a Linear issue."
 - **Label** `ece` · **Owner** Isabella · **Type** `Bug` (spec conflict) · **Priority** `High` · **Project** Phase 0
 - **Context** — Diagram cites Aquarian **H2a-XLR**, EDD BOM specifies **H2dM**. `status.md` **blocker #2** — blocks the audio front-end design and the BOM order.
 - **Acceptance** — [ ] One part chosen; [ ] BOM + diagram + [`facts.md`](facts.md) hydrophone row reconciled to it; [ ] [ADR-0003 related gaps](../decisions/0003-single-point-sensing.md) updated.
-- **Blocked by** — nothing · **Source** — `facts.md` open facts, `status.md` blocker #2, [README known-inconsistencies](../../README.md#known-inconsistencies)
+- **Blocked by** — nothing · **Source** — `facts.md` open facts, `status.md` blocker #2, the README's known-inconsistencies table (removed 2026-12-31)
 
 ### A3 · `hardware: decide dissolved-oxygen inclusion (V1.5 vs future)` — [SCO-11](https://linear.app/scout1/issue/SCO-11)
 - **Label** `ece` · **Owner** Isabella · **Type** `Feature` · **Priority** `High` · **Project** Phase 0
@@ -93,7 +111,7 @@ explicitly mark "Needs a Linear issue."
 
 ---
 
-### A5 · `hardware: resolve the Rev A pin map conflict with the firmware` — 🔴 **not yet filed · blocks all bring-up**
+### A5 · `hardware: resolve the Rev A pin map conflict with the firmware` — overtaken, never filed
 - **Label** `ece` · **Owner** Isabella · **Type** `Bug` · **Priority** `Urgent` · **Project** Phase 1
 - **Context** — Two independent faults, both fatal to bring-up, found while writing the [Integration Runbook](../engineering/integration-runbook.md) (§2 holds a blocking gate on them):
   1. **The DS18B20 is on a different pin in each source.** The schematic annotates `TEMP_DATA → Feather D5` ([hardware/README](../../hardware/README.md), `scout-reva-system-interconnect.svg`); `firmware/src/config.h` has `PIN_ONEWIRE 12`. Flashed as-is against the built board, temperature never reads.
@@ -197,23 +215,23 @@ Derived from the 17 merged PRs — natural next steps, not yet tracked. File the
 - **Acceptance** — [ ] Each driver verified on hardware; [ ] end-to-end sense→log→TX cycle on the bench.
 - **Blocked by** — **A1** (power), hardware assembly · **Source** — PR #16, PR #17
 
-### C3 · `analytics: fix the run_pipeline --audio_dir / hyphen flag inconsistency` — [SCO-26](https://linear.app/scout1/issue/SCO-26) · ⏭️ **next up**
+### C3 · `analytics: fix the run_pipeline --audio_dir / hyphen flag inconsistency` — [SCO-26](https://linear.app/scout1/issue/SCO-26) ✅ Done
 - **Label** `csen` · **Owner** David (me) · **Type** `Improvement` · **Priority** `Low` · **Project** any
 - **Context** — `run_pipeline.py` uses `--audio_dir` (underscore) while other scripts use hyphens. [CLAUDE.md](../../CLAUDE.md) says this is known and **must not be "fixed" without an issue** — this is that issue.
 - **Acceptance** — [ ] Flags made consistent (or documented as intentional) across `analytics/` CLIs.
 - **Blocked by** — nothing · **Source** — [CLAUDE.md → Before committing](../../CLAUDE.md)
-- **⏭️ Next up (2026-08-16)** — with the drift/polarity/delivery work merged, this and **C4** are the only unblocked CSEN items left; everything else needs hardware. Add the **`On Deck`** workflow label in Linear ([CLAUDE.md → Labels](../../CLAUDE.md)) so the queue reflects it. Priority stays `Low` — cheap, not important.
+- **As of 2026-08-16** — with the drift/polarity/delivery work merged, this and **C4** are the only unblocked CSEN items left; everything else needs hardware. Add the **`On Deck`** workflow label in Linear ([CLAUDE.md → Labels](../../CLAUDE.md)) so the queue reflects it. Priority stays `Low` — cheap, not important.
 
-### C4 · `analytics: recover the missing Sesoko 201807 recording` — [SCO-27](https://linear.app/scout1/issue/SCO-27) · ⏭️ **next up**
+### C4 · `analytics: recover the missing Sesoko 201807 recording` — [SCO-27](https://linear.app/scout1/issue/SCO-27) · canceled
 - **Label** `csen` · **Owner** David (me) · **Type** `Bug` · **Priority** `Low` · **Project** any
 - **Context** — Session `201807` has 4 of 5 files; one recording failed to download. Pipeline tolerates it (median of what's present), but the archive is incomplete.
 - **Acceptance** — [ ] File re-downloaded via `utils/download_sesoko.py`, or gap documented as permanent.
 - **Blocked by** — nothing · **Source** — [README → Data](../../README.md#data)
-- **⏭️ Next up (2026-08-16)** — paired with **C3** as the remaining unblocked CSEN work. Add the **`On Deck`** label in Linear. Note the acceptance criterion allows *documenting the gap as permanent* — if the source no longer serves the file, closing it that way is a real outcome, not a failure.
+- **As of 2026-08-16** — paired with **C3** as the remaining unblocked CSEN work. Add the **`On Deck`** label in Linear. Note the acceptance criterion allows *documenting the gap as permanent* — if the source no longer serves the file, closing it that way is a real outcome, not a failure.
 
 ---
 
-### C5 · `csen: verify the shore radio driver against a real SX1276` — 🔴 **not yet filed** · Runbook Stage 6
+### C5 · `csen: verify the shore radio driver against a real SX1276` — overtaken, never filed · Runbook Stage 6
 - **Label** `csen` · **Owner** David (me) · **Type** `Feature` · **Priority** `High` · **Project** Phase 1 → 2
 - **Context** — `radio.Rfm9xLink` is written from the SX1276 datasheet, the errata sheet, and RadioHead's framing, and has **never executed against hardware**. It mirrors the buoy's modem config exactly (915.0 MHz · BW 500 kHz · SF12 · CR 4/8 — compliance-driven, not preferences) and writes the §2.1 errata registers `0x36` ← `0x02` and `0x3A` ← `0x64`. Every one of those is an unverified claim about a real radio. A mismatch means the receiver hears nothing and there is no error to read; a missed erratum costs sensitivity silently and gets misdiagnosed as antenna or range.
 - **Acceptance** — [ ] `--link rfm9x` constructs against a real HAT; [ ] the errata registers read back as written; [ ] a buoy transmission decodes and CRC-validates; [ ] three blind copies collapse to **one** CSV row; [ ] RSSI recorded for the Phase 4 range test.
@@ -221,7 +239,7 @@ Derived from the 17 merged PRs — natural next steps, not yet tracked. File the
 
 ---
 
-### C6 · `csen: stand up the shore station as a service on the Pi` — 🔴 **not yet filed** · Runbook Stage 6
+### C6 · `csen: stand up the shore station as a service on the Pi` — overtaken, never filed · Runbook Stage 6
 - **Label** `csen` · **Owner** David (me) · **Type** `Feature` · **Priority** `High` · **Project** Phase 2
 - **Context** — `scout-shore.service` exists and is tested against a mock link and a fault-injecting fake, but has **never been loaded by systemd**. The behaviours that matter are precisely the ones a mock cannot prove: that it comes back after a reboot, that `Restart=always` survives a radio that fails at boot before SPI is ready, and that `StartLimitIntervalSec` in `[Unit]` actually disables the 5-in-10s limit on the Pi's systemd 252.
 - **Acceptance** — [ ] Flashed with **64-bit** Pi OS (see **C7**); [ ] `systemctl enable --now scout-shore` → active (running); [ ] survives a full reboot unattended; [ ] `systemctl restart` recovers within ~10 s; [ ] a pulled antenna produces backoff and `link_errors` in the journal rather than a dead unit; [ ] received CSVs land in `shore/data-live/` and reach the public dashboard.
@@ -229,7 +247,7 @@ Derived from the 17 merged PRs — natural next steps, not yet tracked. File the
 
 ---
 
-### C7 · `csen: confirm the acoustic stack actually runs on the Pi` — 🔴 **not yet filed** · Runbook §3
+### C7 · `csen: confirm the acoustic stack actually runs on the Pi` — overtaken, never filed · Runbook §3
 - **Label** `csen` · **Owner** David (me) · **Type** `Improvement` · **Priority** `Medium` · **Project** Phase 2
 - **Context** — `scripts/check_arm_wheels.py` proves a **wheel exists** for every pinned package and compiled transitive dependency on aarch64, and that nine have none on 32-bit armv7l. That is PyPI metadata, not an install: it does not prove `scikit-maad` imports, that the indices compute correctly on ARM, or that a Pi has the RAM for the FFTs over a real recording. Ten minutes on real hardware closes it.
 - **Acceptance** — [ ] Pi imaged with **64-bit** Pi OS; [ ] `pip install -r analytics/requirements.txt` completes without a source build; [ ] `run_pipeline.py` produces indices for one real recording; [ ] runtime and peak memory recorded, so the "Pi or a laptop" claim in [shore-station](../engineering/shore-station.md) is either confirmed or corrected.
@@ -237,7 +255,7 @@ Derived from the 17 merged PRs — natural next steps, not yet tracked. File the
 
 ---
 
-### C8 · `csen: confirm real telemetry publishes without the sample banner` — 🔴 **not yet filed** · Runbook Stage 8
+### C8 · `csen: confirm real telemetry publishes without the sample banner` — overtaken, never filed · Runbook Stage 8
 - **Label** `csen` · **Owner** David (me) · **Type** `Feature` · **Priority** `Medium` · **Project** Phase 2
 - **Context** — `publish.py` chooses real data over the simulator and is unit-tested both ways, and the site was built both ways locally. What is unproven is the live path: that the Pi's commit of `shore/data-live/` triggers `pages.yml`, that the deployed page drops the sample banner, and that the hourly cron then leaves it alone instead of regenerating over it. This is the failure the whole publish-path change exists to prevent, so it is worth watching once rather than assuming.
 - **Acceptance** — [ ] The Pi commits real CSVs to `shore/data-live/`; [ ] the deployed dashboard carries **no** sample-data banner and reads "Latest publish."; [ ] it still reads real data after at least two hourly cron runs; [ ] a retrieved SD card merged with `import_sd_card.py` raises completeness on the live site.
