@@ -19,7 +19,7 @@ const VIEW: AlertsView = {
   enabled: true,
   email: "u@scout.test",
   rules: [{ id: "r1", buoy_id: 1, kind: "threshold", metric: "battery_v", op: "below", value: 3.2, remind_hours: null, enabled: true,
-    description: "Battery below 3.2 V", firing: true }],
+    description: "Battery below 3.2 V", firing: true, firing_on: [{ buoy_id: 1, since: Date.UTC(2026, 10, 6, 0, 10) }] }],
   history: [
     { id: 2, rule_id: "r1", buoy_id: 1, at: Date.UTC(2026, 10, 6, 8, 10), kind: "alert", summary: "SCOUT-01: Battery below 3.2 V · 3.1 V", status: "rate_limited", reason: "your daily cap of 10" },
     { id: 1, rule_id: "r1", buoy_id: 1, at: Date.UTC(2026, 10, 6, 0, 10), kind: "alert", summary: "SCOUT-01: Battery below 3.2 V · 3.15 V", status: "sent", reason: null },
@@ -53,6 +53,20 @@ function renderPanel(role: Role = "member", view: AlertsView = VIEW) {
   );
 }
 
+const openEditor = async () => userEvent.click(await screen.findByRole("button", { name: "Add alert" }));
+const dialog = () => within(screen.getByRole("dialog"));
+const submit = (name = "Add alert") => userEvent.click(dialog().getByRole("button", { name }));
+
+async function startFrom(preset: string) {
+  await userEvent.click(screen.getByLabelText("Start from"));
+  await userEvent.click(screen.getByRole("option", { name: preset }));
+}
+
+async function pickAction(rule: string, action: string) {
+  await userEvent.click(await screen.findByRole("button", { name: `${rule} actions` }));
+  await userEvent.click(screen.getByRole("menuitem", { name: action }));
+}
+
 afterEach(() => vi.restoreAllMocks());
 
 describe("NotificationsPanel", () => {
@@ -62,8 +76,9 @@ describe("NotificationsPanel", () => {
     expect((screen.getByRole("switch", { name: /Email me when/ }) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText(/1 alert today hit a daily email cap/)).toBeDefined();
     expect(screen.getByText("Not emailed: your daily cap of 10")).toBeDefined();
-    expect(screen.getByText("Cap reached")).toBeDefined();
-    expect(screen.getByText("Firing")).toBeDefined();
+    expect(screen.getByText("Emailed")).toBeDefined();
+    expect(screen.getByText("Firing on SCOUT-01 since 6 Nov 2026 00:10 UTC")).toBeDefined();
+    expect(screen.getByText("6 Nov 2026 08:10 UTC")).toBeDefined();
   });
 
   test("the master switch turns alerts off", async () => {
@@ -76,20 +91,22 @@ describe("NotificationsPanel", () => {
   test("a preset fills in the firmware number and saves as a rule", async () => {
     const create = vi.spyOn(api, "createAlertRule").mockResolvedValue({ id: "r2" });
     renderPanel();
-    await userEvent.click(await screen.findByRole("button", { name: "Housing humidity high" }));
+    await openEditor();
+    await startFrom("Housing humidity high");
     expect((screen.getByLabelText("Value in %") as HTMLInputElement).value).toBe("70");
     expect(screen.getByText("Placeholder until SCO-204.")).toBeDefined();
-    await userEvent.click(screen.getByRole("button", { name: "Add alert" }));
+    await submit();
     expect(create).toHaveBeenCalledWith({ buoy_id: null, remind_hours: null, kind: "threshold", metric: "internal_humidity_pct", op: "above", value: 70 });
   });
 
   test("a preset with no canonical number leaves the value empty and says so", async () => {
     const create = vi.spyOn(api, "createAlertRule");
     renderPanel();
-    await userEvent.click(await screen.findByRole("button", { name: "Water temperature above" }));
+    await openEditor();
+    await startFrom("Water temperature above");
     expect((screen.getByLabelText("Value in °C") as HTMLInputElement).value).toBe("");
     expect(screen.getByText(/no canonical temperature limit/)).toBeDefined();
-    await userEvent.click(screen.getByRole("button", { name: "Add alert" }));
+    await submit();
     expect(create).not.toHaveBeenCalled();
     expect(screen.getByText("Give the value to compare against.")).toBeDefined();
   });
@@ -97,55 +114,103 @@ describe("NotificationsPanel", () => {
   test("builds a silence rule for one buoy with a reminder; disconnected buoys are not offered", async () => {
     const create = vi.spyOn(api, "createAlertRule").mockResolvedValue({ id: "r3" });
     renderPanel();
-    await userEvent.click(await screen.findByLabelText("Buoy"));
+    await openEditor();
+    await userEvent.click(screen.getByLabelText("Buoy"));
     expect(screen.queryByRole("option", { name: "SCOUT-02" })).toBeNull();
     await userEvent.click(screen.getByRole("option", { name: "SCOUT-01" }));
     await userEvent.click(screen.getByLabelText("Alert when"));
     await userEvent.click(screen.getByRole("option", { name: "The buoy goes quiet" }));
     await userEvent.type(screen.getByLabelText("Quiet hours"), "18");
     await userEvent.type(screen.getByLabelText("Remind every (hours)"), "12");
-    await userEvent.click(screen.getByRole("button", { name: "Add alert" }));
+    await submit();
     expect(create).toHaveBeenCalledWith({ buoy_id: 1, remind_hours: 12, kind: "silence", metric: null, op: null, value: 18 });
   });
 
   test("builds a flag rule", async () => {
     const create = vi.spyOn(api, "createAlertRule").mockResolvedValue({ id: "r4" });
     renderPanel();
-    await userEvent.click(await screen.findByLabelText("Alert when"));
+    await openEditor();
+    await userEvent.click(screen.getByLabelText("Alert when"));
     await userEvent.click(screen.getByRole("option", { name: "A firmware flag appears" }));
     await userEvent.click(screen.getByLabelText("Flag"));
     await userEvent.click(screen.getByRole("option", { name: "Clock lost · RTC_LOST" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add alert" }));
+    await submit();
     expect(create).toHaveBeenCalledWith({ buoy_id: null, remind_hours: null, kind: "flag", metric: "RTC_LOST", op: null, value: null });
   });
 
   test("builds a bleaching rule at a CRW alert level, starting from Alert Level 1", async () => {
     const create = vi.spyOn(api, "createAlertRule").mockResolvedValue({ id: "r5" });
     renderPanel();
-    await userEvent.click(await screen.findByLabelText("Alert when"));
+    await openEditor();
+    await userEvent.click(screen.getByLabelText("Alert when"));
     await userEvent.click(screen.getByRole("option", { name: "Heat stress reaches a bleaching alert level" }));
     expect(screen.getByLabelText("Bleaching alert level").textContent).toContain("Alert Level 1");
     await userEvent.click(screen.getByLabelText("Bleaching alert level"));
     await userEvent.click(screen.getByRole("option", { name: "Alert Level 2" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add alert" }));
+    await submit();
     expect(create).toHaveBeenCalledWith({ buoy_id: null, remind_hours: null, kind: "bleaching", metric: null, op: null, value: 4 });
   });
 
-  test("a rule can be switched off, edited and deleted", async () => {
+  test("an alert is switched off in place", async () => {
     const update = vi.spyOn(api, "updateAlertRule").mockResolvedValue({ ok: true });
-    const remove = vi.spyOn(api, "deleteAlertRule").mockResolvedValue({ ok: true });
     renderPanel();
-    const row = (await screen.findByText("Battery below 3.2 V", { selector: "strong" })).closest("tr") as HTMLElement;
-    await userEvent.click(within(row).getByRole("switch"));
+    await userEvent.click(await screen.findByRole("switch", { name: "Battery below 3.2 V: on" }));
     expect(update).toHaveBeenCalledWith("r1", { enabled: false });
-    await userEvent.click(within(row).getByRole("button", { name: "Edit Battery below 3.2 V" }));
+  });
+
+  test("Edit opens the alert in a dialog, filled in, with no presets", async () => {
+    const update = vi.spyOn(api, "updateAlertRule").mockResolvedValue({ ok: true });
+    renderPanel();
+    await pickAction("Battery below 3.2 V", "Edit");
+    expect(screen.getByRole("dialog", { name: "Edit alert" })).toBeDefined();
+    expect(screen.queryByLabelText("Start from")).toBeNull();
     const value = screen.getByLabelText("Value in V");
     await userEvent.clear(value);
     await userEvent.type(value, "3.1");
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await submit("Save changes");
     expect(update).toHaveBeenLastCalledWith("r1", { buoy_id: 1, remind_hours: null, kind: "threshold", metric: "battery_v", op: "below", value: 3.1 });
-    await userEvent.click(within(row).getByRole("button", { name: "Delete Battery below 3.2 V" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("editing an alert on a disconnected buoy still names that buoy", async () => {
+    renderPanel("member", { ...VIEW, rules: [{ ...VIEW.rules[0], buoy_id: 2, firing: false, firing_on: [] }] });
+    await pickAction("Battery below 3.2 V", "Edit");
+    expect(screen.getByLabelText("Buoy").textContent).toBe("SCOUT-02 (disconnected)");
+  });
+
+  test("a refused save keeps the dialog open and says why", async () => {
+    vi.spyOn(api, "createAlertRule").mockRejectedValue(new Error("You can have at most 20 alerts."));
+    renderPanel();
+    await openEditor();
+    await startFrom("Battery low");
+    await submit();
+    expect(dialog().getByText("You can have at most 20 alerts.")).toBeDefined();
+  });
+
+  test("Delete asks first, and Cancel keeps the alert", async () => {
+    const remove = vi.spyOn(api, "deleteAlertRule").mockResolvedValue({ ok: true });
+    renderPanel();
+    await pickAction("Battery below 3.2 V", "Delete");
+    await userEvent.click(dialog().getByRole("button", { name: "Cancel" }));
+    expect(remove).not.toHaveBeenCalled();
+    await pickAction("Battery below 3.2 V", "Delete");
+    await userEvent.click(dialog().getByRole("button", { name: "Delete alert" }));
     expect(remove).toHaveBeenCalledWith("r1");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("a provider's error code is put in words", async () => {
+    renderPanel("member", { ...VIEW, history: [{ ...VIEW.history[1], status: "failed", reason: "resend_500_error" }] });
+    expect(await screen.findByText("Not emailed: the email service refused it")).toBeDefined();
+    expect(screen.queryByText(/resend_500/)).toBeNull();
+  });
+
+  test("shows ten recent alerts, then all of them on request", async () => {
+    renderPanel("member", { ...VIEW, history: Array.from({ length: 12 }, (_, i) => ({ ...VIEW.history[1], id: i + 1 })) });
+    const list = await screen.findByRole("list", { name: "Recent alerts" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(10);
+    await userEvent.click(screen.getByRole("button", { name: "Show all 12" }));
+    expect(within(list).getAllByRole("listitem")).toHaveLength(12);
   });
 
   test("Send test email sends to the account and says so", async () => {
@@ -162,13 +227,5 @@ describe("NotificationsPanel", () => {
     expect(screen.getByText(/a buoy goes silent/)).toBeDefined();
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByRole("button", { name: "Add alert" })).toBeNull();
-  });
-
-  test("your alerts come before the builder (audit 2, P2-59)", async () => {
-    renderPanel("member", VIEW);
-    await screen.findByRole("heading", { name: "Your alerts" });
-    const list = screen.getByRole("table");
-    const builder = screen.getByRole("button", { name: "Add alert" });
-    expect(list.compareDocumentPosition(builder) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

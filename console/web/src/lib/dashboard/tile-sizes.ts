@@ -1,7 +1,7 @@
 // Sizes people give the Every metric tiles. A per-browser convenience, like the time range:
 // kept in localStorage (tolerant of blocked storage), keyed by tile.
 
-const STORAGE_KEY = "scout-console-tile-sizes";
+export const STORAGE_KEY = "scout-console-tile-sizes";
 export const TILE_STEP_PX = 20;
 const GROW_GRAIN_PX = 4;
 export const TILE_MAX_SPAN = 6;

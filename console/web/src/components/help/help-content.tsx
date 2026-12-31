@@ -146,7 +146,7 @@ export const PROBLEMS: readonly HelpProblem[] = [
   {
     symptom: "I want an email when a buoy needs attention",
     fix: (
-      <>Open <b>Settings → Notifications</b>, turn on <b>Email me when one of my alerts fires</b>, and add an alert: start from a
+      <>Open <b>Settings → Notifications</b>, turn on <b>Email me when one of my alerts fires</b>, and press <b>Add alert</b>: start from a
         preset (battery low, housing humidity, water temperature, bleaching Alert Level 1, buoy silent) or build one. Alerts go only to your own account
         email, at most one email per batch of readings, and each alert emails once until it clears. Use <b>Send test email</b> to
         check it arrives. Each email has a link that turns that one alert off. Guests can&rsquo;t have alerts. Each person gets at most

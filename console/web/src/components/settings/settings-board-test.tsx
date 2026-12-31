@@ -90,11 +90,22 @@ describe("SettingsBoard", () => {
     expect(screen.getByRole("tab", { name: "Notifications" }).getAttribute("aria-selected")).toBe("true");
     await userEvent.keyboard("{ArrowRight}");
     expect(screen.getByRole("tab", { name: "This browser" }).getAttribute("aria-selected")).toBe("true");
-    expect((screen.getByRole("radio", { name: "Light" })).getAttribute("aria-checked")).toBe("true");
+    expect((screen.getByRole("radio", { name: "Light" }) as HTMLInputElement).checked).toBe(true);
     await userEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(update).toHaveBeenCalledWith({ theme: "dark" });
     await userEvent.click(screen.getByRole("switch"));
     expect(update).toHaveBeenCalledWith({ shortcuts: true });
   });
-});
 
+  test("picking a tab is a step Back can undo; arrowing past tabs is not", async () => {
+    window.history.replaceState(null, "", "/settings/");
+    renderBoard("member");
+    const before = window.history.length;
+    await userEvent.click(screen.getByRole("tab", { name: "This browser" }));
+    expect(window.location.search).toBe("?tab=browser");
+    expect(window.history.length).toBe(before + 1);
+    await userEvent.keyboard("{ArrowRight}");
+    expect(window.location.search).toBe("");
+    expect(window.history.length).toBe(before + 1);
+  });
+});

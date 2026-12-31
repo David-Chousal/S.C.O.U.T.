@@ -326,6 +326,8 @@ export interface AlertRule extends AlertRuleInput {
   enabled: boolean;
   description: string;
   firing: boolean;
+  /** The buoys it is firing on now, and since when. */
+  firing_on: { buoy_id: number; since: number | null }[];
 }
 
 export interface AlertHistoryItem {

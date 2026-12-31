@@ -5,3 +5,8 @@
 .sc-switch input:checked { border-color: var(--accent); background: var(--accent); }
 .sc-switch input:checked::after { left: 16px; background: var(--on-accent); }
 .sc-switch__state { width: 26px; font: var(--type-label); letter-spacing: var(--track-caps); color: var(--ink-muted); }
+/* Touch: the switch keeps its size and gets an invisible skirt up to a full 44 px target, as .sc-key does
+   (13 by 27 px is the switch inside its border, which the skirt is measured from). */
+@media (pointer: coarse) {
+  .sc-switch input::before { content: ""; position: absolute; inset: calc((13px - var(--control-touch)) / 2) calc((27px - var(--control-touch)) / 2); }
+}
