@@ -1,12 +1,15 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Fragment, useCallback, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Dialog } from "@/components/overlays/dialog";
+import { useDismiss } from "@/components/overlays/use-popover";
 import { Icon } from "@/components/ui/icon";
 import { RangePicker } from "@/components/ui/range-picker";
 import { Segmented } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import type { Buoy } from "@/lib/api/types";
 import { dayMonth } from "@/lib/format";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import type { PageSetup } from "@/lib/report/page";
 import { RANGE_OPTIONS, type RangePreset, type ReportRange, type ReportVariables } from "@/lib/report/variables";
 
@@ -36,7 +39,7 @@ interface BuoyPickProps {
 /** Buoys as joined keys that latch independently: any number can be on. */
 export function BuoyPick({ buoys, picked, onChange, label = "Buoys" }: BuoyPickProps) {
   return (
-    <div className="sc-seg sc-seg--sm" role="group" aria-label={label}>
+    <div className="sc-seg" role="group" aria-label={label}>
       {buoys.map((b) => (
         <button key={b.buoy_id} type="button" aria-pressed={picked.includes(b.buoy_id)}
           onClick={() => onChange(buoys.map((x) => x.buoy_id).filter((id) => toggled(picked, b.buoy_id).includes(id)))}>
@@ -67,7 +70,9 @@ interface ReportToolbarProps {
   onVariables: (variables: ReportVariables) => void;
   page: PageSetup;
   onPage: (page: PageSetup) => void;
-  /** Undo, CSV, Print, Download PDF: whatever the builder offers at this step. */
+  /** Undo, redo and the ⋯ menu. */
+  tools: ReactNode;
+  /** Save and Download PDF. */
   actions: ReactNode;
 }
 
@@ -81,32 +86,67 @@ export function settingsSummary(buoys: Pick<Buoy, "buoy_id" | "label">[], variab
   return [who, range, variables.zone === "utc" ? "UTC" : "Local", paper].join(" · ");
 }
 
-/** The report-wide controls: every block takes these unless it overrides them. */
-export function ReportToolbar({ title, buoys, variables, onVariables, page, onPage, actions }: ReportToolbarProps) {
+type ReportSettingsProps = Pick<ReportToolbarProps, "buoys" | "variables" | "onVariables" | "page" | "onPage">;
+/** What the settings open, rendered into <body>: a pick there is still inside them. */
+const INSIDE = ".sc-select-list, .sc-rangepick";
+
+/** One key that opens the report's settings: a panel under it, or a sheet on a phone. The key's
+ * label is fixed, so it never changes width; the settings in force are its tooltip. */
+function ReportSettings({ buoys, variables, onVariables, page, onPage }: ReportSettingsProps) {
+  const [open, setOpen] = useState(false);
+  const phone = useMediaQuery(PHONE_QUERY);
+  const area = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
   const pageValue = `${page.size}-${page.orientation}` as PageValue;
+  useDismiss(open && !phone, [area], useCallback(() => setOpen(false), []), INSIDE);
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (phone || !open || event.key !== "Escape" || event.defaultPrevented) return;
+    event.preventDefault();
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  const rows: [string, ReactNode][] = [
+    ["Buoys", <BuoyPick key="buoys" buoys={buoys} picked={variables.buoys} onChange={(picked) => onVariables({ ...variables, buoys: picked })} />],
+    ["Dates", <RangePick key="dates" range={variables.range} onChange={(range) => onVariables({ ...variables, range })} />],
+    ["Time zone", <Segmented key="zone" label="Time zone" options={ZONES} value={variables.zone} onChange={(zone) => onVariables({ ...variables, zone })} />],
+    ["Paper", <Select key="paper" aria-label="Page size" value={pageValue} options={PAGES}
+      onChange={(value) => { const [size, orientation] = value.split("-") as [PageSetup["size"], PageSetup["orientation"]]; onPage({ size, orientation }); }} />],
+  ];
+
+  return (
+    <div className="sc-report-settings" ref={area} onKeyDown={onKeyDown}>
+      <button ref={triggerRef} type="button" className="sc-input sc-input--select" title={settingsSummary(buoys, variables, pageValue)}
+        aria-haspopup="dialog" aria-expanded={open} aria-controls={open && !phone ? panelId : undefined} onClick={() => setOpen((now) => !now)}>
+        <Icon name="settings" />
+        <span className="sc-input--select__value">Report settings</span>
+        <Icon name="chevron-down" />
+      </button>
+      {open && !phone && (
+        <div id={panelId} role="group" aria-label="Report settings" className="sc-report-settings__panel">
+          {rows.map(([label, control]) => <Fragment key={label}><span className="sc-report-settings__label">{label}</span>{control}</Fragment>)}
+        </div>
+      )}
+      <Dialog open={open && phone} title="Report settings" onClose={() => setOpen(false)}>
+        <div className="sc-report-settings__sheet">
+          {rows.map(([label, control]) => (
+            <div key={label} className="sc-fieldset"><span className="sc-fieldset__label"><span className="sc-tag">{label}</span></span>{control}</div>
+          ))}
+        </div>
+      </Dialog>
+    </div>
+  );
+}
+
+/** The report-wide controls: every block takes these unless it overrides them. */
+export function ReportToolbar({ title, tools, actions, ...settings }: ReportToolbarProps) {
   return (
     <div className="sc-report-bar" role="toolbar" aria-label="Report">
       <div className="sc-report-bar__title">{title}</div>
-      {/* One compact group that opens below the bar, so the bar stays on one row (audit 1, RP1). */}
-      <details className="sc-report-settings">
-        {/* A fixed label, so the key never changes width as settings change; the summary is its tooltip (pic 6). */}
-        <summary className="sc-input sc-input--select sc-input--filter" title={settingsSummary(buoys, variables, pageValue)}>
-          <Icon name="settings" />
-          <span className="sc-input--select__value">Report settings</span>
-          <Icon name="chevron-down" />
-        </summary>
-        <div className="sc-report-settings__panel">
-          <span className="sc-report-settings__label">Buoys</span>
-          <BuoyPick buoys={buoys} picked={variables.buoys} onChange={(picked) => onVariables({ ...variables, buoys: picked })} />
-          <span className="sc-report-settings__label">Dates</span>
-          <RangePick range={variables.range} onChange={(range) => onVariables({ ...variables, range })} />
-          <span className="sc-report-settings__label">Time zone</span>
-          <Segmented size="sm" label="Time zone" options={ZONES} value={variables.zone} onChange={(zone) => onVariables({ ...variables, zone })} />
-          <span className="sc-report-settings__label">Paper</span>
-          <Select aria-label="Page size" variant="filter" value={pageValue} options={PAGES}
-            onChange={(value) => { const [size, orientation] = value.split("-") as [PageSetup["size"], PageSetup["orientation"]]; onPage({ size, orientation }); }} />
-        </div>
-      </details>
+      <div className="sc-report-bar__tools">{tools}</div>
+      <ReportSettings {...settings} />
       <div className="sc-report-bar__actions">{actions}</div>
     </div>
   );

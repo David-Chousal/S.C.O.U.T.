@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useToast } from "@/components/feedback/toaster";
 import { Dialog } from "@/components/overlays/dialog";
 import { Key } from "@/components/ui/key";
+import { Segmented } from "@/components/ui/segmented";
 import { api } from "@/lib/api/client";
 import type { LinkIssued, Role } from "@/lib/api/types";
 import { DeliveryNote } from "./delivery-note";
@@ -52,7 +53,8 @@ export function InviteDialog({ open, onClose, onInvited }: InviteDialogProps) {
 
   return (
     <Dialog open={open} title={issued ? (issued.delivery === "sent" ? "Invite sent" : "Send this link") : "Invite someone"} onClose={close}
-      footer={issued ? <Key variant="primary" onClick={close}>Done</Key> : undefined}>
+      footer={issued ? <Key variant="primary" onClick={close}>Done</Key>
+        : <><Key onClick={close}>Cancel</Key><Key type="submit" form="invite-form" variant="primary">Create invite link</Key></>}>
       {issued ? (
         <div className="sc-fieldset">
           <DeliveryNote delivery={issued.delivery} email={issued.email} />
@@ -60,25 +62,18 @@ export function InviteDialog({ open, onClose, onInvited }: InviteDialogProps) {
           <code className="sc-secret">{issued.link}</code>
         </div>
       ) : (
-        <form className="sc-fieldset" onSubmit={onSubmit}>
+        <form id="invite-form" className="sc-fieldset" onSubmit={onSubmit}>
           <label className="sc-fieldset">
             <span className="sc-fieldset__label"><span className="sc-tag">Email</span></span>
             <input className="sc-input" type="email" required data-autofocus value={email}
               aria-invalid={error ? true : undefined} onChange={(event) => setEmail(event.target.value)} />
           </label>
-          <fieldset className="sc-invite-roles">
-            <legend className="sc-tag">Role</legend>
-            {ROLES.map((option) => (
-              <label key={option.value} className="sc-tx-option sc-tip-host">
-                <input type="radio" name="invite-role" value={option.value} checked={role === option.value}
-                  aria-describedby={`invite-role-${option.value}-help`} onChange={() => setRole(option.value)} />
-                <strong>{option.label}</strong>
-                <span id={`invite-role-${option.value}-help`} className="sc-tip sc-tip--hover">{option.detail}</span>
-              </label>
-            ))}
-          </fieldset>
+          <div className="sc-fieldset">
+            <span className="sc-fieldset__label"><span className="sc-tag">Role</span></span>
+            <Segmented label="Role" options={ROLES} value={role} onChange={setRole} />
+            <span className="sc-help" aria-live="polite">{ROLES.find((option) => option.value === role)?.detail}</span>
+          </div>
           {error && <span className="sc-help sc-help--error" role="alert">{error}</span>}
-          <Key type="submit" variant="primary">Create invite link</Key>
         </form>
       )}
     </Dialog>

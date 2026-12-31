@@ -38,7 +38,7 @@ function RecentReports({ reports, canDownload, now }: { reports: ReportItem[]; c
               </span>
               <span className="sc-list__end">
                 {kept
-                  ? <Key size="sm" icon="export" locked={canDownload ? undefined : GUEST_LOCK} onClick={() => freshLink(report)}>Download</Key>
+                  ? <Key icon="export" locked={canDownload ? undefined : GUEST_LOCK} onClick={() => freshLink(report)}>Download</Key>
                   : <span className="sc-badge sc-badge--muted">Deleted</span>}
               </span>
             </div>

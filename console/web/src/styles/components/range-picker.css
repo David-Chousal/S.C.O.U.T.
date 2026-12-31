@@ -3,6 +3,7 @@
    filter takes custom days a month calendar of rounded day tiles. On a phone it is a sheet from
    the bottom, presets above the calendar, every target 44 px. */
 .sc-rangepick-key { max-width: 100%; }
+.sc-rangepick-key > .sc-input--select__value { flex: 1; text-align: left; }
 .sc-rangepick { box-sizing: border-box; display: grid; grid-template-columns: max-content auto; gap: var(--space-5); max-height: calc(100vh - 16px); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
 /* Placed by use-popover.ts, fixed from <body> like the console's other popovers, but tall enough for a month. */
 .sc-rangepick--pop { position: fixed; top: 0; left: 0; z-index: var(--z-menu); overflow-y: auto; }
@@ -37,12 +38,13 @@
 .sc-cal__day:disabled { color: var(--ink-muted); opacity: 0.45; cursor: default; }
 .sc-cal__hint { margin: 0; }
 
-.sc-rangepick-scrim { position: fixed; inset: 0; z-index: var(--z-menu); background: var(--scrim); }
-.sc-rangepick--sheet { position: fixed; right: 0; bottom: 0; left: 0; z-index: var(--z-menu); grid-template-columns: 1fr; max-height: 88vh; overflow-y: auto; padding: var(--space-4); border-width: 1px 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; }
-.sc-rangepick--sheet .sc-rangepick__preset { height: var(--control-touch); }
-.sc-rangepick--sheet .sc-rangepick__custom { padding-top: var(--space-4); border-top: 1px solid var(--line); }
-.sc-rangepick--sheet .sc-cal__grid { grid-template-columns: repeat(7, minmax(var(--control-touch), 1fr)); }
-.sc-rangepick--sheet .sc-cal__day { height: var(--control-touch); }
-.sc-rangepick--sheet .sc-cal__step, .sc-rangepick--sheet .sc-cal__select, .sc-rangepick--sheet .sc-rangepick__reset, .sc-rangepick--sheet .sc-rangepick__scale-select { height: var(--control-touch); }
-.sc-rangepick--sheet .sc-cal__step { width: var(--control-touch); }
-.sc-rangepick--sheet .sc-rangepick__presets { grid-template-columns: 1fr 1fr; }
+.sc-rangepick--sheet { grid-template-columns: 1fr; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+/* Inside another sheet it opens in place, under its key: sheets never stack. */
+.sc-rangepick--inline { grid-template-columns: 1fr; max-height: none; padding: var(--space-2) 0 0; border: 0; box-shadow: none; }
+:is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-rangepick__preset { height: var(--control-touch); }
+:is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-rangepick__custom { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+:is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-cal__grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+:is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-cal__day { height: var(--control-touch); }
+:is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-cal__step, :is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-cal__select, :is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-rangepick__reset, :is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-rangepick__scale-select { height: var(--control-touch); }
+:is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-cal__step { width: var(--control-touch); }
+:is(.sc-rangepick--sheet, .sc-rangepick--inline) .sc-rangepick__presets { grid-template-columns: 1fr 1fr; }

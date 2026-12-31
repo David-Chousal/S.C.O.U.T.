@@ -6,7 +6,6 @@
 .sc-bay--dragging { z-index: var(--z-drag); background: var(--surface); box-shadow: var(--shadow-pop); transform: rotate(-.6deg); }
 .sc-drop { display: grid; place-items: center; min-height: 96px; border: 2px dashed var(--accent); background: var(--accent-soft); }
 /* Rows touch: each has its own divider, so a hovered row's shade fills it edge to edge. */
-.sc-lib { display: grid; gap: 0; }
 .sc-lib__item { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2); border-bottom: 1px solid var(--line); }
 .sc-lib__item svg.glyph { width: 40px; height: 28px; }
 .sc-layout-board { display: grid; gap: var(--space-4); }
@@ -22,9 +21,8 @@
  * so every bay can be reached without scrolling the page to the bottom. */
 .sc-lib-rail { position: sticky; top: calc(var(--bar-h, 0px) + var(--space-4)); display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--space-2);
   max-height: calc(100dvh - var(--bar-h, 0px) - 2 * var(--space-4)); }
-.sc-lib-rail > .sc-lib { align-content: start; overflow-y: auto; overscroll-behavior: contain; padding-right: var(--space-1); scrollbar-gutter: stable; }
 .sc-bay-slot { position: relative; min-width: 0; }
-@container page (max-width: 639px) { .sc-layout--editing { grid-template-columns: 1fr; } .sc-lib-rail { position: static; max-height: none; } .sc-lib-rail > .sc-lib { overflow: visible; } }
+@container page (max-width: 639px) { .sc-layout--editing { grid-template-columns: 1fr; } .sc-lib-rail { position: static; max-height: none; } }
 /* Dashboard bays: the trend chart and its hover readout. */
 .sc-trace { position: relative; }
 /* :not(.sc-ico): the pager icons in the chart's "Show as a table" are svgs too. */
@@ -49,7 +47,6 @@
 .sc-lib__item:focus-within .sc-tip--hover { opacity: 1; visibility: visible; transition: opacity var(--dur-2) var(--ease-out) var(--delay-tip), visibility 0s linear var(--delay-tip); }
 .sc-lib__state { margin-top: var(--space-0-5); }
 .sc-lib__choices { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-2); }
-.sc-lib__choices .sc-input { height: 28px; }
 /* The heat-stress bay (SCO-314): CRW alert chips, the now-table, reference lines and the charts. */
 .sc-heat { display: grid; gap: var(--space-4); }
 .sc-heat__pick { max-width: 240px; }
@@ -121,9 +118,7 @@ body:has(.is-resizing-width) * { cursor: ew-resize !important; }
   border: 1px solid var(--accent); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); pointer-events: none; }
 .sc-drag-ghost strong { font: var(--type-small-medium); }
 .sc-drag-ghost span { font: var(--type-small); color: var(--ink-muted); }
-.sc-lib__item--drag .sc-lib__text { cursor: grab; touch-action: pan-y; user-select: none; }
-.sc-lib__item--drag:hover { background: var(--surface-sunken); }
-/* Customize's bay palette: two columns of quiet tiles, each a wireframe over its name. The
+/* The palette of things to add (Customize's bays): two columns of quiet tiles, each a wireframe over its name. The
    description is a hover tip; a kind already on the board fades and carries a ✓. */
 .sc-lib-rail:has(> .sc-palette) { grid-template-rows: auto auto; align-content: start; }
 .sc-palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); overflow-y: auto; overscroll-behavior: contain; }
@@ -136,10 +131,24 @@ body:has(.is-resizing-width) * { cursor: ew-resize !important; }
 .sc-tile-pick:active { cursor: grabbing; }
 .sc-tile-pick__glyph { width: 100%; height: 32px; fill: none; stroke: var(--ink-muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .sc-tile-pick:hover .sc-tile-pick__glyph { stroke: var(--accent); }
+.sc-tile-pick:disabled { cursor: default; opacity: .5; }
+.sc-tile-pick:disabled:hover { border-color: var(--line); background: var(--surface); }
+.sc-tile-pick:disabled:hover .sc-tile-pick__glyph { stroke: var(--ink-muted); }
 .sc-tile-pick.is-placed { cursor: pointer; color: var(--ink-muted); background: none; border-style: dashed; }
 .sc-tile-pick.is-placed .sc-tile-pick__glyph { opacity: .45; }
 .sc-tile-pick.is-placed:hover .sc-tile-pick__glyph { stroke: var(--ink-muted); }
 .sc-tile-pick__check { position: absolute; top: var(--space-2); right: var(--space-2); display: inline-flex; color: var(--positive); }
+/* A report's blocks: too many for tiles in a side panel, so each is one slim borderless row, its
+   drawing small beside its name, under a group label (David, 2026-12-30). */
+.sc-palette-groups { display: grid; gap: var(--space-4); }
+.sc-palette-group { display: grid; gap: var(--space-1); }
+.sc-palette--rows { grid-template-columns: minmax(0, 1fr); gap: 0; margin-inline: calc(-1 * var(--space-2)); overflow: visible; }
+.sc-palette--rows > .sc-tip-host:nth-child(even) .sc-tip--hover { right: auto; left: 0; }
+.sc-palette--rows .sc-tile-pick { grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: var(--space-3); height: var(--control); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; }
+.sc-palette--rows .sc-tile-pick:hover:enabled { background: var(--surface-sunken); }
+.sc-palette--rows .sc-tile-pick__glyph { width: 32px; height: 16px; }
+.sc-palette--rows .sc-tile-pick__glyph * { stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+@media (pointer: coarse) { .sc-palette--rows .sc-tile-pick { height: var(--control-touch); } }
 .sc-palette__hint { font: var(--type-small); }
 /* A bay the palette brought into view flashes its outline once. */
 .sc-bay-slot.is-revealed .sc-edit-card { animation: sc-reveal var(--dur-reveal) var(--ease-out); }
@@ -148,5 +157,4 @@ body:has(.is-resizing-width) * { cursor: ew-resize !important; }
 /* Their own row under the name and ×, so a quarter-width bay keeps its header on one line. */
 .sc-edit-card__choices { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .sc-edit-card__choices > * { flex: 1 1 120px; min-width: 0; }
-.sc-edit-card__choices .sc-input { height: var(--control-sm); font: var(--type-small); }
 @media (prefers-reduced-motion: reduce) { .sc-bay-slot.is-revealed .sc-edit-card { animation: none; outline: 2px solid var(--accent); } }

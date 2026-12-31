@@ -5,7 +5,7 @@ import { LegalContact as Contact, LegalPage } from "./legal-page";
  * page in the same PR. Light and readable without signing in, like the other signed-out pages. */
 export function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy" updated="10 December 2026">
+    <LegalPage title="Privacy" updated="30 December 2026">
       <p>
         The S.C.O.U.T. Console (console.scoutscu.com) is where the S.C.O.U.T. team, a Santa Clara University senior design
         project, watches its reef-monitoring buoys. This page says what the console keeps about the people who use it, why,
@@ -17,6 +17,11 @@ export function PrivacyPolicy() {
         <li>
           <strong>Your account:</strong> your email, your name and your role. If you set a password, only a salted hash of it
           (PBKDF2), never the password itself.
+        </li>
+        <li>
+          <strong>Where you&rsquo;re signed in:</strong> for each sign-in, the browser and system it came from (such as
+          &ldquo;Chrome on macOS&rdquo;), when you signed in and when you last used it, so you can spot and sign out a device
+          under Settings → Account. Deleted when you sign out, or the next time anyone signs in after its 7 days end.
         </li>
         <li>
           <strong>Google or GitHub sign-in:</strong> the account ID and the verified email and name that the provider shares.
@@ -32,7 +37,7 @@ export function PrivacyPolicy() {
           devices) and who made them, so the team can see what happened.
         </li>
         <li>
-          <strong>Email alerts you turn on:</strong> your rules, and a history of alerts sent, kept 90 days.
+          <strong>Email alerts you turn on:</strong> your rules, any quiet hours and their time zone, and a history of alerts sent, kept 90 days.
         </li>
         <li>
           <strong>Reports and images:</strong> a downloaded CSV is deleted after 2 days; an image you add to a report is kept
@@ -92,8 +97,8 @@ export function PrivacyPolicy() {
       <p>
         The console sets only the cookies it needs to sign you in: your session (up to 7 days, or until you sign out), a
         short one that guards a Google or GitHub sign-in (10 minutes), and a one-time message after a failed sign-in. There
-        are no advertising or tracking cookies, no analytics, and no scripts from other sites. Your theme, time zone and
-        shortcut choices stay in your own browser&rsquo;s storage.
+        are no advertising or tracking cookies, no analytics, and no scripts from other sites. Your choices
+        under Settings → This browser stay in your own browser&rsquo;s storage.
       </p>
 
       <h2>Fred, the assistant</h2>

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Banner } from "@/components/feedback/banner";
+import { ActionMenu, type ActionMenuItem } from "@/components/overlays/action-menu";
 import { Dialog } from "@/components/overlays/dialog";
 import { Key } from "@/components/ui/key";
 import { plainStart, type SavedLayout, type Start } from "@/lib/report/saved";
@@ -9,13 +10,13 @@ import { Inspector } from "./inspector";
 import { BlocksTab, LibraryPanel } from "./library-panel";
 import { OutlineTab } from "./outline-tab";
 import { useBlockDrag } from "./use-block-drag";
-import { ReportActions } from "./report-actions";
+import { useReportActions } from "./report-actions";
 import { MeasureColumn } from "./report-pages";
 import { ReportPreview } from "./report-preview";
 import { ReportToolbar } from "./report-toolbar";
 import { useReportContent, type ReportBuoy } from "./use-report-content";
 import { useReportEditor } from "./use-report-editor";
-import { SaveControls } from "./save-controls";
+import { SaveAsDialog, SaveState } from "./save-controls";
 import { TemplatesTab } from "./templates-tab";
 import { useSavedReport } from "./use-saved-report";
 import { periodMismatch } from "@/lib/report/period";
@@ -62,24 +63,41 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
   const { area: dropArea, pointer: drag } = useBlockDrag(dispatch, setSelectedId);
   // Templates and saved reports open in their own dialog, so the left panel is only Blocks and Outline (RP5).
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [savingAs, setSavingAs] = useState(false);
+  const { menuItems, download, printing } = useReportActions({ content, printPages, columns, canDownload, loading, onCreated });
+  const more: ActionMenuItem[] = [
+    { label: "Templates", icon: "layout", onSelect: () => setTemplatesOpen(true) },
+    ...(canEdit && saving.saved ? [{ label: "Save as…", icon: "document" as const, onSelect: () => setSavingAs(true) }] : []),
+    ...menuItems,
+  ];
+  const tools = (
+    <>
+      <Key iconOnly icon="undo" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={undo} />
+      <Key iconOnly icon="redo" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={redo} />
+      <ActionMenu label="More report actions" items={more} />
+    </>
+  );
+  // Save asks for a name the first time; after that it writes to the open report.
   const actions = (
     <>
-      <Key size="sm" icon="document" onClick={() => setTemplatesOpen(true)}>Templates</Key>
-      {canEdit && <SaveControls saved={saving.saved} dirty={saving.dirty} saving={saving.saving} title={doc.title} onSave={saving.save} onSaveAs={saving.saveAs} />}
-      <Key size="sm" iconOnly icon="undo" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={undo} />
-      <Key size="sm" iconOnly icon="redo" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={redo} />
-      <ReportActions content={content} printPages={printPages} columns={columns} canDownload={canDownload} loading={loading} onCreated={onCreated} />
+      {canEdit && <Key disabled={Boolean(saving.saved) && (!saving.dirty || saving.saving)} onClick={saving.saved ? saving.save : () => setSavingAs(true)}>
+        {saving.saving ? "Saving…" : "Save"}</Key>}
+      {download}
+      {printing}
     </>
   );
   const title = (
-    <input className="sc-report-bar__name" aria-label="Report title" value={doc.title} maxLength={80}
-      onChange={(e) => dispatch({ type: "setTitle", title: e.target.value })} />
+    <>
+      <input className="sc-report-bar__name" aria-label="Report title" value={doc.title} maxLength={80}
+        onChange={(e) => dispatch({ type: "setTitle", title: e.target.value })} />
+      {canEdit && <SaveState saved={Boolean(saving.saved)} dirty={saving.dirty} />}
+    </>
   );
 
   return (
     <div className={`sc-report-builder${canEdit && selected && !libraryOpen ? " is-library-folded" : ""}`}>
       <ReportToolbar title={title} buoys={buoys} variables={doc.variables} onVariables={(variables) => dispatch({ type: "setVariables", variables })}
-        page={doc.page} onPage={(page) => dispatch({ type: "setPage", page })} actions={actions} />
+        page={doc.page} onPage={(page) => dispatch({ type: "setPage", page })} tools={tools} actions={actions} />
       <aside className="sc-report-side sc-report-side--left" aria-label="Report library">
         <LibraryPanel footer={recent} collapsed={canEdit && Boolean(selected) && !libraryOpen} onExpand={() => setLibraryOpen(true)} tabs={[
           { id: "blocks", label: "Blocks", icon: "layout", content: <BlocksTab canEdit={canEdit} drag={drag} onAdd={(block) => {
@@ -98,6 +116,7 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
         <ReportPreview content={content} pages={editPages} selectedId={selected?.id ?? null} onSelect={pickOnPage} canEdit={canEdit} dispatch={dispatch} drag={drag} dropArea={dropArea} />
         <MeasureColumn content={content} columnRef={column} />
       </div>
+      {savingAs && <SaveAsDialog suggested={saving.saved ? `${saving.saved.name} copy` : doc.title} onClose={() => setSavingAs(false)} onSaveAs={saving.saveAs} />}
       <Dialog open={templatesOpen} title="Templates" wide onClose={() => setTemplatesOpen(false)}>
         <TemplatesTab layouts={layouts} variables={doc.variables} canEdit={canEdit} isAdmin={isAdmin} dirty={saving.dirty}
           onOpen={(next, id) => { saving.open(next, id); setSelectedId(null); setTemplatesOpen(false); }} onLayoutsChanged={onLayoutsChanged} />

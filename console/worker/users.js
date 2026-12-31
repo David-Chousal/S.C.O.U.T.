@@ -7,13 +7,14 @@ import { record } from "./audit.js";
 import { hashPassword, passwordProblem, randomToken, sha256Hex } from "./crypto.js";
 import { isRole } from "./roles.js";
 import { guestFor, tooManyGuests } from "./guests.js";
+import { sendSecurityNotice } from "./security-mail.js";
 import { destroyUserSessions } from "./sessions.js";
 
 export const INVITE_TTL_MS = 7 * 24 * 3600 * 1000;
 export const RESET_TTL_MS = 24 * 3600 * 1000;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,63}$/;
 
-const PROVIDER_COLUMN = { github: "github_id", google: "google_sub" };
+export const PROVIDER_COLUMN = { github: "github_id", google: "google_sub" };
 
 export function validEmail(email) {
   return typeof email === "string" && EMAIL.test(email);
@@ -108,6 +109,9 @@ export async function userForIdentity(db, identity, inviteToken, env, { guest = 
     if (byEmail.self_signup) await destroyUserSessions(db, byEmail.id);
     const user = await db.prepare("SELECT * FROM users WHERE id = ?").bind(byEmail.id).first();
     await record(db, { actor: user, action: "user.link", target: identity.provider });
+    if (!user.self_signup) {
+      await sendSecurityNotice(env, { ...user, label: user.email }, `${identity.provider === "github" ? "GitHub" : "Google"} was connected to your account`);
+    }
     return { user };
   }
   const { n } = await db.prepare("SELECT COUNT(*) AS n FROM users").first();

@@ -1,5 +1,6 @@
 "use client";
 
+import { startPath } from "@/lib/preferences";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { Banner } from "@/components/feedback/banner";
@@ -70,7 +71,7 @@ export function LoginForm() {
     setBusy(true);
     try {
       await api.signIn(email.trim(), password);
-      router.replace("/dashboard/");
+      router.replace(startPath());
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Sign-in failed.");
       setBusy(false);

@@ -83,7 +83,7 @@ function Exchange({ turn }: { turn: FredTurn }) {
       {turn.error && <Banner tone="failed">{turn.error}</Banner>}
       {turn.done && (turn.answer || turn.error) && (
         <div className="sc-fred__turn-foot">
-          <Key size="sm" onClick={report}>{copied ? "Copied" : "Report this answer"}</Key>
+          <Key onClick={report}>{copied ? "Copied" : "Report this answer"}</Key>
         </div>
       )}
     </li>
@@ -181,15 +181,15 @@ export function FredPanel({ user, open = true, onClose }: FredPanelProps) {
       <div className="sc-drawer__head">
         <h2 className="sc-drawer__title">Fred</h2>
         <div className="sc-fred__head-keys">
-          {turns.length > 0 && <Key size="sm" onClick={startOver}>New conversation</Key>}
-          <Key size="sm" icon="close" iconOnly aria-label="Close Fred" onClick={onClose} />
+          {turns.length > 0 && <Key onClick={startOver}>New conversation</Key>}
+          <Key icon="close" iconOnly aria-label="Close Fred" onClick={onClose} />
         </div>
       </div>
       {turns.length === 0 ? (
         <div className="sc-fred__empty">
           <p>Ask about the console, the project or the live fleet{user.role === "guest" ? "." : ". Fred can also draft changes for you to confirm."}</p>
           <div className="sc-fred__suggest">
-            {fredSuggestions((fleet.data?.buoys ?? []).map((b) => ({ label: b.label, heard: lastHeard(b) })), now).map((s) => <Key key={s} size="sm" onClick={() => void send(s)}>{s}</Key>)}
+            {fredSuggestions((fleet.data?.buoys ?? []).map((b) => ({ label: b.label, heard: lastHeard(b) })), now).map((s) => <Key key={s} onClick={() => void send(s)}>{s}</Key>)}
           </div>
         </div>
       ) : (

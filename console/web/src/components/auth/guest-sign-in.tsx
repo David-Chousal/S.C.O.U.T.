@@ -1,5 +1,6 @@
 "use client";
 
+import { startPath } from "@/lib/preferences";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import { Banner } from "@/components/feedback/banner";
@@ -74,7 +75,7 @@ export function GuestSignIn({ onBack, firstFieldRef }: GuestSignInProps) {
     setError("");
     try {
       await api.guestSignIn(name.trim(), email.trim(), code.trim());
-      router.replace("/dashboard/");
+      router.replace(startPath());
     } catch (reason) {
       setError(failure(reason, "Guest sign-in failed."));
       setBusy(false);

@@ -5,6 +5,7 @@
 import { record } from "../audit.js";
 import { sha256Hex } from "../crypto.js";
 import { catalog, describeRule, MAX_RULES, validRule } from "./catalog.js";
+import { deliveryOf, publicDelivery } from "./delivery.js";
 import { capsOf, emailsToday } from "./send.js";
 
 const HISTORY_LIMIT = 25;
@@ -42,6 +43,7 @@ export async function alertsView(env, user, now = Date.now()) {
   return {
     enabled: await alertsEnabled(db, user.id),
     email: user.email,
+    delivery: publicDelivery(await deliveryOf(db, user.id), now),
     rules: rules.map((rule) => publicRule(rule, firing.filter((s) => s.rule_id === rule.id)
       .map(({ buoy_id, since }) => ({ buoy_id, since })))),
     history,

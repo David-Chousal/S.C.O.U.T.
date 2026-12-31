@@ -24,7 +24,7 @@ export function CopyCommand({ command }: CopyCommandProps) {
   return (
     <div className="sc-guide__command">
       <pre><code>{command}</code></pre>
-      <button type="button" className="sc-key sc-key--sm" onClick={copy} aria-live="polite">{label}</button>
+      <button type="button" className="sc-key" onClick={copy} aria-live="polite">{label}</button>
     </div>
   );
 }

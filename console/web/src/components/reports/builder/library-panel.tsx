@@ -3,31 +3,37 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-paths";
+import { PickTile } from "@/components/ui/pick-tile";
 import { BLOCK_INFO, createBlock, type BlockKind } from "@/lib/report/document";
+import { BLOCK_GLYPHS } from "./block-glyphs";
 import type { BlockDrag } from "./use-block-drag";
 
-/** The kinds offered in the library, in the order a report usually reads. */
-export const LIBRARY: BlockKind[] = ["title", "text", "keyFigures", "timeSeries", "summaryTable", "readingsTable", "heatStress", "buoyHealth", "alerts", "image", "pageBreak", "divider"];
+/** The kinds offered in the library, grouped by what they put on the page. */
+export const LIBRARY: { title: string; kinds: BlockKind[] }[] = [
+  { title: "Content", kinds: ["title", "text", "image"] },
+  { title: "Data", kinds: ["keyFigures", "timeSeries", "summaryTable", "readingsTable", "heatStress", "buoyHealth", "alerts"] },
+  { title: "Layout", kinds: ["pageBreak", "divider"] },
+];
 
 interface BlocksTabProps { canEdit: boolean; onAdd: (block: ReturnType<typeof createBlock>) => void; drag: BlockDrag }
 
-/** Every block kind: drag one onto the page where it should go, or press + to add it below the
- * selected block (or at the end). The same pattern as the dashboard's bay library. */
+/** Every block kind as a slim row, its drawing beside its name: click adds it below the selected
+ * block (or at the end), drag places it on the page. */
 export function BlocksTab({ canEdit, onAdd, drag }: BlocksTabProps) {
   return (
-    <div className="sc-lib" role="group" aria-label="Blocks">
-      {LIBRARY.map((kind) => {
-        const { label, description } = BLOCK_INFO[kind];
-        return (
-          // The description waits for a hover, as a tooltip, so the list is names only (RP, pic 14).
-          <div key={kind} className={`sc-lib__item sc-lib__item--pick sc-rb-lib-item${canEdit ? " sc-lib__item--drag" : ""}`} title={description}
-            onPointerDown={canEdit ? (e) => drag.start({ type: "new", kind, options: {} }, kind, label, 12, e) : undefined}>
-            <span className="sc-lib__text"><strong>{label}</strong></span>
-            <button type="button" className="sc-key sc-key--sm sc-key--icon" disabled={!canEdit} aria-label={`Add ${label}`}
-              title={`Add ${label}: ${description}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => onAdd(createBlock(kind))}><Icon name="plus" /></button>
+    <div className="sc-palette-groups">
+      {LIBRARY.map(({ title, kinds }) => (
+        <div key={title} className="sc-palette-group" role="group" aria-label={title}>
+          <span className="sc-tag" aria-hidden="true">{title}</span>
+          <div className="sc-palette sc-palette--rows">
+            {kinds.map((kind) => {
+              const { label, description } = BLOCK_INFO[kind];
+              return <PickTile key={kind} name={label} label={`Add ${label}`} description={description} glyph={BLOCK_GLYPHS[kind]} disabled={!canEdit}
+                onPick={() => onAdd(createBlock(kind))} onDragStart={(event) => drag.start({ type: "new", kind, options: {} }, kind, label, 12, event)} />;
+            })}
           </div>
-        );
-      })}
+        </div>
+      ))}
     </div>
   );
 }

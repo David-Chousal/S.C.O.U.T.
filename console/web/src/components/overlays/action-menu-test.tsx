@@ -50,10 +50,23 @@ describe("ActionMenu", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  test("with one item it is still a ⋯ menu, like every other row", async () => {
-    render(<ActionMenu label="Actions for shore-1" items={[{ label: "Info", icon: "info", onSelect: vi.fn() }]} />);
-    await userEvent.click(screen.getByRole("button", { name: "Actions for shore-1" }));
-    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Info"]);
+  test("with one action it is a plain button that runs it, not a menu", async () => {
+    const onInfo = vi.fn();
+    render(<ActionMenu label="Actions for shore-1" items={[{ label: "Info", icon: "info", onSelect: onInfo }]} />);
+    expect(screen.queryByRole("button", { name: "Actions for shore-1" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Info" }));
+    expect(onInfo).toHaveBeenCalledOnce();
+  });
+
+  test("a table can keep the ⋯ for one action so its rows match", async () => {
+    render(<ActionMenu alwaysMenu label="Actions for Ada" items={[{ label: "Reset link", onSelect: vi.fn() }]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Ada" }));
+    expect(screen.getByRole("menuitem", { name: "Reset link" })).toBeDefined();
+  });
+
+  test("with one link it is a plain link", () => {
+    render(<ActionMenu label="Actions for reef" items={[{ label: "Readings", href: "/readings/" }]} />);
+    expect(screen.getByRole("link", { name: "Readings" })).toBeDefined();
   });
 });
 

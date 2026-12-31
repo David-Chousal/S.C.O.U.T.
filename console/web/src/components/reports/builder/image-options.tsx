@@ -44,7 +44,7 @@ export function ImageOptions({ block, update }: ImageOptionsProps) {
         <input type="file" accept="image/png,image/jpeg" disabled={busy} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ""; }} /></label>
       {busy && <span className="sc-tag" role="status">Uploading…</span>}
       <div className="sc-inspector__field"><span className="sc-label">Width</span>
-        <Segmented size="sm" label="Image width" options={WIDTHS} value={block.options.width} onChange={(width) => update({ width })} /></div>
+        <Segmented label="Image width" options={WIDTHS} value={block.options.width} onChange={(width) => update({ width })} /></div>
       <label className="sc-inspector__field"><span className="sc-label">Description, for screen readers</span>
         <input className="sc-input" value={block.options.alt} maxLength={200} onChange={(e) => update({ alt: e.target.value })} /></label>
       <label className="sc-inspector__field"><span className="sc-label">Caption</span>

@@ -13,6 +13,7 @@ import { api } from "@/lib/api/client";
 import type { BuoySettings, Device } from "@/lib/api/types";
 import { SortHeader } from "@/components/table/sort-header";
 import { nextSort, sortRows, type Sort } from "@/lib/table-sort";
+import { usePreferences } from "@/lib/preferences-context";
 import { can, lockReason, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { usePoll } from "@/lib/use-poll";
@@ -42,6 +43,7 @@ export function StationsBoard() {
   const { user } = useSession();
   const settings = useApi<BuoySettings>(api.settings);
   const devices = useApi<{ devices: Device[] }>(api.devices);
+  const { preferences } = usePreferences();
   const [adding, setAdding] = useState(false);
   const [sort, setSort] = useState<Sort>({ key: "name", dir: "ascending" });
   const onSort = (key: string) => setSort(nextSort(sort, key, key === "last_seen_at" ? "descending" : "ascending"));
@@ -57,7 +59,7 @@ export function StationsBoard() {
     settings.reload();
     devices.reload();
     setNow(Date.now());
-  }, REFRESH_MS);
+  }, REFRESH_MS, preferences.refresh);
 
   function changed() {
     devices.reload();
@@ -96,7 +98,7 @@ export function StationsBoard() {
           <h2 className="sc-visually-hidden" id="shore-title">Shore stations</h2>
           <span className="sc-row">
             {!error && refreshNote}
-            <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
+            <Key variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
               title={allowed ? undefined : "Making a token needs the admin role"}>New token</Key>
           </span>
         </div>
@@ -124,7 +126,7 @@ export function StationsBoard() {
                         </span>}</td>
                       <td className="sc-stations-table__actions">
                         {device.revoked_at ? (
-                          <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
+                          <Key variant="danger" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
                             title="Delete from the console" onClick={() => setDeleting(device)} />
                         ) : <ActionMenu label={`Actions for ${device.name}`} items={menuFor(device)} />}
                       </td>

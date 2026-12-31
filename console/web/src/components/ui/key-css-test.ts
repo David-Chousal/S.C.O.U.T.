@@ -9,11 +9,11 @@ const TOKENS = styles("tokens.css");
 
 describe("key styles", () => {
   test("pads both sides alike, so the label sits in the middle", () => {
-    expect(KEY).toMatch(/^\.sc-key \{[^}]*padding: 0 var\(--space-3\) var\(--space-0-5\);/m);
+    expect(KEY).toMatch(/^\.sc-key \{[^}]*padding: 0 var\(--space-2\) var\(--space-0-5\);/m);
   });
 
   test("tightens the right side only for a key that shows a keycap", () => {
-    expect(KEY).toMatch(/^\.sc-key:where\(:has\(kbd\)\) \{ padding-right: var\(--space-2\); \}/m);
+    expect(KEY).toMatch(/^\.sc-key:where\(:has\(kbd\)\) \{ padding-right: var\(--space-1\); \}/m);
   });
 
   test("draws a 2 px lip in every theme", () => {

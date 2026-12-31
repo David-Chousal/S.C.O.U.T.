@@ -52,8 +52,9 @@ function NewToken({ list, open, onClose, onCreated }: NewTokenProps) {
 
   const toggle = (scope: string) => setScopes((now) => (now.includes(scope) ? now.filter((s) => s !== scope) : [...now, scope]));
   return (
-    <Dialog open={open} title="New API token" onClose={onClose}>
-      <form className="sc-fieldset sc-token-card" onSubmit={onSubmit}>
+    <Dialog open={open} title="New API token" onClose={onClose}
+      footer={<><Key onClick={onClose}>Cancel</Key><Key type="submit" form="api-token-form" variant="primary" disabled={scopes.length === 0}>Create token</Key></>}>
+      <form id="api-token-form" className="sc-fieldset sc-token-card" onSubmit={onSubmit}>
         <label className="sc-fieldset">
           <span className="sc-fieldset__label"><span className="sc-tag">Token name</span></span>
           <input className="sc-input" maxLength={60} required placeholder="e.g. analysis notebook" value={name} data-autofocus
@@ -74,7 +75,6 @@ function NewToken({ list, open, onClose, onCreated }: NewTokenProps) {
           ))}
         </fieldset>
         <p className="sc-help">It acts with your current role, limited to these scopes, and is shown only once after you create it.</p>
-        <Key type="submit" variant="primary" disabled={scopes.length === 0}>Create token</Key>
       </form>
     </Dialog>
   );
@@ -102,7 +102,7 @@ function TokenRow({ token, allowed, now, onRevoked }: { token: ApiToken; allowed
       <span className="sc-list__end">
         {token.revoked_at || expired
           ? <span className="sc-badge sc-badge--muted">{token.revoked_at ? "Revoked" : "Expired"}</span>
-          : <ConfirmKey size="sm" variant="danger" label="Revoke" title={`Revoke the token ${token.name}?`} confirmLabel="Revoke token"
+          : <ConfirmKey variant="danger" label="Revoke" title={`Revoke the token ${token.name}?`} confirmLabel="Revoke token"
               locked={allowed ? undefined : GUEST_LOCK} onConfirm={revoke}>Anything using it stops working at once. This cannot be undone.</ConfirmKey>}
       </span>
     </div>
@@ -126,12 +126,12 @@ export function DeveloperBoard() {
           <h2 className="sc-bay__title" id="tokens-title">Your API tokens</h2>
           <span className="sc-row">
             <span className="sc-tag">Shown once · stored hashed</span>
-            <Key size="sm" variant="primary" icon="plus" locked={allowed ? undefined : GUEST_LOCK} onClick={() => setMaking(true)}
+            <Key variant="primary" icon="plus" locked={allowed ? undefined : GUEST_LOCK} onClick={() => setMaking(true)}
               title={allowed ? undefined : `Making a token needs the ${needs("tokens.write")} role`}>New token</Key>
           </span>
         </div>
         {created && (
-          <Banner tone="info" icon="lock" action={<Key size="sm" onClick={() => setCreated(null)}>Done</Key>}>
+          <Banner tone="info" icon="lock" action={<Key onClick={() => setCreated(null)}>Done</Key>}>
             <strong>Copy it now</strong>: it is shown only once.
             <code className="sc-secret">{created}</code>
           </Banner>

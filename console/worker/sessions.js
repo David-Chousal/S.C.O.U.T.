@@ -10,8 +10,11 @@
 
 import { hashPassword, randomToken, sha256Hex, verifyPassword } from "./crypto.js";
 import { readCookie, SESSION_COOKIE } from "./http.js";
+import { deviceLabel } from "./user-agent.js";
 
 export const SESSION_TTL_MS = 7 * 24 * 3600 * 1000;
+// "Last used" on the sessions list is good to an hour, so most requests write nothing.
+const SEEN_EVERY_MS = 3600 * 1000;
 const FAILURE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES_PER_PAIR = 5;
 const MAX_FAILURES_PER_IP = 20;
@@ -20,13 +23,14 @@ const MAX_FAILURES_PER_EMAIL = 50;
 // Verified against when the email is unknown, so both paths cost one PBKDF2.
 let dummyHash = null;
 
-export async function createSession(db, userId, now = Date.now()) {
+/** A new session for `userId`. `request` names the device; signing in also counts as proof of identity. */
+export async function createSession(db, userId, request, now = Date.now()) {
   const token = randomToken();
   const csrf = randomToken(18);
   await db.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(now).run();
   await db
-    .prepare("INSERT INTO sessions (token_hash, user_id, csrf, created_at, expires_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(await sha256Hex(token), userId, csrf, now, now + SESSION_TTL_MS)
+    .prepare("INSERT INTO sessions (token_hash, user_id, csrf, created_at, expires_at, device, last_seen_at, confirmed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(await sha256Hex(token), userId, csrf, now, now + SESSION_TTL_MS, deviceLabel(request.headers.get("User-Agent")), now, now)
     .run();
   return { token, csrf };
 }
@@ -37,21 +41,28 @@ export async function loadSession(db, request, now = Date.now()) {
   if (!token || token.length > 128) return null;
   const row = await db
     .prepare(
-      "SELECT s.token_hash, s.csrf, s.expires_at, u.id, u.email, u.name, u.role, u.disabled, " +
+      "SELECT s.token_hash, s.csrf, s.expires_at, s.last_seen_at, s.confirmed_at, u.id, u.email, u.name, u.role, u.disabled, " +
         "u.password_hash IS NOT NULL AS has_password, u.github_id, u.google_sub, u.self_signup " +
         "FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
     )
     .bind(await sha256Hex(token))
     .first();
   if (!row || row.expires_at <= now || row.disabled) return null;
+  if (now - (row.last_seen_at ?? 0) > SEEN_EVERY_MS) {
+    await db.prepare("UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?").bind(now, row.token_hash).run();
+  }
   return {
     sessionHash: row.token_hash,
     csrf: row.csrf,
+    confirmedAt: row.confirmed_at,
     user: { id: row.id, email: row.email, name: row.name, role: row.role,
       hasPassword: Boolean(row.has_password), github: Boolean(row.github_id), google: Boolean(row.google_sub),
       selfSignup: Boolean(row.self_signup) },
   };
 }
+
+/** Names this session inside the short sign-in cookie, without giving its whole hash away. */
+export const sessionMark = (session) => session.sessionHash.slice(0, 16);
 
 export async function destroySession(db, sessionHash) {
   await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(sessionHash).run();

@@ -5,7 +5,9 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } f
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-paths";
+import { Key } from "@/components/ui/key";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import { MenuSheet } from "./menu-sheet";
 import { useDismiss, usePopover } from "./use-popover";
 
 interface ActionMenuItemBase {
@@ -13,6 +15,8 @@ interface ActionMenuItemBase {
   icon?: IconName;
   meta?: string;
   danger?: boolean;
+  /** Shown but not available right now. */
+  disabled?: boolean;
 }
 
 /** An item either runs a callback or navigates. */
@@ -28,15 +32,23 @@ interface ActionMenuProps {
   icon?: IconName;
   /** "bar": an icon over its label, for the phone bottom bar's More. */
   trigger?: "key" | "bar";
+  /** Keep ⋯ even for one action, in a table whose other rows have more, so the column matches. */
+  alwaysMenu?: boolean;
+}
+
+/** The one action of a row, as a key. */
+function SingleAction({ item, label, disabled }: { item: ActionMenuItem; label: string; disabled: boolean }) {
+  if (item.href) return <Link className="sc-key" href={item.href} aria-description={label}>{item.label}</Link>;
+  return <Key variant={item.danger ? "danger" : "default"} disabled={disabled || item.disabled} aria-description={label} onClick={item.onSelect}>{item.label}</Key>;
 }
 
 function menuItems(menu: HTMLElement | null): HTMLElement[] {
-  return menu ? [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')] : [];
+  return menu ? [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)')] : [];
 }
 
-/** A row's actions, always behind ⋯ even when there is one, so every row reads the same (decided 2026-12-08).
+/** A row's actions behind ⋯, or a plain key when there is only one: a menu of one is a wasted click (David, 2026-12-30).
  * On a phone the menu is an untitled sheet from the bottom; its label is for screen readers only. */
-export function ActionMenu({ label, items, disabled = false, icon = "more", trigger = "key" }: ActionMenuProps) {
+export function ActionMenu({ label, items, disabled = false, icon = "more", trigger = "key", alwaysMenu = false }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -70,6 +82,8 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
     }
   }
 
+  if (trigger === "key" && !alwaysMenu && items.length === 1) return <SingleAction item={items[0]} label={label} disabled={disabled} />;
+
   const menu = (
     <div ref={menuRef} id={menuId} role="menu" aria-label={label} className={phone ? "sc-menu sc-menu--sheet" : "sc-menu sc-popover"} onKeyDown={onMenuKeyDown}>
       {items.map((item) => {
@@ -90,6 +104,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
             type="button"
             role="menuitem"
             className={className}
+            disabled={item.disabled}
             onClick={() => {
               close(true);
               item.onSelect?.();
@@ -107,7 +122,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
       <button
         ref={triggerRef}
         type="button"
-        className={trigger === "bar" ? "sc-bottomnav__more" : "sc-key sc-key--sm sc-key--icon"}
+        className={trigger === "bar" ? "sc-bottomnav__more" : "sc-key sc-key--icon"}
         aria-label={trigger === "bar" ? undefined : label}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -118,11 +133,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
         <Icon name={icon} size={trigger === "bar" ? 20 : 16} />
         {trigger === "bar" && "More"}
       </button>
-      {open && createPortal(phone ? (
-        <div className="sc-scrim sc-scrim--fixed sc-scrim--menu" onClick={(event) => event.target === event.currentTarget && close(true)}>
-          {menu}
-        </div>
-      ) : menu, document.body)}
+      {open && (phone ? <MenuSheet onClose={() => close(true)}>{menu}</MenuSheet> : createPortal(menu, document.body))}
     </span>
   );
 }

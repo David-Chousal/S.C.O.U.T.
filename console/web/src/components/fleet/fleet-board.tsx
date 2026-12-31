@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { BuoySettings } from "@/lib/api/types";
+import { usePreferences } from "@/lib/preferences-context";
 import { can, lockReason, needs, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { usePoll } from "@/lib/use-poll";
@@ -26,13 +27,14 @@ export function FleetBoard() {
 
 function FleetOverview() {
   const { user } = useSession();
+  const { preferences } = usePreferences();
   const settings = useApi<BuoySettings>(api.settings);
   const [adding, setAdding] = useState(false);
   const [disconnecting, setDisconnecting] = useState<Buoy | null>(null);
   const [deleting, setDeleting] = useState<Buoy | null>(null);
   const [now, setNow] = useState(() => Date.now());
   // New packets, and each buoy's status, update without a reload.
-  usePoll(() => { settings.reload(); setNow(Date.now()); }, 30 * 1000);
+  usePoll(() => { settings.reload(); setNow(Date.now()); }, 30 * 1000, preferences.refresh);
 
   if (!settings.data) {
     return settings.error ? <LoadFailure error={settings.error} onRetry={settings.reload} /> : <DelayedSkeleton rows={4} label="Loading the fleet" />;
@@ -50,7 +52,7 @@ function FleetOverview() {
           <h2 className="sc-visually-hidden" id="buoys-title">Buoys</h2>
           <span className="sc-row">
             {!settings.error && refreshNote}
-                        <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "buoys.add")} onClick={() => setAdding(true)}
+                        <Key variant="primary" icon="plus" locked={lockReason(user.role, "buoys.add")} onClick={() => setAdding(true)}
               title={canAdd ? undefined : `Adding a buoy needs the ${needs("buoys.add")} role`}>Add buoy</Key>
           </span>
         </div>

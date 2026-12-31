@@ -81,7 +81,7 @@ export function Dialog({ open, title, onClose, children, footer, wide = false, c
       <div ref={dialogRef} className={wide ? "sc-dialog sc-dialog--wide" : "sc-dialog"} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div className="sc-dialog__head">
           <h2 className="sc-dialog__title" id={titleId}>{title}</h2>
-          <button type="button" className="sc-key sc-key--sm sc-key--icon" aria-label={isPage ? "Back" : "Close"} onClick={onClose}>
+          <button type="button" className="sc-key sc-key--icon" aria-label={isPage ? "Back" : "Close"} onClick={onClose}>
             <Icon name={isPage ? "chevron-left" : "close"} />
           </button>
         </div>

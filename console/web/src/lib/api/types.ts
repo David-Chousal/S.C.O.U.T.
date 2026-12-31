@@ -15,6 +15,26 @@ export interface User {
   selfSignup: boolean;
 }
 
+export type Provider = "github" | "google";
+
+export interface AccountSession {
+  id: string;
+  /** "Chrome on macOS", or "" for sessions from before devices were kept. */
+  device: string;
+  created_at: number;
+  last_seen_at: number;
+  current: boolean;
+}
+
+/** Settings → Account (worker/account.js). */
+export interface AccountView {
+  account: { name: string; email: string; role: Role; created_at: number; self_signup: boolean };
+  methods: { password: boolean } & Record<Provider, { connected: boolean; available: boolean }>;
+  /** A sign-in or the current password in the last 10 minutes: sign-in methods may change. */
+  confirmed: boolean;
+  sessions: AccountSession[];
+}
+
 export interface Session {
   user: User;
   csrf: string;
@@ -337,7 +357,8 @@ export interface AlertHistoryItem {
   at: number;
   kind: "alert" | "reminder" | "test";
   summary: string;
-  status: EmailDelivery;
+  /** "held": it fired during a pause or quiet hours. */
+  status: EmailDelivery | "held";
   reason: string | null;
 }
 
@@ -351,9 +372,24 @@ export interface AlertPreset {
   source: string;
 }
 
+/** When this person's alert emails may go out (worker/alerts/delivery.js). */
+export interface AlertDelivery {
+  paused_until: number | null;
+  /** Whole hours in `zone`; may cross midnight. */
+  quiet: { start: number; end: number; zone: string } | null;
+  weekly_summary: boolean;
+}
+
+export interface DeliveryChange {
+  pause_hours?: number;
+  quiet?: AlertDelivery["quiet"];
+  weekly_summary?: boolean;
+}
+
 export interface AlertsView {
   enabled: boolean;
   email: string;
+  delivery: AlertDelivery;
   rules: AlertRule[];
   history: AlertHistoryItem[];
   caps: { person: number; total: number; sentToday: number; cappedToday: number };

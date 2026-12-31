@@ -29,6 +29,11 @@ const DATA = {
 
 function renderBoard(role: Role, update = vi.fn(), preferences: Preferences = DEFAULT_PREFERENCES) {
   vi.spyOn(api, "settings").mockResolvedValue(DATA);
+  vi.spyOn(api, "account").mockResolvedValue({
+    account: { name: "U", email: "u@scout.test", role, created_at: 0, self_signup: false },
+    methods: { password: true, github: { connected: false, available: false }, google: { connected: false, available: false } },
+    confirmed: true, sessions: [],
+  });
   const session: Session = { csrf: "t", user: { id: "u", email: "u@scout.test", name: "U", role, hasPassword: true, github: false, google: false, selfSignup: false } };
   const tree = () => (
     <SessionContext value={session}>
@@ -93,7 +98,7 @@ describe("SettingsBoard", () => {
     expect((screen.getByRole("radio", { name: "Light" }) as HTMLInputElement).checked).toBe(true);
     await userEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(update).toHaveBeenCalledWith({ theme: "dark" });
-    await userEvent.click(screen.getByRole("switch"));
+    await userEvent.click(screen.getByRole("switch", { name: "Keyboard shortcuts" }));
     expect(update).toHaveBeenCalledWith({ shortcuts: true });
   });
 

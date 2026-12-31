@@ -5,6 +5,9 @@
  * CSRF token in X-CSRF-Token. Roles are checked here on every write (roles.js); the front end's
  * disabled controls are only a courtesy. Replies use the envelope { ok, ...data } / { ok:false, error }. */
 
+import { readAccount, writeAccount } from "./account-api.js";
+import { setDelivery } from "./alerts/delivery.js";
+import { sendSecurityNotice } from "./security-mail.js";
 import { alertsView, createRule, deleteRule, offLinkInfo, setAlertsEnabled, updateRule, useOffLink } from "./alerts/rules.js";
 import { sendTestEmail } from "./alerts/send.js";
 import { handleAssistant } from "./assistant/route.js";
@@ -86,8 +89,8 @@ async function readJson(request, limit = MAX_JSON_BYTES) {
 }
 
 /** A JSON reply that also starts a session (sign-in, invite accepted, password reset). */
-async function withSession(env, user) {
-  const { token } = await createSession(env.DB, user.id);
+async function withSession(request, env, user) {
+  const { token } = await createSession(env.DB, user.id, request);
   const response = json({});
   response.headers.append("Set-Cookie", setCookie(SESSION_COOKIE, token, SESSION_TTL_MS / 1000));
   return response;
@@ -107,7 +110,7 @@ async function signedOut(request, env, path, body) {
   if (path === "/api/login" && request.method === "POST") {
     const email = String(body.email || "").trim();
     const result = await passwordSignIn(env.DB, email, String(body.password || ""), clientIp(request));
-    return result.user ? withSession(env, result.user) : apiError(result.error, 401);
+    return result.user ? withSession(request, env, result.user) : apiError(result.error, 401);
   }
   // A guest proves the email (2026-12-10): ask for a code, then sign in with it.
   if (path === "/api/guest/code" && request.method === "POST") {
@@ -116,7 +119,7 @@ async function signedOut(request, env, path, body) {
   }
   if (path === "/api/guest" && request.method === "POST") {
     const result = await guestSignIn(env.DB, String(body.name || ""), String(body.email || ""), String(body.code || ""));
-    return result.user ? withSession(env, result.user) : apiError(result.error, result.status);
+    return result.user ? withSession(request, env, result.user) : apiError(result.error, result.status);
   }
   const file = /^\/api\/reports\/([\w-]{1,64})\/file$/.exec(path);
   if (file && request.method === "GET") {
@@ -137,7 +140,7 @@ async function signedOut(request, env, path, body) {
     }
     if (accept && request.method === "POST") {
       const result = await acceptInviteWithPassword(env.DB, token, String(body.name || "").trim(), String(body.password || ""));
-      return result.user ? withSession(env, result.user) : apiError(result.error, 400);
+      return result.user ? withSession(request, env, result.user) : apiError(result.error, 400);
     }
   }
   // "Forgot your password?": the same reply whether or not the email has an account.
@@ -152,12 +155,15 @@ async function signedOut(request, env, path, body) {
         : apiError("This reset link has expired or was already used.", 410);
     }
     const result = await resetPassword(env.DB, reset[1], String(body.password || ""));
-    return result.user ? withSession(env, result.user) : apiError(result.error, 400);
+    if (!result.user) return apiError(result.error, 400);
+    await sendSecurityNotice(env, { ...result.user, label: result.user.email }, "Your password was changed");
+    return withSession(request, env, result.user);
   }
   return null;
 }
 
 async function reads(env, path, session, url) {
+  if (path === "/api/account" || path.startsWith("/api/account/")) return readAccount(env, path, session);
   switch (path) {
     case "/api/session":
       return json({ user: session.user, csrf: session.csrf });
@@ -228,6 +234,7 @@ const WRITES = [
   }],
   [/^\/api\/team\/users\/([\w-]{1,64})\/(disable|enable)$/, "users.disable", (db, b, m, a) => setDisabled(db, a, m[1], m[2] === "disable")],
   [/^\/api\/alerts\/switch$/, "alerts.write", (db, b, m, a) => setAlertsEnabled(db, a, b.enabled === true)],
+  [/^\/api\/alerts\/delivery$/, "alerts.write", (db, b, m, a) => setDelivery(db, a, b)],
   [/^\/api\/alerts\/rules$/, "alerts.write", (db, b, m, a) => createRule(db, a, b)],
   [/^\/api\/alerts\/rules\/([\w-]{1,64})\/delete$/, "alerts.write", (db, b, m, a) => deleteRule(db, a, m[1])],
   [/^\/api\/alerts\/rules\/([\w-]{1,64})$/, "alerts.write", (db, b, m, a) => updateRule(db, a, m[1], b)],
@@ -262,6 +269,7 @@ async function writes(request, env, path, session, body) {
     response.headers.append("Set-Cookie", clearCookie(SESSION_COOKIE));
     return response;
   }
+  if (path.startsWith("/api/account/")) return writeAccount(request, env, path, session, actorOf(session), body);
   for (const [pattern, action, handler] of WRITES) {
     const match = pattern.exec(path);
     if (!match) continue;

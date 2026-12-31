@@ -4,28 +4,35 @@
 .sc-report-builder { display: grid; grid-template-columns: 240px minmax(0, 1fr) 280px; grid-template-areas: "bar bar bar" "left stage right"; gap: var(--space-4) var(--space-6); align-items: start; }
 .sc-report-builder.is-library-folded { grid-template-columns: var(--control) minmax(0, 1fr) 280px; }
 .sc-rb-strip { display: grid; gap: var(--space-2); }
-.sc-report-bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
-.sc-report-bar__title { flex: 1 1 160px; min-width: 0; }
-.sc-report-bar__vars, .sc-report-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.sc-report-bar__actions { margin-left: auto; }
-.sc-report-bar__vars > * { flex: 0 0 auto; }
-.sc-report-bar__page { width: 170px; }
+/* The bar: the report's name and save state, then undo, redo and ⋯, then settings, Save and
+   Download PDF. Anything used now and then is behind ⋯, so it stays one row (David, 2026-12-30). */
+.sc-report-bar { grid-area: bar; display: flex; align-items: center; gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+.sc-report-bar__title { flex: 1 1 0; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.sc-report-bar__tools, .sc-report-bar__actions { flex: none; display: flex; align-items: center; gap: var(--space-2); }
+.sc-report-bar__tools { margin-right: var(--space-2); }
 /* Report settings: one filter key on the bar that names the settings; they open in a quiet panel
    below it, labels in sentence case beside their controls (RP1, pic 15). */
-.sc-report-bar { flex-wrap: nowrap; }
 .sc-report-settings { position: relative; flex: none; }
-.sc-report-settings > summary { max-width: 100%; list-style: none; }
-.sc-report-settings > summary::-webkit-details-marker { display: none; }
-.sc-report-settings[open] > summary { background: var(--surface-sunken); }
+.sc-report-settings > [aria-expanded="true"] { background: var(--surface-sunken); }
 .sc-report-settings__panel { position: absolute; top: calc(100% + var(--space-1)); left: 0; z-index: var(--z-menu); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-5); min-width: 360px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
 .sc-report-settings__label { color: var(--ink-muted); font: var(--type-small); }
-@container page (max-width: 639px) {
-  .sc-report-settings__panel { position: fixed; top: calc(var(--bar-h) + var(--space-2)); left: var(--space-4); right: var(--space-4); min-width: 0; max-height: calc(100dvh - var(--bar-h) - var(--space-8)); overflow-y: auto; }
-  .sc-report-settings__panel { grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-  .sc-report-settings__panel .sc-seg { flex-wrap: wrap; max-width: 100%; }
+/* On a phone the same settings are a sheet (Dialog). Many buoys scroll sideways in their group. */
+.sc-report-settings__sheet { display: grid; gap: var(--space-4); }
+.sc-report-settings__sheet .sc-seg { max-width: 100%; overflow-x: auto; }
+.sc-report-settings__sheet .sc-seg > button { flex: 1 0 auto; }
+/* Two rows once one would crop the name: the name with its tools, then the three keys, which on a
+   phone span the full width. */
+@container page (max-width: 839px) {
+  .sc-report-bar { display: grid; grid-template: "title title tools" auto "settings actions actions" auto / minmax(0, 1fr) auto auto; row-gap: var(--space-3); }
+  .sc-report-bar__title { grid-area: title; }
+  .sc-report-bar__tools { grid-area: tools; margin-right: 0; }
+  .sc-report-settings { grid-area: settings; min-width: 0; }
+  .sc-report-bar__actions { grid-area: actions; }
 }
-.sc-report-settings__panel > .sc-input--select { width: 100%; }
-@container page (max-width: 1023px) { .sc-report-bar { flex-wrap: wrap; } }
+@container page (max-width: 639px) {
+  .sc-report-settings > .sc-input--select { width: 100%; }
+  :is(.sc-report-bar__actions .sc-key--primary, .sc-report-settings > .sc-input--select) > .sc-ico:first-child { display: none; }
+}
 .sc-report-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
 .sc-report-side--left { grid-area: left; }
 .sc-report-side--right { grid-area: right; }
@@ -59,7 +66,7 @@
   .sc-report-builder { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "stage" "right" "left"; }
 }
 /* Report blocks on paper. One type scale, mirrored in points by the PDF renderer (1 px = 0.75 pt). */
-.sc-report-bar__name { width: 100%; max-width: 360px; padding: var(--space-0-5) var(--space-1); border: 1px solid transparent; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-title); }
+.sc-report-bar__name { flex: 0 1 auto; field-sizing: content; min-width: 48px; max-width: 360px; margin-left: calc(-1 * var(--space-1) - var(--stroke-1)); padding: var(--space-0-5) var(--space-1); border: 1px solid transparent; border-radius: var(--radius-sm); background: none; color: var(--ink); font: var(--type-title); }
 .sc-report-bar__name:hover { border-color: var(--line); }
 .sc-report-bar__name:focus-visible { border-color: var(--line-strong); }
 .sc-rb-block { position: relative; border-radius: var(--radius-sm); outline: 1px solid transparent; outline-offset: 6px; cursor: pointer; }
@@ -89,8 +96,9 @@
 .sc-inspector__var-head .sc-link { font: var(--type-small-medium); }
 .sc-inspector__inherited { margin: 0; color: var(--ink-muted); font: var(--type-small); }
 .sc-inspector__field { display: grid; gap: var(--space-1); }
-.sc-inspector__field .sc-input { width: 100%; height: var(--control); }
+.sc-inspector__field .sc-input { width: 100%; }
 .sc-inspector__field .sc-input[inputmode="numeric"], .sc-inspector__field .sc-input[type="number"] { max-width: 120px; }
+/* stylelint-disable-next-line rule-selector-property-disallowed-list -- the options wrap in the narrow inspector, so the group grows */
 .sc-inspector .sc-seg { flex-wrap: wrap; height: auto; min-height: 28px; }
 .sc-rb-tools { position: absolute; top: -40px; right: -6px; z-index: 2; display: flex; gap: var(--space-0-5); padding: var(--space-0-5); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); }
 .sc-rb-tags { position: absolute; top: -18px; left: 0; display: flex; gap: var(--space-1); }
@@ -146,18 +154,27 @@
 .sc-rb-block.is-drop-before::before { top: -14px; }
 .sc-rb-block.is-drop-after::after { bottom: -14px; }
 .sc-report-pages.is-dragging-over { cursor: grabbing; }
-.sc-lib__item--drag { cursor: grab; touch-action: none; }
-/* Rows touch: each row's own divider sits under it, so a selected row's shade fills it edge to edge. */
-.sc-rb-outline { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.sc-rb-outline li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-1); }
+/* The Outline's rows match the Blocks tab's: slim and borderless, the drawing beside the name. The
+   grip shows on hover or focus, and always on touch, where it is the only way to drag. */
+.sc-rb-outline { display: grid; gap: 0; margin: 0 calc(-1 * var(--space-2)); padding: 0; list-style: none; }
+.sc-rb-outline li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-radius: var(--radius-sm); }
+.sc-rb-outline li:hover { background: var(--surface-sunken); }
+.sc-rb-outline li:has([aria-current="true"]) { background: var(--accent-soft); }
 .sc-rb-outline li.is-lifted { opacity: .4; }
-.sc-rb-outline li.is-drop-before::before { content: ""; position: absolute; top: -2px; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm); background: var(--accent); }
-.sc-rb-outline__grip { display: grid; place-items: center; width: 20px; color: var(--ink-muted); cursor: grab; touch-action: none; }
-.sc-rb-outline__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-0-5) var(--space-2); min-width: 0; padding: var(--space-2); border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; font: var(--type-small); cursor: pointer; }
-.sc-rb-outline__row:hover { background: var(--surface-sunken); }
-.sc-rb-outline__row[aria-current="true"] { background: var(--accent-soft); }
-.sc-rb-outline__row strong { font-weight: 500; }
-.sc-rb-outline__row span:not(.sc-rb-tag) { color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.sc-rb-outline li.is-drop-before::before, .sc-rb-outline li.is-drop-before::before { top: -2px; }
+.sc-rb-outline li.is-drop-after::after { bottom: -2px; }
+.sc-rb-outline__row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; height: var(--control); padding: 0 var(--space-2); border: 0; background: none; color: var(--ink); text-align: left; font: var(--type-small); cursor: pointer; user-select: none; }
+.sc-rb-outline__row strong { flex: none; font: var(--type-small-medium); }
+.sc-rb-outline__glyph { flex: none; width: 32px; height: 16px; margin-right: var(--space-1); fill: none; stroke: var(--ink-muted); stroke-linecap: round; stroke-linejoin: round; }
+.sc-rb-outline__glyph * { stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.sc-rb-outline li:is(:hover, :has([aria-current="true"])) .sc-rb-outline__glyph { stroke: var(--accent); }
+.sc-rb-outline__about { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-muted); text-overflow: ellipsis; white-space: nowrap; }
+.sc-rb-outline__grip { display: grid; place-items: center; width: 28px; height: 100%; color: var(--ink-muted); cursor: grab; opacity: 0; touch-action: none; }
+.sc-rb-outline li:is(:hover, :focus-within) .sc-rb-outline__grip { opacity: 1; }
+@media (pointer: coarse) {
+  .sc-rb-outline__row { height: var(--control-touch); }
+  .sc-rb-outline__grip { width: var(--control-touch); opacity: 1; }
+}
 /* Templates and saving (step 8). */
 .sc-rb-templates { display: grid; gap: var(--space-2); }
 .sc-rb-templates > .sc-label { margin: var(--space-3) 0 0; }
@@ -170,7 +187,6 @@
 .sc-rb-image img { display: block; object-fit: contain; }
 .sc-rb-image__empty { display: grid; place-items: center; padding: var(--space-2); box-sizing: border-box; border: 1px dashed var(--line-strong); color: var(--ink-muted); font: var(--type-print-11); text-align: center; }
 .sc-rb-image figcaption { color: var(--ink-muted); font: var(--type-print-11); }
-.sc-rb-outline li.is-drop-after::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm); background: var(--accent); }
 .sc-lib__item--pick.is-active { background: var(--accent-soft); }
 
 /* Template cards: the first page drawn small above the name, two to a row (audit 1, RP5). */
@@ -196,9 +212,6 @@
 .sc-rb-tpreview__name { margin: 0; font: var(--type-title); }
 .sc-rb-tpreview__about .sc-help { margin: 0; }
 .sc-rb-tpreview__blocks { margin: 0 0 var(--space-2); padding-left: var(--space-5); font: var(--type-small); }
-/* The block library reads as a dense list, like the console's tables (pic 4). */
-.sc-rb-lib-item.sc-lib__item--pick { padding-block: var(--space-1); align-items: center; }
-
 /* Inspector: a quiet header, groups titled in plain words, the print switch last. */
 .sc-inspector__head { display: grid; gap: var(--space-0-5); }
 .sc-inspector__head .sc-help { margin: 0; }

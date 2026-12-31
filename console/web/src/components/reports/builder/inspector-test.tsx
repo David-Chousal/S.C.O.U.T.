@@ -69,6 +69,7 @@ describe("Inspector", () => {
     await userEvent.click(paper().getByRole("group", { name: "Summary table block" }));
     expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull();
     expect(screen.getByText(/View only/)).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Report settings" }));
     await userEvent.click(screen.getByRole("button", { name: "Date range" }));
     await userEvent.click(screen.getByRole("option", { name: "Last 24 hours" }));
     expect(read).toHaveBeenCalledWith(1, "2026-10-30T12:00:00Z", "2026-10-31T12:00:00Z");

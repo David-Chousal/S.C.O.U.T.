@@ -65,8 +65,9 @@ export function NewTokenDialog({ open, onClose, onCreated }: NewTokenDialogProps
   }
 
   return (
-    <Dialog open={open} title="New shore station token" onClose={close}>
-      <form className="sc-fieldset" onSubmit={onSubmit}>
+    <Dialog open={open} title="New shore station token" onClose={close}
+      footer={<><Key onClick={close}>Cancel</Key><Key type="submit" form="station-token-form" variant="primary" disabled={saving || !name.trim()}>{saving ? "Creating…" : "Create token"}</Key></>}>
+      <form id="station-token-form" className="sc-fieldset" onSubmit={onSubmit}>
         {error && <Banner tone="failed"><strong>Not created.</strong> {error}</Banner>}
         <div className="sc-fieldset">
           <span className="sc-fieldset__label"><label className="sc-tag" htmlFor="new-token-name">Shore station name</label></span>
@@ -75,7 +76,6 @@ export function NewTokenDialog({ open, onClose, onCreated }: NewTokenDialogProps
           <span className="sc-help">The station sends it as SCOUT_CONSOLE_TOKEN to push readings and read settings. The buoys&rsquo;
             radio keys stay on the station and never come here.</span>
         </div>
-        <Key type="submit" variant="primary" icon="plus" disabled={saving || !name.trim()}>{saving ? "Creating…" : "Create token"}</Key>
       </form>
     </Dialog>
   );

@@ -85,7 +85,7 @@ export function BayFrame({ bay, name, editing, sketch = false, picked, revealed 
           <span className="sc-edit-card__name" title={name}>{choices ? BAY_KINDS[bay.kind].name : name}</span>
           {choices}
           {sketch && bay.height !== undefined && <span className="sc-help">at least {bay.height} px</span>}
-          <button type="button" className="sc-key sc-key--sm sc-key--icon" aria-label={`Remove ${name}`} onClick={onRemove}><Icon name="close" /></button>
+          <button type="button" className="sc-key sc-key--icon" aria-label={`Remove ${name}`} onClick={onRemove}><Icon name="close" /></button>
         </div>
         <div className="sc-edit-card__body" inert={!sketch || undefined} style={sketch ? undefined : heightStyle(bay.height)}>{children}</div>
         <WidthHandle bay={bay} name={name} resizing={resizing} onWidth={resize.onWidth} onWidthStart={resize.onWidthStart} />

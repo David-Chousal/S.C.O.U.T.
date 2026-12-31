@@ -10,6 +10,7 @@
 .sc-fred__empty { display: grid; align-content: start; gap: var(--space-3); color: var(--ink-muted); font: var(--type-body); }
 .sc-fred__empty p { margin: 0; }
 .sc-fred__suggest { display: grid; gap: var(--space-2); justify-items: start; }
+/* stylelint-disable-next-line rule-selector-property-disallowed-list -- a suggested question wraps onto a second line, so its key grows */
 .sc-fred__suggest .sc-key { height: auto; min-height: var(--control-sm); padding-block: var(--space-1); text-align: left; white-space: normal; }
 .sc-fred__log { display: grid; align-content: start; gap: var(--space-4); margin: 0; padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
 .sc-fred__turn { display: grid; gap: var(--space-2); }

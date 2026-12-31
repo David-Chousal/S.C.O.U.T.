@@ -24,6 +24,7 @@ const VIEW: AlertsView = {
     { id: 2, rule_id: "r1", buoy_id: 1, at: Date.UTC(2026, 10, 6, 8, 10), kind: "alert", summary: "SCOUT-01: Battery below 3.2 V · 3.1 V", status: "rate_limited", reason: "your daily cap of 10" },
     { id: 1, rule_id: "r1", buoy_id: 1, at: Date.UTC(2026, 10, 6, 0, 10), kind: "alert", summary: "SCOUT-01: Battery below 3.2 V · 3.15 V", status: "sent", reason: null },
   ],
+  delivery: { paused_until: null, quiet: null, weekly_summary: false },
   caps: { person: 10, total: 30, sentToday: 10, cappedToday: 1 },
   metrics: [{ key: "temp_c", label: "Water temperature", unit: "°C" }, { key: "battery_v", label: "Battery", unit: "V" },
     { key: "internal_humidity_pct", label: "Housing humidity", unit: "%" }],
@@ -120,7 +121,7 @@ describe("NotificationsPanel", () => {
     await userEvent.click(screen.getByRole("option", { name: "SCOUT-01" }));
     await userEvent.click(screen.getByLabelText("Alert when"));
     await userEvent.click(screen.getByRole("option", { name: "The buoy goes quiet" }));
-    await userEvent.type(screen.getByLabelText("Quiet hours"), "18");
+    await userEvent.type(screen.getByLabelText("Hours without a packet"), "18");
     await userEvent.type(screen.getByLabelText("Remind every (hours)"), "12");
     await submit();
     expect(create).toHaveBeenCalledWith({ buoy_id: 1, remind_hours: 12, kind: "silence", metric: null, op: null, value: 18 });

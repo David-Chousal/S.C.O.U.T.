@@ -1,10 +1,11 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { Icon } from "@/components/ui/icon";
 import { BLOCK_INFO, type Block } from "@/lib/report/document";
 import type { ReportAction } from "@/lib/report/reducer";
 import { isOverridden } from "@/lib/report/variables";
+import { BLOCK_GLYPHS } from "./block-glyphs";
 import { useBlockDrag } from "./use-block-drag";
 
 interface OutlineTabProps {
@@ -19,14 +20,18 @@ interface OutlineTabProps {
 function summary(block: Block): string {
   if (block.kind === "text") return block.options.text.split("\n")[0].slice(0, 60);
   if (block.kind === "title") return block.options.subtitle.slice(0, 60);
-  if ("variables" in block.options) return `${block.options.variables.length} variables`;
+  if ("variables" in block.options) {
+    const count = block.options.variables.length;
+    return `${count} variable${count === 1 ? "" : "s"}`;
+  }
   return "";
 }
 
 const scrollTo = (id: string) =>
   document.querySelector(`.sc-report-pages [data-block-id="${id}"]`)?.scrollIntoView?.({ block: "center", behavior: "smooth" });
 
-/** Every block in order: click to select it and jump to it on the page, drag to reorder, Alt+↑/↓ to move. */
+/** Every block in order, drawn like the Blocks tab's rows: click one to select it and jump to it on the
+ * page, drag it to reorder (by its grip on touch), Alt+↑/↓ to move. */
 export function OutlineTab({ blocks, selectedId, canEdit, onSelect, dispatch }: OutlineTabProps) {
   const pick = (id: string) => { onSelect(id); scrollTo(id); };
   const { area, pointer: drag } = useBlockDrag(dispatch, onSelect, "outline-id");
@@ -48,15 +53,18 @@ export function OutlineTab({ blocks, selectedId, canEdit, onSelect, dispatch }: 
         {blocks.map((block) => {
           const label = BLOCK_INFO[block.kind].label;
           const lifted = drag.drag?.source.type === "bay" && drag.drag.source.id === block.id;
+          const grab = (event: PointerEvent<HTMLElement>) => drag.start({ type: "bay", id: block.id }, block.kind, label, 12, event);
           return (
             <li key={block.id} data-outline-id={block.id} className={[lifted && "is-lifted", block.id === target && "is-drop-before", block.id === after && "is-drop-after"].filter(Boolean).join(" ")}>
-              {canEdit && <span className="sc-rb-outline__grip" aria-hidden="true" onPointerDown={(e) => drag.start({ type: "bay", id: block.id }, block.kind, label, 12, e)}><Icon name="drag" /></span>}
-              <button type="button" className="sc-rb-outline__row" aria-current={block.id === selectedId || undefined} onClick={() => pick(block.id)} onKeyDown={(e) => onKey(e, block.id)}>
+              <button type="button" className="sc-rb-outline__row" aria-current={block.id === selectedId || undefined} onClick={() => pick(block.id)} onKeyDown={(e) => onKey(e, block.id)}
+                onPointerDown={canEdit ? (e) => { if (e.pointerType !== "touch") grab(e); } : undefined}>
+                <svg className="sc-rb-outline__glyph" viewBox="0 0 64 32" aria-hidden="true">{BLOCK_GLYPHS[block.kind]}</svg>
                 <strong>{label}</strong>
-                <span>{summary(block)}</span>
+                <span className="sc-rb-outline__about">{summary(block)}</span>
                 {block.hidden && <span className="sc-rb-tag">Hidden</span>}
                 {isOverridden(block.override) && <span className="sc-rb-tag sc-rb-tag--own">Own</span>}
               </button>
+              {canEdit && <span className="sc-rb-outline__grip" aria-hidden="true" onPointerDown={grab}><Icon name="drag" /></span>}
             </li>
           );
         })}

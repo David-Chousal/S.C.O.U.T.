@@ -68,7 +68,7 @@ export function AlertFields({ catalog, buoyOptions, draft, onDraft }: AlertField
         <label className="sc-fieldset sc-settings-form__wide">
           <span className="sc-fieldset__label"><span className="sc-tag">Quiet for</span></span>
           <span className="sc-input-wrap sc-input-wrap--unit">
-            <input className="sc-input sc-num" aria-label="Quiet hours" inputMode="numeric" value={draft.value}
+            <input className="sc-input sc-num" aria-label="Hours without a packet" inputMode="numeric" value={draft.value}
               placeholder="Set hours" onChange={(event) => set({ value: event.target.value })} />
             <span className="sc-input-wrap__end" aria-hidden="true">h</span>
           </span>

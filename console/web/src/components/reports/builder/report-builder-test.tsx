@@ -22,6 +22,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("ReportBuilder", () => {
   test("starts with every buoy, the last 7 days and the three main variables", async () => {
     renderBuilder();
+    await userEvent.click(screen.getByRole("button", { name: "Report settings" }));
     expect(screen.getByRole("button", { name: "Reef north" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "Date range" }).textContent).toContain("Last 7 days");
     await userEvent.click(screen.getByRole("group", { name: "Summary table block" }));
@@ -40,8 +41,10 @@ describe("ReportBuilder", () => {
   test("CSV asks for the report's range and hands back the link", async () => {
     const create = vi.spyOn(api, "createReport").mockResolvedValue({ id: "r1", link: "/api/reports/r1/file?t=abc", rows: 12 });
     const onCreated = renderBuilder();
+    await userEvent.click(screen.getByRole("button", { name: "Report settings" }));
     await userEvent.click(screen.getByRole("button", { name: "Reef south" }));
-    await userEvent.click(screen.getByRole("button", { name: /CSV/ }));
+    await userEvent.click(screen.getByRole("button", { name: "More report actions" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Download CSV" }));
     expect(create).toHaveBeenCalledWith({ buoys: [1], from: "2026-10-24T12:00:00Z", to: "2026-10-31T12:00:00Z",
       columns: ["temp_c", "turbidity_v", "battery_v"] });
     expect(onCreated).toHaveBeenCalledWith("/api/reports/r1/file?t=abc");
@@ -49,8 +52,9 @@ describe("ReportBuilder", () => {
 
   test("a guest can preview and print but not make a CSV", async () => {
     renderBuilder(false);
-    expect(screen.getByRole("button", { name: /CSV/ }).hasAttribute("data-locked")).toBe(true);
-    await waitFor(() => expect((screen.getByRole("button", { name: "Print" }) as HTMLButtonElement).disabled).toBe(false));
+    await userEvent.click(screen.getByRole("button", { name: "More report actions" }));
+    expect(screen.queryByRole("menuitem", { name: "Download CSV" })).toBeNull();
+    await waitFor(() => expect((screen.getByRole("menuitem", { name: "Print" }) as HTMLButtonElement).disabled).toBe(false));
   });
 
   test("unticking a variable on a block changes that block, and undo brings it back", async () => {
@@ -71,6 +75,7 @@ test("custom days are picked on the date range's calendar, and the report covers
   vi.setSystemTime(NOW);
   const read = vi.spyOn(api, "readingsBetween").mockResolvedValue({ readings: [] });
   render(<Toaster><ReportBuilder buoys={[buoy(1, "Reef north")]} columns={COLUMNS} canDownload canEdit now={NOW} onCreated={vi.fn()} recent={null} /></Toaster>);
+  await userEvent.click(screen.getByRole("button", { name: "Report settings" }));
   await userEvent.click(screen.getByRole("button", { name: "Date range" }));
   await userEvent.click(screen.getByRole("button", { name: "Thursday, 1 October 2026" }));
   await userEvent.click(screen.getByRole("button", { name: "Saturday, 3 October 2026" }));

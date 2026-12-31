@@ -17,24 +17,27 @@
  *   DB (D1), ASSETS (static assets), FILES (R2, guarded by storage.js)     bindings
  *
  * Two cron triggers (wrangler.toml): daily at 10:30 UTC, the nightly backup to R2 (backup.js) and
- * Fred's morning brief (assistant/brief.js); hourly, the email-alert checks (alerts/evaluate.js,
+ * Fred's morning brief (assistant/brief.js), and on Mondays the weekly summary (alerts/weekly.js);
+ * hourly, the email-alert checks (alerts/evaluate.js,
  * ADR-0015) and nothing else. */
 
 import { alertsHourly, HOURLY_CRON } from "./alerts/evaluate.js";
+import { connectProblem, connectProvider } from "./account.js";
+import { weeklySummary } from "./alerts/weekly.js";
 import { handleApi } from "./api.js";
 import { runBrief } from "./assistant/brief.js";
 import { runBackup } from "./backup.js";
 import { FLASH_COOKIE, staticAsset } from "./assets.js";
-import { b64url, fromB64url } from "./crypto.js";
+import { b64url, constantTimeEqual, fromB64url } from "./crypto.js";
 import { handleDeviceApi } from "./device.js";
 import { FIRMWARE_UPLOAD, MAX_BUNDLE_BYTES } from "./firmware.js";
 import {
   apiError, bodyWithin, clearCookie, clientIp, json, OAUTH_COOKIE, readCookie, redirect, SESSION_COOKIE, setCookie,
 } from "./http.js";
-import { configured, finish, startUrl } from "./oauth.js";
+import { configured, connectMark, finish, startUrl } from "./oauth.js";
 import { handleRest } from "./rest.js";
 import { pruneReceptions } from "./routing.js";
-import { createSession, SESSION_TTL_MS } from "./sessions.js";
+import { createSession, loadSession, SESSION_TTL_MS, sessionMark } from "./sessions.js";
 import { userForIdentity } from "./users.js";
 
 const FLASH_TTL_S = 300;
@@ -43,13 +46,31 @@ const MAX_BODY_BYTES = 256 * 1024;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-/** Back to the sign-in page with a one-time message: kept in a cookie, never in the URL, since
- * a message can name an email address. */
-function backToLogin(message) {
-  return redirect("/login/", {}, [
+/** To a page with a one-time message: kept in a cookie, never in the URL, since a message can name
+ * an email address. */
+function withMessage(path, message) {
+  return redirect(path, {}, [
     setCookie(FLASH_COOKIE, b64url(encoder.encode(message.slice(0, 300))), FLASH_TTL_S),
     clearCookie(OAUTH_COOKIE),
   ]);
+}
+
+const backToLogin = (message) => withMessage("/login/", message);
+
+/** Back from GitHub or Google to connect it to the account signed in here. Only the session that
+ * started the round trip can finish it. */
+async function finishConnect(request, env, key, mark) {
+  const failed = (message) => withMessage("/settings/?tab=account&connect=failed", message);
+  const session = await loadSession(env.DB, request);
+  if (!session) return backToLogin("Your session ended. Sign in and try again.");
+  if (!constantTimeEqual(mark, sessionMark(session))) return failed("That was started from another sign-in. Try again.");
+  const problem = connectProblem(env, session, key);
+  if (problem) return failed(problem.error);
+  const done = await finish(key, request, env);
+  if (done.error) return failed(done.error);
+  const { id, email, name } = session.user;
+  const result = await connectProvider(env, session, { id, email, name, label: email }, done.identity);
+  return result.error ? failed(result.error) : withMessage("/settings/?tab=account&connect=done", result.message);
 }
 
 async function oauthRoute(request, env, key, callback) {
@@ -57,16 +78,18 @@ async function oauthRoute(request, env, key, callback) {
   if (!callback) {
     const params = new URL(request.url).searchParams;
     const invite = params.get("invite") || "";
-    const { url, cookie } = startUrl(key, env, /^[\w-]{1,64}$/.test(invite) ? invite : "", params.get("guest") === "1");
+    const { url, cookie } = startUrl(key, env, /^[\w-]{1,64}$/.test(invite) ? invite : "", params.get("guest") === "1" ? "g" : "");
     return redirect(url, {}, [cookie]);
   }
+  const connecting = connectMark(request);
+  if (connecting) return finishConnect(request, env, key, connecting);
   const done = await finish(key, request, env);
   if (done.error) return backToLogin(done.error);
   const result = await userForIdentity(env.DB, done.identity, done.inviteToken, env, { guest: done.guest, ip: clientIp(request) });
   if (result.error) return backToLogin(result.error);
   if (result.user.disabled) return backToLogin("This account is disabled.");
-  const { token } = await createSession(env.DB, result.user.id);
-  return redirect("/fleet/", {}, [setCookie(SESSION_COOKIE, token, SESSION_TTL_MS / 1000), clearCookie(OAUTH_COOKIE)]);
+  const { token } = await createSession(env.DB, result.user.id, request);
+  return redirect("/", {}, [setCookie(SESSION_COOKIE, token, SESSION_TTL_MS / 1000), clearCookie(OAUTH_COOKIE)]);
 }
 
 function flash(request) {
@@ -131,7 +154,8 @@ export default {
     // The hourly trigger only checks alerts; the daily jobs keep their own 10:30 UTC trigger.
     const jobs = event.cron === HOURLY_CRON
       ? [alertsHourly(env, event.scheduledTime)]
-      : [runBackup(env, event.scheduledTime), runBrief(env, event.scheduledTime), pruneReceptions(env.DB, event.scheduledTime)];
+      : [runBackup(env, event.scheduledTime), runBrief(env, event.scheduledTime), pruneReceptions(env.DB, event.scheduledTime),
+        weeklySummary(env, event.scheduledTime)];
     // Each job runs even if the other fails; a failure still fails the cron run so it shows.
     const results = await Promise.allSettled(jobs);
     const failed = results.filter((r) => r.status === "rejected");

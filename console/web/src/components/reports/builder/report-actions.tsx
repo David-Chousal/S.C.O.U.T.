@@ -1,8 +1,8 @@
 "use client";
 
-import { GUEST_LOCK } from "@/lib/session";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { useToast } from "@/components/feedback/toaster";
+import type { ActionMenuItem } from "@/components/overlays/action-menu";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { ReportDocument } from "@/lib/report/document";
@@ -11,7 +11,7 @@ import { resolveRange } from "@/lib/report/variables";
 import { PrintRoot } from "./print-root";
 import type { PageContent } from "./report-pages";
 
-interface ReportActionsProps {
+interface ReportActionsOptions {
   content: PageContent;
   printPages: Page[];
   /** Variables the Worker allows (REPORT_COLUMNS). */
@@ -27,8 +27,17 @@ export const csvColumns = (doc: ReportDocument, columns: string[]) =>
 
 const reason = (failure: unknown, fallback: string) => (failure instanceof Error ? failure.message : fallback);
 
-/** CSV (stored in R2, members and admins), Print and Download PDF (everyone). */
-export function ReportActions({ content, printPages, columns, canDownload, loading, onCreated }: ReportActionsProps) {
+interface ReportOutputs {
+  /** CSV (stored in R2, so members and admins only) and Print, for the toolbar's menu. */
+  menuItems: ActionMenuItem[];
+  /** The toolbar's main key. */
+  download: ReactNode;
+  /** The pages being printed, while they are. */
+  printing: ReactNode;
+}
+
+/** The ways a report leaves the page: CSV, Print and Download PDF. */
+export function useReportActions({ content, printPages, columns, canDownload, loading, onCreated }: ReportActionsOptions): ReportOutputs {
   const { show } = useToast();
   const { doc, ctx } = content;
   const [busy, setBusy] = useState<"csv" | "pdf" | "print" | null>(null);
@@ -50,6 +59,7 @@ export function ReportActions({ content, printPages, columns, canDownload, loadi
     }
   }
   const downloadCsv = () => run("csv", async () => {
+    show({ tone: "neutral", title: "Making the CSV…" });
     const made = await api.createReport({ buoys: doc.variables.buoys, from: range.from, to: range.to, columns: csv });
     show({ tone: "ok", title: `Report ready: ${made.rows.toLocaleString("en-US")} readings`, detail: "The download link works for an hour." });
     onCreated(made.link);
@@ -62,14 +72,13 @@ export function ReportActions({ content, printPages, columns, canDownload, loadi
     show({ tone: "ok", title: "PDF saved", detail: fileName });
   }, "No PDF", "The PDF could not be made in this browser.");
 
-  return (
-    <>
-      <Key size="sm" icon="export" disabled={noBuoys || csv.length === 0 || busy !== null} locked={canDownload ? undefined : GUEST_LOCK} onClick={downloadCsv}>{busy === "csv" ? "Making…" : "CSV"}</Key>
-      <Key size="sm" icon="reports" disabled={nothing || loading || busy !== null}
-        title={loading ? "Waiting for readings to load" : undefined} onClick={() => setBusy("print")}>Print</Key>
-      <Key size="sm" variant="primary" icon="export" disabled={nothing || loading || busy !== null}
-        title={loading ? "Waiting for readings to load" : undefined} onClick={downloadPdfFile}>{busy === "pdf" ? "Making PDF…" : "Download PDF"}</Key>
-      {busy === "print" && <PrintRoot content={content} pages={printPages} onDone={donePrinting} />}
-    </>
-  );
+  return {
+    menuItems: [
+      ...(canDownload ? [{ label: "Download CSV", icon: "data" as const, disabled: noBuoys || csv.length === 0 || busy !== null, onSelect: downloadCsv }] : []),
+      { label: "Print", icon: "reports", disabled: nothing || loading || busy !== null, onSelect: () => setBusy("print") },
+    ],
+    download: <Key variant="primary" icon="export" disabled={nothing || loading || busy !== null}
+      title={loading ? "Waiting for readings to load" : undefined} onClick={downloadPdfFile}>{busy === "pdf" ? "Making PDF…" : "Download PDF"}</Key>,
+    printing: busy === "print" && <PrintRoot content={content} pages={printPages} onDone={donePrinting} />,
+  };
 }

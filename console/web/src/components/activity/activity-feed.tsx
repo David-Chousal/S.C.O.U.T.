@@ -62,10 +62,10 @@ export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } 
       {error && <Freshness updatedAt={updatedAt} error={error} onRetry={reload} />}
       <div className="sc-activity__filters">
         {/* The console's own filter keys, as on the Dashboard and Readings, not the browser's selects. */}
-        <Select aria-label="Kind" variant="filter" icon="filter" value={kind}
+        <Select aria-label="Kind" icon="filter" value={kind}
           options={[{ value: "", label: "Everything" }, ...KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))]}
           onChange={(next) => { setKind(next); setParam("kind", next || null); }} />
-        <Select aria-label="Person" variant="filter" icon="team" value={person}
+        <Select aria-label="Person" icon="team" value={person}
           options={[{ value: "", label: "Everyone" }, ...people.map((p) => ({ value: p, label: p }))]}
           onChange={(next) => { setPerson(next); setParam("person", next || null); }} />
         <label className="sc-check">

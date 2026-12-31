@@ -641,9 +641,34 @@ still works as an alias ([SCO-26](https://linear.app/scout1/issue/SCO-26), 2026-
       rows, 44 px each with little space around them: no "Actions for X" title, only an
       `aria-label` for screen readers.
     - Check any new or changed overlay at 375 px wide before opening the PR.
-    - Page dropdowns (`Select`) and the account menu predate this rule and still open the old way.
-      Move them to a sheet when you next change how they open; do not copy them.
+    - Dropdowns (`Select`), the date picker, the account menu and Report settings follow this rule
+      too. A menu, list or picker that draws itself goes in `MenuSheet`. Inside a sheet, `Select`
+      opens as a popover and `RangePicker` in place, so sheets never stack; both do it themselves.
     - Desktop is not covered. Changing this rule takes a new decision from David, logged in the Hub.
+11. **Buttons, dropdowns and row menus in the console have one look each, on every page.** Decided
+    by David on 2026-12-30 after Settings and Team drifted from the rest of the site more than
+    once. Before adding or changing any control in `console/web`, open a page that already has one
+    (Fleet, Activity) and match it.
+
+    | Control | The one way | Never |
+    |---|---|---|
+    | **Button** | `Key` or `ConfirmKey`, compact (24 px; 32 px on touch) on pages, in dialogs and in forms alike. There is no size option. Only the signed-out cards are larger, through `key.css` | A larger button in a dialog or form, or a new size option |
+    | **Dialog buttons** | In the `footer`, right-aligned: Cancel, then the main button (`type="submit"` with `form="the form's id"`). A finished dialog has one Done | A submit button in the form's body, or stretched across the dialog |
+    | **Text box** | `sc-input`, the same height as the buttons and dropdowns beside it | Its own height on one page |
+    | **Dropdown** | `Select`: white, compact, everywhere. In a form's field it fills the width | `<select>`, a grey dropdown, or a second variant |
+    | **Two or three choices** | `Segmented` | Hand-built toggles |
+    | **Row menu (⋯)** | `ActionMenu`: a small boxed key at the row's right edge, in line with any other row key such as the trash. With only one action it turns into a plain button by itself, except in a table whose other rows have more (Team), where `alwaysMenu` keeps the column uniform | A menu holding one item anywhere else, bare dots, or its own size on one page |
+
+    - A page's CSS may **place or stretch** a control (width, margin, alignment). It may not
+      **redraw** one (height, background, border, font, colour, shadow). Change the shared
+      stylesheet instead (`key.css`, `fields.css`, `segmented.css`), so every page changes together.
+    - In Settings, the controls in a card's right column share one width (176 px, the full card on a
+      phone) and one right edge.
+    - `npm run lint` in `console/web` enforces the single dropdown, dialog footers and the no-redraw rule,
+      and CI runs it. Do not switch a rule off to get past it; a real exception takes an inline
+      disable that says why.
+    - Lint cannot see alignment. Before the PR, look at the changed page beside Fleet or Activity on
+      desktop and at 375 px. Changing this rule takes a new decision from David, logged in the Hub.
 
 ---
 

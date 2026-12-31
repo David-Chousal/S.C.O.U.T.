@@ -13,6 +13,7 @@ import { record } from "../audit.js";
 import { randomToken, sha256Hex } from "../crypto.js";
 import { emailHtml } from "../mail-layout.js";
 import { cap, configured, deliver, maskEmail } from "../mail.js";
+import { deliveryOf, holdReason } from "./delivery.js";
 import { describeRule, FLAGS, formatValue, METRICS } from "./catalog.js";
 
 const DEFAULT_CAP_PERSON = 10;
@@ -30,7 +31,7 @@ export async function emailsToday(db, userId, now) {
   const since = now - (now % DAY_MS);
   const row = await db
     .prepare("SELECT COUNT(*) AS total, COALESCE(SUM(actor_id = ?), 0) AS mine FROM audit_log " +
-      "WHERE action = 'alert.email' AND at >= ? AND COALESCE(json_extract(after_json, '$.status'), '') != 'rate_limited'")
+      "WHERE action IN ('alert.email', 'summary.email') AND at >= ? AND COALESCE(json_extract(after_json, '$.status'), '') != 'rate_limited'")
     .bind(userId, since).first();
   return { total: Number(row.total), mine: Number(row.mine) };
 }
@@ -46,6 +47,7 @@ function reading(rule) {
 }
 
 function when(event) {
+  if (event.held) return `Since ${utc(event.at)}; the email waited until now`;
   if (event.rule.kind === "silence") return `Last heard ${utc(event.at)}`;
   if (event.rule.kind === "bleaching") return `Daily mean of ${event.day} UTC, DHW ${event.dhw} °C-weeks`;
   return event.clockLost ? `Received ${utc(event.at)} (buoy clock lost)` : utc(event.at);
@@ -124,11 +126,21 @@ async function overCap(env, user, now) {
   return null;
 }
 
+/** Keep new alerts for the hourly check to send. A reminder is not kept: it comes due again. */
+async function hold(db, user, events, reason, now) {
+  const fresh = events.filter((e) => e.kind === "alert");
+  if (fresh.length) {
+    await remember(db, user, fresh, "held", reason, now);
+    await db.batch(fresh.map((e) => db.prepare("UPDATE alert_state SET held = 1 WHERE rule_id = ? AND buoy_id = ?").bind(e.rule.id, e.buoy.buoy_id)));
+  }
+  return { status: "held" };
+}
+
 /**
  * Email one person their alerts. Never throws on a refused send; returns the status.
  * @param {{ id: string, email: string }} user
  * @param {{ rule: object, buoy: { buoy_id: number, label: string }, value: number | null, at: number,
- *   kind: "alert" | "reminder" | "test", clockLost?: boolean }[]} events
+ *   kind: "alert" | "reminder" | "test", clockLost?: boolean, held?: boolean }[]} events
  */
 export async function sendAlerts(env, user, events, now = Date.now(), { test = false } = {}) {
   if (events.length === 0) return { status: "none" };
@@ -139,6 +151,8 @@ export async function sendAlerts(env, user, events, now = Date.now(), { test = f
     await remember(db, user, events, "not_configured", "email is not set up on this console", now);
     return { status: "not_configured" };
   }
+  const waiting = test ? null : holdReason(await deliveryOf(db, user.id), now);
+  if (waiting) return hold(db, user, events, waiting, now);
   const capped = await overCap(env, user, now);
   if (capped) {
     await remember(db, user, events, "rate_limited", capped, now);
@@ -165,7 +179,7 @@ export async function sendAlerts(env, user, events, now = Date.now(), { test = f
   }
   await remember(db, user, events, status, code, now);
   if (status === "sent" && !test) {
-    await db.batch(events.map((e) => db.prepare("UPDATE alert_state SET last_sent_at = ? WHERE rule_id = ? AND buoy_id = ?")
+    await db.batch(events.map((e) => db.prepare("UPDATE alert_state SET last_sent_at = ?, held = 0 WHERE rule_id = ? AND buoy_id = ?")
       .bind(now, e.rule.id, e.buoy.buoy_id)));
   }
   await record(db, { actor, action: "alert.email", target: masked,

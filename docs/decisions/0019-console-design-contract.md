@@ -60,6 +60,13 @@ this week?", sat under Developer.
 9. **Guests see enabled controls.** Using one explains that guests can look but not change
    anything, and who to ask. The Worker still refuses every guest write.
 
+10. **Every control has one look and one size, enforced by lint** (added 2026-12-30). Buttons, text
+    boxes, dropdowns, segmented choices and row menus are compact on pages, in dialogs and in forms;
+    only the signed-out cards are larger. The controls have no size option, a page may place one but
+    not redraw it, and there is one dropdown. The full table is standing rule 11 in
+    [CLAUDE.md](../../CLAUDE.md); `eslint-config.mjs` and `stylelint-config.mjs` in `console/web`
+    fail CI when a page breaks it.
+
 ## Alternatives rejected
 
 - **Shortcuts on by default with a ⌘K palette** (the audit's recommendation): David chose to keep
@@ -92,5 +99,7 @@ look, with two corrections:
 - **The lip is 2 px, not 3 px.** It is set once, in `--bevel` and `--bevel-primary`, and the public
   site's `.btn` uses the same tokens. Do not write a lip by hand in a component.
 
-The 32 px height, 4 px corner, outline, colours and 1 px press do not change.
+The 4 px corner, outline, colours and 1 px press do not change. The console's one compact size, decided
+the same day (item 10), scales the padding down a step: `--space-2` on both sides, `--space-1` on the
+right beside a keycap. The signed-out cards keep the 32 px key and `--space-3`.
 `console/web/src/components/ui/key-css-test.ts` fails if the padding or the lip drifts.

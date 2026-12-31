@@ -25,8 +25,9 @@ function renderBuilder({ canEdit = true, isAdmin = false, layouts = [TEAM, REPOR
   return changed;
 }
 const pageOrder = () => within(screen.getByLabelText("Report preview")).queryAllByRole("group").map((g) => g.getAttribute("aria-label"));
-// Templates and saved reports open in a dialog from the toolbar (pic 13).
-const tab = () => userEvent.click(screen.getByRole("button", { name: "Templates" }));
+const more = () => userEvent.click(screen.getByRole("button", { name: "More report actions" }));
+// Templates and saved reports open in a dialog from the toolbar's menu.
+const tab = async () => { await more(); await userEvent.click(screen.getByRole("menuitem", { name: "Templates" })); };
 const row = (name: string) => screen.getByText(name).closest(".sc-lib__item, .sc-rb-tcard") as HTMLElement;
 
 describe("Templates", () => {
@@ -81,6 +82,7 @@ describe("Templates", () => {
     await tab();
     await userEvent.click(within(row("Weekly field summary")).getByRole("button", { name: "Use" }));
     expect(screen.queryByText(/The title says weekly/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Report settings" }));
     await userEvent.click(screen.getByRole("button", { name: "Date range" }));
     await userEvent.click(screen.getByRole("option", { name: "Last 30 days" }));
     expect(screen.getByText("The title says weekly, but this report covers the last 30 days.")).toBeDefined();
@@ -102,10 +104,10 @@ describe("Templates", () => {
 });
 
 describe("Saving", () => {
-  test("Save as shares a new report with the team by default, then Save writes changes to it", async () => {
+  test("the first Save asks for a name and shares the report with the team by default", async () => {
     const create = vi.spyOn(api, "createReportLayout").mockResolvedValue({ id: "new1" });
     const changed = renderBuilder();
-    await userEvent.click(screen.getByRole("button", { name: "Save as…" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     const name = screen.getByRole("textbox", { name: /Name/ });
     await userEvent.clear(name);
     await userEvent.type(name, "Weekly");
@@ -113,6 +115,16 @@ describe("Saving", () => {
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
     expect(create.mock.calls[0][0]).toMatchObject({ kind: "report", name: "Weekly", shared: true });
     expect(changed).toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("a saved report is copied from the menu's Save as", async () => {
+    renderBuilder();
+    await tab();
+    await userEvent.click(within(row("October")).getByRole("button", { name: "Open" }));
+    await more();
+    await userEvent.click(screen.getByRole("menuitem", { name: "Save as…" }));
+    expect((screen.getByRole("textbox", { name: /Name/ }) as HTMLInputElement).value).toBe("October copy");
   });
 
   test("opening a saved report shows it, marks it saved, and cannot be undone into another report", async () => {
@@ -148,7 +160,7 @@ describe("Saving", () => {
 
   test("guests can open saved reports but see no Save or Use-to-edit controls", async () => {
     renderBuilder({ canEdit: false });
-    expect(screen.queryByRole("button", { name: "Save as…" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
     await tab();
     expect(within(row("October")).getByRole("button", { name: "Open" })).toBeDefined();
     expect(within(row("October")).queryByRole("button", { name: /Delete/ })).toBeNull();

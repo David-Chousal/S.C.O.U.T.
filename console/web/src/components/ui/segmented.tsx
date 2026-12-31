@@ -7,15 +7,14 @@ interface SegmentedProps<T extends string> {
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
-  size?: "sm";
 }
 
 const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 /** Joined, equal-width options with one chosen, for small choices such as the theme or a time
  * range. A radio group (audit 1, K2): one tab stop on the chosen option, arrow keys move the
- * choice, Home and End jump to the ends. Sized like .sc-key (size "sm" matches Key size="sm"). */
-export function Segmented<T extends string>({ label, options, value, onChange, size }: SegmentedProps<T>) {
+ * choice, Home and End jump to the ends. Sized like .sc-key. */
+export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
   const group = useRef<HTMLDivElement>(null);
   const index = Math.max(0, options.findIndex((option) => option.value === value));
 
@@ -30,7 +29,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, s
   }
 
   return (
-    <div ref={group} className={size === "sm" ? "sc-seg sc-seg--sm" : "sc-seg"} role="radiogroup" aria-label={label}>
+    <div ref={group} className="sc-seg" role="radiogroup" aria-label={label}>
       {options.map((option, i) => (
         <button key={option.value} type="button" role="radio" aria-checked={i === index} tabIndex={i === index ? 0 : -1}
           onClick={() => onChange(option.value)} onKeyDown={onKeyDown}>

@@ -55,7 +55,7 @@ export function Pager({ page, pageCount, hasMore, busy = false, onPage, pageSize
       </span>
       <span className="sc-pager__size">
         <span aria-hidden="true">Rows per page</span>
-        <Select aria-label="Rows per page" variant="filter" value={pageSize} onChange={onPageSize}
+        <Select aria-label="Rows per page" value={pageSize} onChange={onPageSize}
           options={pageSizes.map((size) => ({ value: size, label: String(size) }))} />
       </span>
     </nav>

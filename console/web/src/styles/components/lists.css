@@ -20,7 +20,6 @@
 .sc-records__empty { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-6); border: 1px dashed var(--line-strong); background: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 8px); }
 .sc-records__empty > * { background: var(--bg); padding: var(--space-0-5) var(--space-1); }
 .sc-flip { transform: scaleX(-1); }
-[data-disabled].sc-key { opacity: .45; box-shadow: none; }
 .sc-data { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--space-8); align-items: start; }
 .sc-data__detail { display: grid; gap: var(--space-8); min-width: 0; }
 @container page (max-width: 639px) { .sc-data { grid-template-columns: 1fr; } }

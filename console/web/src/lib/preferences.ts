@@ -5,14 +5,29 @@
 export type ThemeChoice = "light" | "dark" | "system";
 export type TimeChoice = "utc" | "local";
 
+export type MotionChoice = "system" | "reduced";
+export type DensityChoice = "comfortable" | "compact";
+export type StartPage = "dashboard" | "fleet" | "readings" | "activity";
+
 export interface Preferences {
   theme: ThemeChoice;
   time: TimeChoice;
   shortcuts: boolean;
+  motion: MotionChoice;
+  /** How tall table rows are. */
+  density: DensityChoice;
+  /** Where signing in, and the bare address, lands. */
+  start: StartPage;
+  /** Fleet and Stations reload themselves while open. */
+  refresh: boolean;
 }
 
+const START_PAGES: readonly StartPage[] = ["dashboard", "fleet", "readings", "activity"];
+
 export const STORAGE_KEY = "scout-console-preferences";
-export const DEFAULT_PREFERENCES: Preferences = { theme: "light", time: "utc", shortcuts: false };
+export const DEFAULT_PREFERENCES: Preferences = {
+  theme: "light", time: "utc", shortcuts: false, motion: "system", density: "comfortable", start: "dashboard", refresh: true,
+};
 
 export function parsePreferences(raw: string | null): Preferences {
   if (!raw) return DEFAULT_PREFERENCES;
@@ -22,6 +37,10 @@ export function parsePreferences(raw: string | null): Preferences {
       theme: value.theme === "dark" || value.theme === "system" ? value.theme : "light",
       time: value.time === "local" ? "local" : "utc",
       shortcuts: value.shortcuts === true,
+      motion: value.motion === "reduced" ? "reduced" : "system",
+      density: value.density === "compact" ? "compact" : "comfortable",
+      start: START_PAGES.find((page) => page === value.start) ?? "dashboard",
+      refresh: value.refresh !== false,
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -51,6 +70,15 @@ export function applyTheme(theme: ThemeChoice, root: HTMLElement = document.docu
   if (theme === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme);
 }
+
+/** Motion and row height, as attributes the styles read (base.css, data-table.css). */
+export function applyDisplay({ motion, density }: Pick<Preferences, "motion" | "density">, root: HTMLElement = document.documentElement): void {
+  root.toggleAttribute("data-reduced-motion", motion === "reduced");
+  root.toggleAttribute("data-compact", density === "compact");
+}
+
+/** The page this browser starts on. */
+export const startPath = (): string => `/${loadPreferences().start}/`;
 
 /** The signed-out pages (sign-in, invite, reset, an alert's turn-off link, privacy, terms) are always light,
  * whatever theme the reader saved (David, 2026-12-10): they share one white frame with the ocean
