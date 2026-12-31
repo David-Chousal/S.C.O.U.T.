@@ -1,0 +1,178 @@
+\chapter{Background and Literature Review}\label{ch:background}
+
+This chapter reviews how reef water is monitored today, in published research, commercial products and patents, and sets out the principles that govern the design. It ends with the gaps that S.C.O.U.T.\ addresses.
+
+\section{Coral Reef Health and Nearshore Monitoring}\label{sec:reefhealth}
+NOAA Coral Reef Watch measures heat stress in Degree Heating Weeks (DHW), which accumulate temperatures at least 1\,°C above the warmest monthly mean of a site over a rolling 12-week window. A DHW of 4\,°C-weeks or more indicates that significant bleaching is likely, and 8\,°C-weeks or more that widespread bleaching is likely \cite{liu2014}. Comparison with observed bleaching supports the use of DHW as an index \cite{kayanne2017}. The satellite record has known limits near shore. In a Caribbean comparison with reef loggers, the CoralTemp product used for DHW overestimated the warming trend by as much as 0.20\,°C per decade, and another satellite product agreed better with the loggers, especially in coastal areas and during temperature extremes \cite{margaritis2025}.
+
+Turbidity does not act on reefs in one direction. Runoff is a chronic stress \cite{fabricius2005}, but moderately turbid water can also reduce bleaching during heat stress \cite{sully2020}. Temperature and turbidity are therefore more informative when measured together at one point. Long deployments add a measurement problem: biofouling on an optical sensor causes a slow drift that can look like a real change in the water \cite{manov2004}.
+
+Three kinds of measurement are used today, and they differ mainly in where they measure and when the data arrive (Fig.~\ref{fig:datapaths}). Satellites deliver surface temperature over large areas but not the water at one reef. A self-recording logger measures at the reef but holds its data until a diver returns. A telemetry buoy measures at the reef and sends data while the event it records is still happening.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={draw, rounded corners, align=center, font=\small, minimum height=0.9cm, text width=3cm}]
+  \node (a1) at (0,0) {Satellite\\sea surface};
+  \node (a2) at (4.4,0) {Daily product\\over large areas};
+  \node (a3) at (8.8,0) {Researcher};
+  \node (b1) at (0,-1.6) {Logger\\on the reef};
+  \node (b2) at (4.4,-1.6) {Diver recovers\\the logger};
+  \node (b3) at (8.8,-1.6) {Researcher};
+  \node (c1) at (0,-3.2) {Buoy\\at the reef};
+  \node (c2) at (4.4,-3.2) {Radio to\\shore station};
+  \node (c3) at (8.8,-3.2) {Researcher};
+  \foreach \r in {a,b,c} {\draw[->] (\r1) -- (\r2); \draw[->] (\r2) -- (\r3);}
+\end{tikzpicture}
+\caption{Three data paths for reef water measurements.}
+\label{fig:datapaths}
+\end{figure}
+
+\section{Commercial and Open Platforms}\label{sec:platforms}
+Table~\ref{tab:platforms} summarizes the options the team reviewed. Low price alone does not distinguish S.C.O.U.T. A commercial buoy with a dashboard and optional temperature, water-quality and hydrophone modules sells for under \$5{,}000 \cite{sofarprice,sofarplatform}. Aqualink donates such buoys for reef heat-stress monitoring \cite{aqualink}. An open-source LoRa buoy costs about \$100 to \$115 per unit in small batches, but it drifts and is not moored at a reef \cite{rabault2026}.
+
+\begin{table}[H]
+\caption{Monitoring options reviewed. Prices are as reported by the cited sources or by the interviewees.}
+\label{tab:platforms}
+\centering
+\begin{tabular}{|p{0.22\linewidth}|p{0.2\linewidth}|p{0.45\linewidth}|}
+\hline
+\textbf{Option} & \textbf{Cost} & \textbf{Data and limits} \\ \hline
+Self-recording loggers & Hundreds of dollars & Data are read after a diver recovers the logger \\ \hline
+Advanced buoys & Tens of thousands of dollars & Cost cited in the interviews; features not reviewed \\ \hline
+Sofar Spotter & Under \$5{,}000 & Commercial; dashboard and programming interface; optional sensor modules \cite{sofarprice,sofarplatform} \\ \hline
+Aqualink & Donated & Sofar buoy provided for reef heat-stress monitoring \cite{aqualink} \\ \hline
+OLB & About \$100 to \$115 & Open source; LoRa; drifting platform \cite{rabault2026} \\ \hline
+S.C.O.U.T. & Target under \$5{,}000 & Moored; temperature and turbidity; hydrophone planned; own shore station \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Academic Work}\label{sec:academic}
+\subsection{Related Work at Santa Clara University}
+Three earlier senior design theses at Santa Clara University address related problems.
+\begin{itemize}
+    \item \textbf{IRIS} (Integrated Reef Information System, 2026) developed a reef sensor buoy and validated it requirement by requirement \cite{iris2026}. It is the closest of the three to this project.
+
+    \textbf{[TEAM INPUT NEEDED: a team member must read the IRIS thesis \cite{iris2026} and state what its buoy measured, how it reported data, and which criteria of Section~\ref{sec:problem} it does not meet]}
+    \item \textbf{MANTARAY} (2026) developed an autonomous ocean profiler and tested its ballast and center of gravity on a scaled model \cite{mantaray2026}. A profiler is built to sample through the water column, not to stay moored beside a reef and report for a year.
+    \item \textbf{Marine Robot Sample Retrieving System} (2022) developed a sampling arm for a remotely operated vehicle \cite{marinerobot2022}. It collects samples during an operated dive and does not monitor a site over time.
+\end{itemize}
+
+\subsection{Low-Power Radio over Water}
+LoRa links over open seawater have reached about 22\,km with elevated antennas at 434 and 868\,MHz \cite{jovalekic2018}. Path loss rises as antennas approach the water \cite{gutierrez2021}, and offshore tests with antennas at buoy height give the closest published comparison \cite{parri2019}. S.C.O.U.T.\ transmits at 915\,MHz from a lower antenna, so its range has to be measured.
+
+\subsection{Coral Reef Bioacoustics}
+Acoustic indices computed from hydrophone recordings have been shown to track reef condition \cite{bertucci2016}. Reef fish in Hawaii call mostly below 1\,kHz \cite{tricas2014}, a range that overlaps human-made noise, which concentrates at low frequencies \cite{duarte2021}. The team's analysis software therefore treats low, mixed and biological frequency bands separately.
+
+\subsection{Programs That Could Use the Data}
+In-water temperatures can check the NOAA Coral Reef Watch satellite products, a use the interviewees recommended. NOAA's subsurface temperature recorder network on U.S. Pacific reefs provides an independent record for comparison \cite{ncrmp}. No program has committed to using S.C.O.U.T.\ data.
+
+\section{Patents}\label{sec:patents}
+The team made a preliminary search of United States patents for water-monitoring buoys and wireless sensor systems. Table~\ref{tab:patents} lists the closest results. The search was not exhaustive and is not an opinion on patentability or freedom to operate.
+
+\begin{table}[H]
+\caption{Related United States patents. Status is as shown by Google Patents on 31 December 2026.}
+\label{tab:patents}
+\centering
+\begin{tabular}{|p{0.25\linewidth}|p{0.35\linewidth}|p{0.3\linewidth}|}
+\hline
+\textbf{Patent} & \textbf{What it covers} & \textbf{Difference from S.C.O.U.T.} \\ \hline
+US 9,563,203 B2, California Institute of Technology, 2017 \cite{pat9563203} & Controllable, networked buoys with tethered underwater vehicles & Self-propelled and far more complex; S.C.O.U.T.\ is a passive moored buoy \\ \hline
+US 8,462,343 B2, University of Maryland Baltimore County, 2013 \cite{pat8462343} & Low-power floating nodes measuring pH, dissolved oxygen and turbidity, sent by radio to a base station & Closest in architecture; aimed at streams, with no reef temperature record or acoustic summary \\ \hline
+US 6,536,272 B1, University of Miami, 2003 (expired) \cite{pat6536272} & Pumped water-monitoring module sending data by satellite & Built mainly for vessels, with pumped intake and satellite link \\ \hline
+US 5,452,262 A, U.S. Navy, 1995 (expired) \cite{pat5452262} & Moored radio buoy relaying data from underwater acoustic transponders, solar powered & A relay for a tracking range, not an environmental sensor \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Scientific and Engineering Principles}\label{sec:principles}
+
+\subsection{Heat Stress}
+Degree Heating Weeks accumulate the excess of sea temperature over the warmest monthly mean of a site \cite{liu2014}:
+\begin{equation}
+\mathrm{DHW}=\sum_{i=1}^{84}\frac{H_i}{7}, \qquad H_i = T_i - T_{\mathrm{MMM}} \ \text{counted only when}\ H_i \ge 1\,^{\circ}\mathrm{C},
+\label{eq:dhw}
+\end{equation}
+where $T_i$ is the temperature on day $i$ of the past 84 days and $T_{\mathrm{MMM}}$ is the maximum monthly mean. Because Eq.~\ref{eq:dhw} depends on small temperature excesses, an error in $T_i$ of a few tenths of a degree changes the result.
+
+\subsection{Acoustic Index}
+The normalized difference soundscape index compares the acoustic power of biological sound, $P_b$, with that of human-made sound, $P_a$ \cite{kasten2012}:
+\begin{equation}
+\mathrm{NDSI}=\frac{P_b-P_a}{P_b+P_a}.
+\label{eq:ndsi}
+\end{equation}
+It ranges from $-1$ to $1$. The frequency bands assigned to each term must suit the site.
+
+\subsection{Turbidity by Transmission}
+A transmittance sensor passes light across a water gap to a detector. Suspended particles scatter and absorb the light, so the received intensity falls approximately as
+\begin{equation}
+I = I_0\,e^{-\alpha L},
+\label{eq:turb}
+\end{equation}
+where $I_0$ is the intensity in clear water, $\alpha$ the attenuation coefficient and $L$ the path length. A lower reading therefore means cloudier water. Converting it to standard turbidity units requires calibration.
+
+\subsection{Flotation and Stability}
+A floating body displaces its own weight of water:
+\begin{equation}
+F_B=\rho g V = mg,
+\label{eq:buoy}
+\end{equation}
+where $\rho$ is the water density, $g$ the gravitational acceleration, $V$ the displaced volume and $m$ the mass. For small angles of heel the buoy rights itself when the metacentric height is positive (Fig.~\ref{fig:stability}):
+\begin{equation}
+GM = KB + \frac{I_w}{V} - KG > 0,
+\label{eq:gm}
+\end{equation}
+where $KB$ and $KG$ are the heights of the centers of buoyancy and gravity above the keel and $I_w$ is the second moment of area of the waterplane. Large angles require the full righting-arm curve.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[dashed] (-3.4,0) -- (3.4,0) node[right] {waterline};
+  \draw[thick, rounded corners, rotate=12] (-1.6,-1.2) rectangle (1.6,0.8);
+  \fill (0.05,0.15) circle (2pt) node[left] {$G$};
+  \fill (0.45,-0.55) circle (2pt) node[right] {$B$};
+  \draw[->,thick] (0.05,0.15) -- (0.05,-1.6) node[below] {$mg$};
+  \draw[->,thick] (0.45,-0.55) -- (0.45,1.6) node[above] {$F_B$};
+\end{tikzpicture}
+\caption{Righting moment of a heeled float: weight at $G$ and buoyancy at $B$ form a couple that turns the buoy upright.}
+\label{fig:stability}
+\end{figure}
+
+\subsection{Pressure on Seals and Walls}
+Gauge pressure at depth $h$ is $p=\rho g h$, about 50\,kPa at 5\,m of seawater. In a thin cylinder of radius $R$ and wall thickness $t$ it produces a hoop stress
+\begin{equation}
+\sigma = \frac{pR}{t}.
+\label{eq:hoop}
+\end{equation}
+External pressure can also buckle a thin wall before this stress reaches the material strength, so both limits are checked.
+
+\subsection{Radio Link and Energy}
+In free space, path loss in decibels at distance $d$ (km) and frequency $f$ (MHz) is
+\begin{equation}
+L_{\mathrm{fs}} = 32.4 + 20\log_{10} d + 20\log_{10} f,
+\label{eq:fspl}
+\end{equation}
+about 98\,dB at 2\,km and 915\,MHz. Over water with low antennas the real loss is higher \cite{gutierrez2021}. A duty-cycled node draws an average current set by the time spent in each state, and its life follows from the cell capacity $C$:
+\begin{equation}
+\bar{I}=\sum_k I_k\,\frac{t_k}{T}, \qquad \text{life}=\frac{C}{\bar{I}},
+\label{eq:energy}
+\end{equation}
+where $I_k$ and $t_k$ are the current and duration of state $k$ in a period $T$. Equation~\ref{eq:energy} is why the design minimizes time awake.
+
+\section{Gaps and How This Project Differs}\label{sec:gaps}
+Table~\ref{tab:gaps} compares the approaches against the criteria of Section~\ref{sec:problem}.
+
+\begin{table}[H]
+\caption{Existing approaches against the project criteria.}
+\label{tab:gaps}
+\centering
+\begin{tabular}{|p{0.2\linewidth}|p{0.2\linewidth}|p{0.22\linewidth}|p{0.25\linewidth}|}
+\hline
+\textbf{Approach} & \textbf{Measures at the reef} & \textbf{Data without a diver visit} & \textbf{Main limit} \\ \hline
+Satellite products & No & Yes & Least reliable near shore \\ \hline
+Self-recording logger & Yes & No & Data wait for recovery \\ \hline
+Commercial buoy & Yes & Yes & Closed product; price set by vendor \\ \hline
+Open drifting buoy & While drifting & Yes & Not moored at one site \\ \hline
+S.C.O.U.T.\ (design goal) & Yes & Yes & Range, endurance and fouling not yet proven \\ \hline
+\end{tabular}
+\end{table}
+
+S.C.O.U.T.\ is not the first or the cheapest monitoring buoy. It builds on the open buoy and LoRa studies above and differs in addressing a narrower need: a moored, reef-specific platform built from public, widely available parts, which measures temperature and turbidity at one point, with a hydrophone planned, and delivers the data through the team's own shore station without cellular coverage at the buoy.
