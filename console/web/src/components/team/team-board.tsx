@@ -161,7 +161,7 @@ export function TeamBoard() {
         )}
       </section>
       <InviteDialog open={inviting} onClose={() => setInviting(false)} onInvited={reload} />
-      <Dialog open={removing !== null} title={`Remove ${removing?.name || removing?.email || ""}?`} onClose={() => setRemoving(null)}
+      <Dialog open={removing !== null} confirm title={`Remove ${removing?.name || removing?.email || ""}?`} onClose={() => setRemoving(null)}
         footer={<>
           <Key onClick={() => setRemoving(null)}>Cancel</Key>
           <Key variant="primary" onClick={confirmRemove} data-autofocus>Remove</Key>

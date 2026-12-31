@@ -41,7 +41,7 @@ export function ConfirmKey({ label, title, children, confirmLabel, onConfirm, va
     <>
       <Key variant={variant} size={size} icon={icon} iconOnly={iconOnly} aria-label={iconOnly ? label : undefined} locked={locked} disabled={disabled}
         onClick={() => setOpen(true)}>{label}</Key>
-      <Dialog open={open} title={title} onClose={() => setOpen(false)}
+      <Dialog open={open} confirm title={title} onClose={() => setOpen(false)}
         footer={<><Key onClick={() => setOpen(false)}>Cancel</Key><Key variant="danger" onClick={() => void confirm()} disabled={busy} data-autofocus>{confirmLabel}</Key></>}>
         <p>{children}</p>
       </Dialog>

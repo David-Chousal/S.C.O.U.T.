@@ -31,3 +31,30 @@
 .sc-drawer .sc-table th { background: var(--surface); }
 .sc-drawer .sc-table tbody tr:hover td { background: var(--surface-sunken); }
 .sc-drill-row--static { grid-template-columns: 8px minmax(0, 1fr); cursor: default; }
+
+/* ───── Phones: three ways to open, and no others (decided 2026-12-30) ─────
+   A dialog or a menu is a sheet from the bottom; a wide dialog (charts, tables) is a page with
+   Back; a confirmation of something destructive stays a centred box. Each scrolls inside itself
+   under a pinned title, and the page beneath holds still. */
+@keyframes sc-sheet-in { from { transform: translateY(100%); } }
+@media (max-width: 639px) {
+  html:has(.sc-scrim--fixed) { overflow: hidden; }
+  .sc-scrim--fixed { grid-template-columns: minmax(0, 1fr); place-items: end stretch; padding: 0; }
+  .sc-scrim--fixed > .sc-dialog { width: 100%; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-4) max(var(--space-4), env(safe-area-inset-bottom, 0px)); border-radius: var(--radius-md) var(--radius-md) 0 0; animation: sc-sheet-in var(--dur-3) var(--ease-out); }
+  .sc-scrim--fixed .sc-dialog__head { position: sticky; top: 0; z-index: var(--z-sticky); margin: 0 calc(var(--space-4) * -1); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); background: var(--surface); }
+  .sc-scrim--fixed > .sc-dialog--wide { align-content: start; height: 100dvh; max-height: none; border-radius: 0; }
+  .sc-dialog--wide .sc-dialog__head { justify-content: flex-start; }
+  .sc-dialog--wide .sc-dialog__head > .sc-key { order: -1; }
+  .sc-scrim--confirm { place-items: center; padding: var(--space-4); }
+  .sc-scrim--confirm > .sc-dialog { max-height: 100%; padding-bottom: var(--space-4); border-radius: var(--radius-md); animation: none; }
+  .sc-scrim--confirm .sc-dialog__head { border-bottom: 0; }
+
+  .sc-scrim--menu { z-index: var(--z-menu); }
+  .sc-menu--sheet { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-2) max(var(--space-2), env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; animation: sc-sheet-in var(--dur-3) var(--ease-out); }
+  .sc-menu__title { position: sticky; top: 0; margin: 0; padding: var(--space-3) var(--space-2) var(--space-2); background: var(--surface); color: var(--ink-muted); font: var(--type-small-medium); }
+  .sc-menu__list { display: grid; }
+  .sc-menu--sheet .sc-menu__item { height: var(--control-touch); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-scrim--fixed > .sc-dialog, .sc-menu--sheet { animation: none; }
+}

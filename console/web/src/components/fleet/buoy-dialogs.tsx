@@ -40,7 +40,7 @@ export function DisconnectDialog({ buoy, onClose, onDone }: BuoyDialogProps) {
 
   if (!shown) return null;
   return (
-    <Dialog open title={done ? `${shown.label} is disconnected` : `Disconnect ${shown.label}?`} onClose={close}
+    <Dialog open confirm title={done ? `${shown.label} is disconnected` : `Disconnect ${shown.label}?`} onClose={close}
       footer={done
         ? <Key variant="primary" onClick={close} data-autofocus>Done</Key>
         : <><Key onClick={close}>Cancel</Key><Key variant="primary" onClick={disconnect}>Disconnect</Key></>}>
@@ -81,7 +81,7 @@ export function DeleteBuoyDialog({ buoy, onClose, onDone }: BuoyDialogProps) {
 
   if (!buoy) return null;
   return (
-    <Dialog open title={`Delete ${buoy.label}?`} onClose={onClose}
+    <Dialog open confirm title={`Delete ${buoy.label}?`} onClose={onClose}
       footer={<><Key onClick={onClose}>Cancel</Key><Key variant="danger" onClick={remove}>Delete</Key></>}>
       <div className="sc-dialog__body">
         <p className="sc-help">
