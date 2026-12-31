@@ -107,7 +107,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
       <button
         ref={triggerRef}
         type="button"
-        className={trigger === "bar" ? "sc-bottomnav__more" : "sc-key sc-key--sm sc-key--icon sc-menu-key"}
+        className={trigger === "bar" ? "sc-bottomnav__more" : "sc-key sc-key--sm sc-key--icon"}
         aria-label={trigger === "bar" ? undefined : label}
         aria-haspopup="menu"
         aria-expanded={open}
