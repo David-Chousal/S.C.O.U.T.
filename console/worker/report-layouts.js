@@ -1,12 +1,12 @@
 /* Report builder (SCO-317): saved reports and templates, adapted from dashboards.js. A report
  * document is checked here before it is stored; web/src/lib/report/document.ts is its shape, and
- * test/report-layouts-test.js keeps the block kinds equal. */
+ * test/report-layouts-test.js keeps the block kinds and range presets equal. */
 
 import { record } from "./audit.js";
 
 export const REPORT_BLOCK_KINDS = ["title", "text", "keyFigures", "timeSeries", "summaryTable", "readingsTable",
   "heatStress", "buoyHealth", "alerts", "fieldLog", "image", "pageBreak", "divider"];
-const PRESETS = ["24h", "7d", "30d", "custom"];
+export const RANGE_PRESETS = ["24h", "7d", "30d", "90d", "1y", "all", "custom"];
 const MAX_BLOCKS = 60;
 const MAX_DOC_BYTES = 64 * 1024;
 const MAX_SAVED = 50;
@@ -19,7 +19,7 @@ const buoyList = (value, what) => (Array.isArray(value) && value.length <= 50 &&
   ? value : fail(`${what} must be a list of buoy ids.`));
 
 function range(value, what) {
-  if (!isObject(value) || !PRESETS.includes(value.preset) || !DAY.test(value.from ?? "") || !DAY.test(value.to ?? "")) fail(`${what} is not a valid date range.`);
+  if (!isObject(value) || !RANGE_PRESETS.includes(value.preset) || !DAY.test(value.from ?? "") || !DAY.test(value.to ?? "")) fail(`${what} is not a valid date range.`);
   return { preset: value.preset, from: value.from ?? "", to: value.to ?? "" };
 }
 

@@ -287,7 +287,7 @@ Members and admins write; guests read. **Log a visit** is also in each buoy's â‹
 - The browser redraws each photo as a JPEG under 1 MB, which also drops its location data
   (`web/src/lib/shrink-photo.ts`). There is no offline queue: saving needs a connection.
 - `worker/field-log.js`, D1 migration `0024-field-log.sql`, photos in R2 under `field-photos/`.
-- **Before the first deploy** the account owner adds the bucket's expiry rule, or photos are never deleted:
+- The bucket rule `field-photos-730d` deletes photos after 730 days. It was added on 2026-12-31 with:
 
 ```bash
 npx wrangler r2 bucket lifecycle add scout-console-files field-photos-730d field-photos/ --expire-days 730
@@ -474,9 +474,8 @@ console caps itself. Layer by layer:
 match an object, R2 applies the earlier expiry, so the bucket no longer has a prefix-less catch-all
 (`anything-60d` was removed on 2026-11-18): every write goes under `backups/`, `reports/`,
 `report-images/` or `field-photos/`, each with its own rule. The rules (`wrangler r2 bucket lifecycle list
-scout-console-files`): `backups-35d`, `reports-2d`, `report-images-365`, `field-photos-730d` (to add before the field
-log deploys, see [Field log](#field-log)), `abort-uploads-1d` and
-Cloudflare's default 7-day multipart abort. A new prefix needs its own rule before the Worker
+scout-console-files`): `backups-35d`, `reports-2d`, `report-images-365`, `field-photos-730d`,
+`abort-uploads-1d` and Cloudflare's default 7-day multipart abort. A new prefix needs its own rule before the Worker
 writes to it.
 
 At one backup a night the console uses about 30 writes a month. One thing only a person can add:
