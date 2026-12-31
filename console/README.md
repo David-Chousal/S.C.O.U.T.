@@ -166,7 +166,7 @@ bar on phones) and adapts it:
   `tokens-css-test.ts` fails if that file is edited by hand.
 - **Type is Tideline's:** DM Sans and JetBrains Mono, self-hosted (OFL licences beside the files).
 - **Only tokens in the CSS.** The same script writes the type scale (`--type-display`, `-value`,
-  `-title`, `-body` with `-medium` and `-strong`, `-small` with `-medium`, `-label`, `-mono`; brand
+  `-page`, `-title`, `-body` with `-medium` and `-strong`, `-small` with `-medium`, `-label`, `-mono`; brand
   art `-wordmark` and `-hero`; and the report page's paper scale `--type-print-*`, mirrored by the
   PDF), tracking, spacing (`--space-0-5` to `--space-12`), stroke widths, radii, shadows (`--bevel`,
   `--bevel-primary`, `--bevel-pressed`, `--shadow-1`, `--shadow-pop`, `--ring`, `--rule-under`),

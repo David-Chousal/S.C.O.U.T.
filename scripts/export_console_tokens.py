@@ -56,10 +56,11 @@ _NIGHT_TEMP = oklch_to_hex(.76, .09, 350)
 
 
 _SANS, _MONO = "var(--font-sans)", "var(--font-mono)"
-# The app's six steps (audit 2, section 6.1), with weight variants of body and small.
+# The app's six steps (audit 2, section 6.1) and the page title, with weight variants of body and small.
 _APP_TYPE = (
     ("display", f"700 32px/40px {_SANS}"), ("value", f"700 24px/32px {_SANS}"),
-    ("title", f"600 16px/24px {_SANS}"), ("body", f"400 14px/20px {_SANS}"),
+    ("page", f"600 20px/28px {_SANS}"), ("title", f"600 16px/24px {_SANS}"),
+    ("body", f"400 14px/20px {_SANS}"),
     ("body-medium", f"500 14px/20px {_SANS}"), ("body-strong", f"600 14px/20px {_SANS}"),
     ("small", f"400 13px/20px {_SANS}"), ("small-medium", f"500 13px/20px {_SANS}"),
     ("label", f"500 12px/16px {_MONO}"), ("mono", f"400 13px/20px {_MONO}"),
@@ -94,7 +95,7 @@ _SHADOWS = (
 
 # Tokens only the console reads. The site declares every other name, and its CSS is at its transfer
 # budget (test_performance.py), so theme/shared.py leaves these out.
-_CONSOLE_ONLY = {"dur-reveal"}
+_CONSOLE_ONLY = {"dur-reveal", "type-page"}
 
 
 def _pair(light: str, dark: str, usage: str) -> dict:
@@ -168,7 +169,8 @@ def tokens() -> dict:
         },
         # Type, space, size, shape and motion follow the console design contract (ADR-0019,
         # audit 2 section 6). Components use these and nothing else (stylelint enforces it).
-        "typeScale": {"tokens": [{"name": f"type-{n}", "value": v} for n, v in _TYPE]},
+        "typeScale": {"tokens": [{"name": f"type-{n}", "value": v,
+                                  **({"scope": "console"} if f"type-{n}" in _CONSOLE_ONLY else {})} for n, v in _TYPE]},
         "track": {"tokens": [{"name": f"track-{n}", "value": v} for n, v in (
             ("tight", "-0.02em"), ("snug", "-0.01em"), ("caps", "0.06em"))]},
         "spacing": {"tokens": [{"name": f"space-{n}", "value": f"{px}px"} for n, px in (
