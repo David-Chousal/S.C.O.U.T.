@@ -166,7 +166,7 @@ body:has(.sc-tile.is-sizing), body:has(.sc-tile.is-sizing) * { cursor: nwse-resi
 .sc-problems ul, .sc-firmware__jobs { display: grid; margin: 0; padding: 0; list-style: none; }
 .sc-problem { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
 .sc-problem > .sc-ico { flex: none; color: var(--negative); }
-.sc-problem__text { display: grid; flex: 1 1 200px; gap: var(--space-0-5); min-width: 0; font: var(--type-small); }
+.sc-problem__text { display: grid; flex: 1 1 160px; gap: var(--space-0-5); min-width: 0; font: var(--type-small); }
 .sc-problem__text strong { font: var(--type-body-medium); }
 .sc-problem__claim { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 

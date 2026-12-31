@@ -72,7 +72,7 @@ const VERBS: Record<string, string> = {
   "firmware.confirmed": "confirmed new firmware on {target}",
   "firmware.rolled_back": "reported a firmware rollback on {target}",
   "firmware.rejected": "reported that {target} refused new firmware",
-  "problem.claim": "is on a problem with {target}",
+  "problem.claim": "took on a problem with {target}",
   "problem.release": "let go of a problem with {target}",
   "alert.email": "was emailed an alert",
   "alert.switch": "turned email alerts on or off",
