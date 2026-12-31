@@ -97,7 +97,7 @@ console ([test record](hardware/test/rr-32-shore-link-and-console-bench-2026-11-
 
 | Area | State | Next |
 |---|---|---|
-| Electronics | 🟡 Temperature, humidity and radio running on the bench | Hydrophone arrival, sleep-current measurement, PCB review |
+| Electronics | 🟡 Temperature, turbidity, humidity and radio running on the bench | Hydrophone arrival, sleep-current measurement, PCB review |
 | Firmware | 🟡 Sensing, logging, sending and remote settings written and unit-tested | Bench-test remote settings and over-the-air updates |
 | Shore station | 🟡 Receives packets and pushes them to the console over WiFi | Range test, two buoys on air together |
 | Mechanical | 🟡 Printed float in soak testing | Inspect the soaked float, prove the housing seals |
@@ -112,7 +112,7 @@ console ([test record](hardware/test/rr-32-shore-link-and-console-bench-2026-11-
 | 0. Kickoff | Aug – Sep 2026, complete |
 | 1. Subsystem bring-up | Sep – Oct 2026, complete |
 | 2. System integration | Oct 22 – Dec 6, 2026, still open |
-| 3. Enclosure and waterproofing | Nov 30, 2026 – Jan 15, 2027 |
+| 3. Enclosure and waterproofing | Nov 30, 2026 – Jan 15, 2027, in progress |
 | 4. Field prototype | Jan 18 – Feb 26, 2027 |
 | 5. Hawaii preparation | Mar 1 – 19, 2027 |
 | 6. Hawaii deployment | Mar 22 – May 28, 2027 |
@@ -196,7 +196,7 @@ its five recordings because one failed to download.
 | To learn | Read |
 |---|---|
 | What is true and decided right now | [Knowledge Hub](docs/hub/README.md) |
-| What the system is and must do | [MVP System Overview](docs/overview/mvp-system-overview.md) |
+| The original plan for the system | [MVP System Overview](docs/overview/mvp-system-overview.md) |
 | The full technical design | [Engineering Design Document](docs/engineering/engineering-design-document.md) (its electrical sections describe a future custom board, not this build) |
 | Why major choices were made | [Decision Records](docs/decisions/README.md) |
 | How each requirement is tested | [Requirements Test Matrix](docs/engineering/requirements-test-matrix.md) |

@@ -2,8 +2,9 @@
 
 > **Summary** — How the electronics go inside the sealed housing (111.8 mm ID × 127 mm tall):
 > the current in-housing component list, four stackable packaging options, and **option C**, the
-> chosen direction, as an interactive 3D explorer with every dimension labelled. First-pass
-> geometry from 2026-10-15 for the CAD of the printed layers, not a final design.
+> chosen direction, as an interactive 3D explorer with every dimension labelled. The explorer is
+> first-pass geometry from 2026-10-15; the newest geometry is the [2026-11-13 CAD](#cad-2026-11-13).
+> Not a final design.
 >
 > Part of [`mechanical/cad/electronics-housing/`](../README.md). Linear:
 > [SCO-49](https://linear.app/scout1/issue/SCO-49), [SCO-68](https://linear.app/scout1/issue/SCO-68).
@@ -85,11 +86,14 @@ Not modelled: the diode, PTC and JST parts in the power bay, the board standoff 
 
 1. **Usable height is unknown.** 127 mm is the decided inside height; whether the lid or cap uses
    part of it is not recorded ([`facts.md`](../../../../docs/hub/facts.md) Enclosure dimensions).
-2. **Turbidity board location conflicts.** Rev B sheet 1 draws the Grove turbidity board inside this
-   housing; the [Sensor Pod Packing Budget](../../../../docs/engineering/sensor-pod-packing-budget.md)
-   puts it in the pod. Recorded in the [open questions](../../../../docs/hub/research/open-questions.md).
+2. **Turbidity board location: settled 2026-12-01, it sits in the sensor pod** (John,
+   [decision log](../../../../docs/hub/decision-log.md)). Rev B sheet 1, which draws it inside this
+   housing, is out of date on that point. Only its cable enters here.
 3. **Stack height ~30 mm is unverified**, as are the diode adapter, PTC, JST, jack and terminal sizes
-   used here. Replace them with measured values when the Adafruit order arrives.
-4. **Gland positions in the cap** are not drawn yet. L3's four holes assume one cable each.
+   used here. The parts are in hand; their measured sizes are not recorded yet.
+4. **Gland positions:** the 2026-11-13 cap has three PG11 holes in a triangle plus an SMA hole at
+   (0, −42) mm. Whether L3's four cable holes line up with them is not recorded.
 5. [`electronics-housing-packing-budget.md`](../../../../docs/engineering/electronics-housing-packing-budget.md)
    still assumes the LiPo and PID 6106 and is superseded for layout by this folder.
+6. **D-cell part is not settled:** Saft LS33600 (Ø33.4 mm) in the table above, Tadiran TL5930/T
+   (Ø34.2 mm) in the CAD ([SCO-267](https://linear.app/scout1/issue/SCO-267)).

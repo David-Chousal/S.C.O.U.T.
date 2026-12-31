@@ -2,30 +2,31 @@
 
 CAD models for the sealed electronics bay enclosure (MCU, battery, radio, logger).
 
-> ✅ **Baseline declared 2026-09-02 (John Ryan): the face-seal clamp is the current electronics
-> housing.** [`electronics-housing-clamp-v2-body.step`](electronics-housing-clamp-v2-body.step)
-> + [`electronics-housing-clamp-v2-lid.step`](electronics-housing-clamp-v2-lid.step) supersede the
-> end-cap-slides-into-cylinder arrangement below. Everything else in this folder is now
-> **iteration history**, including [`electronics-housing-body.step`](electronics-housing-body.step)
-> — which is dimensioned for the old scheme and does not mate to the clamp. See
-> [Static face-seal clamp](#static-face-seal-clamp--2026-09-02), and
-> [SCO-68](https://linear.app/scout1/issue/SCO-68) for reconciling the body/end-cap CAD to it.
+## Current state (2026-12-31)
 
-> 🔵 **Current seal, 2026-10-16:** the electronics housing uses the **large AS568-247 O-ring** on the flange-style
-> housing (4.4 in ID x 5 in tall); the lid's bolt clearance holes are cut ([SCO-107](https://linear.app/scout1/issue/SCO-107)).
-> The small AS568-043 ring of the clamp below is no longer the electronics-housing seal. Details:
-> [Current seal](#current-seal--large-as568-247-o-ring-2026-10-16).
+| Item | Current |
+|---|---|
+| Closure | **Static O-ring face seal, openable** to exchange the SD card and cells (John, 2026-12-28, correcting a 2026-11-20 entry that said epoxy). The epoxied, one-time-use part is the [turbidity pod](../sensor-housing/README.md) |
+| O-ring size | **To confirm** ([SCO-137](https://linear.app/scout1/issue/SCO-137)). AS568-247 (4.609 in ID × 0.139 in) was chosen on 2026-10-16; the ring that flooded in RR-23 was measured on 2026-11-03 as 5-5/8 in ID × 5-7/8 in OD |
+| Inside size | 4.4 in diameter × 5 in tall (2026-10-08). The Fusion cavity is 4.2 in; check it against the print |
+| Glands | One PG11 per cable, rated 4 to 10 mm (2026-12-01). Sideways glands were decided on 2026-10-30, but the newest cap has vertical ones; which stands is not recorded |
+| Newest CAD | [SMA-bulkhead cap](#sma-cap-and-electronics-stack-cad-2026-11-13), 2026-11-13, and the [DFM Assembly 3 drawings](#drawings--dfm-assembly-3-drawn-2026-10-28), 2026-10-28. No STEP of the matching full-size body is in the repo |
+| Inside layout | Option C, three stacked discs: [`packaging/`](packaging/README.md) |
+| Seal evidence | The last recorded test **flooded** through the cap face seal; the glands stayed dry ([RR-23](../../test/rr-23-housing-cap-and-gland-seal-tests-2026-11-01.md)). John then called for higher gyroid infill, more bolts and a greased ring. Later housings were reported watertight on 2026-12-02, with no test record |
+| Depth | Seals are designed and tested to 5 m (2026-12-31); no 5 m record is filed ([SCO-177](https://linear.app/scout1/issue/SCO-177)) |
 
-> 📦 **Packaging (2026-10-15):** how the electronics are stacked inside the housing, with an interactive 3D
-> explorer of the chosen layout, is in [`packaging/`](packaging/README.md).
+Everything below is the dated engineering record. Sections on the end cap, the AS568-043 clamp and the
+chassis flange describe earlier housings.
 
-## Current components
+## Components
+
+"Superseded" parts are kept as iteration history. Newer files are listed in their dated sections below.
 
 | File | Role | Status |
 |---|---|---|
-| [`electronics-housing-clamp-v2-body.step`](electronics-housing-clamp-v2-body.step) | Sealing clamp body ("Clamp 2 AS568-043") — carries the AS568-043 static face-seal groove and the 6-bolt pattern, bolts **outside** the seal boundary | **Current** |
-| [`electronics-housing-clamp-v2-lid.step`](electronics-housing-clamp-v2-lid.step) | Mating lid, with the engraved identifying marking on its top face (wording recorded below, decided 2026-09-08). ⚠️ No bolt clearance holes as exported ([SCO-107](https://linear.app/scout1/issue/SCO-107)) | **Current** |
-| [`electronics-housing-engraved.step`](electronics-housing-engraved.step) | Electronics housing with the **FCC ID label engraved** (`Contains FCC ID: 2ASEORFM95C`, required by the RFM95C modular grant), exported from Onshape 2026-10-16 — engraved before the final print ([SCO-103](https://linear.app/scout1/issue/SCO-103)). Engraving is tessellated geometry, not a text string; position and depth were not checked against the file | **Current** |
+| [`electronics-housing-clamp-v2-body.step`](electronics-housing-clamp-v2-body.step) | Sealing clamp body ("Clamp 2 AS568-043") — carries the AS568-043 static face-seal groove and the 6-bolt pattern, bolts **outside** the seal boundary. Baseline from 2026-09-02 | Superseded 2026-10-16 |
+| [`electronics-housing-clamp-v2-lid.step`](electronics-housing-clamp-v2-lid.step) | Mating lid, with the engraved identifying marking on its top face (wording recorded below, decided 2026-09-08). No bolt clearance holes as exported | Superseded 2026-10-16 |
+| [`electronics-housing-engraved.step`](electronics-housing-engraved.step) | Electronics housing with the **FCC ID label engraved** (`Contains FCC ID: 2ASEORFM95C`, required by the RFM95C modular grant), exported from Onshape 2026-10-16 — engraved before the final print ([SCO-103](https://linear.app/scout1/issue/SCO-103)). Engraving is tessellated geometry, not a text string; position and depth were not checked against the file | Label required on the final housing; re-cut it if the body changes |
 | [`electronics-housing-o-ring.step`](electronics-housing-o-ring.step) | O-ring seal, modeled directly | Reference |
 | [`electronics-housing-body.step`](electronics-housing-body.step) | Chassis cylinder body ("Full Print Body Upper") — **superseded 2026-09-02**, dimensioned for the end-cap scheme | Iteration |
 | [`electronics-housing-endcap-no-port.step`](electronics-housing-endcap-no-port.step) | End cap that slides into and seals the chassis cylinder ("Top-Bottom No Port") — **superseded 2026-09-02** | Iteration |
@@ -64,6 +65,9 @@ and relief are not in this export.
 
 ## Current seal — large AS568-247 O-ring, 2026-10-16
 
+> The face seal is current; the ring size in this section is **not confirmed**. See
+> [Current state](#current-state-2026-12-31).
+
 The electronics housing seals with an **AS568-247** O-ring (ID 4.609 in x CS 0.139 in, 117.07 x 3.53 mm) on the
 flange-style housing, now fixed at 4.4 in ID x 5 in tall ([SCO-49](https://linear.app/scout1/issue/SCO-49)). Lid
 bolt clearance holes are cut ([SCO-107](https://linear.app/scout1/issue/SCO-107) Done 2026-10-16). Where the history
@@ -89,7 +93,7 @@ The AS568-247 dimensions came from a secondary size chart; confirm against a sup
 - [`electronics-housing-o-ring.step`](electronics-housing-o-ring.step) — the housing's O-ring
   seal, modeled directly (as opposed to the TPU-print experiment above).
 - [`electronics-housing-clamp-v2-body.step`](electronics-housing-clamp-v2-body.step) — **the
-  current sealing clamp body** ("Clamp 2 AS568-043", 2026-09-02). Carries the AS568-043 static
+  2026-09-02 sealing clamp body** ("Clamp 2 AS568-043", 2026-09-02). Carries the AS568-043 static
   face-seal groove and the 6-bolt pattern, with the bolts moved **outside** the seal boundary.
   See [below](#static-face-seal-clamp--2026-09-02).
 - [`electronics-housing-clamp-v2-lid.step`](electronics-housing-clamp-v2-lid.step) — **the
@@ -110,7 +114,7 @@ bare bolt-into-cavity contact — and it failed with significant water ingress, 
 that build. This confirms the gap rather than the design: the documented spec above hasn't
 actually been validated yet, only a version without it.
 
-**Not final:** the current cap has a shackle/connection point in place of a cable entry. The
+**Not final:** this cap has a shackle/connection point in place of a cable entry. The
 final design replaces that with a **cable gland** (matches the cable-entry method already
 specified in [`mechanical/README.md`](../../README.md#design-baseline)) — this STEP is a
 placeholder for that geometry, not the build spec.
@@ -132,6 +136,9 @@ with margin. Two things that packing analysis flags as still open and relevant t
   design, not just internal layout.
 
 ## Static face-seal clamp — 2026-09-02
+
+> **Superseded for this housing on 2026-10-16** by the larger flange-style housing. The open items at the
+> end of this section went with it.
 
 **Change (John Ryan).** The electronics housing's sealing joint was reworked into a **static
 face seal**, applying the same approach already taken on the
@@ -228,6 +235,8 @@ match if the exported geometry differs.
 
 ## Flange-style housing: first-pass sizing, 2026-09-28 (not yet in CAD)
 
+> **History.** Sized for the earlier wedge buoy's chassis, which the printed float does not have.
+
 **Why:** the static face-seal clamp above has an inward top collar, which narrows the opening to
 Ø78.74 mm (3.10 in). The two-board zone of the harness needs ~Ø83 mm, so a pre-assembled sled
 won't go in. Moving the face seal onto an **outward flange that sits on the chassis top face**
@@ -258,6 +267,9 @@ inside a Ø114.30 body (tube OD Ø110) fits within the chassis bore but pushes t
 document covers the whole project, not a separate one per subsystem.
 
 ## Larger flange housing on the chassis lip — 2026-10-06 (drawing in repo, STEP not yet)
+
+> **History.** Drawn for the earlier wedge buoy's chassis and replaced by the 2026-10-28 drawings below.
+> The PG11 gland numbers in this section still apply.
 
 ![Housing flange on the chassis, curved cable interface on the lid](electronics-housing-flange-on-chassis-2026-10-06.jpg)
 

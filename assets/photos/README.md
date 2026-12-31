@@ -11,10 +11,15 @@ page avatars are 400 px square crops of these.
 
 ## Hero
 
-`hero-source-renata-romeo.jpg` — the Home hero source (6960×4640). Photograph by **Renata
-Romeo**, from the **[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** (The Ocean
-Agency), used under its licence, which requires crediting the photographer. The site ships a
-1440×720 crop as the hero and shows the credit; see the Credits page (`credits/`) in the built site.
+**Since 2026-12-10 the Home hero is a coral by Sandy Ravaloniaina from
+[Unsplash](https://unsplash.com/photos/white-and-brown-coral-reef-WypxDkRH1Ns)** (Unsplash
+License), shipped as `static/img/hero.*` at 2400×1600. Its master is not in this folder; the
+[source registry](../../docs/hub/research/sources.md) records the 2880 px download.
+
+`hero-source-renata-romeo.jpg` — the earlier hero's source (6960×4640), no longer on the site.
+Photograph by **Renata Romeo**, from the
+**[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** (The Ocean Agency), whose licence
+requires crediting the photographer.
 
 ## Bleaching
 
@@ -41,10 +46,10 @@ open water compresses to 93 KB as AVIF where the reef flat needed 252 KB at a vi
 ## Nearshore reef cards
 
 The photographs of the former Home "The nearshore zone" carousel, all from the
-**[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** under its licence. **Since
-2026-12-10 only `coral-detail` is on the site** (Home's "The gap" scene, a 900×1200 crop) and
-`shallow-reef` feeds the "Where it works" scene's landscape crop; the carousel and the other
-crops were removed when Home became scenes (ADR-0021). The masters stay here for future scenes.
+**[Ocean Image Bank](https://oceanimagebank.theoceanagency.org)** under its licence. The carousel
+and its crops were removed on 2026-12-10 when Home became scenes (ADR-0021); only the
+`coral-detail` crop (900×1200) stayed, in Home's "The gap" scene. Every master below now feeds a
+scene or an Updates entry, as the other sections say.
 Masters are 2400 px long-edge exports of the full-resolution originals, which can be re-fetched
 from the Ocean Image Bank by the filenames below.
 
@@ -76,16 +81,16 @@ Mustard, Ocean Image Bank, Misool) for About's opening scene: the surface above,
 below, the nearshore water the buoy is built for. JPEG `-q:v 6`, AVIF with SVT-AV1 at CRF 50
 (184 KB), WebP at q62, then `scripts/encode_site_images.py --variants`.
 
-Two Updates entries use a 1200 × 800 crop of an image-bank master until S.C.O.U.T. has its own
+Fourteen Updates entries each carry one picture. Two use a 1200 × 800 crop of an
+image-bank master until S.C.O.U.T. has its own
 photographs (ADR-0021 §5); neither shows the buoy. `static/img/update-ocean-surface.jpg` is the
 middle of `open-water-source-kurt-arrigo.jpg` (Kurt Arrigo) for the radio test, and
 `static/img/update-reef.jpg` the top of `anemonefish-source-dani-escayola.jpg` (Dani Escayola) for
-the project's start. Both JPEG `-q:v 5`, AVIF at CRF 48, WebP at q62. The other two entries use
-S.C.O.U.T.'s own figures at 3:2: `update-ta10.jpg` (the Test Assembly 10 render on the Buoy hero's
-ground; replaced on 2026-12-11 by `update-float-choice.jpg`, below) and `update-spectrogram.jpg` (a slice of the Science spectrogram). All are credited on the
-Credits page (`credits/`).
+the project's start. Both JPEG `-q:v 5`, AVIF at CRF 48, WebP at q62. Two use S.C.O.U.T.'s own
+figures at 3:2: `update-float-choice.jpg` (below) and `update-spectrogram.jpg` (a slice of the
+Science spectrogram). The photographs are credited on the Credits page (`credits/`).
 
-Ten more Updates entries (2026-12-11, site revamp plan §4.12). Three use 1200 × 800 crops of
+The other ten came on 2026-12-11 (site revamp plan §4.12). Three use 1200 × 800 crops of
 image-bank masters, none showing the buoy: `update-kelp.jpg` (the top of
 `kelp-column-source-stefan-andrews.jpg`, Stefan Andrews), `update-sponge.jpg` (all of
 `sponge-garden-source-tracey-jennings.jpg`, Tracey Jennings) and `update-anthias.jpg` (a band of
@@ -98,6 +103,6 @@ turbidity-housing and electronics-housing drawings set white on black
 (`update-turbidity-drawing`, `update-housing-drawing`), JPEG `-q:v 3`. AVIF with SVT-AV1 at CRF
 40, WebP at q78, then `scripts/encode_site_images.py --variants`.
 
-`update-float-choice.jpg` (2026-12-11) replaces `update-ta10.jpg` on the 6 November entry: the
+`update-float-choice.jpg` (2026-12-11) replaced `update-ta10.jpg` on the 6 November entry: the
 mushroom float and Test Assembly 10 cut from the same iteration grid, side by side on the grid's
 own sky (#f8f3ef) and water (#d1deeb), so the entry shows the shape the team moved from and to.

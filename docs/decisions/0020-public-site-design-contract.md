@@ -1,8 +1,10 @@
 # ADR-0020 — Public Site Design Contract
 
-- **Status:** ✅ Accepted 2026-12-09 (David). Values marked † were chosen by Claude under David's
+- **Status:** 🟢 Accepted 2026-12-09 (David). Values marked † were chosen by Claude under David's
   delegation (questions Q2 and Q9 of the site audit) and are confirmed in the review of the PR
   that builds them.
+- **Update 2026-12-31:** built and live (PR [#405](https://github.com/David-Chousal/S.C.O.U.T./pull/405), 2026-12-10)
+- **Amended by:** [ADR-0021](0021-public-site-revamp.md) §4 (ground), §8 (motion) and §11 (the bar)
 - **Date raised:** 2026-12-09 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Builds on:** [ADR-0019](0019-console-design-contract.md) (the console design contract),

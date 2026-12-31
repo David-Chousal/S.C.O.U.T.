@@ -6,6 +6,9 @@
 > the bottom of the stem is knocked down by about 34–48 N, while the base of the stem (a collar
 > 2.5 in below the keel) needs about 215 N. **Static hydrostatics only.**
 >
+> **Earlier design.** This is the wedge buoy with a 24 in ballast stem, dropped on 2026-10-14. The numbers do not
+> apply to the printed float, which has no stem.
+>
 > Part of [`buoy-stability`](../../README.md). Decision context:
 > [Ballast Arm and Mount](../../../../../docs/engineering/buoy-structural/ballast-arm-and-mount.md),
 > [SCO-125](https://linear.app/scout1/issue/SCO-125).

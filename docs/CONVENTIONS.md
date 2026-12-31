@@ -12,7 +12,7 @@ The reference for "where does this go?" and "what do I call it?"
 | I have… | It goes… | Named like… |
 |---|---|---|
 | A task, bug, or decision to make | Linear | `firmware: implement DS18B20 read function` |
-| A written document | `docs/<section>/` + mirrored to Notion | `sensor-selection.md` |
+| A written document | `docs/<section>/` (Notion mirroring paused since 2026-10-23) | `sensor-selection.md` |
 | Firmware or analysis code | `firmware/` or `analytics/` | `acoustic_indices.py` |
 | A test (bench, submersion, FEA, firmware, field) | `<discipline>/test/` | `rr-20-turbidity-calibration-2026-11-02.md` |
 | A schematic or PCB file | `hardware/` | `power-board-v1.kicad_sch` |
@@ -120,21 +120,22 @@ S.C.O.U.T./
 │   ├── research/          Stakeholder interviews, decision matrix
 │   ├── analysis/          Bioacoustic + telemetry methodology and citations
 │   ├── planning/          Timeline, meeting notes, administrative
+│   ├── thesis/            Senior design thesis, LaTeX source and Overleaf mirror
 │   └── decisions/         Architecture Decision Records (ADRs)
 ├── analytics/             Bioacoustic + environmental-telemetry pipelines (Python) — working
-├── shore/                 Shore-station receiver, store, packet codec (Python) — simulated path working
-├── firmware/              Buoy embedded software (SAMD21/PlatformIO) — Phase 1 in progress
-├── hardware/              Schematics, PCB, wiring — build platform + BOM confirmed, files not started
+├── shore/                 Shore-station receiver, store, packet codec (Python) — working; live path is the ESP32-S3
+├── firmware/              Buoy (SAMD21) and shore station (ESP32-S3) — bench build running
+├── hardware/              Schematics, PCB, wiring — drawings, datasheets, bench test records
 ├── mechanical/            CAD, hull, mooring — all five CAD categories documented
 │   └── simulations/       Re-runnable calculators (code + dated results/; newest date = current)
 ├── chatbot/               "Ask S.C.O.U.T." chat widget (Cloudflare Worker + Groq) — deployed
-├── console/               Team console (Cloudflare Worker + D1, ADR-0012) — Phase A, not deployed
+├── console/               Team console (Cloudflare Worker + D1, ADR-0012) — live
 ├── assets/
 │   ├── diagrams/          Architecture and block diagrams
 │   ├── photos/            Build and field photos
 │   ├── brand/             Logo assets
 │   └── presentations/     Slide decks
-└── data/                  Raw audio archive — excluded from git
+└── scripts/               Repository-wide helper scripts
 ```
 
 Each discipline folder has its own README describing scope and what it's blocked on. Read that
@@ -340,7 +341,7 @@ the branch → open a PR → **review** → merge. Every PR needs both of the fo
 **A title** in the commit-message format — `<type>(<scope>): <summary>`, using the same types
 and scopes as [Commit messages](#commit-messages). Example: `docs: resolve ADR-0001`.
 
-**A description** with these four sections, in this order. Explain the *why* — the diff
+**A description** with these five sections, in this order. Explain the *why* — the diff
 already shows the *what*.
 
 - **DATE** — the date the PR was opened (`YYYY-MM-DD`).
@@ -396,7 +397,9 @@ every push ([`.coderabbit.yaml`](../.coderabbit.yaml)): each fix pushed for a co
 fresh round of comments, and PR #321 looped for hours. The `coderabbit` job in `pr-checks.yml`
 passes as soon as any commit of the PR has a successful review; if none has, it waits up to
 20 minutes for one on the latest commit, and a rate-limited or errored review does not count.
-If it fails, comment `@coderabbitai review` on the PR and re-run the job. Before asking for a
+Since 2026-12-09 the job is informational and never fails the PR
+([PR #386](https://github.com/David-Chousal/S.C.O.U.T./pull/386)). If no review appears, comment
+`@coderabbitai review`. Before asking for a
 merge, the author reads every CodeRabbit comment and either fixes it or replies saying why
 not, in one round; ask for another pass (`@coderabbitai review`) only after large changes. CodeRabbit is an extra reviewer, not a replacement: a human
 review is still required. Do not install Gemini Code Assist: its GitHub reviewer needs a
@@ -454,13 +457,13 @@ Consistency here prevents the kind of contradiction that cost us an audit.
 | Quantity | Unit | Write it as |
 |---|---|---|
 | Temperature | °C | `26.4 °C` |
-| Depth, length | m | `2–8 m` |
+| Depth, length | m | `2–5 m` |
 | Current | mA / µA | `4.6 mA`, `300 µA` |
 | Voltage | V | `3.3 V` |
 | Frequency | Hz / kHz / MHz | `915 MHz`, `22.05 kHz` |
 | Power | mW / W | `120 mW` |
 | Energy | mWh / Wh | `2400 mWh` |
-| Data size | bytes / KB / MB | `30 bytes` |
+| Data size | bytes / KB / MB | `46 bytes` |
 | Mass | g / kg | `5.8 g` |
 
 **Space between number and unit.** `5 m`, not `5m`. Exception: `°` and `%` attach directly —
@@ -469,7 +472,7 @@ Consistency here prevents the kind of contradiction that cost us an audit.
 **Dates are ISO 8601:** `2026-08-14`. Never `08/14/26` — that reads as August 14 in the US and
 14 August elsewhere, and we deploy in Hawaii with a dataset from Japan.
 
-**Ranges use an en-dash:** `2–8 m`, `2026-08-14 – 2027-05-28`.
+**Ranges use an en-dash:** `2–5 m`, `2026-08-14 – 2027-05-28`.
 
 **Don't invent precision.** If the datasheet says ±0.5 °C, don't report 26.437 °C. Round to
 what you actually measured.
@@ -534,8 +537,8 @@ relevant Linear issues.
 Linear comments, action items into assigned Linear issues, and appends a dated entry to
 [meeting-notes.md](planning/meeting-notes.md).
 
-**Claude cannot read Granola** — there's no connector. If you don't paste it, it doesn't exist
-to the rest of the stack.
+**Claude can read Granola only where the Granola connector is set up.** Otherwise, if you don't
+paste it, it doesn't exist to the rest of the stack.
 
 ---
 

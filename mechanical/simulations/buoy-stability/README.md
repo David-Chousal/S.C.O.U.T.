@@ -6,6 +6,12 @@
 > **Current results: [`results/2026-09-29/`](results/2026-09-29/).** Method and interpretation:
 > [Stability Analysis §12](../../../docs/engineering/buoy-structural/stability-analysis.md#12-large-angle-stability-capsize-and-self-righting-ballast--2026-09-29).
 
+**Current buoy (Test Assembly 10, `ta10` in the explorer):** draft 2.89 in, GM 1.24 in, from an assumed mass of
+2.75 kg and a centre of gravity carried over from Test Assembly 9. Fins and loops are left out. No float with
+its electronics has been weighed, so treat these as estimates
+([record](../../cad/floatation/test-assembly-10.md)). The `current` preset in the code, §12, and the CSV and PNG
+results are the **earlier wedge buoy with a ballast stem**, superseded on 2026-10-14.
+
 ---
 
 ## Run it
@@ -43,7 +49,7 @@ For printed-float buoyancy tests: [`float-displacement/`](float-displacement/REA
 
 ## Every iteration has stability and buoyancy (updated 2026-10-28)
 
-All 16 iterations now show draft, freeboard, GM and the righting-arm curve. The 12 concept and assembly entries before the mushroom
+All 18 iterations show draft, freeboard, GM and the righting-arm curve. The concept entries before the mushroom
 come from [`assembly.py`](assembly.py) (the v5/v6/v7 assemblies still use the original solver, untouched):
 
 - **Parts placed from the STEP files**, not sketched: sections stacked (v3 and v4: three; v5: three sections with the pegs seated, in two versions; v7: bottom with two on it), and
@@ -84,8 +90,8 @@ plane through the buoy axis (`iteration_sections.py`), not a redrawn sketch.
 
 - **Waterline and stability graph are the unchanged solver.** On the three full-buoy assemblies (v5, v6, v7) the
   explorer shows draft, freeboard, GM and the GZ curve from the same `buoy_stability.py` numbers as before.
-- **Earlier concepts show the section only.** v1 to the v5 wedge have no mass budget on record, so no waterline is
-  computed for them; the explorer says so instead of inventing one.
+- **Earlier concepts** showed the section only at first. Since 2026-10-28 they have a waterline too, from
+  [estimated masses](#masses-are-estimates-not-weights).
 - The hydrostatics for v5/v6/v7 use today's mass budget on that iteration's cap geometry, not that day's real masses.
 - v7 uses the v6 cap geometry because it has the same parts; it was not diffed against v6 beyond the part list.
 

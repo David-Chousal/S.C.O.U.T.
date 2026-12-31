@@ -5,6 +5,10 @@
 > housing, no ballast stem. At ~2.9 kg (v9, 2026-10-16) it floats at about 2.6 in draft with 3.9 in of freeboard and
 > **self-rights from every angle, but with almost no margin near inverted**. Masses are mostly
 > repo estimates; replace them with weighed values.
+>
+> **Earlier float.** This covers v8 and v9 of October 2026. The current body is
+> [Test Assembly 10](../../../cad/floatation/test-assembly-10.md), solved in the
+> [main explorer](../README.md) as `ta10`.
 
 **Geometry:** [`printed-float-v9.step`](printed-float-v9.step) (updated 2026-10-16 from Fusion "Floatwhole"; [`printed-float-v8.step`](printed-float-v8.step) is the previous version), treated as a body of revolution with sealed, dry
 chambers (outer envelope 7.0 L, 6.5 in tall, R 90 mm at the keel flaring to 124 mm). The housing sits on the socket

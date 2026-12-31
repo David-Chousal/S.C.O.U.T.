@@ -1,7 +1,9 @@
 # ADR-0007 — Deployment Power Source: Primary Li-SOCl₂ D Cell, No Solar
 
-- **Status:** 🟡 Open — **working decision as of 2026-10-05**, pending Dr. Shoba Krishnan's
-  review that day. Not final.
+- **Status:** 🟡 Open — working decision: **two D cells with firmware standby, no solar** (2026-10-06).
+  Not final
+- **Update 2026-12-31:** the advisors confirmed the battery-only direction on 2026-10-07. The ADR stays
+  Open until the sleep current is measured ([SCO-23](https://linear.app/scout1/issue/SCO-23))
 - **Date raised:** 2026-09-30 (Shoba and Dr. Wolfe suggested a long-life primary cell)
 - **Owners:** ECE lead (Isabella Rodriguez); CS lead consulted on firmware sleep and cold boot
 - **Blocks:** battery-bay dimensions ([SCO-49](https://linear.app/scout1/issue/SCO-49)),

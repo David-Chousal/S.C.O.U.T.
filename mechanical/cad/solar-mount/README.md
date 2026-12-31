@@ -1,5 +1,9 @@
 # Solar Mount
 
+> **Earlier design, not in the current buoy.** Solar was dropped on 2026-10-07: the buoy runs on two
+> primary lithium D cells ([ADR-0007](../../../docs/decisions/0007-primary-cell-power-source.md), still a
+> working decision). This bracket was never refined past a concept.
+
 CAD for the solar panel mounting structure — a 4-arm cross bracket with a central ring that
 fits around the electronics housing chassis, positioning the solar panel(s) at the top of the
 buoy near the antenna/LoRa equipment (see

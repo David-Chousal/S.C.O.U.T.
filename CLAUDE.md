@@ -109,8 +109,9 @@ than skipping the step.
 
 **S.C.O.U.T.** (Santa Clara Oceanic Utilities Transmitter) — a low-cost, battery-powered,
 modular **nearshore environmental monitoring platform**: one buoy carrying many sensing
-signals (temperature, turbidity, dissolved oxygen, and more), with coral-reef health as its
-first application. Santa Clara University Senior Design Capstone, 2026–2027.
+signals (temperature, turbidity and underwater sound in the first version,
+[ADR-0005](docs/decisions/0005-v1-sensing-payload.md)), with coral-reef health as its first
+application. Santa Clara University Senior Design Capstone, 2026–2027.
 
 | Member | Discipline | Owns |
 |---|---|---|
@@ -349,10 +350,10 @@ per-discipline work and exit criteria.
 | Phase 0 — Kickoff | Aug 14 – Sep 20, 2026 | Completed 2026-09-24 |
 | Phase 1 — Subsystem Bring-Up | Sep 7 – Oct 23, 2026 | Completed 2026-10-30 |
 | Phase 2 — System Integration | Oct 22 – Dec 6, 2026 | In Progress |
-| Phase 3 — Enclosure & Waterproofing | Nov 30, 2026 – Jan 15, 2027 | Planned |
+| Phase 3 — Enclosure & Waterproofing | Nov 30, 2026 – Jan 15, 2027 | In Progress |
 | Phase 4 — Field Prototype Deployment | Jan 18 – Feb 26, 2027 | Planned |
-| Phase 5 — Hawaii Deployment Prep | Mar 1 – Mar 19, 2027 | Planned |
-| Phase 6 — Hawaii Live Deployment | Mar 22 – May 28, 2027 | Planned |
+| Phase 5 — Deployment Prep | Mar 1 – Mar 19, 2027 | Planned |
+| Phase 6 — Live Deployment | Mar 22 – May 28, 2027 | Planned |
 
 **Linear is the source of truth for these dates.** They are mirrored in
 [docs/planning/team-timeline.md](docs/planning/team-timeline.md), `docs/hub/status.md` and the
@@ -519,9 +520,10 @@ alternative are in [CONVENTIONS.md § Git](docs/CONVENTIONS.md#git-for-people-wh
   with `repo` scope). Use it for PRs, CI status, and issues. Git operations still go over SSH.
   Do **not** set `GITHUB_TOKEN` in the environment — `gh` prefers it over the keyring, so a
   stale or placeholder value silently breaks every `gh` command.
-- **`gh` runs as `davidchousal`, which is *not* the repo owner.** The repo belongs to
-  `David-Chousal`; `davidchousal` is a separate account with **push, not admin**
-  (`gh api repos/David-Chousal/S.C.O.U.T. --jq .permissions` confirms it). Everyday work is
+- **Check which account `gh` runs as** (`gh api user --jq .login`). The repo belongs to
+  `David-Chousal`, which is what David's machine uses as of 2026-12-31; `davidchousal` is a
+  separate account with **push, not admin**
+  (`gh api repos/David-Chousal/S.C.O.U.T. --jq .permissions` confirms it). With that one, everyday work is
   unaffected — branches, PRs, CI status, issues all work. **Admin-only operations do not**:
   editing branch-protection rulesets, repo settings, or collaborators returns a bare
   `404 Not Found` rather than a permission error, because GitHub hides resources you cannot
@@ -613,7 +615,8 @@ still works as an alias ([SCO-26](https://linear.app/scout1/issue/SCO-26), 2026-
 9. **Every PR gets one CodeRabbit review, and Claude answers it.** CodeRabbit reviews each PR
    once, when it opens (`.coderabbit.yaml` turns off re-reviews on every push, since
    2026-11-12); the `coderabbit` job in `pr-checks.yml` passes once any commit of the PR has a
-   finished review. After opening a PR, Claude waits for that review (don't poll; check it when
+   finished review, and since 2026-12-09 it is informational: it never fails a PR
+   ([PR #386](https://github.com/David-Chousal/S.C.O.U.T./pull/386)). After opening a PR, Claude waits for that review (don't poll; check it when
    CI reports), reads every comment, and either fixes the issue or replies on the thread with
    the reason it does not apply, in **one round of fixes**. **Standing instruction from John (2026-11-13): apply everything CodeRabbit asks for, minor and nitpick comments included, without asking first.** Push the fixes to the same branch, re-run `check_conventions.py`, and reply on each thread saying what changed; give a reason instead only when a request is factually wrong. Whenever a new CodeRabbit review appears after a push, handle it the same way. Never resolve a CodeRabbit thread
    without doing one of those. Do not ask for another review after each fix push; that is the
