@@ -6,6 +6,9 @@
   PRs [#417](https://github.com/David-Chousal/S.C.O.U.T./pull/417) and [#418](https://github.com/David-Chousal/S.C.O.U.T./pull/418), 2026-12-11).
 - **Amended 2026-12-11** (David): people can ask for their own reset link from the sign-in page
   ([below](#amendment-2026-12-11-forgot-your-password)).
+- **Amended 2026-12-31** (David): the invite dialog leads with the email. Its key is **Send
+  invite**, and the link is behind **Copy link** unless the email could not go out. Decision 3's
+  wording now applies to reset links only; delivery, caps and logging are unchanged.
 - **Date raised:** 2026-11-06 (David Chousal Cantu)
 - **Owner:** CS lead (David Chousal Cantu)
 - **Implements:** [SCO-300](https://linear.app/scout1/issue/SCO-300)
