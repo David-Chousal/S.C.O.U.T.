@@ -80,3 +80,17 @@ this week?", sat under Developer.
 - The public site's caution and annotation colours change. Its pages are checked in the token PR.
 - Every finding's outcome is tracked in the
   [audit ledger](../engineering/console-design-audit-ledger.md).
+
+## Addendum 2026-12-30: the key's proportions
+
+David asked whether the buttons should be restyled across both sites. They keep the pressable key
+look, with two corrections:
+
+- **The label is centred.** A key has equal side padding (`--space-3`). Only a key that is showing
+  a keycap is tighter on the right (`--space-2`). Before this every key had the tighter right side,
+  so nearly all labels sat 2 px right of centre.
+- **The lip is 2 px, not 3 px.** It is set once, in `--bevel` and `--bevel-primary`, and the public
+  site's `.btn` uses the same tokens. Do not write a lip by hand in a component.
+
+The 32 px height, 4 px corner, outline, colours and 1 px press do not change.
+`console/web/src/components/ui/key-css-test.ts` fails if the padding or the lip drifts.
