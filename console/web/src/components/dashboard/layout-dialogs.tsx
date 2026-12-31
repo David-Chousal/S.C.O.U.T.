@@ -46,14 +46,14 @@ function NewViewForm({ busy, onClose, onCreate }: Pick<LayoutDialogsProps, "busy
 export function LayoutDialogs({ open, viewName, busy, onClose, onReset, onCreate, onDelete }: LayoutDialogsProps) {
   return (
     <>
-      <Dialog open={open === "reset"} title={`Reset ${viewName} to the default layout?`} onClose={onClose}
+      <Dialog open={open === "reset"} confirm title={`Reset ${viewName} to the default layout?`} onClose={onClose}
         footer={<><Key onClick={onClose}>Cancel</Key><Key variant="primary" onClick={onReset}>Reset layout</Key></>}>
         <p style={{ margin: 0 }}>The bays go back to the standard board. Nothing is saved until you choose Save view.</p>
       </Dialog>
       <Dialog open={open === "new"} title="New view" onClose={onClose}>
         {open === "new" && <NewViewForm busy={busy} onClose={onClose} onCreate={onCreate} />}
       </Dialog>
-      <Dialog open={open === "delete"} title={`Delete ${viewName}?`} onClose={onClose}
+      <Dialog open={open === "delete"} confirm title={`Delete ${viewName}?`} onClose={onClose}
         footer={<><Key onClick={onClose}>Cancel</Key><Key variant="danger" onClick={onDelete} disabled={busy}>Delete view</Key></>}>
         <p style={{ margin: 0 }}>This deletes the view for everyone who can see it. The readings and other views aren&apos;t affected.</p>
       </Dialog>

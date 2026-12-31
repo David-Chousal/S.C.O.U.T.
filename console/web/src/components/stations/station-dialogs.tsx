@@ -43,7 +43,7 @@ export function RevokeDialog({ device, onClose, onDone }: StationDialogProps) {
 
   if (!shown) return null;
   return (
-    <Dialog open title={done ? `${shown.name} is revoked` : `Revoke ${shown.name}?`} onClose={close}
+    <Dialog open confirm title={done ? `${shown.name} is revoked` : `Revoke ${shown.name}?`} onClose={close}
       footer={done
         ? <Key variant="primary" onClick={close} data-autofocus>Done</Key>
         : <><Key onClick={close}>Cancel</Key><Key variant="primary" onClick={revoke}>Revoke</Key></>}>
@@ -84,7 +84,7 @@ export function DeleteStationDialog({ device, onClose, onDone }: StationDialogPr
   }
   if (!device) return null;
   return (
-    <Dialog open title={`Delete ${device.name}?`} onClose={onClose}
+    <Dialog open confirm title={`Delete ${device.name}?`} onClose={onClose}
       footer={<><Key onClick={onClose}>Cancel</Key><Key variant="danger" onClick={remove}>Delete</Key></>}>
       <div className="sc-dialog__body">
         <p className="sc-help">Its revoked token goes from this list. The readings it pushed stay, and the audit log keeps the record.</p>

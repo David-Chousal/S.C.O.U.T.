@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } f
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-paths";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { useDismiss, usePopover } from "./use-popover";
 
 interface ActionMenuItemBase {
@@ -33,19 +34,21 @@ function menuItems(menu: HTMLElement | null): HTMLElement[] {
   return menu ? [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')] : [];
 }
 
-/** A row's actions, always behind ⋯ even when there is one, so every row reads the same (decided 2026-12-08). */
+/** A row's actions, always behind ⋯ even when there is one, so every row reads the same (decided 2026-12-08).
+ * On a phone the menu is an untitled sheet from the bottom; its label is for screen readers only. */
 export function ActionMenu({ label, items, disabled = false, icon = "more", trigger = "key" }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  const phone = useMediaQuery(PHONE_QUERY);
 
-  usePopover(open, triggerRef, menuRef, { align: "end" });
-  useDismiss(open, [menuRef, triggerRef], useCallback(() => setOpen(false), []));
+  usePopover(open && !phone, triggerRef, menuRef, { align: "end" });
+  useDismiss(open && !phone, [menuRef, triggerRef], useCallback(() => setOpen(false), []));
 
   useEffect(() => {
     if (open) menuItems(menuRef.current)[0]?.focus();
-  }, [open]);
+  }, [open, phone]);
 
   function close(returnFocus: boolean) {
     setOpen(false);
@@ -67,6 +70,38 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
     }
   }
 
+  const menu = (
+    <div ref={menuRef} id={menuId} role="menu" aria-label={label} className={phone ? "sc-menu sc-menu--sheet" : "sc-menu sc-popover"} onKeyDown={onMenuKeyDown}>
+      {items.map((item) => {
+        const className = item.danger ? "sc-menu__item sc-menu__item--danger" : "sc-menu__item";
+        const content = (
+          <>
+            {item.icon && <Icon name={item.icon} />}
+            {item.label}
+            {item.meta && <span className="sc-menu__meta">{item.meta}</span>}
+          </>
+        );
+        if (item.href) {
+          return <Link key={item.label} role="menuitem" className={className} href={item.href} onClick={() => setOpen(false)}>{content}</Link>;
+        }
+        return (
+          <button
+            key={item.label}
+            type="button"
+            role="menuitem"
+            className={className}
+            onClick={() => {
+              close(true);
+              item.onSelect?.();
+            }}
+          >
+            {content}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <span className="sc-menu-anchor">
       <button
@@ -83,38 +118,11 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
         <Icon name={icon} size={trigger === "bar" ? 20 : 16} />
         {trigger === "bar" && "More"}
       </button>
-      {open && createPortal(
-        <div ref={menuRef} id={menuId} role="menu" aria-label={label} className="sc-menu sc-popover" onKeyDown={onMenuKeyDown}>
-          {items.map((item) => {
-            const className = item.danger ? "sc-menu__item sc-menu__item--danger" : "sc-menu__item";
-            const content = (
-              <>
-                {item.icon && <Icon name={item.icon} />}
-                {item.label}
-                {item.meta && <span className="sc-menu__meta">{item.meta}</span>}
-              </>
-            );
-            if (item.href) {
-              return <Link key={item.label} role="menuitem" className={className} href={item.href} onClick={() => setOpen(false)}>{content}</Link>;
-            }
-            return (
-              <button
-                key={item.label}
-                type="button"
-                role="menuitem"
-                className={className}
-                onClick={() => {
-                  close(true);
-                  item.onSelect?.();
-                }}
-              >
-                {content}
-              </button>
-            );
-          })}
-        </div>,
-        document.body,
-      )}
+      {open && createPortal(phone ? (
+        <div className="sc-scrim sc-scrim--fixed sc-scrim--menu" onClick={(event) => event.target === event.currentTarget && close(true)}>
+          {menu}
+        </div>
+      ) : menu, document.body)}
     </span>
   );
 }

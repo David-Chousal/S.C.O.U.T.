@@ -63,7 +63,7 @@ export function AlertList({ data, buoys, reload }: AlertListProps) {
         <AlertDialog catalog={data} buoys={buoys} rule={editor === "new" ? null : editor} onClose={() => setEditor(null)}
           onSaved={() => { show({ tone: "ok", title: editor === "new" ? "Alert added" : "Alert saved" }); setEditor(null); reload(); }} />
       )}
-      <Dialog open={deleting !== null} title="Delete this alert?" onClose={() => setDeleting(null)}
+      <Dialog open={deleting !== null} confirm title="Delete this alert?" onClose={() => setDeleting(null)}
         footer={<>
           <Key onClick={() => setDeleting(null)}>Cancel</Key>
           <Key variant="danger" disabled={busy} data-autofocus onClick={() => deleting && void remove(deleting)}>Delete alert</Key>
