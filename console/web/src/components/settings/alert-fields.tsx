@@ -11,7 +11,7 @@ interface AlertFieldsProps {
   onDraft: (draft: Draft) => void;
 }
 
-/** One alert's fields: what it watches, the condition and value in the reading's unit, which buoy,
+/** One alert's fields: what it watches, the condition and value in the reading's unit, which buoy (or any station),
  * and an optional reminder. */
 export function AlertFields({ catalog, buoyOptions, draft, onDraft }: AlertFieldsProps) {
   const set = (patch: Partial<Draft>) => onDraft({ ...draft, ...patch, source: patch.source ?? draft.source });
@@ -64,20 +64,23 @@ export function AlertFields({ catalog, buoyOptions, draft, onDraft }: AlertField
           <span className="sc-help">NOAA Coral Reef Watch&apos;s level for the buoy&apos;s newest daily mean. Needs the buoy&apos;s MMM, set on its page under Heat stress.</span>
         </div>
       )}
-      {draft.kind === "silence" && (
+      {(draft.kind === "silence" || draft.kind === "station") && (
         <label className="sc-fieldset sc-settings-form__wide">
-          <span className="sc-fieldset__label"><span className="sc-tag">Quiet for</span></span>
+          <span className="sc-fieldset__label"><span className="sc-tag">{draft.kind === "station" ? "Offline for" : "Quiet for"}</span></span>
           <span className="sc-input-wrap sc-input-wrap--unit">
-            <input className="sc-input sc-num" aria-label="Hours without a packet" inputMode="numeric" value={draft.value}
+            <input className="sc-input sc-num" aria-label={draft.kind === "station" ? "Hours without a check-in" : "Hours without a packet"} inputMode="numeric" value={draft.value}
               placeholder="Set hours" onChange={(event) => set({ value: event.target.value })} />
             <span className="sc-input-wrap__end" aria-hidden="true">h</span>
           </span>
         </label>
       )}
-      <div className="sc-fieldset">
-        <span className="sc-fieldset__label"><span className="sc-tag">Buoy</span></span>
-        <Select aria-label="Buoy" value={draft.buoy} options={buoyOptions} onChange={(buoy) => set({ buoy })} />
-      </div>
+      {/* A station rule watches every shore station, so there is no buoy to pick. */}
+      {draft.kind !== "station" && (
+        <div className="sc-fieldset">
+          <span className="sc-fieldset__label"><span className="sc-tag">Buoy</span></span>
+          <Select aria-label="Buoy" value={draft.buoy} options={buoyOptions} onChange={(buoy) => set({ buoy })} />
+        </div>
+      )}
       <label className="sc-fieldset">
         <span className="sc-fieldset__label"><span className="sc-tag">Remind every</span></span>
         <span className="sc-input-wrap sc-input-wrap--unit">

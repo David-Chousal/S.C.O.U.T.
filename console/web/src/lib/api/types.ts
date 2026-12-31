@@ -277,6 +277,36 @@ export class ApiError extends Error {
 /** One stored reading: the schema row the shore station sent (shore/scout_shore/schema.py). */
 export type Reading = Record<string, string>;
 
+/** Something wrong right now, for the whole team (worker/problems.js). It clears by itself. */
+export interface Problem {
+  key: string;
+  kind: "silent" | "flag" | "station";
+  /** The firmware flag or device fault, when kind is "flag". */
+  flag: string | null;
+  buoy_id: number | null;
+  /** The buoy's label or the station's name. */
+  name: string;
+  since: number;
+  /** Who said "I'm on it". */
+  claim: { name: string; mine: boolean; at: number } | null;
+}
+
+export type FirmwareState = "pending" | "staged" | "offering" | "transferring" | "trial" | "confirmed" | "rolled_back" | "rejected" | "canceled";
+
+/** One firmware bundle on its way to a buoy (worker/firmware.js). */
+export interface FirmwareJob {
+  id: string;
+  buoy_id: number;
+  version: string;
+  size: number;
+  sha256: string;
+  state: FirmwareState;
+  detail: string | null;
+  uploaded_by: string;
+  uploaded_at: number;
+  updated_at: number;
+}
+
 /** What a batch of SD card rows changed, or would change (worker/card-import.js). */
 export interface CardCounts {
   /** Readings the radio never delivered. */
@@ -377,7 +407,7 @@ export type FredEvent =
   | { event: "done"; data: { provider: string; used: number; cap: number } }
   | { event: "error"; data: { message: string } };
 
-export type AlertKind = "threshold" | "flag" | "silence" | "bleaching";
+export type AlertKind = "threshold" | "flag" | "silence" | "bleaching" | "station";
 
 /** One alert rule as the Notifications tab edits it (worker/alerts/catalog.js validRule). */
 export interface AlertRuleInput {
@@ -395,8 +425,8 @@ export interface AlertRule extends AlertRuleInput {
   enabled: boolean;
   description: string;
   firing: boolean;
-  /** The buoys it is firing on now, and since when. */
-  firing_on: { buoy_id: number; since: number | null }[];
+  /** The buoys, or for a station rule the stations, it is firing on now, and since when. */
+  firing_on: { buoy_id?: number; station?: string; since: number | null }[];
 }
 
 export interface AlertHistoryItem {

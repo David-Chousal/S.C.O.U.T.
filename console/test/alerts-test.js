@@ -325,7 +325,7 @@ test("presets take their numbers from the firmware defaults or the CRW scale, or
   const { member } = await setup(t);
   const { presets } = (await member.client.get("/api/alerts")).body;
   const byId = Object.fromEntries(presets.map((p) => [p.id, p.value]));
-  assert.deepEqual(byId, { "battery-low": 3.2, "humidity-high": 70, "water-warm": null, "bleaching-alert": 3, "buoy-silent": null });
+  assert.deepEqual(byId, { "battery-low": 3.2, "humidity-high": 70, "water-warm": null, "bleaching-alert": 3, "buoy-silent": null, "station-offline": 2 });
 });
 
 test("with the master switch off nothing is sent", async (t) => {

@@ -43,12 +43,13 @@ function reading(rule) {
   if (rule.kind === "threshold") return METRICS[rule.metric].label;
   if (rule.kind === "flag") return `Firmware flag ${rule.metric}`;
   if (rule.kind === "bleaching") return "Heat stress (NOAA Coral Reef Watch)";
-  return "Packets";
+  return rule.kind === "station" ? "Check-ins" : "Packets";
 }
 
 function when(event) {
   if (event.held) return `Since ${utc(event.at)}; the email waited until now`;
   if (event.rule.kind === "silence") return `Last heard ${utc(event.at)}`;
+  if (event.rule.kind === "station") return `Last seen ${utc(event.at)}`;
   if (event.rule.kind === "bleaching") return `Daily mean of ${event.day} UTC, DHW ${event.dhw} °C-weeks`;
   return event.clockLost ? `Received ${utc(event.at)} (buoy clock lost)` : utc(event.at);
 }
@@ -60,17 +61,24 @@ export function headline(event) {
 
 function facts(event) {
   const value = event.rule.kind === "flag" ? `${FLAGS[event.rule.metric]}, raised` : formatValue(event.rule, event.value);
-  return [["Buoy", event.buoy.label], ["Reading", reading(event.rule)], ["Value", value],
+  return [[event.rule.kind === "station" ? "Station" : "Buoy", event.buoy.label], ["Reading", reading(event.rule)], ["Value", value],
     [event.rule.kind === "threshold" ? "Threshold" : "Alert when", describeRule(event.rule)], ["When", when(event)]];
+}
+
+/** Where the email's button goes: the one buoy, the stations, or the page that shows them all. */
+function openLink(env, subjects) {
+  const to = (label, path) => ({ label, href: new URL(path, env.APP_URL).toString() });
+  const stations = subjects.filter((s) => s.device_id).length;
+  if (stations === subjects.length) return to("Open Stations", "/stations/");
+  if (stations > 0) return to("Open the Dashboard", "/dashboard/");
+  return subjects.length === 1 ? to("Open the buoy", `/readings/?buoy=${subjects[0].buoy_id}`) : to("Open Fleet", "/fleet/");
 }
 
 /** Subject, text and HTML for one person's alerts. `offLinks[i]` belongs to `events[i]`. */
 export function alertMessage(env, events, offLinks, { test = false } = {}) {
   const tab = new URL("/settings/?tab=notifications", env.APP_URL).toString();
-  const buoys = [...new Map(events.map((e) => [e.buoy.buoy_id, e.buoy])).values()];
-  const open = buoys.length === 1
-    ? { label: "Open the buoy", href: new URL(`/readings/?buoy=${buoys[0].buoy_id}`, env.APP_URL).toString() }
-    : { label: "Open Fleet", href: new URL("/fleet/", env.APP_URL).toString() };
+  const buoys = [...new Map(events.map((e) => [e.buoy.device_id || e.buoy.buoy_id, e.buoy])).values()];
+  const open = openLink(env, buoys);
   const single = events.length === 1;
   const subject = oneLine((test ? "Test: " : "") + (single ? headline(events[0])
     : `${events.length} alerts on ${buoys.map((b) => b.label).join(", ")}`));
@@ -115,7 +123,7 @@ async function newOffLink(env, userId, ruleId, now) {
 async function remember(db, user, events, status, reason, now) {
   await db.batch(events.map((e) => db.prepare(
     "INSERT INTO alert_history (user_id, rule_id, buoy_id, at, kind, summary, status, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(user.id, e.rule.id ?? null, e.buoy.buoy_id, now, e.kind, e.rule.kind === "flag" ? headline(e) : `${headline(e)} · ${facts(e)[2][1]}`, status, reason ?? null)));
+    .bind(user.id, e.rule.id ?? null, e.buoy.buoy_id || null, now, e.kind, e.rule.kind === "flag" ? headline(e) : `${headline(e)} · ${facts(e)[2][1]}`, status, reason ?? null)));
 }
 
 async function overCap(env, user, now) {
@@ -131,7 +139,8 @@ async function hold(db, user, events, reason, now) {
   const fresh = events.filter((e) => e.kind === "alert");
   if (fresh.length) {
     await remember(db, user, fresh, "held", reason, now);
-    await db.batch(fresh.map((e) => db.prepare("UPDATE alert_state SET held = 1 WHERE rule_id = ? AND buoy_id = ?").bind(e.rule.id, e.buoy.buoy_id)));
+    await db.batch(fresh.map((e) => db.prepare("UPDATE alert_state SET held = 1 WHERE rule_id = ? AND buoy_id = ? AND device_id = ?")
+      .bind(e.rule.id, e.buoy.buoy_id, e.buoy.device_id ?? "")));
   }
   return { status: "held" };
 }
@@ -139,7 +148,7 @@ async function hold(db, user, events, reason, now) {
 /**
  * Email one person their alerts. Never throws on a refused send; returns the status.
  * @param {{ id: string, email: string }} user
- * @param {{ rule: object, buoy: { buoy_id: number, label: string }, value: number | null, at: number,
+ * @param {{ rule: object, buoy: { buoy_id: number, device_id?: string, label: string }, value: number | null, at: number,
  *   kind: "alert" | "reminder" | "test", clockLost?: boolean, held?: boolean }[]} events
  */
 export async function sendAlerts(env, user, events, now = Date.now(), { test = false } = {}) {
@@ -179,8 +188,8 @@ export async function sendAlerts(env, user, events, now = Date.now(), { test = f
   }
   await remember(db, user, events, status, code, now);
   if (status === "sent" && !test) {
-    await db.batch(events.map((e) => db.prepare("UPDATE alert_state SET last_sent_at = ?, held = 0 WHERE rule_id = ? AND buoy_id = ?")
-      .bind(now, e.rule.id, e.buoy.buoy_id)));
+    await db.batch(events.map((e) => db.prepare("UPDATE alert_state SET last_sent_at = ?, held = 0 WHERE rule_id = ? AND buoy_id = ? AND device_id = ?")
+      .bind(now, e.rule.id, e.buoy.buoy_id, e.buoy.device_id ?? "")));
   }
   await record(db, { actor, action: "alert.email", target: masked,
     after: { status, alerts: events.length, ...(test ? { test: true } : {}), ...(code ? { code } : {}) } });

@@ -21,7 +21,7 @@
 .sc-log-mark path { fill: var(--annotation); }
 .sc-log-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-1) 0 0; color: var(--ink-muted); font: var(--type-small); }
 
-/* A buoy's five tabs stay on one row on a phone and scroll sideways, as Settings' do. */
+/* A buoy's six tabs stay on one row on a phone and scroll sideways, as Settings' do. */
 @container page (max-width: 639px) {
   .sc-buoy__head + .sc-tabs { --tab-pad: var(--space-2); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .sc-buoy__head + .sc-tabs .sc-tab { flex: none; }

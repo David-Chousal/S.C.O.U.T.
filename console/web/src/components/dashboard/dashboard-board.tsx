@@ -11,6 +11,7 @@ import { fetchHistory, loadRange, rangeEnd, rangeFromSearch, rangeOption, reques
 import { can, useSession } from "@/lib/session";
 import { FieldLogContext } from "@/components/field-log/log-marks";
 import type { BoardData } from "./bay-content";
+import { OpenProblems } from "./open-problems";
 import { LayoutBoard } from "./layout-board";
 import { RangeSelect } from "@/components/ui/range-select";
 import { loadScale, saveScale, scaleFromSearch, type TimeScale } from "@/lib/dashboard/time-scale";
@@ -113,6 +114,7 @@ export function DashboardBoard() {
       {readingsBanner}
       {/* Only what needs saying: loading for screen readers, and a cut-short history when it is. */}
       <span className="sc-visually-hidden" role="status" aria-live="polite">{loading ? "Loading readings…" : ""}</span>
+      <OpenProblems />
       {data.truncated && <p className="sc-help">The history is longer than one load allows, so the oldest readings are left out.</p>}
       <FieldLogContext value={fieldLog}>
       <LayoutBoard views={[overview, ...views]} data={{ ...data, heat, schedule, scale }} canEdit={canEdit} onChanged={loadViews}

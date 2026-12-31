@@ -16,6 +16,7 @@ export const KINDS: readonly { value: AlertKind; label: string }[] = [
   { value: "flag", label: "A firmware flag appears" },
   { value: "bleaching", label: "Heat stress reaches a bleaching alert level" },
   { value: "silence", label: "The buoy goes quiet" },
+  { value: "station", label: "A shore station goes offline" },
 ];
 // Alert Level 1 (DHW ≥ 4, risk of reef-wide bleaching): the level a new bleaching rule starts at.
 export const DEFAULT_BLEACHING_LEVEL = "3";
@@ -50,7 +51,8 @@ export function inputOf(draft: Draft): AlertRuleInput | string {
     if (!(Number.isInteger(value) && value >= 1)) return "Pick the bleaching alert level that should email you.";
     return { ...base, kind: "bleaching", metric: null, op: null, value };
   }
-  if (!Number.isFinite(value)) return draft.kind === "silence" ? "Give the number of quiet hours." : "Give the value to compare against.";
+  if (!Number.isFinite(value)) return draft.kind === "silence" ? "Give the number of quiet hours." : draft.kind === "station" ? "Give the number of hours offline." : "Give the value to compare against.";
+  if (draft.kind === "station") return { ...base, buoy_id: null, kind: "station", metric: null, op: null, value };
   if (draft.kind === "silence") return { ...base, kind: "silence", metric: null, op: null, value };
   return { ...base, kind: "threshold", metric: draft.metric, op: draft.op, value };
 }

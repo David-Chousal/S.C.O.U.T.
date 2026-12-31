@@ -19,6 +19,7 @@ const NEEDS = {
   "alerts.write": "member",
   "fieldlog.write": "member",
   "card.import": "member",
+  "problems.write": "member",
   "buoys.add": "admin",
   "invites.write": "admin",
   "users.role": "admin",

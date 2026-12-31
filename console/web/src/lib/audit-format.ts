@@ -9,6 +9,14 @@ const ACTIONS: Record<string, string> = {
   "buoy.rename": "Renamed buoy",
   "buoy.tx_count": "Requested transmit count",
   "buoy.command_station": "Picked command station",
+  "buoy.card_import": "Imported SD card",
+  "problem.claim": "On a problem",
+  "problem.release": "Let go of a problem",
+  "firmware.upload": "Uploaded firmware",
+  "firmware.cancel": "Canceled firmware",
+  "firmware.confirmed": "Firmware confirmed",
+  "firmware.rolled_back": "Firmware rolled back",
+  "firmware.rejected": "Firmware refused",
   "device.create": "Created station token",
   "device.revoke": "Revoked station token",
   "device.delete": "Deleted station token",
@@ -39,6 +47,11 @@ const ACTIONS: Record<string, string> = {
 };
 
 const FIELDS: Record<string, string> = {
+  problem: "Problem",
+  version: "Version",
+  sha256: "SHA-256",
+  detail: "Detail",
+  state: "State",
   label: "Name",
   name: "Name",
   role: "Role",

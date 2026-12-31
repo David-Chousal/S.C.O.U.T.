@@ -29,8 +29,9 @@ export async function alertsView(env, user, now = Date.now()) {
     .prepare("SELECT * FROM alert_rules WHERE user_id = ? ORDER BY created_at")
     .bind(user.id).all();
   const { results: firing } = await db
-    .prepare("SELECT s.rule_id, s.buoy_id, s.since FROM alert_state s JOIN alert_rules r ON r.id = s.rule_id " +
-      "WHERE r.user_id = ? AND s.firing = 1 ORDER BY s.buoy_id")
+    .prepare("SELECT s.rule_id, s.buoy_id, d.name AS station, s.since FROM alert_state s JOIN alert_rules r ON r.id = s.rule_id " +
+      "LEFT JOIN devices d ON d.id = s.device_id AND d.revoked_at IS NULL " +
+      "WHERE r.user_id = ? AND s.firing = 1 AND (s.device_id = '' OR d.id IS NOT NULL) ORDER BY s.buoy_id, d.name")
     .bind(user.id).all();
   const { results: history } = await db
     .prepare("SELECT id, rule_id, buoy_id, at, kind, summary, status, reason FROM alert_history WHERE user_id = ? ORDER BY id DESC LIMIT ?")
@@ -45,7 +46,7 @@ export async function alertsView(env, user, now = Date.now()) {
     email: user.email,
     delivery: publicDelivery(await deliveryOf(db, user.id), now),
     rules: rules.map((rule) => publicRule(rule, firing.filter((s) => s.rule_id === rule.id)
-      .map(({ buoy_id, since }) => ({ buoy_id, since })))),
+      .map(({ buoy_id, station, since }) => (station === null ? { buoy_id, since } : { station, since })))),
     history,
     caps: { person: caps.person, total: caps.total, sentToday: used.mine, cappedToday: Number(capped.n) },
     ...catalog(),

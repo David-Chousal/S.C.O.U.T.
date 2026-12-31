@@ -50,7 +50,7 @@ export function AlertList({ data, buoys, reload }: AlertListProps) {
     <SettingsSection title="Your alerts" about="Each emails you once until it clears, plus any reminders you set." action={<Key icon="plus" onClick={() => setEditor("new")}>Add alert</Key>}>
       {!data.enabled && data.rules.length > 0 && <Banner tone="caution">Email alerts are off, so none of these send. Turn them on above.</Banner>}
       {data.rules.length === 0
-        ? <p className="sc-setcard__body">No alerts yet. Add one to get an email when a buoy needs attention.</p>
+        ? <p className="sc-setcard__body">No alerts yet. Add one to get an email when a buoy or shore station needs attention.</p>
         : (
           <ul className="sc-alerts" aria-label="Your alerts">
             {data.rules.map((rule) => (
@@ -90,9 +90,9 @@ function AlertRow({ rule, nameOf, busy, onToggle, onEdit, onDelete }: AlertRowPr
     <li className="sc-setrow sc-setrow--inline">
       <div className="sc-setrow__text">
         <span className="sc-setrow__title">{rule.description}</span>
-        <span className="sc-help">{rule.buoy_id === null ? "Any buoy" : nameOf(rule.buoy_id)}{rule.remind_hours ? ` · reminds every ${rule.remind_hours} h` : ""}</span>
-        {firing.map(({ buoy_id, since }) => (
-          <span key={buoy_id} className="sc-help sc-setrow__firing">Firing on {nameOf(buoy_id)}{since ? ` since ${stamp(since)}` : ""}</span>
+        <span className="sc-help">{rule.kind === "station" ? "Any shore station" : rule.buoy_id === null ? "Any buoy" : nameOf(rule.buoy_id)}{rule.remind_hours ? ` · reminds every ${rule.remind_hours} h` : ""}</span>
+        {firing.map(({ buoy_id, station, since }) => (
+          <span key={station ?? buoy_id} className="sc-help sc-setrow__firing">Firing on {station ?? nameOf(buoy_id ?? 0)}{since ? ` since ${stamp(since)}` : ""}</span>
         ))}
       </div>
       <span className="sc-alerts__controls">

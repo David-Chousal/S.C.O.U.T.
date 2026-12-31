@@ -16,6 +16,8 @@ import {
   type Device,
   type BuoySettings,
   type CardCounts,
+  type FirmwareJob,
+  type Problem,
   type Fleet,
   type FredCard,
   type FredContext,
@@ -73,8 +75,8 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Pr
   return payload as T;
 }
 
-/** An image as its raw bytes: PNG or JPEG, at most 1 MB. */
-async function uploadImage(path: string, file: Blob): Promise<{ id: string }> {
+/** A file as its raw bytes: an image, or a firmware bundle. */
+async function uploadFile<T>(path: string, file: Blob): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -84,10 +86,13 @@ async function uploadImage(path: string, file: Blob): Promise<{ id: string }> {
   } catch {
     throw new ApiError(0, "Can't reach the console. Check your connection and try again.");
   }
-  const payload = (await response.json().catch(() => ({}))) as { id?: string; error?: string };
-  if (!response.ok || !payload.id) throw new ApiError(response.status, payload.error ?? `The console answered ${response.status}.`);
-  return { id: payload.id };
+  const payload = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+  if (!response.ok || !payload.ok) throw new ApiError(response.status, payload.error ?? `The console answered ${response.status}.`);
+  return payload as T;
 }
+
+/** PNG or JPEG, at most 1 MB. */
+const uploadImage = (path: string, image: Blob): Promise<{ id: string }> => uploadFile(path, image);
 
 /** Where the console serves a report image. */
 export const reportImageUrl = (id: string) => `/api/report-images/${encodeURIComponent(id)}`;
@@ -248,6 +253,14 @@ export const api = {
   /** One batch of a retrieved SD card's rows; with `preview` nothing is stored. */
   importCard: (buoyId: number, rows: readonly string[][], preview: boolean) =>
     call<CardCounts>("POST", `/api/fleet/buoys/${buoyId}/card`, { rows, preview }),
+
+  problems: () => call<{ problems: Problem[] }>("GET", "/api/problems"),
+  claimProblem: (key: string) => call<{ ok: true }>("POST", "/api/problems/claim", { key }),
+  releaseProblem: (key: string) => call<{ ok: true }>("POST", "/api/problems/release", { key }),
+
+  firmware: (buoyId: number) => call<{ jobs: FirmwareJob[] }>("GET", `/api/firmware?buoy=${buoyId}`),
+  uploadFirmware: (buoyId: number, bundle: Blob) => uploadFile<{ job: FirmwareJob }>(`/api/fleet/buoys/${buoyId}/firmware`, bundle),
+  cancelFirmware: (jobId: string) => call<{ ok: true }>("POST", `/api/firmware/${encodeURIComponent(jobId)}/cancel`),
 
   /** Work done on one buoy, or on every buoy. */
   fieldLog: (buoyId?: number) => call<{ entries: FieldLogEntry[] }>("GET", buoyId === undefined ? "/api/field-log" : `/api/field-log?buoy=${buoyId}`),

@@ -131,3 +131,7 @@ export async function passwordSignIn(db, email, password, ip, now = Date.now()) 
   await forgiveAttempt(db, email, ip, now);
   return { user };
 }
+
+export function actorOf(session) {
+  return { id: session.user.id, email: session.user.email, name: session.user.name || "", label: session.user.email };
+}

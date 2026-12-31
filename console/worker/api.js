@@ -21,13 +21,14 @@ import {
   restoreDefaults, setCommandStation, SLOT_LABELS,
 } from "./fleet.js";
 import {
-  addFieldLogEntry, addFieldLogPhoto, buoyPhotoKeys, deleteFieldLogEntry, deleteFieldLogPhoto, editFieldLogEntry, listFieldLog,
-  MAX_PHOTO_BYTES, serveFieldLogPhoto,
+  addFieldLogEntry, buoyPhotoKeys, deleteFieldLogEntry, deleteFieldLogPhoto, editFieldLogEntry, listFieldLog,
 } from "./field-log.js";
+import { handleFile } from "./files.js";
+import { cancelFirmware, listFirmware } from "./firmware.js";
 import { apiError, clearCookie, clientIp, CODE_COOKIE, json, sameOrigin, SESSION_COOKIE } from "./http.js";
 import { lastBackup } from "./backup.js";
 import { createDashboard, deleteDashboard, listDashboards, saveDashboard } from "./dashboards.js";
-import { MAX_IMAGE_BYTES, serveReportImage, uploadReportImage } from "./report-images.js";
+import { claimProblem, listProblems, releaseProblem } from "./problems.js";
 import { createReportLayout, deleteReportLayout, listReportLayouts, saveReportLayout, setDefaultTemplate } from "./report-layouts.js";
 import { guestSignIn, maskReply, requestGuestCode } from "./guests.js";
 import { heatStressView } from "./heat-stress-view.js";
@@ -40,7 +41,7 @@ import { configured } from "./oauth.js";
 import { can } from "./roles.js";
 import { BUDGET, guardedDelete, usage } from "./storage.js";
 import { createToken, EXPIRY_DAYS, listTokens, revokeToken, SCOPES } from "./tokens.js";
-import { destroySession, destroyUserSessions, loadSession, passwordSignIn } from "./sessions.js";
+import { actorOf, destroySession, destroyUserSessions, loadSession, passwordSignIn } from "./sessions.js";
 import { beginSignIn, finishSignIn } from "./two-factor.js";
 import { turnOffFor } from "./two-factor-settings.js";
 import {
@@ -114,10 +115,6 @@ async function withCode(request, env, code) {
   response.headers.append("Set-Cookie", result.cookie);
   response.headers.append("Set-Cookie", clearCookie(CODE_COOKIE));
   return response;
-}
-
-function actorOf(session) {
-  return { id: session.user.id, email: session.user.email, name: session.user.name || "", label: session.user.email };
 }
 
 function link(env, kind, token) {
@@ -206,6 +203,10 @@ async function reads(env, path, session, url) {
         assistant: await usageToday(env.DB) });
     case "/api/alerts":
       return json(await alertsView(env, session.user));
+    case "/api/firmware":
+      return json({ jobs: await listFirmware(env.DB, url.searchParams.get("buoy")) });
+    case "/api/problems":
+      return json({ problems: await listProblems(env.DB, session.user) });
     case "/api/dashboards":
       return json({ dashboards: await listDashboards(env.DB, session.user.id) });
     case "/api/report-layouts":
@@ -276,6 +277,9 @@ const WRITES = [
   [/^\/api\/alerts\/rules\/([\w-]{1,64})\/delete$/, "alerts.write", (db, b, m, a) => deleteRule(db, a, m[1])],
   [/^\/api\/alerts\/rules\/([\w-]{1,64})$/, "alerts.write", (db, b, m, a) => updateRule(db, a, m[1], b)],
   [/^\/api\/alerts\/test$/, "alerts.write", async (db, b, m, a, env) => ({ delivery: (await sendTestEmail(env, a)).status })],
+  [/^\/api\/firmware\/([\w-]{1,64})\/cancel$/, "firmware.write", (db, b, m, a) => cancelFirmware(db, a, m[1])],
+  [/^\/api\/problems\/claim$/, "problems.write", (db, b, m, a) => claimProblem(db, a, b.key)],
+  [/^\/api\/problems\/release$/, "problems.write", (db, b, m, a) => releaseProblem(db, a, b.key)],
   [/^\/api\/dashboards$/, "dashboards.write", (db, b, m, a) => createDashboard(db, a, b)],
   [/^\/api\/dashboards\/([\w-]{1,64})\/delete$/, "dashboards.write", (db, b, m, a) => deleteDashboard(db, a, m[1])],
   [/^\/api\/dashboards\/([\w-]{1,64})$/, "dashboards.write", (db, b, m, a) => saveDashboard(db, a, m[1], b.bays)],
@@ -331,45 +335,14 @@ async function alertOff(request, env, token) {
   return done.error ? apiError(done.error, done.status) : json(done);
 }
 
-/** An image going up as its raw bytes: the same checks as a JSON write, then `keep(actor, bytes)`. */
-async function imageUpload(request, env, session, { action, maxBytes, what }, keep) {
-  if (request.method !== "POST") return apiError("method not allowed", 405);
-  if (!sameOrigin(request, env.APP_URL)) return apiError("Requests must come from the console itself.", 403);
-  if (!constantTimeEqual(request.headers.get("X-CSRF-Token") || "", session.csrf)) return apiError("This page is out of date. Reload it and try again.", 403);
-  if (!can(session.user, action)) return apiError("Your role can view this but not change it.", 403);
-  if (Number(request.headers.get("Content-Length") || 0) > maxBytes) return apiError(`${what} are at most 1 MB. Make it smaller and try again.`, 413);
-  const result = await keep(actorOf(session), await request.arrayBuffer());
-  return result.error ? apiError(result.error, 400) : json({ id: result.id });
-}
-
-async function reportImage(request, env, id) {
-  const session = await loadSession(env.DB, request);
-  if (!session) return apiError("Sign in first.", 401);
-  if (request.method === "GET" && id) return serveReportImage(env, id);
-  if (id) return apiError("method not allowed", 405);
-  return imageUpload(request, env, session, { action: "reports.write", maxBytes: MAX_IMAGE_BYTES, what: "Images" },
-    (actor, bytes) => uploadReportImage(env, actor, bytes));
-}
-
-async function fieldLogPhoto(request, env, { photo, entry }) {
-  const session = await loadSession(env.DB, request);
-  if (!session) return apiError("Sign in first.", 401);
-  if (photo) return request.method === "GET" ? serveFieldLogPhoto(env, photo) : apiError("method not allowed", 405);
-  return imageUpload(request, env, session, { action: "fieldlog.write", maxBytes: MAX_PHOTO_BYTES, what: "Photos" },
-    (actor, bytes) => addFieldLogPhoto(env, actor, entry, bytes));
-}
-
 export async function handleApi(request, env, path) {
   const off = /^\/api\/alerts\/off\/([\w-]{20,64})$/.exec(path);
   if (off) return alertOff(request, env, off[1]);
   // Fred reads its own, larger body (the open conversation) and streams its reply.
   if (path === "/api/assistant" || path.startsWith("/api/assistant/")) return handleAssistant(request, env, path);
-  // Report images: a raw PNG or JPEG body up, the file itself down (not JSON).
-  const image = /^\/api\/report-images(?:\/([\w-]{1,64}))?$/.exec(path);
-  if (image) return reportImage(request, env, image[1]);
-  // Field log photos work the same way: up to one entry, down by the photo's own id.
-  const photo = /^\/api\/field-log\/(?:photos\/(?<photo>[\w-]{1,64})|(?<entry>[\w-]{1,64})\/photos)$/.exec(path);
-  if (photo) return fieldLogPhoto(request, env, photo.groups);
+  // Images and firmware bundles go up as raw bytes, not JSON.
+  const file = await handleFile(request, env, path);
+  if (file) return file;
   let body = {};
   if (request.method === "POST") {
     if (!sameOrigin(request, env.APP_URL)) return apiError("Requests must come from the console itself.", 403);
