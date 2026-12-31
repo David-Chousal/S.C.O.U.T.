@@ -17,12 +17,15 @@
 .sc-input::placeholder { color: var(--ink-muted); font-style: italic; }
 .sc-input:focus, .sc-input:focus-visible { border-color: var(--accent); background-color: var(--surface); }
 .sc-input--mono { font: var(--type-mono); }
-.sc-input--select { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); text-align: left; cursor: pointer; }
+/* Every dropdown: one compact white key, wherever it sits (David, 2026-12-30). In a form it fills
+   its field and is as tall as the text boxes around it. */
+.sc-input--select { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: auto; height: var(--control-sm); padding: 0 var(--space-2); background: var(--surface); font: var(--type-small-medium); text-align: left; cursor: pointer; }
+.sc-input--select:hover { background: var(--surface-sunken); }
 .sc-input--select .sc-ico { flex: none; color: var(--ink-muted); }
 .sc-input--select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* A filter: a compact key with its icon, not a form field ("Last 7 days" beside Customize). */
-.sc-input--filter { width: auto; height: var(--control-sm); gap: var(--space-2); padding: 0 var(--space-2); background: var(--surface); font: var(--type-small-medium); }
-.sc-input--filter:hover { background: var(--surface-sunken); }
+@media (pointer: coarse) { .sc-input--select { height: var(--control); } }
+.sc-fieldset .sc-input--select { height: var(--control); }
+.sc-fieldset > .sc-input--select { width: 100%; }
 .sc-input[aria-invalid="true"] { border-color: var(--negative); border-width: 1.5px; }
 /* A stored value stays in normal ink while it cannot be edited; only the border says so (audit 1, SE3). */
 .sc-input[readonly], .sc-input:disabled { background-color: var(--surface-sunken); color: var(--ink); cursor: default; }

@@ -24,17 +24,16 @@ interface SelectProps<T extends string | number> {
   "data-autofocus"?: "";
   className?: string;
   title?: string;
-  /** "filter": a compact key with an icon before the value, for a page's view filters. */
-  variant?: "field" | "filter";
+  /** Shown before the value, on a page's view filters. */
   icon?: IconName;
 }
 
 const optionsIn = (list: HTMLElement | null) => (list ? [...list.querySelectorAll<HTMLElement>('[role="option"]')] : []);
 
-/** The console's dropdown: a key that opens a list in the menu's style (rendered into <body>, so
+/** The console's one dropdown: a compact key that opens a list in the menu's style (rendered into <body>, so
  * nothing clips it), with a check by the current choice. Keyboard as a native select: arrows,
  * Home/End, Enter or Space to pick, Escape to close, and typing a letter jumps to it. */
-export function Select<T extends string | number>({ value, options, onChange, id, disabled = false, className, title, variant = "field", icon, ...aria }: SelectProps<T>) {
+export function Select<T extends string | number>({ value, options, onChange, id, disabled = false, className, title, icon, ...aria }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -87,7 +86,7 @@ export function Select<T extends string | number>({ value, options, onChange, id
 
   return (
     <>
-      <button ref={triggerRef} type="button" id={id} className={`sc-input sc-input--select${variant === "filter" ? " sc-input--filter" : ""}${className ? ` ${className}` : ""}`}
+      <button ref={triggerRef} type="button" id={id} className={`sc-input sc-input--select${className ? ` ${className}` : ""}`}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} disabled={disabled} title={title}
         aria-label={aria["aria-label"]} aria-describedby={aria["aria-describedby"]} data-autofocus={aria["data-autofocus"]}
         onClick={() => setOpen((now) => !now)} onKeyDown={onTriggerKeyDown}>

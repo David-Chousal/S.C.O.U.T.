@@ -92,7 +92,7 @@ export function RangePicker({ label, presets, preset, custom, customLabel, onPre
 
   return (
     <>
-      <button ref={triggerRef} type="button" className="sc-input sc-input--select sc-input--filter sc-rangepick-key"
+      <button ref={triggerRef} type="button" className="sc-input sc-input--select sc-rangepick-key"
         aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popId : undefined} aria-label={label} onClick={() => setOpen((now) => !now)}>
         <Icon name="calendar" />
         <span className="sc-input--select__value">{current?.label ?? customLabel ?? ""}</span>
@@ -112,7 +112,7 @@ export function RangePicker({ label, presets, preset, custom, customLabel, onPre
             {onCustom && (
               <div className="sc-rangepick__custom">
                 <MonthCalendar range={custom} today={today ?? todayUtc()} firstYear={firstYear} onPick={onCustom} />
-                <button type="button" className="sc-key sc-rangepick__reset" onClick={() => { if (preset !== resetTo) onPreset(resetTo); }}>Reset selection</button>
+                <button type="button" className="sc-key sc-key--sm sc-rangepick__reset" onClick={() => { if (preset !== resetTo) onPreset(resetTo); }}>Reset selection</button>
               </div>
             )}
           </div>
@@ -143,7 +143,7 @@ function ScaleField({ scale }: { scale: RangeScale }) {
   return (
     <div className="sc-rangepick__scale">
       <label className="sc-rangepick__scale-label" htmlFor={id}>Time scale</label>
-      <Select id={id} value={scale.value} options={scale.options} onChange={scale.onChange} variant="filter" className="sc-rangepick__scale-select" />
+      <Select id={id} value={scale.value} options={scale.options} onChange={scale.onChange} className="sc-rangepick__scale-select" />
     </div>
   );
 }

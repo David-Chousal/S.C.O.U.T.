@@ -148,5 +148,4 @@ body:has(.is-resizing-width) * { cursor: ew-resize !important; }
 /* Their own row under the name and ×, so a quarter-width bay keeps its header on one line. */
 .sc-edit-card__choices { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .sc-edit-card__choices > * { flex: 1 1 120px; min-width: 0; }
-.sc-edit-card__choices .sc-input { height: var(--control-sm); font: var(--type-small); }
 @media (prefers-reduced-motion: reduce) { .sc-bay-slot.is-revealed .sc-edit-card { animation: none; outline: 2px solid var(--accent); } }

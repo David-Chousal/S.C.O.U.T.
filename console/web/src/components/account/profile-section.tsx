@@ -29,7 +29,7 @@ export function ProfileSection({ account, onChanged }: ProfileSectionProps) {
   return (
     <SettingsSection title="Profile" about="How the team sees you in the console. Your email can't be changed.">
       <SettingsRow title="Name" help={account.name || "No name yet"}>
-        {!account.self_signup && <Key onClick={() => setEditing(true)}>Edit name</Key>}
+        {!account.self_signup && <Key size="sm" onClick={() => setEditing(true)}>Edit name</Key>}
       </SettingsRow>
       <SettingsRow title="Email" help={account.email} />
       <SettingsRow title="Role" inline help={ROLE_HELP[account.role]}><span className="sc-setrow__value">{ROLE_LABEL[account.role]}</span></SettingsRow>

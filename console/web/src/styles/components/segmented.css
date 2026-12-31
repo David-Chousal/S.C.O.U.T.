@@ -7,4 +7,5 @@
 .sc-seg button:hover { background: var(--surface-sunken); }
 .sc-seg button[aria-pressed="true"], .sc-seg button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); }
 .sc-seg--sm { height: var(--control-sm); }
+@media (pointer: coarse) { .sc-seg--sm { height: var(--control); } }
 .sc-seg--sm button { padding-inline: var(--space-2); font: var(--type-small-medium); }

@@ -35,10 +35,10 @@ export function DataSection() {
   return (
     <SettingsSection title="Your data" about={<>What the console keeps, and why, is on the <a className="sc-link" href="/privacy/">Privacy page</a>.</>}>
       <SettingsRow title="Download your data" help="Your profile, devices, alerts, API token names and activity, as a JSON file.">
-        <Key disabled={busy} onClick={download}>Download</Key>
+        <Key size="sm" disabled={busy} onClick={download}>Download</Key>
       </SettingsRow>
       <SettingsRow title="Delete your account" help="Email us and we delete your account and its data. It leaves the backups within 35 days.">
-        <a className="sc-key" href={`mailto:${CONTACT}?subject=Delete%20my%20console%20account`}>Email to delete</a>
+        <a className="sc-key sc-key--sm" href={`mailto:${CONTACT}?subject=Delete%20my%20console%20account`}>Email to delete</a>
       </SettingsRow>
     </SettingsSection>
   );

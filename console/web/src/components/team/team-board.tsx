@@ -130,7 +130,7 @@ export function TeamBoard() {
                           onChange={(role) => run(() => api.setRole(member.id, role), `${member.email} is now ${ROLE_LABEL[role]}`)} />}
                       </td>
                       <td className="n sc-team-table__menu">
-                        {canManage && <ActionMenu label={`Actions for ${member.name || member.email}`} items={actionsFor(member)} />}
+                        {canManage && <ActionMenu alwaysMenu label={`Actions for ${member.name || member.email}`} items={actionsFor(member)} />}
                       </td>
                     </tr>
                   );

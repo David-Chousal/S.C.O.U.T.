@@ -60,7 +60,7 @@ export function LibraryPanel({ tabs, footer, collapsed = false, onExpand }: Libr
     return (
       <div className="sc-rb-strip" role="group" aria-label="Report library">
         {tabs.map((tab) => (
-          <button key={tab.id} type="button" className="sc-key sc-key--icon" aria-label={tab.label} title={tab.label}
+          <button key={tab.id} type="button" className="sc-key sc-key--sm sc-key--icon" aria-label={tab.label} title={tab.label}
             onClick={() => { setActive(tab.id); onExpand?.(); }}><Icon name={tab.icon} /></button>
         ))}
       </div>

@@ -90,7 +90,7 @@ export function ReportToolbar({ title, buoys, variables, onVariables, page, onPa
       {/* One compact group that opens below the bar, so the bar stays on one row (audit 1, RP1). */}
       <details className="sc-report-settings">
         {/* A fixed label, so the key never changes width as settings change; the summary is its tooltip (pic 6). */}
-        <summary className="sc-input sc-input--select sc-input--filter" title={settingsSummary(buoys, variables, pageValue)}>
+        <summary className="sc-input sc-input--select" title={settingsSummary(buoys, variables, pageValue)}>
           <Icon name="settings" />
           <span className="sc-input--select__value">Report settings</span>
           <Icon name="chevron-down" />
@@ -103,7 +103,7 @@ export function ReportToolbar({ title, buoys, variables, onVariables, page, onPa
           <span className="sc-report-settings__label">Time zone</span>
           <Segmented size="sm" label="Time zone" options={ZONES} value={variables.zone} onChange={(zone) => onVariables({ ...variables, zone })} />
           <span className="sc-report-settings__label">Paper</span>
-          <Select aria-label="Page size" variant="filter" value={pageValue} options={PAGES}
+          <Select aria-label="Page size" value={pageValue} options={PAGES}
             onChange={(value) => { const [size, orientation] = value.split("-") as [PageSetup["size"], PageSetup["orientation"]]; onPage({ size, orientation }); }} />
         </div>
       </details>

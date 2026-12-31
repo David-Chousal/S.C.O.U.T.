@@ -91,11 +91,10 @@ describe("AccountPanel", () => {
     expect(screen.queryByRole("button", { name: "Connect Google" })).toBeNull();
   });
 
-  test("another device can be signed out from its menu", async () => {
+  test("another device can be signed out from its row", async () => {
     const end = vi.spyOn(api, "endSession").mockResolvedValue({ ok: true });
     await open();
-    await press("Safari on iPhone actions");
-    await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+    await press("Sign out Safari on iPhone");
     expect(end).toHaveBeenCalledWith("b".repeat(16));
   });
 

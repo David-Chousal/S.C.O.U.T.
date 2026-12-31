@@ -86,7 +86,7 @@ function DeliveryCard({ data, reload }: { data: AlertsView; reload: () => void }
       <SettingsSwitch title="Email me when one of my alerts fires" help="At most one email per batch of readings, listing every alert that fired."
         checked={data.enabled} disabled={busy} onChange={toggle} />
       <SettingsRow title="Test email" help={`Sends you a sample alert. You have used ${sentToday} of ${person} emails today.`}>
-        <Key disabled={busy} onClick={test}>Send test email</Key>
+        <Key size="sm" disabled={busy} onClick={test}>Send test email</Key>
       </SettingsRow>
       <SettingsRow title="Security emails" inline help="Sent when your password or a sign-in method changes. These can't be turned off.">
         <span className="sc-setrow__value">Always on</span>
