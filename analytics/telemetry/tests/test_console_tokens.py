@@ -1,7 +1,7 @@
 """The console's colour tokens (SCO-238) come from Tideline and stay readable in both themes.
 
-The console adopts the COR design system, but every colour is computed from the site's Tideline
-tokens by scripts/export_console_tokens.py. These tests fail if the committed tokens.json drifts
+The console adopts the COR design system, but its colours are computed from the site's Tideline
+tokens by scripts/export_console_tokens.py, except the night theme's charcoal neutrals. These tests fail if the committed tokens.json drifts
 from that script, or if a text or mark pair drops below WCAG AA in the day or night theme.
 """
 
@@ -53,11 +53,12 @@ class Drift(unittest.TestCase):
     def test_the_accent_is_tideline_lagoon(self):
         self.assertEqual(COLOURS["accent"]["light"], PRIMITIVES["p-lagoon-600"][1])
 
-    def test_the_ground_is_white_by_day_and_tideline_abyss_by_night(self):
+    def test_the_ground_is_white_by_day_and_charcoal_by_night(self):
         # White by day since 2026-11-06 (decision log): the page, the menu and the top bar.
         self.assertEqual(COLOURS["bg"]["light"], "#ffffff")
         self.assertEqual(COLOURS["surface"]["light"], "#ffffff")
-        self.assertEqual(COLOURS["bg"]["dark"], PRIMITIVES["p-abyss-900"][1])
+        # Charcoal by night since 2026-12-08, not Tideline's teal abyss.
+        self.assertEqual(COLOURS["bg"]["dark"], "#121212")
 
 
 class Contrast(unittest.TestCase):

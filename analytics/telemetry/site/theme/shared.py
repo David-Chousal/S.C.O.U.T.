@@ -1,4 +1,5 @@
-"""Every token in console/web/design/tokens.json, declared on the site's :root (ADR-0020 §1).
+"""The tokens in console/web/design/tokens.json, declared on the site's :root (ADR-0020 §1), except
+those marked ``"scope": "console"``.
 
 scripts/export_console_tokens.py writes that file from ``tokens.py``, so the site and the console
 read one vocabulary from one source: the console's own tokens and the ones the site adds
@@ -25,7 +26,7 @@ def _value(token: dict) -> str:
 
 def declarations(doc: dict) -> str:
     tokens = "".join(f"--{t['name']}:{_value(t)};" for family in _FAMILIES
-                     for t in doc[family]["tokens"])
+                     for t in doc[family]["tokens"] if t.get("scope") != "console")
     # The site self-hosts the faces under their own names, so the stacks are used as written.
     fonts = "".join(f"--font-{key}:{stack};" for key, stack in doc["type"]["families"].items())
     return tokens + fonts

@@ -3,13 +3,15 @@
 
 The team console adopts COR's design system (rails and bays, keys, signal meters) but speaks
 S.C.O.U.T.'s colour: every colour below is computed from the public site's Tideline tokens
-(analytics/telemetry/site/theme/tokens.py), so the console and the site cannot drift apart. The
-non-colour families (spacing, radius, size, z-index) are COR's, which suit an operator console.
+(analytics/telemetry/site/theme/tokens.py), so the console and the site cannot drift apart. The one
+exception is the night theme's neutrals (_CHARCOAL, _NIGHT_SEQUENCE), which only the console has.
+The non-colour families (spacing, radius, size, z-index) are COR's, which suit an operator console.
 
     python3 scripts/export_console_tokens.py           # then: cd console/web && npm run tokens
 
 analytics/telemetry/tests/test_console_tokens.py fails if the committed file drifts from this
-script or a text pair drops below WCAG AA.
+script or a text pair drops below WCAG AA; console/web/src/styles/tokens-css-test.ts fails if
+tokens.css drifts from the file.
 """
 
 from __future__ import annotations
@@ -28,6 +30,15 @@ from telemetry.site.theme.tokens import (  # noqa: E402
 OUT = _ROOT / "console" / "web" / "design" / "tokens.json"
 
 P = {name: hexval for name, (_, hexval) in PRIMITIVES.items()}
+
+# The console's night neutrals: charcoal greys, not Tideline's teal abyss (2026-12-08). The site has
+# one theme, so these never reach it.
+_CHARCOAL = {
+    "bg": "#121212", "surface": "#1c1c1c", "surface-sunken": "#0c0c0c", "line": "#333333",
+    "line-strong": "#6b6b6b", "rail": "#9a9a9a", "ink": "#f2f2f2", "ink-muted": "#a1a1a1",
+    "accent": "#d9d9d9", "accent-soft": "#2a2a2a", "on-accent": "#000000",
+}
+_NIGHT_SEQUENCE = ("#1f1f1f", "#353535", "#5c5c5c", "#858585", "#d9d9d9")
 
 # Status hues lifted for the night ground (Tideline's STATUS hues, lighter), spread so each pair
 # stays at least ΔE 20 apart for deuteranopes and protanopes (ADR-0019).
@@ -81,29 +92,34 @@ _SHADOWS = (
 )
 
 
+# Tokens only the console reads. The site declares every other name, and its CSS is at its transfer
+# budget (test_performance.py), so theme/shared.py leaves these out.
+_CONSOLE_ONLY = {"dur-reveal"}
+
+
 def _pair(light: str, dark: str, usage: str) -> dict:
     return {"light": light, "dark": dark, "usage": usage}
 
 
 def colours() -> dict[str, dict]:
     # day_surface still tints the soft status grounds, so they keep their colour.
-    day_surface, night_surface = P["p-stone-0"], P["p-abyss-800"]
+    day_surface = P["p-stone-0"]
     return {
         # White by day (David, 2026-11-06), not the site's warm-stone canvas: the console reads as a tool,
         # and its bays, inputs and the sign-in art keep their contrast against it.
-        "bg": _pair(DAY_GROUND["bg"], P["p-abyss-900"], "The page ground: white by day, the abyss by night."),
+        "bg": _pair(DAY_GROUND["bg"], _CHARCOAL["bg"], "The page ground: white by day, charcoal by night."),
         # White and a neutral grey by day too (David, 2026-11-06): the menu, top bar, Fred's panel and
         # cards match the white page, and inputs are no longer sand-coloured.
-        "surface": _pair(DAY_GROUND["surface"], night_surface, "Floating layers (menus, dialogs, drawers), the menu, top bar and Fred's panel."),
-        "surface-sunken": _pair(DAY_GROUND["surface-sunken"], P["p-abyss-950"], "Inputs, table header rows, empty-state wells: a neutral grey by day."),
-        "line": _pair(P["p-stone-300"], P["p-abyss-700"], "1px hairlines: table rules, gridlines, range tracks."),
-        "line-strong": _pair(P["p-stone-500"], mix(P["p-foam-0"], .42, P["p-abyss-900"]), "Input and control borders (3:1 on surface)."),
-        "rail": _pair("{ink}", mix(P["p-foam-0"], .60, P["p-abyss-900"]), "The 2px rule across the top of every bay. The only heavy line; softer than ink by night so the rails do not glare."),
-        "ink": _pair(P["p-stone-900"], P["p-foam-0"], "Headings, readouts, body copy."),
-        "ink-muted": _pair(P["p-stone-600"], mix(P["p-foam-0"], .66, P["p-abyss-900"]), "Labels, captions, axis text, timestamps (≥ 4.5:1). Tideline's text-subtle by day, so secondary text visibly recedes from ink."),
-        "accent": _pair(P["p-lagoon-600"], P["p-lagoon-200"], "Tideline's lagoon teal: the one interactive colour. Primary keys, links, current nav, focus."),
-        "accent-soft": _pair(P["p-lagoon-100"], P["p-lagoon-800"], "Selected rows, active chips, nav hover. Text on it is ink or accent."),
-        "on-accent": _pair(P["p-stone-0"], P["p-abyss-950"], "Text and icons on an accent fill."),
+        "surface": _pair(DAY_GROUND["surface"], _CHARCOAL["surface"], "Floating layers (menus, dialogs, drawers), the menu, top bar and Fred's panel."),
+        "surface-sunken": _pair(DAY_GROUND["surface-sunken"], _CHARCOAL["surface-sunken"], "Inputs, table header rows, empty-state wells: a neutral grey by day."),
+        "line": _pair(P["p-stone-300"], _CHARCOAL["line"], "1px hairlines: table rules, gridlines, range tracks."),
+        "line-strong": _pair(P["p-stone-500"], _CHARCOAL["line-strong"], "Input and control borders (3:1 on surface)."),
+        "rail": _pair("{ink}", _CHARCOAL["rail"], "The 2px rule across the top of every bay. The only heavy line; softer than ink by night so the rails do not glare."),
+        "ink": _pair(P["p-stone-900"], _CHARCOAL["ink"], "Headings, readouts, body copy."),
+        "ink-muted": _pair(P["p-stone-600"], _CHARCOAL["ink-muted"], "Labels, captions, axis text, timestamps (≥ 4.5:1). Tideline's text-subtle by day, so secondary text visibly recedes from ink."),
+        "accent": _pair(P["p-lagoon-600"], _CHARCOAL["accent"], "The one interactive colour: Tideline's lagoon teal by day, light grey by night. Primary keys, links, current nav, focus."),
+        "accent-soft": _pair(P["p-lagoon-100"], _CHARCOAL["accent-soft"], "Selected rows, active chips, nav hover. Text on it is ink or accent."),
+        "on-accent": _pair(P["p-stone-0"], _CHARCOAL["on-accent"], "Text and icons on an accent fill."),
         "focus": _pair("{accent}", "{accent}", "Focus ring: solid 2px, 2px offset."),
         "annotation": _pair(*_ANNOTATION, "Chart annotations: thresholds such as the bleaching MMM + 1 °C line, always dashed. Never text, never status, never a series colour."),
         "positive": _pair(STATUS["live"], _NIGHT_STATUS["live"], "Live, confirmed, good change. Always with a word or sign."),
@@ -112,7 +128,7 @@ def colours() -> dict[str, dict]:
         "negative-soft": _pair(mix(STATUS["warning"], .12, day_surface), _NIGHT_SOFT["warning"], "Ground of a rejected or failed chip."),
         "caution": _pair(STATUS["stale"], _NIGHT_STATUS["stale"], "Stale data, pending changes, sign-off outstanding."),
         "caution-soft": _pair(mix(STATUS["stale"], .12, day_surface), _NIGHT_SOFT["stale"], "Ground of a pending or stale chip."),
-        "scrim": _pair("rgba(43,37,32,0.48)", "rgba(5,15,20,0.64)", "Backdrop behind dialogs."),
+        "scrim": _pair("rgba(43,37,32,0.48)", "rgba(0,0,0,0.64)", "Backdrop behind dialogs."),
         **{f"series-{i + 1}": _pair(CATEGORICAL[i], _NIGHT_SERIES[i], f"Categorical series {i + 1} (Tideline's Okabe–Ito set): one per buoy.")
            for i in range(len(CATEGORICAL))},
         "series-temp": _pair(DATA["data-temp"], _NIGHT_TEMP, "Water temperature, wherever it is plotted (Tideline data-temp)."),
@@ -128,8 +144,8 @@ def colours() -> dict[str, dict]:
         **{f"alert-{level}": _pair(fill, fill, f"Bleaching alert swatch, {level} (Tideline, NOAA CRW hue). Always with the level's name.")
            for level, (fill, _) in ALERTS.items()},
         **{f"on-alert-{level}": _pair(on, on, f"Label on the {level} swatch (≥ 4.5:1).") for level, (_, on) in ALERTS.items()},
-        **{f"seq-{i}": _pair(P[f"p-lagoon-{day}"], P[f"p-lagoon-{night}"], "Sequential scale: lagoon stepping in lightness, never a rainbow.")
-           for i, (day, night) in enumerate(((50, 800), (200, 700), (400, 500), (600, 400), (800, 200)))},
+        **{f"seq-{i}": _pair(P[f"p-lagoon-{day}"], night, "Sequential scale: one hue stepping in lightness (lagoon by day, grey by night), never a rainbow.")
+           for i, (day, night) in enumerate(zip((50, 200, 400, 600, 800), _NIGHT_SEQUENCE))},
         # The public site's image treatment (ADR-0020 §3, §4): the same in both themes.
         **{name: _pair(value, value, usage) for name, (value, usage) in SHARED_COLOURS.items()},
     }
@@ -165,9 +181,9 @@ def tokens() -> dict:
             ("control-sm", "24px"), ("control", "32px"), ("control-touch", "44px"), ("row", "36px"),
             ("topbar", "52px"), ("sidebar", "248px"), ("drawer", "440px"), ("dialog", "480px"),
             ("dialog-wide", "960px"), ("content", "1040px"), ("icon", "16px"))]},
-        "motion": {"tokens": [{"name": n, "value": v} for n, v in (
+        "motion": {"tokens": [{"name": n, "value": v, **({"scope": "console"} if n in _CONSOLE_ONLY else {})} for n, v in (
             ("dur-1", "80ms"), ("dur-2", "160ms"), ("dur-3", "240ms"), ("dur-pulse", "1400ms"),
-            ("delay-tip", "400ms"), ("ease-out", "cubic-bezier(.2, .7, .2, 1)"),
+            ("dur-reveal", "1200ms"), ("delay-tip", "400ms"), ("ease-out", "cubic-bezier(.2, .7, .2, 1)"),
             ("ease-in", "cubic-bezier(.4, 0, 1, 1)"))]},
         "zIndex": {"tokens": [{"name": n, "value": v} for n, v in (
             ("z-sticky", "10"), ("z-drag", "20"), ("z-drawer", "30"), ("z-dialog", "40"), ("z-menu", "50"),

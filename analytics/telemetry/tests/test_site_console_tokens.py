@@ -68,9 +68,11 @@ class SharedNames(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(colours[name]["light"], colours[name]["dark"])
 
-    def test_every_console_name_is_declared_on_the_site(self):
-        missing = sorted(set(console_values()) - set(site_root()))
-        self.assertEqual(missing, [])
+    def test_every_console_name_is_declared_on_the_site_unless_it_is_console_only(self):
+        console_only = {token["name"] for group in _TOKENS.values() if isinstance(group, dict)
+                        for token in group.get("tokens", []) if token.get("scope") == "console"}
+        missing = set(console_values()) - set(site_root())
+        self.assertEqual(missing, console_only)
 
     def test_a_console_name_on_the_site_has_the_console_value(self):
         console, site = console_values(), site_root()
