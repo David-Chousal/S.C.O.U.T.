@@ -34,8 +34,8 @@ export function SaveControls({ saved, dirty, saving, title, onSave, onSaveAs }: 
     <>
       <span className={`sc-help sc-rb-save-state${dirty ? " is-dirty" : ""}`} role="status"
         title={saved ? undefined : "Not saved yet. A draft is kept in this browser."}>{state}</span>
-      {saved && <Key size="sm" disabled={!dirty || saving} onClick={onSave}>{saving ? "Saving…" : "Save"}</Key>}
-      <Key size="sm" onClick={() => { setName(saved ? `${saved.name} copy` : title); setAsking(true); }}>Save as…</Key>
+      {saved && <Key disabled={!dirty || saving} onClick={onSave}>{saving ? "Saving…" : "Save"}</Key>}
+      <Key onClick={() => { setName(saved ? `${saved.name} copy` : title); setAsking(true); }}>Save as…</Key>
       <Dialog open={asking} title="Save as" onClose={() => setAsking(false)}
         footer={<><Key onClick={() => setAsking(false)}>Cancel</Key><Key variant="primary" disabled={busy || !name.trim()} onClick={submit}>{busy ? "Saving…" : "Save"}</Key></>}>
         <div className="sc-rb-saveas">

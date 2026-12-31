@@ -40,7 +40,7 @@ export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNe
       {editing ? editActions : (
         <span className="sc-viewbar__end">
           {filters}
-          <Key size="sm" icon="layout" shortcut="E" locked={canEdit ? undefined : GUEST_LOCK} onClick={onCustomize}>Customize</Key>
+          <Key icon="layout" shortcut="E" locked={canEdit ? undefined : GUEST_LOCK} onClick={onCustomize}>Customize</Key>
         </span>
       )}
     </div>

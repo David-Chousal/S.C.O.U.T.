@@ -36,7 +36,7 @@ interface BuoyPickProps {
 /** Buoys as joined keys that latch independently: any number can be on. */
 export function BuoyPick({ buoys, picked, onChange, label = "Buoys" }: BuoyPickProps) {
   return (
-    <div className="sc-seg sc-seg--sm" role="group" aria-label={label}>
+    <div className="sc-seg" role="group" aria-label={label}>
       {buoys.map((b) => (
         <button key={b.buoy_id} type="button" aria-pressed={picked.includes(b.buoy_id)}
           onClick={() => onChange(buoys.map((x) => x.buoy_id).filter((id) => toggled(picked, b.buoy_id).includes(id)))}>
@@ -101,7 +101,7 @@ export function ReportToolbar({ title, buoys, variables, onVariables, page, onPa
           <span className="sc-report-settings__label">Dates</span>
           <RangePick range={variables.range} onChange={(range) => onVariables({ ...variables, range })} />
           <span className="sc-report-settings__label">Time zone</span>
-          <Segmented size="sm" label="Time zone" options={ZONES} value={variables.zone} onChange={(zone) => onVariables({ ...variables, zone })} />
+          <Segmented label="Time zone" options={ZONES} value={variables.zone} onChange={(zone) => onVariables({ ...variables, zone })} />
           <span className="sc-report-settings__label">Paper</span>
           <Select aria-label="Page size" value={pageValue} options={PAGES}
             onChange={(value) => { const [size, orientation] = value.split("-") as [PageSetup["size"], PageSetup["orientation"]]; onPage({ size, orientation }); }} />

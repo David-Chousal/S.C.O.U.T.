@@ -89,7 +89,7 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
         <span className="sc-row">
           <span className="sc-help">{total} readings · {phrase}</span>
           <Link className="sc-link sc-link--go" href="/dashboard/?metric=temp_c">Chart on the Dashboard <span className="sc-link__arrow" aria-hidden="true">→</span></Link>
-          <Key size="sm" icon="export" onClick={onDownload}>Download CSV</Key>
+          <Key icon="export" onClick={onDownload}>Download CSV</Key>
         </span>
       </div>
       {unmeasured.length > 0 && <p className="sc-help">Not measured in these readings: {unmeasured.join(", ")}.</p>}
@@ -218,7 +218,7 @@ export function ReadingsBoard() {
     <>
       <span className="sc-row">
         {fleet.data.buoys.length > 1 && (
-          <Segmented size="sm" label="Buoy" value={String(buoyId)} onChange={(id) => pick(Number(id))}
+          <Segmented label="Buoy" value={String(buoyId)} onChange={(id) => pick(Number(id))}
             options={fleet.data.buoys.map((b) => ({ value: String(b.buoy_id), label: b.label }))} />
         )}
         <RangeSelect value={range} onChange={pickRange} />
@@ -227,7 +227,7 @@ export function ReadingsBoard() {
       {loaded?.rows.length === 0 && (
         <EmptyState status="No readings" title={`No readings ${phraseIn(phrase)}`}>
           {range === "all" ? "This buoy is listed, but no shore station has pushed one of its readings."
-            : <Key size="sm" onClick={() => pickRange("all")}>Show all history</Key>}
+            : <Key onClick={() => pickRange("all")}>Show all history</Key>}
         </EmptyState>
       )}
       {loaded && loaded.rows.length > 0 && (

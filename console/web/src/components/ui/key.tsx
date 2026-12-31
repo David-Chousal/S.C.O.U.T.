@@ -9,7 +9,6 @@ import type { IconName } from "./icon-paths";
 interface KeyProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** "danger": the red key for every delete, revoke and sign out (decided 2026-12-08). */
   variant?: "default" | "primary" | "danger";
-  size?: "md" | "sm";
   icon?: IconName;
   shortcut?: string;
   /** Icon-only keys must also pass aria-label. */
@@ -22,11 +21,10 @@ interface KeyProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref?: Ref<HTMLButtonElement>;
 }
 
-export function Key({ variant = "default", size = "md", icon, shortcut, iconOnly = false, type = "button", className, children, locked, onClick, ...rest }: KeyProps) {
+export function Key({ variant = "default", icon, shortcut, iconOnly = false, type = "button", className, children, locked, onClick, ...rest }: KeyProps) {
   const classes = [
     "sc-key",
     variant !== "default" && `sc-key--${variant}`,
-    size === "sm" && "sc-key--sm",
     iconOnly && "sc-key--icon",
     className,
   ].filter(Boolean).join(" ");

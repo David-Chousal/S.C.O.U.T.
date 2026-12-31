@@ -90,7 +90,7 @@ export function TeamBoard() {
   return (
     <>
       {resetLink && (
-        <Banner tone="info" icon="lock" action={<Key size="sm" onClick={() => setResetLink(null)}>Done</Key>}>
+        <Banner tone="info" icon="lock" action={<Key onClick={() => setResetLink(null)}>Done</Key>}>
           <strong>Password reset link for {resetLink.email}</strong>: it works once, for 24 hours, and is not shown again.{" "}
           <DeliveryNote delivery={resetLink.delivery} email={resetLink.email} />
           <code className="sc-secret">{resetLink.link}</code>
@@ -101,7 +101,7 @@ export function TeamBoard() {
           <h2 className="sc-visually-hidden" id="members-title">People</h2>
           <span className="sc-help">{plural(data.members.length, "person", "people")} · {plural(admins, "admin")}</span>
           <span className="sc-row">
-            <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "invites.write")} onClick={() => setInviting(true)}>Invite</Key>
+            <Key variant="primary" icon="plus" locked={lockReason(user.role, "invites.write")} onClick={() => setInviting(true)}>Invite</Key>
           </span>
         </div>
         <PagedRows rows={data.members} noun="people">
@@ -151,7 +151,7 @@ export function TeamBoard() {
               <div key={invite.id} className="sc-list__row">
                 <span className="sc-list__main"><strong>{invite.email}</strong><span>{ROLE_LABEL[invite.role]} · expires {when(invite.expires_at)}</span></span>
                 <span className="sc-list__end">
-                  <ConfirmKey size="sm" variant="danger" label="Revoke" title={`Revoke the invite for ${invite.email}?`} confirmLabel="Revoke invite"
+                  <ConfirmKey variant="danger" label="Revoke" title={`Revoke the invite for ${invite.email}?`} confirmLabel="Revoke invite"
                     locked={lockReason(user.role, "invites.write")}
                     onConfirm={() => run(() => api.revokeInvite(invite.id), `Revoked the invite for ${invite.email}`)}>Its link stops working.</ConfirmKey>
                 </span>

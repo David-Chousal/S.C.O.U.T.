@@ -61,21 +61,21 @@ export function SessionsSection({ sessions, onChanged }: SessionsSectionProps) {
   return (
     <SettingsSection title="Devices" about="Where you're signed in. A sign-in lasts 7 days. If you don't recognise a device, sign it out and change your password.">
       <SettingsRow title={here?.device || "This browser"} help={here ? `This browser. Signed in ${stamp(here.created_at)}.` : "The one you're using now."}>
-        <Key size="sm" variant="danger" onClick={signOut}>Sign out</Key>
+        <Key variant="danger" onClick={signOut}>Sign out</Key>
       </SettingsRow>
       {others.map((session) => (
         <SettingsRow key={session.id} title={deviceName(session)} help={`Last used ${agoWords(session.last_seen_at)}. Signed in ${stamp(session.created_at)}.`}>
-          <Key size="sm" variant="danger" aria-label={`Sign out ${deviceName(session)}`}
+          <Key variant="danger" aria-label={`Sign out ${deviceName(session)}`}
             onClick={() => void run(() => api.endSession(session.id), `${deviceName(session)} signed out`)}>Sign out</Key>
         </SettingsRow>
       ))}
       {others.length > 0 && (
         <SettingsRow title="Other devices" help="Signs out everything but this browser.">
-          <Key size="sm" variant="danger" onClick={() => void run(api.endOtherSessions, "Other devices signed out")}>Sign out others</Key>
+          <Key variant="danger" onClick={() => void run(api.endOtherSessions, "Other devices signed out")}>Sign out others</Key>
         </SettingsRow>
       )}
       <SettingsRow title="Every device" help="Use this if a laptop or phone went missing. It signs you out here too.">
-        <ConfirmKey size="sm" label="Sign out everywhere" title="Sign out on every device?" confirmLabel="Sign out everywhere" onConfirm={signOutEverywhere}>
+        <ConfirmKey label="Sign out everywhere" title="Sign out on every device?" confirmLabel="Sign out everywhere" onConfirm={signOutEverywhere}>
           Every browser and phone signed in as you is signed out, this one included.
         </ConfirmKey>
       </SettingsRow>

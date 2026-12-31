@@ -52,7 +52,7 @@ function FleetOverview() {
           <h2 className="sc-visually-hidden" id="buoys-title">Buoys</h2>
           <span className="sc-row">
             {!settings.error && refreshNote}
-                        <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "buoys.add")} onClick={() => setAdding(true)}
+                        <Key variant="primary" icon="plus" locked={lockReason(user.role, "buoys.add")} onClick={() => setAdding(true)}
               title={canAdd ? undefined : `Adding a buoy needs the ${needs("buoys.add")} role`}>Add buoy</Key>
           </span>
         </div>

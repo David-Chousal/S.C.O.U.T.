@@ -17,7 +17,6 @@ interface ConfirmKeyProps {
   onConfirm: () => void | Promise<void>;
   /** The key that opens the dialog: plain, or red when the action itself is destructive. */
   variant?: "default" | "danger";
-  size?: "md" | "sm";
   icon?: IconName;
   iconOnly?: boolean;
   locked?: string;
@@ -25,7 +24,7 @@ interface ConfirmKeyProps {
 }
 
 /** A destructive action behind one click and one confirmation, never a hold (decided 2026-12-08). */
-export function ConfirmKey({ label, title, children, confirmLabel, onConfirm, variant = "default", size = "md", icon, iconOnly, locked, disabled }: ConfirmKeyProps) {
+export function ConfirmKey({ label, title, children, confirmLabel, onConfirm, variant = "default", icon, iconOnly, locked, disabled }: ConfirmKeyProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   async function confirm() {
@@ -39,7 +38,7 @@ export function ConfirmKey({ label, title, children, confirmLabel, onConfirm, va
   }
   return (
     <>
-      <Key variant={variant} size={size} icon={icon} iconOnly={iconOnly} aria-label={iconOnly ? label : undefined} locked={locked} disabled={disabled}
+      <Key variant={variant} icon={icon} iconOnly={iconOnly} aria-label={iconOnly ? label : undefined} locked={locked} disabled={disabled}
         onClick={() => setOpen(true)}>{label}</Key>
       <Dialog open={open} confirm title={title} onClose={() => setOpen(false)}
         footer={<><Key onClick={() => setOpen(false)}>Cancel</Key><Key variant="danger" onClick={() => void confirm()} disabled={busy} data-autofocus>{confirmLabel}</Key></>}>

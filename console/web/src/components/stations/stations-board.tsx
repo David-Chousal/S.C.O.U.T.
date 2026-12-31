@@ -98,7 +98,7 @@ export function StationsBoard() {
           <h2 className="sc-visually-hidden" id="shore-title">Shore stations</h2>
           <span className="sc-row">
             {!error && refreshNote}
-            <Key size="sm" variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
+            <Key variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
               title={allowed ? undefined : "Making a token needs the admin role"}>New token</Key>
           </span>
         </div>
@@ -126,7 +126,7 @@ export function StationsBoard() {
                         </span>}</td>
                       <td className="sc-stations-table__actions">
                         {device.revoked_at ? (
-                          <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
+                          <Key variant="danger" iconOnly icon="trash" aria-label={`Delete ${device.name}`} locked={lockReason(user.role, "devices.write")}
                             title="Delete from the console" onClick={() => setDeleting(device)} />
                         ) : <ActionMenu label={`Actions for ${device.name}`} items={menuFor(device)} />}
                       </td>

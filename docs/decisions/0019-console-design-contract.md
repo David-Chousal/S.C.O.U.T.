@@ -57,11 +57,12 @@ this week?", sat under Developer.
 9. **Guests see enabled controls.** Using one explains that guests can look but not change
    anything, and who to ask. The Worker still refuses every guest write.
 
-10. **Every control has one look, enforced by lint** (added 2026-12-30). Buttons, dropdowns,
-    segmented choices and row menus are compact on a page and standard size in forms, dialogs and
-    sign-in cards. A page may place a control but not redraw it. The full table is standing rule 11
-    in [CLAUDE.md](../../CLAUDE.md); `eslint-console-controls.mjs` and `stylelint-config.mjs` in
-    `console/web` fail CI when a page breaks it.
+10. **Every control has one look and one size, enforced by lint** (added 2026-12-30). Buttons, text
+    boxes, dropdowns, segmented choices and row menus are compact on pages, in dialogs and in forms;
+    only the signed-out cards are larger. The controls have no size option, a page may place one but
+    not redraw it, and there is one dropdown. The full table is standing rule 11 in
+    [CLAUDE.md](../../CLAUDE.md); `eslint-config.mjs` and `stylelint-config.mjs` in `console/web`
+    fail CI when a page breaks it.
 
 ## Alternatives rejected
 

@@ -30,16 +30,16 @@ function BlockTools({ block, dispatch, onSelect }: Pick<BlockFrameProps, "block"
   const label = BLOCK_INFO[block.kind].label;
   return (
     <div className="sc-rb-tools" role="toolbar" aria-label={`${label} block`} onClick={(e) => e.stopPropagation()}>
-      <Key size="sm" iconOnly icon="arrow-up" aria-label="Move up" title="Move up (Alt+↑)" onClick={() => dispatch({ type: "moveBy", id: block.id, delta: -1 })} />
-      <Key size="sm" iconOnly icon="arrow-down" aria-label="Move down" title="Move down (Alt+↓)" onClick={() => dispatch({ type: "moveBy", id: block.id, delta: 1 })} />
-      <Key size="sm" iconOnly icon="copy" aria-label="Duplicate" title="Duplicate" onClick={() => {
+      <Key iconOnly icon="arrow-up" aria-label="Move up" title="Move up (Alt+↑)" onClick={() => dispatch({ type: "moveBy", id: block.id, delta: -1 })} />
+      <Key iconOnly icon="arrow-down" aria-label="Move down" title="Move down (Alt+↓)" onClick={() => dispatch({ type: "moveBy", id: block.id, delta: 1 })} />
+      <Key iconOnly icon="copy" aria-label="Duplicate" title="Duplicate" onClick={() => {
         const newId = newBlockId();
         dispatch({ type: "duplicate", id: block.id, newId });
         onSelect(newId);
       }} />
-      <Key size="sm" iconOnly icon="eye" aria-label={block.hidden ? "Show in PDF" : "Hide in PDF"} aria-pressed={block.hidden}
+      <Key iconOnly icon="eye" aria-label={block.hidden ? "Show in PDF" : "Hide in PDF"} aria-pressed={block.hidden}
         title={block.hidden ? "Show in PDF" : "Hide in PDF"} onClick={() => dispatch({ type: "toggleHidden", id: block.id })} />
-      <Key size="sm" variant="danger" iconOnly icon="trash" aria-label="Delete" title="Delete (undo brings it back)" onClick={() => {
+      <Key variant="danger" iconOnly icon="trash" aria-label="Delete" title="Delete (undo brings it back)" onClick={() => {
         dispatch({ type: "remove", id: block.id });
         onSelect(null);
       }} />

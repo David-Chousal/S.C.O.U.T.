@@ -41,7 +41,7 @@ export function BlockOptionsForm({ block, columns, dispatch }: BlockOptionsFormP
     case "text":
       return (
         <>
-          <Field label="Style"><Segmented size="sm" label="Text style" options={STYLES} value={block.options.style} onChange={(style) => update({ style })} /></Field>
+          <Field label="Style"><Segmented label="Text style" options={STYLES} value={block.options.style} onChange={(style) => update({ style })} /></Field>
           <p className="sc-help">Type on the page. A blank line starts a new paragraph.</p>
         </>
       );
@@ -49,7 +49,7 @@ export function BlockOptionsForm({ block, columns, dispatch }: BlockOptionsFormP
       return (
         <>
           <VariablesPanel columns={numeric} chosen={block.options.variables} onChange={(variables) => update({ variables })} />
-          <Field label="Figure"><Segmented size="sm" label="Figure" options={STATS} value={block.options.stat} onChange={(stat) => update({ stat })} /></Field>
+          <Field label="Figure"><Segmented label="Figure" options={STATS} value={block.options.stat} onChange={(stat) => update({ stat })} /></Field>
         </>
       );
     case "timeSeries":
@@ -66,7 +66,7 @@ export function BlockOptionsForm({ block, columns, dispatch }: BlockOptionsFormP
       return (
         <>
           <VariablesPanel columns={columns} chosen={block.options.variables} onChange={(variables) => update({ variables })} />
-          <Field label="Sampling"><Segmented size="sm" label="Sampling" options={SAMPLING} value={block.options.sampling} onChange={(sampling) => update({ sampling })} /></Field>
+          <Field label="Sampling"><Segmented label="Sampling" options={SAMPLING} value={block.options.sampling} onChange={(sampling) => update({ sampling })} /></Field>
           <label className="sc-inspector__field"><span className="sc-label">Rows per buoy, at most</span>
             <NumberDraft value={block.options.rowCap} min={10} max={MAX_ROW_CAP} onCommit={(rowCap) => update({ rowCap })} /></label>
         </>

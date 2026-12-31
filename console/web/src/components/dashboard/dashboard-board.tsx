@@ -98,7 +98,7 @@ export function DashboardBoard() {
   }
 
   const readingsBanner = readingsError && (
-    <Banner tone="failed" action={<Key size="sm" onClick={retry} disabled={loading}>Try again</Key>}>{readingsError}</Banner>
+    <Banner tone="failed" action={<Key onClick={retry} disabled={loading}>Try again</Key>}>{readingsError}</Banner>
   );
   if (error) return <LoadFailure error={error} onRetry={() => window.location.reload()} />;
   if (!data && readingsBanner) return readingsBanner;

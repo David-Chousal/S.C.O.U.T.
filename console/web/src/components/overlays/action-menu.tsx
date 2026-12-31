@@ -35,8 +35,8 @@ interface ActionMenuProps {
 
 /** The one action of a row, as a key. */
 function SingleAction({ item, label, disabled }: { item: ActionMenuItem; label: string; disabled: boolean }) {
-  if (item.href) return <Link className="sc-key sc-key--sm" href={item.href} aria-description={label}>{item.label}</Link>;
-  return <Key size="sm" variant={item.danger ? "danger" : "default"} disabled={disabled} aria-description={label} onClick={item.onSelect}>{item.label}</Key>;
+  if (item.href) return <Link className="sc-key" href={item.href} aria-description={label}>{item.label}</Link>;
+  return <Key variant={item.danger ? "danger" : "default"} disabled={disabled} aria-description={label} onClick={item.onSelect}>{item.label}</Key>;
 }
 
 function menuItems(menu: HTMLElement | null): HTMLElement[] {
@@ -118,7 +118,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
       <button
         ref={triggerRef}
         type="button"
-        className={trigger === "bar" ? "sc-bottomnav__more" : "sc-key sc-key--sm sc-key--icon"}
+        className={trigger === "bar" ? "sc-bottomnav__more" : "sc-key sc-key--icon"}
         aria-label={trigger === "bar" ? undefined : label}
         aria-haspopup="menu"
         aria-expanded={open}

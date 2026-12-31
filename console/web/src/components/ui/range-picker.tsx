@@ -112,7 +112,7 @@ export function RangePicker({ label, presets, preset, custom, customLabel, onPre
             {onCustom && (
               <div className="sc-rangepick__custom">
                 <MonthCalendar range={custom} today={today ?? todayUtc()} firstYear={firstYear} onPick={onCustom} />
-                <button type="button" className="sc-key sc-key--sm sc-rangepick__reset" onClick={() => { if (preset !== resetTo) onPreset(resetTo); }}>Reset selection</button>
+                <button type="button" className="sc-key sc-rangepick__reset" onClick={() => { if (preset !== resetTo) onPreset(resetTo); }}>Reset selection</button>
               </div>
             )}
           </div>

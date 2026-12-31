@@ -67,8 +67,9 @@ export function AddBuoyDialog({ open, onClose, onAdded }: AddBuoyDialogProps) {
   }
 
   return (
-    <Dialog open={open} title="Add a buoy" onClose={close}>
-      <form className="sc-fieldset" onSubmit={onSubmit}>
+    <Dialog open={open} title="Add a buoy" onClose={close}
+      footer={<><Key onClick={close}>Cancel</Key><Key type="submit" form="add-buoy-form" variant="primary" disabled={saving || !id}>{saving ? "Adding…" : "Add buoy"}</Key></>}>
+      <form id="add-buoy-form" className="sc-fieldset" onSubmit={onSubmit}>
         {outcome?.tone === "failed" && (
           <Banner tone="failed"><strong>{outcome.title}.</strong> {outcome.detail}</Banner>
         )}
@@ -84,7 +85,6 @@ export function AddBuoyDialog({ open, onClose, onAdded }: AddBuoyDialogProps) {
             placeholder={id ? `SCOUT-${id.padStart(2, "0")}` : "e.g. Reef north"}
             value={label} onChange={(event) => setLabel(event.target.value)} />
         </div>
-        <Key type="submit" variant="primary" icon="plus" disabled={saving || !id}>{saving ? "Adding…" : "Add buoy"}</Key>
       </form>
     </Dialog>
   );

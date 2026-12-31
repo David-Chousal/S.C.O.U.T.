@@ -52,14 +52,11 @@ describe("InviteDialog", () => {
     create.mockRestore();
   });
 
-  test("each role shows just its name; its description is a hover tip linked to the choice", () => {
+  test("the chosen role is explained under the choice", async () => {
     renderDialog();
-    for (const [role, words] of [["Guest", "changes nothing"], ["Member", "buoy settings"], ["Admin", "invites people"]]) {
-      const radio = screen.getByRole("radio", { name: new RegExp(role) });
-      const tip = document.getElementById(radio.getAttribute("aria-describedby") ?? "");
-      expect(tip?.classList.contains("sc-tip--hover")).toBe(true);
-      expect(tip?.textContent).toContain(words);
-      expect(radio.closest("label")?.querySelector("strong")?.textContent).toBe(role);
+    for (const [role, words] of [["Guest", /changes nothing/], ["Member", /buoy settings/], ["Admin", /invites people/]] as const) {
+      await userEvent.click(screen.getByRole("radio", { name: role }));
+      expect(screen.getByText(words)).toBeDefined();
     }
   });
 

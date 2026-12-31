@@ -34,7 +34,7 @@ export function SignInSection({ view, onChanged }: SignInSectionProps) {
   return (
     <SettingsSection title="Sign-in methods" about="Keep two, so losing one never locks you out. We email you whenever one changes.">
       <SettingsRow title="Password" help={methods.password ? "Set. Changing it signs out your other devices." : "Not set. Add one to sign in with your email too."}>
-        <Key size="sm" onClick={() => setOpen({ kind: "password" })}>{methods.password ? "Change password" : "Set password"}</Key>
+        <Key onClick={() => setOpen({ kind: "password" })}>{methods.password ? "Change password" : "Set password"}</Key>
       </SettingsRow>
       {shown.map((provider) => {
         const { connected } = methods[provider];
@@ -43,8 +43,8 @@ export function SignInSection({ view, onChanged }: SignInSectionProps) {
           <SettingsRow key={provider} title={LABEL[provider]}
             help={only ? "Connected. It's your only way in, so set a password before removing it." : connected ? "Connected. You can sign in with it." : "Not connected."}>
             {connected
-              ? <Key size="sm" locked={only ? "Set a password first: this is your only way to sign in." : undefined} onClick={() => setOpen({ kind: "disconnect", provider })}>{`Disconnect ${LABEL[provider]}`}</Key>
-              : <Key size="sm" onClick={() => setOpen({ kind: "connect", provider })}>{`Connect ${LABEL[provider]}`}</Key>}
+              ? <Key locked={only ? "Set a password first: this is your only way to sign in." : undefined} onClick={() => setOpen({ kind: "disconnect", provider })}>{`Disconnect ${LABEL[provider]}`}</Key>
+              : <Key onClick={() => setOpen({ kind: "connect", provider })}>{`Connect ${LABEL[provider]}`}</Key>}
           </SettingsRow>
         );
       })}

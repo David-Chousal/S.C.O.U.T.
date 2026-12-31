@@ -641,10 +641,11 @@ still works as an alias ([SCO-26](https://linear.app/scout1/issue/SCO-26), 2026-
 
     | Control | The one way | Never |
     |---|---|---|
-    | **Button on a page** | `Key` or `ConfirmKey` with `size="sm"` (24 px; 32 px on touch) | The standard 32 px size on a page |
-    | **Button in a form, dialog or sign-in card** | `Key` at its standard size, as tall as the text boxes beside it | A compact key among text boxes |
-    | **Dropdown** | `Select`: white, compact, everywhere. In a form's field it fills the width and matches the text boxes by itself | `<select>`, a grey dropdown, or a second variant |
-    | **Two or three choices** | `Segmented` with `size="sm"` | Hand-built toggles |
+    | **Button** | `Key` or `ConfirmKey`, compact (24 px; 32 px on touch) on pages, in dialogs and in forms alike. There is no size option. Only the signed-out cards are larger, through `key.css` | A larger button in a dialog or form, or a new size option |
+    | **Dialog buttons** | In the `footer`, right-aligned: Cancel, then the main button (`type="submit"` with `form="the form's id"`). A finished dialog has one Done | A submit button in the form's body, or stretched across the dialog |
+    | **Text box** | `sc-input`, the same height as the buttons and dropdowns beside it | Its own height on one page |
+    | **Dropdown** | `Select`: white, compact, everywhere. In a form's field it fills the width | `<select>`, a grey dropdown, or a second variant |
+    | **Two or three choices** | `Segmented` | Hand-built toggles |
     | **Row menu (⋯)** | `ActionMenu`: a small boxed key at the row's right edge, in line with any other row key such as the trash. With only one action it turns into a plain button by itself, except in a table whose other rows have more (Team), where `alwaysMenu` keeps the column uniform | A menu holding one item anywhere else, bare dots, or its own size on one page |
 
     - A page's CSS may **place or stretch** a control (width, margin, alignment). It may not
@@ -652,7 +653,7 @@ still works as an alias ([SCO-26](https://linear.app/scout1/issue/SCO-26), 2026-
       stylesheet instead (`key.css`, `fields.css`, `segmented.css`), so every page changes together.
     - In Settings, the controls in a card's right column share one width (176 px, the full card on a
       phone) and one right edge.
-    - `npm run lint` in `console/web` enforces the sizes, the single dropdown and the no-redraw rule,
+    - `npm run lint` in `console/web` enforces the single dropdown, dialog footers and the no-redraw rule,
       and CI runs it. Do not switch a rule off to get past it; a real exception takes an inline
       disable that says why.
     - Lint cannot see alignment. Before the PR, look at the changed page beside Fleet or Activity on

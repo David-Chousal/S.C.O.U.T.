@@ -89,7 +89,7 @@
 .sc-inspector__var-head .sc-link { font: var(--type-small-medium); }
 .sc-inspector__inherited { margin: 0; color: var(--ink-muted); font: var(--type-small); }
 .sc-inspector__field { display: grid; gap: var(--space-1); }
-.sc-inspector__field .sc-input { width: 100%; height: var(--control); }
+.sc-inspector__field .sc-input { width: 100%; }
 .sc-inspector__field .sc-input[inputmode="numeric"], .sc-inspector__field .sc-input[type="number"] { max-width: 120px; }
 /* stylelint-disable-next-line rule-selector-property-disallowed-list -- the options wrap in the narrow inspector, so the group grows */
 .sc-inspector .sc-seg { flex-wrap: wrap; height: auto; min-height: 28px; }

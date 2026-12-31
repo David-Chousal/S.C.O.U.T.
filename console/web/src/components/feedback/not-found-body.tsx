@@ -11,7 +11,7 @@ const never = () => () => {};
 export function NotFoundBody() {
   const path = useSyncExternalStore(never, () => window.location.pathname, () => "");
   return (
-    <EmptyState status="404" title="No such page" action={<Link className="sc-key sc-key--sm sc-key--primary" href="/">Go to the Dashboard</Link>}>
+    <EmptyState status="404" title="No such page" action={<Link className="sc-key sc-key--primary" href="/">Go to the Dashboard</Link>}>
       {path ? `There's no page at ${path}.` : "There's no page at this address."}
     </EmptyState>
   );

@@ -7,7 +7,7 @@ const RAW_COLOUR = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i;
 
 // Buttons, choices and dropdowns are drawn in one place each. Anywhere else may place or stretch one,
 // never redraw it (CLAUDE.md standing rule 11).
-const CONTROL = /\.sc-(key|seg|input--select)(?![\w-]*mark)(?=$|[\s.:,)>+~[-])/;
+const CONTROL = /\.sc-(key|seg|input)(?!-mark|-wrap)(?=$|[\s.:,)>+~[-])/;
 const DRAWN = ["height", "min-height", "background", "background-color", "border", "border-color", "border-radius", "box-shadow", "font", "font-size", "color"];
 
 const config = {

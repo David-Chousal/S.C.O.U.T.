@@ -47,7 +47,7 @@ export function AlertList({ data, buoys, reload }: AlertListProps) {
   }
 
   return (
-    <SettingsSection title="Your alerts" about="Each emails you once until it clears, plus any reminders you set." action={<Key size="sm" icon="plus" onClick={() => setEditor("new")}>Add alert</Key>}>
+    <SettingsSection title="Your alerts" about="Each emails you once until it clears, plus any reminders you set." action={<Key icon="plus" onClick={() => setEditor("new")}>Add alert</Key>}>
       {!data.enabled && data.rules.length > 0 && <Banner tone="caution">Email alerts are off, so none of these send. Turn them on above.</Banner>}
       {data.rules.length === 0
         ? <p className="sc-setcard__body">No alerts yet. Add one to get an email when a buoy needs attention.</p>

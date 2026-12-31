@@ -69,7 +69,7 @@ export function ReportPreview({ content, pages, selectedId, onSelect, canEdit, d
     <div className="sc-report-preview">
       <div className="sc-report-preview__bar">
         <span className="sc-tag">{pages.length} {pages.length === 1 ? "page" : "pages"}</span>
-        <Segmented size="sm" label="Zoom" options={ZOOMS} value={zoom} onChange={setZoom} />
+        <Segmented label="Zoom" options={ZOOMS} value={zoom} onChange={setZoom} />
       </div>
       <div className="sc-report-preview__scroll" ref={stage}>
         <div className={`sc-report-pages${drag.drag ? " is-dragging-over" : ""}`} ref={dropArea} aria-label="Report preview" style={{ zoom: zoom === "fit" ? fit : 1 }}

@@ -39,7 +39,7 @@ export function AlertHistory({ history }: { history: AlertHistoryItem[] }) {
             ))}
           </ul>
         )}
-      {history.length > shown.length && <span className="sc-setcard__more"><Key size="sm" onClick={() => setAll(true)}>Show all {history.length}</Key></span>}
+      {history.length > shown.length && <span className="sc-setcard__more"><Key onClick={() => setAll(true)}>Show all {history.length}</Key></span>}
     </SettingsSection>
   );
 }

@@ -40,7 +40,7 @@ function Card({ name, detail, blocks, active = false, onPreview, children }: { n
       <strong className="sc-rb-tcard__name">{name}</strong>
       <span className="sc-lib__desc">{active ? "In use · " : ""}{detail}</span>
       {/* The keys sit on the card's bottom edge, level across the row, whatever the text above. */}
-      <span className="sc-row sc-rb-tcard__keys"><Key size="sm" onClick={onPreview}>Preview</Key>{children}</span>
+      <span className="sc-row sc-rb-tcard__keys"><Key onClick={onPreview}>Preview</Key>{children}</span>
     </div>
   );
 }
@@ -58,8 +58,8 @@ function TemplatePreview({ preview, onBack, onUse }: { preview: Preview; onBack:
         <span className="sc-help">What it holds</span>
         <ol className="sc-rb-tpreview__blocks">{preview.blocks.map((b) => <li key={b.id}>{BLOCK_INFO[b.kind].label}</li>)}</ol>
         <span className="sc-row">
-          <Key size="sm" onClick={onBack}>Back to templates</Key>
-          <Key size="sm" variant="primary" onClick={onUse}>Use this template</Key>
+          <Key onClick={onBack}>Back to templates</Key>
+          <Key variant="primary" onClick={onUse}>Use this template</Key>
         </span>
       </div>
     </section>
@@ -100,8 +100,8 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
             ? `Opening “${pending.label}” replaces it, and the changes are lost.`
             : `Starting from “${pending.label}” replaces its layout; undo brings it back.`}</p>
           <span className="sc-row">
-            <Key size="sm" onClick={() => setPending(null)}>Keep editing</Key>
-            <Key size="sm" variant="primary" onClick={() => { open(pending); setPending(null); }}>Replace</Key>
+            <Key onClick={() => setPending(null)}>Keep editing</Key>
+            <Key variant="primary" onClick={() => { open(pending); setPending(null); }}>Replace</Key>
           </span>
         </section>
       )}
@@ -110,8 +110,8 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
       {reports.length === 0 && <p className="sc-help">None yet. Save this one from the toolbar.</p>}
       {reports.map((l) => (
         <Row key={l.id} name={l.name} detail={owner(l)} active={inUse === l.name}>
-          <Key size="sm" onClick={() => choose({ label: l.name, doc: l.doc, reportId: l.id })}>Open</Key>
-          {canEdit && <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
+          <Key onClick={() => choose({ label: l.name, doc: l.doc, reportId: l.id })}>Open</Key>
+          {canEdit && <Key variant="danger" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
         </Row>
       ))}
       <h3 className="sc-label">Templates</h3>
@@ -119,18 +119,18 @@ export function TemplatesTab({ layouts, variables, canEdit, isAdmin, dirty, onOp
       {BUILT_IN_TEMPLATES.map((t) => (
         <Card key={t.id} name={t.name} detail={t.description} blocks={t.blocks()} active={inUse === t.name}
           onPreview={() => setPreview({ name: t.name, detail: t.description, blocks: t.blocks(), choice: { label: t.name, doc: builtInDocument(t, variables), reportId: null } })}>
-          <Key size="sm" onClick={() => choose({ label: t.name, doc: builtInDocument(t, variables), reportId: null })}>Use</Key>
+          <Key onClick={() => choose({ label: t.name, doc: builtInDocument(t, variables), reportId: null })}>Use</Key>
         </Card>
       ))}
       {templates.map((l) => (
         <Card key={l.id} name={l.name} detail={owner(l)} blocks={l.doc.blocks} active={inUse === l.name}
           onPreview={() => setPreview({ name: l.name, detail: owner(l), blocks: l.doc.blocks, choice: { label: l.name, doc: fromTemplate(l.doc, variables), reportId: null } })}>
-          <Key size="sm" onClick={() => choose({ label: l.name, doc: fromTemplate(l.doc, variables), reportId: null })}>Use</Key>
+          <Key onClick={() => choose({ label: l.name, doc: fromTemplate(l.doc, variables), reportId: null })}>Use</Key>
           {isAdmin && l.shared && (
-            <Key size="sm" aria-pressed={l.is_default} onClick={() => act(() => api.setDefaultTemplate(l.id, !l.is_default),
+            <Key aria-pressed={l.is_default} onClick={() => act(() => api.setDefaultTemplate(l.id, !l.is_default),
               l.is_default ? "No default template now" : `“${l.name}” starts new reports`)}>{l.is_default ? "Default" : "Make default"}</Key>
           )}
-          {canEdit && <Key size="sm" variant="danger" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
+          {canEdit && <Key variant="danger" iconOnly icon="trash" aria-label={`Delete ${l.name}`} onClick={() => act(() => api.deleteReportLayout(l.id), `Deleted “${l.name}”`)} />}
         </Card>
       ))}
       </div>

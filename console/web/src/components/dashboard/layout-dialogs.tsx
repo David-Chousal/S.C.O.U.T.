@@ -24,7 +24,7 @@ function NewViewForm({ busy, onClose, onCreate }: Pick<LayoutDialogsProps, "busy
     onCreate(name, shared);
   }
   return (
-    <form onSubmit={submit} style={{ display: "grid", gap: "var(--space-4)" }}>
+    <form onSubmit={submit}>
       <div className="sc-fieldset">
         <label className="sc-tag" htmlFor="new-view-name">View name</label>
         <input className="sc-input" id="new-view-name" value={name} maxLength={40} required aria-describedby="new-view-help" onChange={(event) => setName(event.target.value)} />

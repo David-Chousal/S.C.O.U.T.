@@ -23,7 +23,7 @@ export function BlocksTab({ canEdit, onAdd, drag }: BlocksTabProps) {
           <div key={kind} className={`sc-lib__item sc-lib__item--pick sc-rb-lib-item${canEdit ? " sc-lib__item--drag" : ""}`} title={description}
             onPointerDown={canEdit ? (e) => drag.start({ type: "new", kind, options: {} }, kind, label, 12, e) : undefined}>
             <span className="sc-lib__text"><strong>{label}</strong></span>
-            <button type="button" className="sc-key sc-key--sm sc-key--icon" disabled={!canEdit} aria-label={`Add ${label}`}
+            <button type="button" className="sc-key sc-key--icon" disabled={!canEdit} aria-label={`Add ${label}`}
               title={`Add ${label}: ${description}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => onAdd(createBlock(kind))}><Icon name="plus" /></button>
           </div>
         );
@@ -60,7 +60,7 @@ export function LibraryPanel({ tabs, footer, collapsed = false, onExpand }: Libr
     return (
       <div className="sc-rb-strip" role="group" aria-label="Report library">
         {tabs.map((tab) => (
-          <button key={tab.id} type="button" className="sc-key sc-key--sm sc-key--icon" aria-label={tab.label} title={tab.label}
+          <button key={tab.id} type="button" className="sc-key sc-key--icon" aria-label={tab.label} title={tab.label}
             onClick={() => { setActive(tab.id); onExpand?.(); }}><Icon name={tab.icon} /></button>
         ))}
       </div>

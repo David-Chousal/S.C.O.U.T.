@@ -58,8 +58,8 @@ export function FredConfirmCard({ card, now: initialNow }: { card: Card; now?: n
         {state.kind === "failed" && !expired && <span className="sc-fred__card-state" role="alert">{state.message}</span>}
         {(open || state.kind === "busy") && !expired && <>
           {state.kind !== "failed" && <span className="sc-fred__card-state">{remaining(card.expiresAt, now)}</span>}
-          <Key size="sm" onClick={decline} disabled={state.kind === "busy"}>Decline</Key>
-          <Key size="sm" variant="primary" onClick={confirm} disabled={state.kind === "busy"}>Confirm</Key>
+          <Key onClick={decline} disabled={state.kind === "busy"}>Decline</Key>
+          <Key variant="primary" onClick={confirm} disabled={state.kind === "busy"}>Confirm</Key>
         </>}
       </div>
     </section>

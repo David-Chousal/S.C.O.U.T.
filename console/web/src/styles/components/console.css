@@ -1,13 +1,4 @@
 /* ───── S.C.O.U.T. additions: the parts COR had no pattern for ───── */
-/* Fleet: one row per transmit option with its slots; the request key sits under the options. */
-.sc-tx-form { display: grid; gap: var(--space-3); }
-.sc-tx-options { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
-.sc-tx-options legend { margin-bottom: var(--space-2); padding: 0; }
-.sc-tx-option { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
-.sc-tx-option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-.sc-tx-option:has(input:disabled) { cursor: default; }
-.sc-tx-option input { margin: 0; accent-color: var(--accent); }
-.sc-tx-option__slots { font: var(--type-label); color: var(--ink-muted); text-align: right; }
 /* A secret shown once (invite link, reset link, device token). */
 .sc-secret { display: block; padding: var(--space-3); border: 1px dashed var(--line-strong); background: var(--surface-sunken); font: var(--type-mono); word-break: break-all; }
 .sc-login__slogan { margin: 0; font: var(--type-hero); font-style: italic; letter-spacing: var(--track-tight); }

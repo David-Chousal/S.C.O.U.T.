@@ -64,10 +64,10 @@ export function ReportBuilder({ buoys, columns, canDownload, canEdit, now, onCre
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const actions = (
     <>
-      <Key size="sm" icon="document" onClick={() => setTemplatesOpen(true)}>Templates</Key>
+      <Key icon="document" onClick={() => setTemplatesOpen(true)}>Templates</Key>
       {canEdit && <SaveControls saved={saving.saved} dirty={saving.dirty} saving={saving.saving} title={doc.title} onSave={saving.save} onSaveAs={saving.saveAs} />}
-      <Key size="sm" iconOnly icon="undo" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={undo} />
-      <Key size="sm" iconOnly icon="redo" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={redo} />
+      <Key iconOnly icon="undo" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={undo} />
+      <Key iconOnly icon="redo" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={redo} />
       <ReportActions content={content} printPages={printPages} columns={columns} canDownload={canDownload} loading={loading} onCreated={onCreated} />
     </>
   );
