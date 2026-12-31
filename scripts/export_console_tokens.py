@@ -56,10 +56,11 @@ _NIGHT_TEMP = oklch_to_hex(.76, .09, 350)
 
 
 _SANS, _MONO = "var(--font-sans)", "var(--font-mono)"
-# The app's six steps (audit 2, section 6.1), with weight variants of body and small.
+# The app's six steps (audit 2, section 6.1) and the page title, with weight variants of body and small.
 _APP_TYPE = (
     ("display", f"700 32px/40px {_SANS}"), ("value", f"700 24px/32px {_SANS}"),
-    ("title", f"600 16px/24px {_SANS}"), ("body", f"400 14px/20px {_SANS}"),
+    ("page", f"600 20px/28px {_SANS}"), ("title", f"600 16px/24px {_SANS}"),
+    ("body", f"400 14px/20px {_SANS}"),
     ("body-medium", f"500 14px/20px {_SANS}"), ("body-strong", f"600 14px/20px {_SANS}"),
     ("small", f"400 13px/20px {_SANS}"), ("small-medium", f"500 13px/20px {_SANS}"),
     ("label", f"500 12px/16px {_MONO}"), ("mono", f"400 13px/20px {_MONO}"),
