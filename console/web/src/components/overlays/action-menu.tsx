@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { Key } from "@/components/ui/key";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import { FadeAway } from "./fade-away";
 import { MenuSheet } from "./menu-sheet";
 import { useDismiss, usePopover } from "./use-popover";
 
@@ -133,7 +134,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
         <Icon name={icon} size={trigger === "bar" ? 20 : 16} />
         {trigger === "bar" && "More"}
       </button>
-      {open && (phone ? <MenuSheet onClose={() => close(true)}>{menu}</MenuSheet> : createPortal(menu, document.body))}
+      {open && (phone ? <MenuSheet onClose={() => close(true)}>{menu}</MenuSheet> : <FadeAway of={menuRef}>{createPortal(menu, document.body)}</FadeAway>)}
     </span>
   );
 }

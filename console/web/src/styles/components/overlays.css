@@ -35,6 +35,11 @@
 .sc-drawer .sc-table tbody tr:hover td { background: var(--surface-sunken); }
 .sc-drill-row--static { grid-template-columns: 8px minmax(0, 1fr); cursor: default; }
 
+/* Every menu, list and dialog fades in, and fades out as a picture of itself (overlays/fade-away.tsx). */
+@keyframes sc-fade-in { from { opacity: 0; } }
+@keyframes sc-fade-out { to { opacity: 0; } }
+.sc-scrim--fixed, .sc-popover, .sc-rangepick--pop, .sc-account__panel, .sc-account__sub, .sc-report-settings__panel { animation: sc-fade-in var(--dur-2) var(--ease-out); }
+
 /* ───── Phones: three ways to open, and no others (decided 2026-12-30) ─────
    A dialog or a menu is a sheet from the bottom; a wide dialog (charts, tables) is a page with
    Back; a confirmation of something destructive stays a centred box. Each scrolls inside itself
@@ -60,3 +65,5 @@
 @media (prefers-reduced-motion: reduce) {
   .sc-scrim--fixed > .sc-dialog, .sc-menu--sheet, .sc-rangepick--sheet { animation: none; }
 }
+.is-leaving.is-leaving { pointer-events: none; animation: sc-fade-out var(--dur-2) var(--ease-out) both; }
+.is-leaving.is-leaving > * { animation: none; }

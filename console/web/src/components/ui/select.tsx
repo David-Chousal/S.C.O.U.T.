@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import { FadeAway } from "@/components/overlays/fade-away";
 import { MenuSheet } from "@/components/overlays/menu-sheet";
 import { useDismiss, usePopover } from "@/components/overlays/use-popover";
 import { isInDialog, PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
@@ -127,7 +128,7 @@ export function Select<T extends string | number>({ value, options, onChange, id
         <span className="sc-input--select__value">{current?.label ?? ""}</span>
         <Icon name="chevron-down" />
       </button>
-      {open && (sheet ? <MenuSheet onClose={() => close(true)}>{list}</MenuSheet> : createPortal(list, document.body))}
+      {open && (sheet ? <MenuSheet onClose={() => close(true)}>{list}</MenuSheet> : <FadeAway of={listRef}>{createPortal(list, document.body)}</FadeAway>)}
     </>
   );
 }

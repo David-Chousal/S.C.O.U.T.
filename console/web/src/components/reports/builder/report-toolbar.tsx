@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { FadeAway } from "@/components/overlays/fade-away";
 import { Dialog } from "@/components/overlays/dialog";
 import { useDismiss } from "@/components/overlays/use-popover";
 import { Icon } from "@/components/ui/icon";
@@ -98,6 +99,7 @@ function ReportSettings({ buoys, variables, onVariables, page, onPage }: ReportS
   const area = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
   const pageValue = `${page.size}-${page.orientation}` as PageValue;
   useDismiss(open && !phone, [area], useCallback(() => setOpen(false), []), INSIDE);
 
@@ -125,9 +127,9 @@ function ReportSettings({ buoys, variables, onVariables, page, onPage }: ReportS
         <Icon name="chevron-down" />
       </button>
       {open && !phone && (
-        <div id={panelId} role="group" aria-label="Report settings" className="sc-report-settings__panel">
+        <FadeAway of={panelRef}><div ref={panelRef} id={panelId} role="group" aria-label="Report settings" className="sc-report-settings__panel">
           {rows.map(([label, control]) => <Fragment key={label}><span className="sc-report-settings__label">{label}</span>{control}</Fragment>)}
-        </div>
+        </div></FadeAway>
       )}
       <Dialog open={open && phone} title="Report settings" onClose={() => setOpen(false)}>
         <div className="sc-report-settings__sheet">

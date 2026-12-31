@@ -25,7 +25,7 @@ export function ViewTabs({ views, activeViewId, editing, canEdit, onSelect, onNe
   return (
     <div className="sc-viewbar">
       {/* One view is not a choice: the tab strip appears only with two or more (audit 1, K3). */}
-      {views.length < 2 ? <span /> : (
+      {views.length < 2 ? null : (
       <TabStrip label="Dashboard views">
         {views.map((view) => (
           <button key={view.id} type="button" role="tab" className="sc-tab" aria-selected={view.id === activeViewId}

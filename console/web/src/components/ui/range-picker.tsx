@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { FadeAway } from "@/components/overlays/fade-away";
 import { MenuSheet } from "@/components/overlays/menu-sheet";
 import { useDismiss, usePopover } from "@/components/overlays/use-popover";
 import { todayUtc } from "@/lib/calendar";
@@ -125,7 +126,7 @@ export function RangePicker({ label, presets, preset, custom, customLabel, onPre
       </button>
       {open && mode === "inline" && picker}
       {open && mode === "sheet" && <MenuSheet onClose={() => { setOpen(false); triggerRef.current?.focus(); }}>{picker}</MenuSheet>}
-      {open && mode === "pop" && createPortal(picker, document.body)}
+      {open && mode === "pop" && <FadeAway of={popRef}>{createPortal(picker, document.body)}</FadeAway>}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/ui/icon";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import { FadeAway } from "./fade-away";
 
 interface DialogProps {
   open: boolean;
@@ -28,6 +29,7 @@ function focusables(root: HTMLElement | null): HTMLElement[] {
  * On a phone it is a sheet from the bottom, unless it is `wide` or `confirm` (overlays.css). */
 export function Dialog({ open, title, onClose, children, footer, wide = false, confirm = false }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const titleId = useId();
   const phone = useMediaQuery(PHONE_QUERY);
@@ -73,9 +75,9 @@ export function Dialog({ open, title, onClose, children, footer, wide = false, c
   }, [open]);
 
   if (!open) return null;
-  return createPortal(
+  const dialog = createPortal(
     // A phone closes on the click: closing on the press would let the rest of the tap land on the page beneath.
-    <div className={confirm ? "sc-scrim sc-scrim--fixed sc-scrim--confirm" : "sc-scrim sc-scrim--fixed"}
+    <div ref={scrimRef} className={confirm ? "sc-scrim sc-scrim--fixed sc-scrim--confirm" : "sc-scrim sc-scrim--fixed"}
       onPointerDown={(event) => !phone && event.target === event.currentTarget && onClose()}
       onClick={(event) => phone && event.target === event.currentTarget && onClose()}>
       <div ref={dialogRef} className={wide ? "sc-dialog sc-dialog--wide" : "sc-dialog"} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
@@ -91,4 +93,5 @@ export function Dialog({ open, title, onClose, children, footer, wide = false, c
     </div>,
     document.body,
   );
+  return <FadeAway of={scrimRef}>{dialog}</FadeAway>;
 }

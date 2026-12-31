@@ -95,7 +95,7 @@ _SHADOWS = (
 
 # Tokens only the console reads. The site declares every other name, and its CSS is at its transfer
 # budget (test_performance.py), so theme/shared.py leaves these out.
-_CONSOLE_ONLY = {"dur-reveal", "type-page"}
+_CONSOLE_ONLY = {"dur-reveal", "dur-turn", "ease-in-out", "type-page"}
 
 
 def _pair(light: str, dark: str, usage: str) -> dict:
@@ -184,9 +184,9 @@ def tokens() -> dict:
             ("topbar", "52px"), ("sidebar", "248px"), ("drawer", "440px"), ("dialog", "480px"),
             ("dialog-wide", "960px"), ("content", "1040px"), ("icon", "16px"))]},
         "motion": {"tokens": [{"name": n, "value": v, **({"scope": "console"} if n in _CONSOLE_ONLY else {})} for n, v in (
-            ("dur-1", "80ms"), ("dur-2", "160ms"), ("dur-3", "240ms"), ("dur-pulse", "1400ms"),
+            ("dur-1", "80ms"), ("dur-2", "160ms"), ("dur-3", "240ms"), ("dur-turn", "320ms"), ("dur-pulse", "1400ms"),
             ("dur-reveal", "1200ms"), ("delay-tip", "400ms"), ("ease-out", "cubic-bezier(.2, .7, .2, 1)"),
-            ("ease-in", "cubic-bezier(.4, 0, 1, 1)"))]},
+            ("ease-in", "cubic-bezier(.4, 0, 1, 1)"), ("ease-in-out", "cubic-bezier(.4, 0, .2, 1)"))]},
         "zIndex": {"tokens": [{"name": n, "value": v} for n, v in (
             ("z-sticky", "10"), ("z-drag", "20"), ("z-drawer", "30"), ("z-dialog", "40"), ("z-menu", "50"),
             ("z-toast", "60"), ("z-tooltip", "70"))]},
