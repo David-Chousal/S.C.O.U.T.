@@ -1,6 +1,6 @@
 /* Sending alert emails (SCO-301, ADR-0015) through the invite/reset transport (mail.js) and
  * layout (mail-layout.js). One email per person per push or cron run, listing every alert that
- * fired. Alerts go only to the rule owner's account email.
+ * fired. Each goes only to an account email: the rule owner's, or for a team alert each member's.
  *
  * Caps: Resend's free plan allows 100 emails a day for the whole account, shared with invites
  * and resets (capped at 50 a day in mail.js). Alerts are capped at 10 a day per person and 30 a
@@ -74,6 +74,19 @@ function openLink(env, subjects) {
   return subjects.length === 1 ? to("Open the buoy", `/readings/?buoy=${subjects[0].buoy_id}`) : to("Open Fleet", "/fleet/");
 }
 
+/** A team rule has no owner. */
+const isTeam = (event) => event.rule.user_id === null;
+/** One person's link must never turn a team alert off for everybody. */
+const offLabel = (event) => (isTeam(event) ? "Stop emailing me team alerts" : "Turn this alert off");
+
+function introOf(events) {
+  const team = events.filter(isTeam).length;
+  if (events.length === 1) return team ? "A team alert on the S.C.O.U.T. Console fired." : "An alert you set on the S.C.O.U.T. Console fired.";
+  if (team === 0) return `${events.length} alerts you set on the S.C.O.U.T. Console fired.`;
+  return team === events.length ? `${events.length} team alerts on the S.C.O.U.T. Console fired.`
+    : `${events.length} alerts on the S.C.O.U.T. Console fired: the team's and your own.`;
+}
+
 /** Subject, text and HTML for one person's alerts. `offLinks[i]` belongs to `events[i]`. */
 export function alertMessage(env, events, offLinks, { test = false } = {}) {
   const tab = new URL("/settings/?tab=notifications", env.APP_URL).toString();
@@ -85,22 +98,24 @@ export function alertMessage(env, events, offLinks, { test = false } = {}) {
   const title = test ? "Test alert" : single ? headline(events[0]) : `${events.length} alerts fired`;
   const intro = test
     ? ["This is a test of your email alerts. It shows what an alert looks like; no buoy crossed anything."]
-    : [single ? "An alert you set on the S.C.O.U.T. Console fired." : `${events.length} alerts you set on the S.C.O.U.T. Console fired.`];
+    : [introOf(events)];
   const notes = [
-    "You get this because you turned on email alerts on the console's Notifications tab, where you can change or turn off any of them:",
+    events.some(isTeam)
+      ? "Team alerts go to every member and admin. You can stop getting them, or change your own alerts, on the console's Notifications tab:"
+      : "You get this because you turned on email alerts on the console's Notifications tab, where you can change or turn off any of them:",
     tab,
   ];
   const groups = events.map((event, i) => ({
     // A single alert's headline is already the email's title.
     title: single ? undefined : headline(event), facts: facts(event),
-    link: offLinks[i] ? { label: "Turn this alert off", href: offLinks[i] } : undefined,
+    link: offLinks[i] ? { label: offLabel(event), href: offLinks[i] } : undefined,
   }));
   const text = [
     title, "", ...intro, "",
     ...events.flatMap((event, i) => [
       headline(event),
       ...facts(event).map(([label, value]) => `  ${label}: ${value}`),
-      ...(offLinks[i] ? [`  Turn this alert off: ${offLinks[i]}`] : []),
+      ...(offLinks[i] ? [`  ${offLabel(event)}: ${offLinks[i]}`] : []),
       "",
     ]),
     `${open.label}: ${open.href}`, "", ...notes,
@@ -139,8 +154,8 @@ async function hold(db, user, events, reason, now) {
   const fresh = events.filter((e) => e.kind === "alert");
   if (fresh.length) {
     await remember(db, user, fresh, "held", reason, now);
-    await db.batch(fresh.map((e) => db.prepare("UPDATE alert_state SET held = 1 WHERE rule_id = ? AND buoy_id = ? AND device_id = ?")
-      .bind(e.rule.id, e.buoy.buoy_id, e.buoy.device_id ?? "")));
+    await db.batch(fresh.map((e) => db.prepare("UPDATE alert_state SET held = 1 WHERE rule_id = ? AND user_id = ? AND buoy_id = ? AND device_id = ?")
+      .bind(e.rule.id, user.id, e.buoy.buoy_id, e.buoy.device_id ?? "")));
   }
   return { status: "held" };
 }
@@ -188,8 +203,8 @@ export async function sendAlerts(env, user, events, now = Date.now(), { test = f
   }
   await remember(db, user, events, status, code, now);
   if (status === "sent" && !test) {
-    await db.batch(events.map((e) => db.prepare("UPDATE alert_state SET last_sent_at = ?, held = 0 WHERE rule_id = ? AND buoy_id = ? AND device_id = ?")
-      .bind(now, e.rule.id, e.buoy.buoy_id, e.buoy.device_id ?? "")));
+    await db.batch(events.map((e) => db.prepare("UPDATE alert_state SET last_sent_at = ?, held = 0 WHERE rule_id = ? AND user_id = ? AND buoy_id = ? AND device_id = ?")
+      .bind(now, e.rule.id, user.id, e.buoy.buoy_id, e.buoy.device_id ?? "")));
   }
   await record(db, { actor, action: "alert.email", target: masked,
     after: { status, alerts: events.length, ...(test ? { test: true } : {}), ...(code ? { code } : {}) } });

@@ -36,7 +36,6 @@ import {
 } from "./http.js";
 import { configured, connectMark, finish, startUrl } from "./oauth.js";
 import { handleRest } from "./rest.js";
-import { pruneClaims } from "./problems.js";
 import { pruneReceptions } from "./routing.js";
 import { loadSession, sessionMark } from "./sessions.js";
 import { beginSignIn } from "./two-factor.js";
@@ -155,7 +154,7 @@ export default {
     ctx.waitUntil?.(Promise.resolve());
     // The hourly trigger only checks alerts; the daily jobs keep their own 10:30 UTC trigger.
     const jobs = event.cron === HOURLY_CRON
-      ? [alertsHourly(env, event.scheduledTime), pruneClaims(env.DB, event.scheduledTime)]
+      ? [alertsHourly(env, event.scheduledTime)]
       : [runBackup(env, event.scheduledTime), runBrief(env, event.scheduledTime), pruneReceptions(env.DB, event.scheduledTime),
         weeklySummary(env, event.scheduledTime)];
     // Each job runs even if the other fails; a failure still fails the cron run so it shows.

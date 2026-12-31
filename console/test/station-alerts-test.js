@@ -101,7 +101,7 @@ test("migration 0026 keeps every rule, its state and its off links", () => {
     .run(...columns.map((c) => (c === "rule_id" ? "r" : c === "user_id" ? "u" : c.endsWith("_at") ? 9 : "h")));
   apply(files.find((f) => f.startsWith("0026")));
   assert.deepEqual({ ...db.prepare("SELECT * FROM alert_state").get() },
-    { rule_id: "r", buoy_id: 1, device_id: "", firing: 1, since: 5, last_sent_at: 6, last_value: 20.5, held: 1 });
+    { rule_id: "r", user_id: "u", buoy_id: 1, device_id: "", firing: 1, since: 5, last_sent_at: 6, last_value: 20.5, held: 1 });
   assert.equal(db.prepare("SELECT value FROM alert_rules").get().value, 18);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM alert_off_links").get().n, 1);
 });

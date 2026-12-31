@@ -3,7 +3,7 @@
  *   guest  — sees every page and every setting, admin pages included, but changes nothing
  *   member — also changes buoy settings, writes the field log, imports SD cards, makes personal API tokens and sets email alerts
  *   admin  — also invites, changes roles, disables accounts, issues reset links and manages
- *            shore-station tokens, and uploads or cancels firmware (SCO-312) */
+ *            shore-station tokens, uploads or cancels firmware (SCO-312), and sets the team alerts */
 
 export const ROLES = ["guest", "member", "admin"];
 
@@ -17,9 +17,9 @@ const NEEDS = {
   "reports.default": "admin",
   "dashboards.write": "member",
   "alerts.write": "member",
+  "alerts.team": "admin",
   "fieldlog.write": "member",
   "card.import": "member",
-  "problems.write": "member",
   "buoys.add": "admin",
   "invites.write": "admin",
   "users.role": "admin",

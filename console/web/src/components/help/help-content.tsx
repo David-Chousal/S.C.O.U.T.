@@ -147,26 +147,26 @@ export const PROBLEMS: readonly HelpProblem[] = [
     ),
   },
   {
-    symptom: "The Dashboard lists open problems",
-    fix: <>The whole team sees the same list: a buoy gone silent, a serious fault in its newest packet, or a shore station that has not checked in
-      for 2 hours. Press <b>I&rsquo;m on it</b> so others know someone has it. Each one clears by itself when it is fixed.</>,
-  },
-  {
     symptom: "I want an email when a buoy needs attention",
     fix: (
       <>Open <b>Settings → Notifications</b>, turn on <b>Email me when one of my alerts fires</b>, and press <b>Add alert</b>: start from a
-        preset (battery low, housing humidity, water temperature, bleaching Alert Level 1, buoy silent, shore station offline) or build one. Alerts go only to your own account
+        preset (battery low, housing humidity, water temperature, bleaching Alert Level 1, buoy silent, shore station offline) or build one. Your own alerts go only to your account
         email, at most one email per batch of readings, and each alert emails once until it clears. Use <b>Send test email</b> to
         check it arrives. Each email has a link that turns that one alert off. Guests can&rsquo;t have alerts. Each person gets at most
         10 alert emails a day and the console 30; an alert over a cap shows under <b>Recent alerts</b> instead.</>
     ),
   },
+  {
+    symptom: "I want the whole team told when something goes wrong",
+    fix: <>An admin opens <b>Settings → Notifications</b> and presses <b>Add team alert</b>. It emails every member and admin, with nothing for them
+      to turn on. Anyone can stop getting them by turning off <b>Email me team alerts</b>; the rest of the team still does.</>,
+  },
 ];
 
 export const ROLES: readonly { role: string; can: string }[] = [
   { role: "Guest", can: "Sees every page and every control; trying to change something says who can. Signs in with a name and email, and cannot be promoted." },
-  { role: "Member", can: "Everything a guest can, plus changing buoy settings, field logs, SD card imports, taking on open problems, dashboards, reports and API tokens." },
-  { role: "Admin", can: "Everything a member can, plus managing people on Team, shore stations on Stations and buoy firmware." },
+  { role: "Member", can: "Everything a guest can, plus changing buoy settings, field logs, SD card imports, dashboards, reports and API tokens." },
+  { role: "Admin", can: "Everything a member can, plus managing people on Team, shore stations on Stations, buoy firmware and team alerts." },
 ];
 
 export const SHORTCUTS: readonly { keys: readonly string[]; action: string; together?: boolean }[] = [

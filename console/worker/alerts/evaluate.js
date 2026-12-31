@@ -8,11 +8,11 @@
  *
  * A rule fires on the transition into breach, re-arms when the value clears the line by the
  * metric's margin (catalog.js), and, if it has a reminder interval, reminds while it stays in
- * breach. Only rules of members and admins who have the master switch on and are not disabled
- * count; disconnected buoys never alert. Each person gets one email per run (send.js). */
+ * breach. A person's own rules count while they are a member or admin with the master switch on; a
+ * team rule is judged once for each person who gets it. Disconnected buoys never alert. Each person gets one email per run (send.js). */
 
 import { sendAlerts } from "./send.js";
-import { deliveryOf, holdReason } from "./delivery.js";
+import { deliveryOf, GETS_RULE, holdReason } from "./delivery.js";
 import { BLEACHING_MARGIN_LEVELS, METRICS } from "./catalog.js";
 import { buoyHeatStress } from "../heat-stress-view.js";
 
@@ -43,12 +43,11 @@ export function decide(rule, state, observed, now) {
   return { firing: 1, since: state.since, lastSent, event: due ? "reminder" : null };
 }
 
-/** Rules that may alert right now: enabled, of a kind, owned by a member or admin with alerts on. */
+/** Rules that may alert right now: enabled, of a kind, one row for each person it emails (`to_user`). */
 async function liveRules(db, kinds) {
   const { results } = await db.prepare(
-    "SELECT r.*, u.email AS owner_email FROM alert_rules r JOIN users u ON u.id = r.user_id " +
-    "JOIN alert_prefs p ON p.user_id = r.user_id AND p.enabled = 1 " +
-    `WHERE r.enabled = 1 AND u.disabled = 0 AND u.role IN ('member', 'admin') AND r.kind IN (${kinds.map(() => "?").join(", ")})`)
+    "SELECT r.*, u.id AS to_user, u.email AS to_email FROM alert_rules r JOIN users u ON u.id = r.user_id OR r.user_id IS NULL " +
+    `LEFT JOIN alert_prefs p ON p.user_id = u.id WHERE r.enabled = 1 AND ${GETS_RULE} AND r.kind IN (${kinds.map(() => "?").join(", ")})`)
     .bind(...kinds).all();
   return results;
 }
@@ -56,7 +55,7 @@ async function liveRules(db, kinds) {
 async function statesOf(db, rules) {
   if (rules.length === 0) return new Map();
   const { results } = await db.prepare("SELECT s.* FROM alert_state s JOIN alert_rules r ON r.id = s.rule_id WHERE r.enabled = 1").all();
-  return new Map(results.map((s) => [`${s.rule_id}:${s.buoy_id}:${s.device_id}`, s]));
+  return new Map(results.map((s) => [`${s.rule_id}:${s.user_id}:${s.buoy_id}:${s.device_id}`, s]));
 }
 
 /** Store every decision and email each person what fired. `checks`: { rule, buoy, observed, at, clockLost }.
@@ -68,18 +67,18 @@ async function apply(env, checks, now) {
   const byUser = new Map();
   for (const check of checks) {
     const deviceId = check.buoy.device_id ?? "";
-    const state = states.get(`${check.rule.id}:${check.buoy.buoy_id}:${deviceId}`);
+    const state = states.get(`${check.rule.id}:${check.rule.to_user}:${check.buoy.buoy_id}:${deviceId}`);
     const next = decide(check.rule, state, check.observed, now);
-    upserts.push(db.prepare("INSERT INTO alert_state (rule_id, buoy_id, device_id, firing, since, last_sent_at, last_value) VALUES (?, ?, ?, ?, ?, ?, ?) " +
-      "ON CONFLICT (rule_id, buoy_id, device_id) DO UPDATE SET firing = excluded.firing, since = excluded.since, last_sent_at = excluded.last_sent_at, last_value = excluded.last_value, " +
+    upserts.push(db.prepare("INSERT INTO alert_state (rule_id, user_id, buoy_id, device_id, firing, since, last_sent_at, last_value) VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
+      "ON CONFLICT (rule_id, user_id, buoy_id, device_id) DO UPDATE SET firing = excluded.firing, since = excluded.since, last_sent_at = excluded.last_sent_at, last_value = excluded.last_value, " +
       // A held email belongs to one episode: it goes when that one clears.
       "held = CASE WHEN excluded.since IS alert_state.since THEN alert_state.held ELSE 0 END")
-      .bind(check.rule.id, check.buoy.buoy_id, deviceId, next.firing, next.since, next.lastSent, typeof check.observed === "number" ? check.observed : null));
+      .bind(check.rule.id, check.rule.to_user, check.buoy.buoy_id, deviceId, next.firing, next.since, next.lastSent, typeof check.observed === "number" ? check.observed : null));
     if (!next.event) continue;
-    const user = byUser.get(check.rule.user_id) ?? { user: { id: check.rule.user_id, email: check.rule.owner_email }, events: [] };
+    const user = byUser.get(check.rule.to_user) ?? { user: { id: check.rule.to_user, email: check.rule.to_email }, events: [] };
     user.events.push({ rule: check.rule, buoy: check.buoy, value: check.observed, at: check.at, kind: next.event, clockLost: check.clockLost,
       day: check.day, dhw: check.dhw });
-    byUser.set(check.rule.user_id, user);
+    byUser.set(check.rule.to_user, user);
   }
   if (upserts.length) await db.batch(upserts);
   for (const { user, events } of byUser.values()) await sendAlerts(env, user, events, now);
@@ -175,17 +174,16 @@ export async function alertsHourly(env, now = Date.now()) {
 async function sendHeld(env, now) {
   const db = env.DB;
   const { results } = await db.prepare(
-    "SELECT r.*, s.buoy_id AS held_buoy, s.device_id AS held_device, s.since AS held_since, s.last_value, COALESCE(b.label, d.name) AS label, u.email AS owner_email FROM alert_state s " +
-    "JOIN alert_rules r ON r.id = s.rule_id JOIN users u ON u.id = r.user_id JOIN alert_prefs p ON p.user_id = r.user_id " +
+    "SELECT r.*, s.buoy_id AS held_buoy, s.device_id AS held_device, s.since AS held_since, s.last_value, COALESCE(b.label, d.name) AS label, u.id AS to_user, u.email AS to_email FROM alert_state s " +
+    "JOIN alert_rules r ON r.id = s.rule_id JOIN users u ON u.id = s.user_id LEFT JOIN alert_prefs p ON p.user_id = u.id " +
     "LEFT JOIN buoys b ON b.buoy_id = s.buoy_id AND b.disconnected_at IS NULL LEFT JOIN devices d ON d.id = s.device_id AND d.revoked_at IS NULL " +
-    "WHERE s.held = 1 AND s.firing = 1 AND r.enabled = 1 AND p.enabled = 1 " +
-    "AND u.disabled = 0 AND u.role IN ('member', 'admin') AND COALESCE(b.buoy_id, d.id) IS NOT NULL").all();
-  for (const userId of new Set(results.map((row) => row.user_id))) {
+    `WHERE s.held = 1 AND s.firing = 1 AND r.enabled = 1 AND ${GETS_RULE} AND COALESCE(b.buoy_id, d.id) IS NOT NULL`).all();
+  for (const userId of new Set(results.map((row) => row.to_user))) {
     if (holdReason(await deliveryOf(db, userId), now)) continue;
-    const mine = results.filter((row) => row.user_id === userId);
+    const mine = results.filter((row) => row.to_user === userId);
     // Cleared first: like any alert, it is tried once, and the history says if it could not go.
-    await db.batch(mine.map((row) => db.prepare("UPDATE alert_state SET held = 0 WHERE rule_id = ? AND buoy_id = ? AND device_id = ?").bind(row.id, row.held_buoy, row.held_device)));
-    await sendAlerts(env, { id: userId, email: mine[0].owner_email }, mine.map((row) => ({
+    await db.batch(mine.map((row) => db.prepare("UPDATE alert_state SET held = 0 WHERE rule_id = ? AND user_id = ? AND buoy_id = ? AND device_id = ?").bind(row.id, userId, row.held_buoy, row.held_device)));
+    await sendAlerts(env, { id: userId, email: mine[0].to_email }, mine.map((row) => ({
       rule: row, buoy: { buoy_id: row.held_buoy, device_id: row.held_device, label: row.label }, value: row.last_value, at: row.held_since, kind: "alert", held: true })), now);
   }
 }

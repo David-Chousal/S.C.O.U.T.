@@ -130,7 +130,19 @@ invites and resets (capped at 50 a day). Readings arrive through the device API
   2 h). It watches every station, so it takes no buoy. A revoked or never-connected station does
   not fire. The hourly check runs it, so an email can come up to an hour late.
 - A dead station also silences its buoys. The station email names the cause.
-- D1 migration `0026-problems-and-station-alerts.sql`; the caps above are unchanged.
+- D1 migration `0026-team-and-station-alerts.sql`; the caps above are unchanged.
+
+## Amendment 2026-12-31: team alerts
+
+- Admins can set **team alerts**, which email every member and admin (David). They are on for
+  everyone by default: an alert each person must first switch on would not reach the whole team.
+- This changes two rules above for team alerts only: a rule can now email someone other than the
+  person who set it, and alerts are no longer purely opt-in. Personal alerts are as before.
+- Each person can turn team alerts off for themselves, on the Notifications tab or from a link in
+  the email. Neither changes the alert for anyone else.
+- A team rule has no owner, so it stays when the admin who set it leaves. Where it stands is kept
+  for each person, so pauses, quiet hours, reminders and caps still apply one person at a time.
+- One team alert uses one email for each person, out of the same 30 a day.
 
 ## Sources
 

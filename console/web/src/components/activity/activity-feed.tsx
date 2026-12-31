@@ -44,7 +44,7 @@ export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } 
   const [signIns, setSignIns] = useState(() => params?.get("signins") === "1");
   const [now] = useState(() => Date.now());
   const all = data?.entries ?? [];
-  const about = (e: AuditEntry) => !buoy || (/^(buoy|problem)\./.test(e.action) && (e.target === String(buoy.id) || e.target === buoy.label))
+  const about = (e: AuditEntry) => !buoy || (e.action.startsWith("buoy.") && (e.target === String(buoy.id) || e.target === buoy.label))
     || (e.action.startsWith("firmware.") && e.target === `buoy ${buoy.id}`);
   const shown = all.filter((e) => about(e) && (signIns || kindOf(e.action) !== "signins")
     && (!kind || kindOf(e.action) === kind) && (!person || who(e) === person));

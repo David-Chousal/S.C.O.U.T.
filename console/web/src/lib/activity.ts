@@ -72,15 +72,17 @@ const VERBS: Record<string, string> = {
   "firmware.confirmed": "confirmed new firmware on {target}",
   "firmware.rolled_back": "reported a firmware rollback on {target}",
   "firmware.rejected": "reported that {target} refused new firmware",
-  "problem.claim": "took on a problem with {target}",
-  "problem.release": "let go of a problem with {target}",
   "alert.email": "was emailed an alert",
   "alert.switch": "turned email alerts on or off",
+  "alert.team.switch": "turned team alerts on or off for themselves",
+  "alert.team.create": "added the team alert {target}",
+  "alert.team.edit": "changed the team alert {target}",
+  "alert.team.delete": "deleted the team alert {target}",
 };
 
 const KINDS: [RegExp, ActivityKind][] = [
   [/^user\.(guest_signup|link)$/, "signins"],
-  [/^(buoy|problem)\./, "buoys"],
+  [/^buoy\./, "buoys"],
   [/^device\./, "stations"],
   [/^(invite|user|security)\./, "team"],
   [/^(report|dashboard)/, "reports"],

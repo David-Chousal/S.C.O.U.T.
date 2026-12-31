@@ -8,7 +8,7 @@
 import { readAccount, writeAccount } from "./account-api.js";
 import { setDelivery } from "./alerts/delivery.js";
 import { sendSecurityNotice } from "./security-mail.js";
-import { alertsView, createRule, deleteRule, offLinkInfo, setAlertsEnabled, updateRule, useOffLink } from "./alerts/rules.js";
+import { alertsView, createRule, deleteRule, offLinkInfo, setAlertsEnabled, setTeamAlerts, updateRule, useOffLink } from "./alerts/rules.js";
 import { sendTestEmail } from "./alerts/send.js";
 import { handleAssistant } from "./assistant/route.js";
 import { usageToday } from "./assistant/usage.js";
@@ -28,7 +28,6 @@ import { cancelFirmware, listFirmware } from "./firmware.js";
 import { apiError, clearCookie, clientIp, CODE_COOKIE, json, sameOrigin, SESSION_COOKIE } from "./http.js";
 import { lastBackup } from "./backup.js";
 import { createDashboard, deleteDashboard, listDashboards, saveDashboard } from "./dashboards.js";
-import { claimProblem, listProblems, releaseProblem } from "./problems.js";
 import { createReportLayout, deleteReportLayout, listReportLayouts, saveReportLayout, setDefaultTemplate } from "./report-layouts.js";
 import { guestSignIn, maskReply, requestGuestCode } from "./guests.js";
 import { heatStressView } from "./heat-stress-view.js";
@@ -205,8 +204,6 @@ async function reads(env, path, session, url) {
       return json(await alertsView(env, session.user));
     case "/api/firmware":
       return json({ jobs: await listFirmware(env.DB, url.searchParams.get("buoy")) });
-    case "/api/problems":
-      return json({ problems: await listProblems(env.DB, session.user) });
     case "/api/dashboards":
       return json({ dashboards: await listDashboards(env.DB, session.user.id) });
     case "/api/report-layouts":
@@ -272,14 +269,13 @@ const WRITES = [
   [/^\/api\/team\/users\/([\w-]{1,64})\/(disable|enable)$/, "users.disable", (db, b, m, a) => setDisabled(db, a, m[1], m[2] === "disable")],
   [/^\/api\/team\/users\/([\w-]{1,64})\/two-factor\/off$/, "users.two_factor", (db, b, m, a, env, session) => turnOffFor(env, session, a, m[1])],
   [/^\/api\/alerts\/switch$/, "alerts.write", (db, b, m, a) => setAlertsEnabled(db, a, b.enabled === true)],
+  [/^\/api\/alerts\/team$/, "alerts.write", (db, b, m, a) => setTeamAlerts(db, a, b.enabled === true)],
   [/^\/api\/alerts\/delivery$/, "alerts.write", (db, b, m, a) => setDelivery(db, a, b)],
   [/^\/api\/alerts\/rules$/, "alerts.write", (db, b, m, a) => createRule(db, a, b)],
   [/^\/api\/alerts\/rules\/([\w-]{1,64})\/delete$/, "alerts.write", (db, b, m, a) => deleteRule(db, a, m[1])],
   [/^\/api\/alerts\/rules\/([\w-]{1,64})$/, "alerts.write", (db, b, m, a) => updateRule(db, a, m[1], b)],
   [/^\/api\/alerts\/test$/, "alerts.write", async (db, b, m, a, env) => ({ delivery: (await sendTestEmail(env, a)).status })],
   [/^\/api\/firmware\/([\w-]{1,64})\/cancel$/, "firmware.write", (db, b, m, a) => cancelFirmware(db, a, m[1])],
-  [/^\/api\/problems\/claim$/, "problems.write", (db, b, m, a) => claimProblem(db, a, b.key)],
-  [/^\/api\/problems\/release$/, "problems.write", (db, b, m, a) => releaseProblem(db, a, b.key)],
   [/^\/api\/dashboards$/, "dashboards.write", (db, b, m, a) => createDashboard(db, a, b)],
   [/^\/api\/dashboards\/([\w-]{1,64})\/delete$/, "dashboards.write", (db, b, m, a) => deleteDashboard(db, a, m[1])],
   [/^\/api\/dashboards\/([\w-]{1,64})$/, "dashboards.write", (db, b, m, a) => saveDashboard(db, a, m[1], b.bays)],

@@ -15,18 +15,36 @@ import { SettingsSection } from "./settings-card";
 interface AlertListProps {
   data: AlertsView;
   buoys: readonly AlertBuoy[];
+  /** The team's alerts, or this person's own. */
+  team: boolean;
+  /** Members see the team's alerts; only admins change them. */
+  canEdit: boolean;
   reload: () => void;
 }
 
 const message = (failure: unknown) => (failure instanceof Error ? failure.message : "The console did not answer.");
 
-/** Your alerts: each with its switch and a ⋯ menu to edit or delete it. Adding and editing happen
+const WORDS = {
+  own: { title: "Your alerts", about: "Only you get these. Each emails you once until it clears, plus any reminders you set.", add: "Add alert",
+    empty: "No alerts yet. Add one to get an email when a buoy or shore station needs attention.",
+    off: "Your own alerts are off, so none of these send. Turn them on above.",
+    after: "You stop getting emails for" },
+  team: { title: "Team alerts", about: "Every member and admin gets these. Each emails once until it clears, plus any reminders.", add: "Add team alert",
+    empty: "No team alerts yet.",
+    off: "Team alerts are off for you. The rest of the team still gets them.",
+    after: "Everyone stops getting emails for" },
+};
+
+/** The team's alerts or your own: each with its switch and a ⋯ menu to edit or delete it. Adding and editing happen
  * in one dialog; deleting asks first (the 2026-12-08 interaction rules). */
-export function AlertList({ data, buoys, reload }: AlertListProps) {
+export function AlertList({ data, buoys, team, canEdit, reload }: AlertListProps) {
   const { show } = useToast();
   const [editor, setEditor] = useState<"new" | AlertRule | null>(null);
   const [deleting, setDeleting] = useState<AlertRule | null>(null);
   const [busy, setBusy] = useState(false);
+  const words = team ? WORDS.team : WORDS.own;
+  const rules = data.rules.filter((rule) => rule.team === team);
+  const isOn = team ? data.team_enabled : data.enabled;
   const nameOf = (id: number) => buoys.find((b) => b.buoy_id === id)?.label ?? `SCOUT-${String(id).padStart(2, "0")}`;
 
   async function run(work: () => Promise<unknown>, failed: string) {
@@ -47,20 +65,21 @@ export function AlertList({ data, buoys, reload }: AlertListProps) {
   }
 
   return (
-    <SettingsSection title="Your alerts" about="Each emails you once until it clears, plus any reminders you set." action={<Key icon="plus" onClick={() => setEditor("new")}>Add alert</Key>}>
-      {!data.enabled && data.rules.length > 0 && <Banner tone="caution">Email alerts are off, so none of these send. Turn them on above.</Banner>}
-      {data.rules.length === 0
-        ? <p className="sc-setcard__body">No alerts yet. Add one to get an email when a buoy or shore station needs attention.</p>
+    <SettingsSection title={words.title} about={words.about}
+      action={canEdit ? <Key icon="plus" onClick={() => setEditor("new")}>{words.add}</Key> : undefined}>
+      {!isOn && rules.length > 0 && <Banner tone="caution">{words.off}</Banner>}
+      {rules.length === 0
+        ? <p className="sc-setcard__body">{words.empty}{team && (canEdit ? " Add one for anything everybody should know about, such as a silent buoy." : " An admin can add them.")}</p>
         : (
-          <ul className="sc-alerts" aria-label="Your alerts">
-            {data.rules.map((rule) => (
-              <AlertRow key={rule.id} rule={rule} nameOf={nameOf} busy={busy} onEdit={() => setEditor(rule)} onDelete={() => setDeleting(rule)}
+          <ul className="sc-alerts" aria-label={words.title}>
+            {rules.map((rule) => (
+              <AlertRow key={rule.id} rule={rule} nameOf={nameOf} busy={busy} canEdit={canEdit} onEdit={() => setEditor(rule)} onDelete={() => setDeleting(rule)}
                 onToggle={(enabled) => run(() => api.updateAlertRule(rule.id, { enabled }), "Alert not changed")} />
             ))}
           </ul>
         )}
       {editor && (
-        <AlertDialog catalog={data} buoys={buoys} rule={editor === "new" ? null : editor} onClose={() => setEditor(null)}
+        <AlertDialog catalog={data} buoys={buoys} rule={editor === "new" ? null : editor} team={team} onClose={() => setEditor(null)}
           onSaved={() => { show({ tone: "ok", title: editor === "new" ? "Alert added" : "Alert saved" }); setEditor(null); reload(); }} />
       )}
       <Dialog open={deleting !== null} confirm title="Delete this alert?" onClose={() => setDeleting(null)}
@@ -68,7 +87,7 @@ export function AlertList({ data, buoys, reload }: AlertListProps) {
           <Key onClick={() => setDeleting(null)}>Cancel</Key>
           <Key variant="danger" disabled={busy} data-autofocus onClick={() => deleting && void remove(deleting)}>Delete alert</Key>
         </>}>
-        <p>You stop getting emails for &ldquo;{deleting?.description}&rdquo;. Its past alerts stay under Recent alerts.</p>
+        <p>{words.after} &ldquo;{deleting?.description}&rdquo;. Its past alerts stay under Recent alerts.</p>
       </Dialog>
     </SettingsSection>
   );
@@ -78,12 +97,13 @@ interface AlertRowProps {
   rule: AlertRule;
   nameOf: (id: number) => string;
   busy: boolean;
+  canEdit: boolean;
   onToggle: (enabled: boolean) => void;
   onEdit: () => void;
   onDelete: () => void;
 }
 
-function AlertRow({ rule, nameOf, busy, onToggle, onEdit, onDelete }: AlertRowProps) {
+function AlertRow({ rule, nameOf, busy, canEdit, onToggle, onEdit, onDelete }: AlertRowProps) {
   const stamp = useStamp();
   const firing = rule.enabled ? rule.firing_on : [];
   return (
@@ -95,7 +115,8 @@ function AlertRow({ rule, nameOf, busy, onToggle, onEdit, onDelete }: AlertRowPr
           <span key={station ?? buoy_id} className="sc-help sc-setrow__firing">Firing on {station ?? nameOf(buoy_id ?? 0)}{since ? ` since ${stamp(since)}` : ""}</span>
         ))}
       </div>
-      <span className="sc-alerts__controls">
+      {!canEdit && !rule.enabled && <span className="sc-setrow__value">Off</span>}
+      {canEdit && <span className="sc-alerts__controls">
         <label className="sc-switch">
           <input type="checkbox" role="switch" aria-label={`${rule.description}: on`} checked={rule.enabled} disabled={busy}
             onChange={(event) => onToggle(event.target.checked)} />
@@ -104,7 +125,7 @@ function AlertRow({ rule, nameOf, busy, onToggle, onEdit, onDelete }: AlertRowPr
           { label: "Edit", onSelect: onEdit },
           { label: "Delete", icon: "trash", danger: true, onSelect: onDelete },
         ]} />
-      </span>
+      </span>}
     </li>
   );
 }

@@ -277,20 +277,6 @@ export class ApiError extends Error {
 /** One stored reading: the schema row the shore station sent (shore/scout_shore/schema.py). */
 export type Reading = Record<string, string>;
 
-/** Something wrong right now, for the whole team (worker/problems.js). It clears by itself. */
-export interface Problem {
-  key: string;
-  kind: "silent" | "flag" | "station";
-  /** The firmware flag or device fault, when kind is "flag". */
-  flag: string | null;
-  buoy_id: number | null;
-  /** The buoy's label or the station's name. */
-  name: string;
-  since: number;
-  /** Who said "I'm on it". */
-  claim: { name: string; mine: boolean; at: number } | null;
-}
-
 export type FirmwareState = "pending" | "staged" | "offering" | "transferring" | "trial" | "confirmed" | "rolled_back" | "rejected" | "canceled";
 
 /** One firmware bundle on its way to a buoy (worker/firmware.js). */
@@ -422,6 +408,8 @@ export interface AlertRuleInput {
 
 export interface AlertRule extends AlertRuleInput {
   id: string;
+  /** Emails every member and admin who gets team alerts; only admins change it. */
+  team: boolean;
   enabled: boolean;
   description: string;
   firing: boolean;
@@ -467,6 +455,8 @@ export interface DeliveryChange {
 
 export interface AlertsView {
   enabled: boolean;
+  /** Whether this person gets the team's alerts. */
+  team_enabled: boolean;
   email: string;
   delivery: AlertDelivery;
   rules: AlertRule[];

@@ -10,8 +10,6 @@ const ACTIONS: Record<string, string> = {
   "buoy.tx_count": "Requested transmit count",
   "buoy.command_station": "Picked command station",
   "buoy.card_import": "Imported SD card",
-  "problem.claim": "On a problem",
-  "problem.release": "Let go of a problem",
   "firmware.upload": "Uploaded firmware",
   "firmware.cancel": "Canceled firmware",
   "firmware.confirmed": "Firmware confirmed",
@@ -47,7 +45,6 @@ const ACTIONS: Record<string, string> = {
 };
 
 const FIELDS: Record<string, string> = {
-  problem: "Problem",
   version: "Version",
   sha256: "SHA-256",
   detail: "Detail",

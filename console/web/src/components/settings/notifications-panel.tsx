@@ -22,8 +22,8 @@ const TEST_FAILED: Record<Exclude<EmailDelivery, "sent">, string> = {
 
 const message = (failure: unknown) => (failure instanceof Error ? failure.message : "The console did not answer.");
 
-/** Settings → Notifications: your own email alerts. Delivery (a main switch, today's count, a test
- * email), your alerts, and what fired lately. Alerts go only to your account email; guests see
+/** Settings → Notifications: email alerts. Delivery (a switch for the team's and one for your own,
+ * today's count, a test email), the team's alerts, your alerts, and what fired lately. Alerts go only to your account email; guests see
  * what alerts do but cannot have them, and the Worker refuses them too (roles.js alerts.write). */
 export function NotificationsPanel() {
   const { user } = useSession();
@@ -43,7 +43,8 @@ export function NotificationsPanel() {
   return (
     <>
       <DeliveryCard data={view.data} reload={view.reload} />
-      <AlertList data={view.data} buoys={fleet.data?.buoys ?? []} reload={view.reload} />
+      <AlertList team canEdit={can(user.role, "alerts.team")} data={view.data} buoys={fleet.data?.buoys ?? []} reload={view.reload} />
+      <AlertList team={false} canEdit data={view.data} buoys={fleet.data?.buoys ?? []} reload={view.reload} />
       <DeliverySettings delivery={view.data.delivery} reload={view.reload} />
       <AlertHistory history={view.data.history} />
     </>
@@ -68,6 +69,7 @@ function DeliveryCard({ data, reload }: { data: AlertsView; reload: () => void }
   }
 
   const toggle = (enabled: boolean) => run(async () => { await api.setAlertsEnabled(enabled); }, "Alerts not changed");
+  const toggleTeam = (enabled: boolean) => run(async () => { await api.setTeamAlerts(enabled); }, "Team alerts not changed");
   const test = () => run(async () => {
     const { delivery } = await api.testAlert();
     show(delivery === "sent"
@@ -83,6 +85,8 @@ function DeliveryCard({ data, reload }: { data: AlertsView; reload: () => void }
           {cappedToday === 1 ? "1 alert" : `${cappedToday} alerts`} today hit a daily email cap and {cappedToday === 1 ? "was" : "were"} not emailed. See Recent alerts.
         </Banner>
       )}
+      <SettingsSwitch title="Email me team alerts" help="Alerts an admin set for everyone. Turning this off stops them for you only."
+        checked={data.team_enabled} disabled={busy} onChange={toggleTeam} />
       <SettingsSwitch title="Email me when one of my alerts fires" help="At most one email per batch of readings, listing every alert that fired."
         checked={data.enabled} disabled={busy} onChange={toggle} />
       <SettingsRow title="Test email" help={`Sends you a sample alert. You have used ${sentToday} of ${person} emails today.`}>

@@ -6,11 +6,11 @@
  * if it does not answer, the facts are stored as they are. Workers AI is not used here: in local
  * testing (2026-11-05) it padded the facts with lines the data did not support. */
 
-import { health } from "../buoy-health.js";
 import { listDevices } from "../device.js";
 import { listBuoys } from "../fleet.js";
 import { BUDGET, usage } from "../storage.js";
 import { geminiModel, MODELS } from "./model.js";
+import { health } from "./read-tools.js";
 import { today } from "./usage.js";
 
 const DAY_MS = 24 * 3600 * 1000;

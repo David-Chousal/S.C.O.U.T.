@@ -3,7 +3,6 @@
  * compact results: no email addresses, token values or hashes, and readings downsampled. */
 
 import { recent } from "../audit.js";
-import { health, slotsFor } from "../buoy-health.js";
 import { REGISTRY } from "../buoy-settings.js";
 import { listDashboards } from "../dashboards.js";
 import { listDevices } from "../device.js";
@@ -18,6 +17,7 @@ import { usageToday } from "./usage.js";
 const HOUR_MS = 3600 * 1000;
 const DAY_S = 86400;
 const MAX_POINTS = 200;
+const SLOT_INDICES = { 1: [0], 2: [0, 2], 3: [0, 1, 2] };
 const EMAIL = /[^\s@"'<>(),;:]{1,64}@[^\s@"'<>(),;:]{1,190}\.[^\s@"'<>(),;:]{2,63}/g;
 const NUMERIC = ["temp_c", "turbidity_fau", "battery_v", "internal_temp_c", "internal_humidity_pct", "lvl_anthro_cdb",
   "lvl_mixed_cdb", "lvl_bio_cdb", "lvl_broad_cdb", "ndsi_e4", "snap_count", "clip_count"];
@@ -40,6 +40,24 @@ function labelOf(buoys, buoyId) {
 
 export function scrubEmails(text, names = new Map()) {
   return String(text ?? "").replace(EMAIL, (email) => names.get(email.toLowerCase()) ?? "a team member");
+}
+
+/** The slots a buoy uses (seconds after midnight UTC), from its wanted count and phase. */
+function slotsFor(buoy) {
+  const value = (key) => buoy.settings_wanted[REGISTRY.findIndex((s) => s.key === key)];
+  const count = buoy.tx_count_reported ?? value("tx_count");
+  return (SLOT_INDICES[count] ?? []).map((i) => (buoyConfig.slotsSod[i] + value("slot_phase_h") * 3600) % DAY_S).sort((a, b) => a - b);
+}
+
+/** Live / Late / Silent / Not heard, as the Fleet page works it out (web/src/lib/buoy-status.ts). */
+export function health(buoy, now) {
+  if (buoy.disconnected_at) return "disconnected";
+  if (!buoy.last_seen_at) return "not heard";
+  const slots = slotsFor(buoy);
+  const gaps = slots.map((s, i) => ((slots[(i + 1) % slots.length] - s + DAY_S) % DAY_S) || DAY_S);
+  const gap = (slots.length > 1 ? Math.max(...gaps) * 1000 : DAY_S * 1000) + HOUR_MS;
+  const age = now - buoy.last_seen_at;
+  return age <= gap ? "live" : age <= 2 * gap ? "late" : "silent";
 }
 
 function nextTransmit(buoy, now) {

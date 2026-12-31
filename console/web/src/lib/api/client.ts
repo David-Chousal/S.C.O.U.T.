@@ -17,7 +17,6 @@ import {
   type BuoySettings,
   type CardCounts,
   type FirmwareJob,
-  type Problem,
   type Fleet,
   type FredCard,
   type FredContext,
@@ -254,10 +253,6 @@ export const api = {
   importCard: (buoyId: number, rows: readonly string[][], preview: boolean) =>
     call<CardCounts>("POST", `/api/fleet/buoys/${buoyId}/card`, { rows, preview }),
 
-  problems: () => call<{ problems: Problem[] }>("GET", "/api/problems"),
-  claimProblem: (key: string) => call<{ ok: true }>("POST", "/api/problems/claim", { key }),
-  releaseProblem: (key: string) => call<{ ok: true }>("POST", "/api/problems/release", { key }),
-
   firmware: (buoyId: number) => call<{ jobs: FirmwareJob[] }>("GET", `/api/firmware?buoy=${buoyId}`),
   uploadFirmware: (buoyId: number, bundle: Blob) => uploadFile<{ job: FirmwareJob }>(`/api/fleet/buoys/${buoyId}/firmware`, bundle),
   cancelFirmware: (jobId: string) => call<{ ok: true }>("POST", `/api/firmware/${encodeURIComponent(jobId)}/cancel`),
@@ -274,13 +269,15 @@ export const api = {
 
   alerts: () => call<AlertsView>("GET", "/api/alerts"),
   setAlertsEnabled: (enabled: boolean) => call<{ enabled: boolean }>("POST", "/api/alerts/switch", { enabled }),
+  /** Team alerts for this person only. */
+  setTeamAlerts: (enabled: boolean) => call<{ enabled: boolean }>("POST", "/api/alerts/team", { enabled }),
   setAlertDelivery: (change: DeliveryChange) => call<AlertDelivery>("POST", "/api/alerts/delivery", change),
-  createAlertRule: (rule: AlertRuleInput) => call<{ id: string }>("POST", "/api/alerts/rules", rule),
+  createAlertRule: (rule: AlertRuleInput & { team: boolean }) => call<{ id: string }>("POST", "/api/alerts/rules", rule),
   updateAlertRule: (id: string, rule: Partial<AlertRuleInput>) =>
     call<{ ok: true }>("POST", `/api/alerts/rules/${encodeURIComponent(id)}`, rule),
   deleteAlertRule: (id: string) => call<{ ok: true }>("POST", `/api/alerts/rules/${encodeURIComponent(id)}/delete`),
   testAlert: () => call<{ delivery: EmailDelivery }>("POST", "/api/alerts/test"),
-  alertOffInfo: (token: string) => call<{ description: string; buoy_id: number | null }>("GET", `/api/alerts/off/${encodeURIComponent(token)}`),
+  alertOffInfo: (token: string) => call<{ description: string; buoy_id: number | null; team: boolean }>("GET", `/api/alerts/off/${encodeURIComponent(token)}`),
   alertOff: (token: string) => call<{ description: string }>("POST", `/api/alerts/off/${encodeURIComponent(token)}`),
 
   fredStatus: () => call<FredStatus>("GET", "/api/assistant/status"),

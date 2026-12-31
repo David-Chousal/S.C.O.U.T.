@@ -386,17 +386,6 @@ The radio delivers 1 to 3 readings a day; the card holds every one, plus columns
 - It fills the console only. The public dashboard still needs `import_sd_card.py`. Audio stays on the card.
 - `worker/card-import.js`, `web/src/lib/card/`, D1 migration `0025-card-import.sql`.
 
-## Open problems
-
-The Dashboard opens with what needs someone now, the same list for everyone, and shows nothing when all is
-well: a buoy **silent** by its own schedule, a serious **flag or fault** in its newest packet, or a **shore station**
-with no check-in for 2 hours. Members press **I'm on it**, can take over from each other, and let go.
-
-- Problems are worked out on each read and never stored, so they clear by themselves; there is no dismiss. A
-  buoy or station taken out of service is disconnected or revoked instead.
-- `problem_claims` holds who is on what; the hourly cron drops claims on problems that cleared.
-- `worker/problems.js`, D1 migration `0026-problems-and-station-alerts.sql`.
-
 ## Firmware tab
 
 `/fleet/?buoy=N&tab=firmware` shows the version in the newest reading and every update sent to that buoy.
@@ -409,9 +398,9 @@ never run on hardware.
 
 ## Email alerts
 
-Opt-in, personal alerts on **Settings → Notifications** ([ADR-0015](../docs/decisions/0015-console-email-alerts.md),
-[SCO-301](https://linear.app/scout1/issue/SCO-301), `worker/alerts/`). Each member or admin turns on the master switch
-and builds rules: a reading **above or below** a value (in the metric's unit), a **firmware flag** appearing, or a buoy
+Team and personal alerts on **Settings → Notifications** ([ADR-0015](../docs/decisions/0015-console-email-alerts.md),
+[SCO-301](https://linear.app/scout1/issue/SCO-301), `worker/alerts/`). **Team alerts** are set by admins and email every
+member and admin; **your alerts** are opt-in and reach only you. A rule watches one thing: a reading **above or below** a value (in the metric's unit), a **firmware flag** appearing, or a buoy
 **quiet for N hours**, a **shore station offline for N hours** (any station, checked by the hourly cron), or **heat stress at or above a CRW bleaching alert level** (Watch to Alert Level 5; ADR-0017); on one buoy or any; with an optional reminder interval. Presets: battery low (3.2 V) and housing
 humidity (70 %RH) from the firmware defaults; water temperature and buoy silent with no number, since the repo has none; shore station offline (2 h, when Stations stops calling it Live); Bleaching Alert Level 1 or worse (DHW ≥ 4, CRW's risk of reef-wide bleaching).
 
@@ -428,14 +417,18 @@ humidity (70 %RH) from the firmware defaults; water temperature and buoy silent 
   afterwards if the buoy is still in that state.
 - **Weekly summary:** off by default. Mondays at 10:30 UTC, each connected buoy's readings, last contact, battery and
   the person's alerts for the week. It counts toward the alert caps below.
-- **To whom:** only the rule owner's account email. Guests cannot have rules (server-checked).
+- **To whom:** your own rule, only your account email. A team rule has no owner (`user_id` NULL): every member and
+  admin gets it unless they turned **Email me team alerts** off (on by default). Everyone sees the team's rules; only
+  admins change them, and one outlives whoever set it. Guests get and set none (server-checked).
+- **Per person:** where a team rule stands is kept for each person, so a pause, quiet hours, a cap or a reminder
+  affects only them. Someone who turns team alerts back on is told about what is still in breach.
 - **Caps:** `ALERT_DAILY_CAP_PERSON` (10) and `ALERT_DAILY_CAP_TOTAL` (30) a day, beside the invite caps (50), so the
   console stays at 80 of Resend's 100. A capped alert is recorded and shown on the tab, not sent.
-- **Turning off:** each alert in an email has a single-use link (hashed, 30 days) to a page that turns that one rule off;
+- **Turning off:** each alert in an email has a single-use link (hashed, 30 days) to a page that turns that one rule off; for a team rule it stops team alerts for that person only;
   `List-Unsubscribe` / `List-Unsubscribe-Post` let a mail client do it in one click.
 - **Data:** D1 migration `0014-email-alerts.sql` (`alert_prefs`, `alert_rules`, `alert_state`, `alert_history`,
   `alert_off_links`); `0017-heat-stress.sql` rebuilds `alert_rules` to allow the `bleaching` kind, keeping state and
-  off links; `0022-account-settings.sql` adds the pause, quiet hours, summary and held state; `0026-problems-and-station-alerts.sql` adds the `station` kind. History is kept 90 days.
+  off links; `0022-account-settings.sql` adds the pause, quiet hours, summary and held state; `0026-team-and-station-alerts.sql` adds the `station` kind and team rules. History is kept 90 days.
 - **Local check:** `wrangler dev --test-scheduled` and `curl "http://localhost:<port>/cdn-cgi/handler/scheduled?cron=0+*+*+*+*"`
   runs the hourly check. With `RESEND_API_KEY` in `.dev.vars` sends are real: give the local account the email
   `delivered@resend.dev`.
