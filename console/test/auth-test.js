@@ -138,7 +138,7 @@ test("OAuth: the guest card's flag rides the state cookie, and nothing else can 
       { headers: { Cookie: cookie.split(";")[0] } });
     return finish("google", request, env, fakeFetch);
   };
-  assert.equal((await finishFor(startUrl("google", env, "", true))).guest, true);
+  assert.equal((await finishFor(startUrl("google", env, "", "g"))).guest, true);
   assert.equal((await finishFor(startUrl("google", env))).guest, false);
   assert.equal((await finishFor(startUrl("google", env), "&guest=1")).guest, false, "the callback URL cannot add it");
 });

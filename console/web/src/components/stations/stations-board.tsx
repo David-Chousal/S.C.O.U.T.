@@ -13,6 +13,7 @@ import { api } from "@/lib/api/client";
 import type { BuoySettings, Device } from "@/lib/api/types";
 import { SortHeader } from "@/components/table/sort-header";
 import { nextSort, sortRows, type Sort } from "@/lib/table-sort";
+import { usePreferences } from "@/lib/preferences-context";
 import { can, lockReason, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { usePoll } from "@/lib/use-poll";
@@ -42,6 +43,7 @@ export function StationsBoard() {
   const { user } = useSession();
   const settings = useApi<BuoySettings>(api.settings);
   const devices = useApi<{ devices: Device[] }>(api.devices);
+  const { preferences } = usePreferences();
   const [adding, setAdding] = useState(false);
   const [sort, setSort] = useState<Sort>({ key: "name", dir: "ascending" });
   const onSort = (key: string) => setSort(nextSort(sort, key, key === "last_seen_at" ? "descending" : "ascending"));
@@ -57,7 +59,7 @@ export function StationsBoard() {
     settings.reload();
     devices.reload();
     setNow(Date.now());
-  }, REFRESH_MS);
+  }, REFRESH_MS, preferences.refresh);
 
   function changed() {
     devices.reload();

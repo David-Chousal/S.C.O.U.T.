@@ -46,7 +46,7 @@ async function sentToday(db, actorId, now) {
   const since = now - (now % DAY_MS);
   const row = await db
     .prepare("SELECT COUNT(*) AS total, COALESCE(SUM(actor_id = ?), 0) AS mine FROM audit_log " +
-      "WHERE action IN ('invite.email', 'reset.email') AND at >= ? " +
+      "WHERE action IN ('invite.email', 'reset.email', 'security.email') AND at >= ? " +
       "AND COALESCE(json_extract(after_json, '$.status'), '') != 'rate_limited'")
     .bind(actorId, since)
     .first();

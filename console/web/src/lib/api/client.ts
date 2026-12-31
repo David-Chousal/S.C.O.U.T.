@@ -4,10 +4,13 @@
 
 import {
   ApiError,
+  type AccountView,
+  type AlertDelivery,
   type AlertRuleInput,
   type AlertsView,
   type EmailDelivery,
   type AuditEntry,
+  type DeliveryChange,
   type Device,
   type BuoySettings,
   type Fleet,
@@ -19,6 +22,7 @@ import {
   type HeatStressView,
   type Invite,
   type LinkIssued,
+  type Provider,
   type Providers,
   type Reading,
   type ReportList,
@@ -145,6 +149,20 @@ export const api = {
   signOut: () => call<{ ok: true }>("POST", "/api/logout"),
   signOutEverywhere: () => call<{ ok: true }>("POST", "/api/account/sign-out-everywhere"),
 
+  account: () => call<AccountView>("GET", "/api/account"),
+  exportAccount: () => call<{ export: unknown }>("GET", "/api/account/export"),
+  renameSelf: (name: string) => call<{ name: string }>("POST", "/api/account/name", { name }),
+  /** Prove it is still you; changing sign-in methods is then allowed for 10 minutes. */
+  confirmIdentity: (password: string) => call<{ ok: true }>("POST", "/api/account/confirm", { password }),
+  changePassword: (password: string) => call<{ ok: true }>("POST", "/api/account/password", { password }),
+  endSession: (id: string) => call<{ ok: true }>("POST", `/api/account/sessions/${encodeURIComponent(id)}/end`),
+  endOtherSessions: () => call<{ ended: number }>("POST", "/api/account/sessions/end-others"),
+  /** Where to send the browser to approve the connection. */
+  connectProvider: (provider: Provider) => call<{ url: string }>("POST", `/api/account/${provider}/connect`),
+  disconnectProvider: (provider: Provider) => call<{ ok: true }>("POST", `/api/account/${provider}/disconnect`),
+  /** The one-time message left by a sign-in redirect. */
+  flash: () => call<{ message: string | null }>("GET", "/api/flash"),
+
   invite: (token: string) => call<{ invite: Pick<Invite, "email" | "role"> }>("GET", `/api/invites/${encodeURIComponent(token)}`),
   acceptInvite: (token: string, name: string, password: string) =>
     call<{ ok: true }>("POST", `/api/invites/${encodeURIComponent(token)}/accept`, { name, password }),
@@ -214,6 +232,7 @@ export const api = {
 
   alerts: () => call<AlertsView>("GET", "/api/alerts"),
   setAlertsEnabled: (enabled: boolean) => call<{ enabled: boolean }>("POST", "/api/alerts/switch", { enabled }),
+  setAlertDelivery: (change: DeliveryChange) => call<AlertDelivery>("POST", "/api/alerts/delivery", change),
   createAlertRule: (rule: AlertRuleInput) => call<{ id: string }>("POST", "/api/alerts/rules", rule),
   updateAlertRule: (id: string, rule: Partial<AlertRuleInput>) =>
     call<{ ok: true }>("POST", `/api/alerts/rules/${encodeURIComponent(id)}`, rule),

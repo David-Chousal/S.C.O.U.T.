@@ -74,7 +74,7 @@ export function SettingsBoard() {
       {TABS.map((tab) => (
         <div key={tab.id} id={`panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} hidden={active !== tab.id}
           className="sc-tabpanel sc-settings-panel">
-          {tab.id === "account" ? <AccountPanel />
+          {tab.id === "account" ? (active === "account" && <AccountPanel />)
               : tab.id === "notifications" ? (active === "notifications" && <NotificationsPanel />) : <BrowserSettingsPanel />}
         </div>
       ))}

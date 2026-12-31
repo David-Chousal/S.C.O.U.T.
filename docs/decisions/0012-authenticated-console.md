@@ -124,6 +124,19 @@ Decided by David, 2026-10-25:
 - SCO-120 (review Catherine's dashboard) is partly answered: the team console moves off static,
   the public dashboard does not.
 
+## Amendment 2026-12-30: people manage their own account
+
+Settings → Account lets a person edit their name, set or change their password, connect or
+disconnect GitHub and Google, and sign out single devices ([SCO-341](https://linear.app/scout1/issue/SCO-341),
+[SCO-342](https://linear.app/scout1/issue/SCO-342)). The rules:
+
+- Changing how an account is opened needs a sign-in or the current password within the last
+  10 minutes, so a browser left open is not enough to take an account over.
+- The last way to sign in cannot be removed.
+- Every such change is audited and emailed to the account's owner, and a new password signs out
+  every other device.
+- Closing an account stays a request to an admin by email. Two-factor sign-in is not built.
+
 ## References
 
 - Cloudflare Workers limits (Free 10 ms CPU per request) —

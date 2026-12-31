@@ -11,6 +11,7 @@ import { can, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { AlertHistory } from "./alert-history";
 import { AlertList } from "./alert-list";
+import { DeliverySettings } from "./delivery-settings";
 import { SettingsRow, SettingsSection, SettingsSwitch } from "./settings-card";
 
 const TEST_FAILED: Record<Exclude<EmailDelivery, "sent">, string> = {
@@ -43,6 +44,7 @@ export function NotificationsPanel() {
     <>
       <DeliveryCard data={view.data} reload={view.reload} />
       <AlertList data={view.data} buoys={fleet.data?.buoys ?? []} reload={view.reload} />
+      <DeliverySettings delivery={view.data.delivery} reload={view.reload} />
       <AlertHistory history={view.data.history} />
     </>
   );
@@ -85,6 +87,9 @@ function DeliveryCard({ data, reload }: { data: AlertsView; reload: () => void }
         checked={data.enabled} disabled={busy} onChange={toggle} />
       <SettingsRow title="Test email" help={`Sends you a sample alert. You have used ${sentToday} of ${person} emails today.`}>
         <Key disabled={busy} onClick={test}>Send test email</Key>
+      </SettingsRow>
+      <SettingsRow title="Security emails" inline help="Sent when your password or a sign-in method changes. These can't be turned off.">
+        <span className="sc-setrow__value">Always on</span>
       </SettingsRow>
     </SettingsSection>
   );

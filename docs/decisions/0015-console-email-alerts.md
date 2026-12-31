@@ -113,6 +113,16 @@ invites and resets (capped at 50 a day). Readings arrive through the device API
 - The hysteresis margins (other than battery) are engineering judgment, not calibrated numbers;
   revisit once real readings show how much each sensor wanders.
 
+## Amendment 2026-12-30: pause, quiet hours and a weekly summary
+
+- A person can pause their alert emails for up to a week, or set daily quiet hours in their own
+  time zone. Alerts that fire then are **held, not dropped**: the hourly check sends them
+  afterwards if the buoy is still in that state.
+- An optional Monday summary covers each connected buoy's week. It counts toward the caps above,
+  so the daily total does not change.
+- Security emails about sign-in changes come out of the invite and reset budget
+  ([ADR-0014](0014-console-email-delivery.md)), not this one.
+
 ## Sources
 
 `resend-send-email-headers`, `cloudflare-multiple-cron-triggers`,

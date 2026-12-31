@@ -1,5 +1,6 @@
 "use client";
 
+import { startPath } from "@/lib/preferences";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent, type Ref } from "react";
 import { Banner } from "@/components/feedback/banner";
@@ -66,7 +67,7 @@ export function InviteForm() {
     event.preventDefault();
     try {
       await api.acceptInvite(token, name.trim(), password);
-      router.replace("/dashboard/");
+      router.replace(startPath());
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The account was not created.");
     }
@@ -179,7 +180,7 @@ function SetPasswordForm({ token }: SetPasswordFormProps) {
     event.preventDefault();
     try {
       await api.resetPassword(token, password);
-      router.replace("/dashboard/");
+      router.replace(startPath());
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The password was not changed.");
     }

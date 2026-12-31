@@ -30,19 +30,21 @@ export function SettingsSection({ title, about, action, children }: SettingsSect
 interface SettingsRowProps {
   title: string;
   help?: ReactNode;
+  /** A short value or small control that stays beside the title on a phone. */
+  inline?: boolean;
   /** The control, or the value when there is nothing to change. */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
-/** One setting: what it is on the left, its control on the right (below it on a phone). */
-export function SettingsRow({ title, help, children }: SettingsRowProps) {
+/** One setting: what it is on the left, its control on the right (below it on a phone, unless inline). */
+export function SettingsRow({ title, help, inline = false, children }: SettingsRowProps) {
   return (
-    <div className="sc-setrow">
+    <div className={inline ? "sc-setrow sc-setrow--inline" : "sc-setrow"}>
       <div className="sc-setrow__text">
         <span className="sc-setrow__title">{title}</span>
         {help && <span className="sc-help">{help}</span>}
       </div>
-      <div className="sc-setrow__control">{children}</div>
+      {children && <div className="sc-setrow__control">{children}</div>}
     </div>
   );
 }

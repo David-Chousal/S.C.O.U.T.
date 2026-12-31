@@ -27,20 +27,23 @@ a.sc-tab { text-decoration: none; }
 .sc-setsection__fact { display: block; color: var(--ink); overflow-wrap: anywhere; }
 .sc-setcard { min-width: 0; padding: 0 var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
 .sc-setcard__body { margin: 0; padding: var(--space-4) 0; font: var(--type-body); }
-.sc-setcard__more { display: block; padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.sc-setcard__more { display: flex; justify-content: flex-end; padding: var(--space-4) 0; border-top: 1px solid var(--line); }
 .sc-setcard > .sc-banner { margin-top: var(--space-4); }
-.sc-setrow { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-6); min-width: 0; min-height: var(--space-10); padding: var(--space-4) 0; }
+.sc-setrow { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-6); min-width: 0; box-sizing: border-box; min-height: 72px; padding: var(--space-4) 0; }
 .sc-setrow + .sc-setrow { border-top: 1px solid var(--line); }
 .sc-setrow__text { display: grid; gap: var(--space-0-5); min-width: 0; }
 .sc-setrow__title { font: var(--type-body-medium); overflow-wrap: anywhere; }
 label.sc-setrow__title { cursor: pointer; }
+.sc-setrow__value { font: var(--type-body); }
 .sc-setrow__firing { color: var(--caution); }
 .sc-setrow__control { flex: none; min-width: 0; max-width: 100%; }
+/* One control column: every key, select and choice has the same width and height, its label centred,
+   so their edges line up down the card. A row's ⋯ is as tall as the keys around it. */
+.sc-setrow__control > :is(.sc-key, .sc-input--select, .sc-seg), .sc-setcard__more > .sc-key { box-sizing: border-box; width: 176px; }
+.sc-setrow__control > .sc-seg > button { flex: 1 1 0; min-width: 0; }
+.sc-settings-panel .sc-key:not(.sc-key--icon) { justify-content: center; padding-inline: var(--space-3); }
+.sc-settings-panel .sc-menu-anchor > .sc-key--icon { width: var(--control); height: var(--control); }
 .sc-setrow > .sc-switch, .sc-setrow__when { flex: none; }
-.sc-setfacts { display: grid; gap: var(--space-3); margin: 0; padding: var(--space-4) 0; font: var(--type-body); }
-.sc-setfacts > div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--space-4); }
-.sc-setfacts dt { color: var(--ink-muted); }
-.sc-setfacts dd { margin: 0; overflow-wrap: anywhere; }
 
 /* Theme: three small pages to pick from. The pictures use the browser's own page and text colours
    for each scheme, so Dark looks dark while the console is light. */
@@ -84,8 +87,10 @@ label.sc-setrow__title { cursor: pointer; }
   .sc-settings-tabs { flex-wrap: nowrap; gap: var(--space-4); overflow-x: auto; scrollbar-width: none; }
   .sc-settings-tabs .sc-tab { flex: none; }
   .sc-setcard { padding: 0 var(--space-4); }
-  .sc-setrow:not(.sc-setrow--inline) { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .sc-setfacts > div { grid-template-columns: 104px minmax(0, 1fr); }
+  /* Stacked: the control fills the card's width under its text. */
+  .sc-setrow:not(.sc-setrow--inline) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; }
+  .sc-setrow__control > :is(.sc-key, .sc-input--select, .sc-seg), .sc-setcard__more > .sc-key { width: 100%; }
+  .sc-themes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 /* Dialogs sit outside the page column, so its container query does not reach them. */
 @media (max-width: 639px) { .sc-alert-form { grid-template-columns: minmax(0, 1fr); } }

@@ -40,8 +40,10 @@ function callbackUrl(provider, env) {
   return new URL(`/auth/${provider}/callback`, env.APP_URL).toString();
 }
 
-/** The redirect to the provider, and the cookie that binds the state to this browser. */
-export function startUrl(provider, env, inviteToken = "", guest = false) {
+/** The redirect to the provider, and the cookie that binds the state to this browser. `mark` says
+ * what the round trip is for: "" to sign in, "g" from the guest card, "c" + the session's mark to
+ * connect the provider to the account already signed in (account-api.js). */
+export function startUrl(provider, env, inviteToken = "", mark = "") {
   const p = PROVIDERS[provider];
   const state = randomToken(24);
   const url = new URL(p.authorize);
@@ -49,9 +51,17 @@ export function startUrl(provider, env, inviteToken = "", guest = false) {
     client_id: p.clientId(env), redirect_uri: callbackUrl(provider, env), scope: p.scope,
     state, response_type: "code",
   }).toString();
-  // The guest card's flag rides in the cookie with the state, so a crafted callback cannot add it.
-  const cookie = setCookie(OAUTH_COOKIE, `${provider}.${state}.${inviteToken}.${guest ? "g" : ""}`, STATE_TTL_S);
+  // Connecting: let the person pick which Google account, instead of the one the browser last used.
+  if (provider === "google" && mark.startsWith("c")) url.searchParams.set("prompt", "select_account");
+  // The mark rides in the cookie with the state, so a crafted callback cannot add it.
+  const cookie = setCookie(OAUTH_COOKIE, `${provider}.${state}.${inviteToken}.${mark}`, STATE_TTL_S);
   return { url: url.toString(), cookie };
+}
+
+/** The session mark of a connect round trip, or "" when this is a sign-in. */
+export function connectMark(request) {
+  const mark = (readCookie(request, OAUTH_COOKIE) || "").split(".")[3] || "";
+  return mark.startsWith("c") ? mark.slice(1) : "";
 }
 
 /** Check state, exchange the code, and return the verified identity (or an error). */

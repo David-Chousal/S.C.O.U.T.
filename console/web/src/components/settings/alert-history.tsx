@@ -12,6 +12,7 @@ const SHOWN = 10;
 function outcome(item: AlertHistoryItem): string {
   if (item.status === "rate_limited") return `Not emailed: ${item.reason ?? "a daily cap was reached"}`;
   if (item.status === "failed") return "Not emailed: the email service refused it";
+  if (item.status === "held") return `Held: ${item.reason ?? "emails were waiting"}`;
   if (item.status === "not_configured") return "Not emailed: email is not set up on this console";
   return "Emailed";
 }
@@ -38,7 +39,7 @@ export function AlertHistory({ history }: { history: AlertHistoryItem[] }) {
             ))}
           </ul>
         )}
-      {history.length > shown.length && <span className="sc-setcard__more"><Key size="sm" onClick={() => setAll(true)}>Show all {history.length}</Key></span>}
+      {history.length > shown.length && <span className="sc-setcard__more"><Key onClick={() => setAll(true)}>Show all {history.length}</Key></span>}
     </SettingsSection>
   );
 }

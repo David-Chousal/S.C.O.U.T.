@@ -37,6 +37,13 @@ const VERBS: Record<string, string> = {
   "user.password_reset": "reset their password",
   "user.reset_request": "asked for a password reset link",
   "user.link": "linked a sign-in",
+  "user.unlink": "disconnected a sign-in",
+  "user.rename": "changed their name",
+  "user.password_change": "changed their password",
+  "user.password_set": "set a password",
+  "security.email": "was emailed about a sign-in change",
+  "alert.delivery": "changed when their alerts are emailed",
+  "summary.email": "was emailed the weekly summary",
   "user.bootstrap_admin": "became the first admin",
   "user.guest_signup": "signed in as a guest",
   "token.create": "made an API token",
@@ -58,9 +65,9 @@ const KINDS: [RegExp, ActivityKind][] = [
   [/^user\.(guest_signup|link)$/, "signins"],
   [/^buoy\./, "buoys"],
   [/^device\./, "stations"],
-  [/^(invite|user)\./, "team"],
+  [/^(invite|user|security)\./, "team"],
   [/^(report|dashboard)/, "reports"],
-  [/^(alert|token|firmware)\./, "settings"],
+  [/^(alert|summary|token|firmware)\./, "settings"],
 ];
 
 export function kindOf(action: string): ActivityKind {

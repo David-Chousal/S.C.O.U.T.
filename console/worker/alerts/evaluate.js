@@ -12,6 +12,7 @@
  * count; disconnected buoys never alert. Each person gets one email per run (send.js). */
 
 import { sendAlerts } from "./send.js";
+import { deliveryOf, holdReason } from "./delivery.js";
 import { BLEACHING_MARGIN_LEVELS, METRICS } from "./catalog.js";
 import { buoyHeatStress } from "../heat-stress-view.js";
 
@@ -68,7 +69,9 @@ async function apply(env, checks, now) {
     const state = states.get(`${check.rule.id}:${check.buoy.buoy_id}`);
     const next = decide(check.rule, state, check.observed, now);
     upserts.push(db.prepare("INSERT INTO alert_state (rule_id, buoy_id, firing, since, last_sent_at, last_value) VALUES (?, ?, ?, ?, ?, ?) " +
-      "ON CONFLICT (rule_id, buoy_id) DO UPDATE SET firing = excluded.firing, since = excluded.since, last_sent_at = excluded.last_sent_at, last_value = excluded.last_value")
+      "ON CONFLICT (rule_id, buoy_id) DO UPDATE SET firing = excluded.firing, since = excluded.since, last_sent_at = excluded.last_sent_at, last_value = excluded.last_value, " +
+      // A held email belongs to one episode: it goes when that one clears.
+      "held = CASE WHEN excluded.since IS alert_state.since THEN alert_state.held ELSE 0 END")
       .bind(check.rule.id, check.buoy.buoy_id, next.firing, next.since, next.lastSent, typeof check.observed === "number" ? check.observed : null));
     if (!next.event) continue;
     const user = byUser.get(check.rule.user_id) ?? { user: { id: check.rule.user_id, email: check.rule.owner_email }, events: [] };
@@ -153,13 +156,39 @@ export async function bleachingOnIngest(env, buoyIds, now = Date.now()) {
   await apply(env, checks, now);
 }
 
-/** The hourly cron: silence rules against each connected buoy's last packet, then tidying up. */
+/** The hourly cron: tidying up, silence rules, then the emails that waited for a pause or quiet
+ * hours to end. */
 export async function alertsHourly(env, now = Date.now()) {
   const db = env.DB;
   await db.batch([
     db.prepare("DELETE FROM alert_off_links WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now),
     db.prepare("DELETE FROM alert_history WHERE at < ?").bind(now - HISTORY_DAYS * 24 * HOUR_MS),
   ]);
+  await silenceChecks(env, now);
+  await sendHeld(env, now);
+}
+
+/** Alerts held in send.js, for people whose emails no longer wait, if the buoy is still in breach. */
+async function sendHeld(env, now) {
+  const db = env.DB;
+  const { results } = await db.prepare(
+    "SELECT r.*, s.buoy_id AS held_buoy, s.since AS held_since, s.last_value, b.label, u.email AS owner_email FROM alert_state s " +
+    "JOIN alert_rules r ON r.id = s.rule_id JOIN users u ON u.id = r.user_id JOIN alert_prefs p ON p.user_id = r.user_id " +
+    "JOIN buoys b ON b.buoy_id = s.buoy_id WHERE s.held = 1 AND s.firing = 1 AND r.enabled = 1 AND p.enabled = 1 " +
+    "AND u.disabled = 0 AND u.role IN ('member', 'admin') AND b.disconnected_at IS NULL").all();
+  for (const userId of new Set(results.map((row) => row.user_id))) {
+    if (holdReason(await deliveryOf(db, userId), now)) continue;
+    const mine = results.filter((row) => row.user_id === userId);
+    // Cleared first: like any alert, it is tried once, and the history says if it could not go.
+    await db.batch(mine.map((row) => db.prepare("UPDATE alert_state SET held = 0 WHERE rule_id = ? AND buoy_id = ?").bind(row.id, row.held_buoy)));
+    await sendAlerts(env, { id: userId, email: mine[0].owner_email }, mine.map((row) => ({
+      rule: row, buoy: { buoy_id: row.held_buoy, label: row.label }, value: row.last_value, at: row.held_since, kind: "alert", held: true })), now);
+  }
+}
+
+/** Silence rules against each connected buoy's last packet. */
+async function silenceChecks(env, now) {
+  const db = env.DB;
   const rules = await liveRules(db, ["silence"]);
   if (rules.length === 0) return;
   const { results: buoys } = await db

@@ -23,12 +23,17 @@ const ACTIONS: Record<string, string> = {
   "user.reset_request": "Asked for reset link",
   "reset.request": "Reset asked for unknown email",
   "user.link": "Linked sign-in",
+  "user.unlink": "Disconnected sign-in",
+  "user.rename": "Changed their name",
+  "user.password_change": "Changed their password",
+  "user.password_set": "Set a password",
   "user.bootstrap_admin": "First admin",
   "user.guest_signup": "Signed in as guest",
 };
 
 const FIELDS: Record<string, string> = {
   label: "Name",
+  name: "Name",
   role: "Role",
   requested: "Requested",
   reported: "Reported",

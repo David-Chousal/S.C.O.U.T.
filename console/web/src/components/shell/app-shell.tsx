@@ -8,7 +8,8 @@ import { Banner } from "@/components/feedback/banner";
 import { Toaster } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
 import { ApiError, type Session } from "@/lib/api/types";
-import { applyTheme, DEFAULT_PREFERENCES, loadPreferences, savePreferences, type Preferences } from "@/lib/preferences";
+import { DATA_CHANGED } from "@/lib/data-changed";
+import { applyDisplay, applyTheme, DEFAULT_PREFERENCES, loadPreferences, savePreferences, type Preferences } from "@/lib/preferences";
 import { FRED } from "@/lib/shell-layout";
 import { PreferencesContext } from "@/lib/preferences-context";
 import { SessionContext } from "@/lib/session";
@@ -76,12 +77,14 @@ export function AppShell({ title, actions, children }: AppShellProps) {
   }, [preferences]);
   const preferencesValue = useMemo(() => ({ preferences, update, stored }), [preferences, update, stored]);
 
+  useEffect(() => applyDisplay(preferences), [preferences]);
+
   // Follow-on tooltips show at once while the pointer moves between controls (P2-30).
   useEffect(() => installTooltipWarmth(document), []);
 
   useEffect(() => {
     let live = true;
-    api.session().then(
+    const check = () => void api.session().then(
       (session) => {
         rememberSession(session);
         if (live) setLoad({ kind: "ready", session });
@@ -93,8 +96,12 @@ export function AppShell({ title, actions, children }: AppShellProps) {
         else setLoad({ kind: "failed", message: error instanceof Error ? error.message : "The console did not answer." });
       },
     );
+    check();
+    // A new name or role shows in the shell without a reload.
+    window.addEventListener(DATA_CHANGED, check);
     return () => {
       live = false;
+      window.removeEventListener(DATA_CHANGED, check);
     };
   }, [router]);
 
