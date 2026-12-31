@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { Key } from "@/components/ui/key";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import { MenuSheet } from "./menu-sheet";
 import { useDismiss, usePopover } from "./use-popover";
 
 interface ActionMenuItemBase {
@@ -132,11 +133,7 @@ export function ActionMenu({ label, items, disabled = false, icon = "more", trig
         <Icon name={icon} size={trigger === "bar" ? 20 : 16} />
         {trigger === "bar" && "More"}
       </button>
-      {open && createPortal(phone ? (
-        <div className="sc-scrim sc-scrim--fixed sc-scrim--menu" onClick={(event) => event.target === event.currentTarget && close(true)}>
-          {menu}
-        </div>
-      ) : menu, document.body)}
+      {open && (phone ? <MenuSheet onClose={() => close(true)}>{menu}</MenuSheet> : createPortal(menu, document.body))}
     </span>
   );
 }

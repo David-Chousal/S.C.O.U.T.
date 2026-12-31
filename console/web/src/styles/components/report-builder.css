@@ -13,25 +13,25 @@
 /* Report settings: one filter key on the bar that names the settings; they open in a quiet panel
    below it, labels in sentence case beside their controls (RP1, pic 15). */
 .sc-report-settings { position: relative; flex: none; }
-.sc-report-settings > summary { max-width: 100%; list-style: none; }
-.sc-report-settings > summary::-webkit-details-marker { display: none; }
-.sc-report-settings[open] > summary { background: var(--surface-sunken); }
+.sc-report-settings > [aria-expanded="true"] { background: var(--surface-sunken); }
 .sc-report-settings__panel { position: absolute; top: calc(100% + var(--space-1)); left: 0; z-index: var(--z-menu); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-5); min-width: 360px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
 .sc-report-settings__label { color: var(--ink-muted); font: var(--type-small); }
-@container page (max-width: 639px) {
-  .sc-report-settings__panel { position: fixed; top: calc(var(--bar-h) + var(--space-2)); left: var(--space-4); right: var(--space-4); min-width: 0; max-height: calc(100dvh - var(--bar-h) - var(--space-8)); overflow-y: auto; }
-  .sc-report-settings__panel { grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-  .sc-report-settings__panel .sc-seg { flex-wrap: wrap; max-width: 100%; }
+/* On a phone the same settings are a sheet (Dialog). Many buoys scroll sideways in their group. */
+.sc-report-settings__sheet { display: grid; gap: var(--space-4); }
+.sc-report-settings__sheet .sc-seg { max-width: 100%; overflow-x: auto; }
+.sc-report-settings__sheet .sc-seg > button { flex: 1 0 auto; }
+/* Two rows once one would crop the name: the name with its tools, then the three keys, which on a
+   phone span the full width. */
+@container page (max-width: 839px) {
+  .sc-report-bar { display: grid; grid-template: "title title tools" auto "settings actions actions" auto / minmax(0, 1fr) auto auto; row-gap: var(--space-3); }
+  .sc-report-bar__title { grid-area: title; }
+  .sc-report-bar__tools { grid-area: tools; margin-right: 0; }
+  .sc-report-settings { grid-area: settings; min-width: 0; }
+  .sc-report-bar__actions { grid-area: actions; }
 }
-.sc-report-settings__panel > .sc-input--select { width: 100%; }
-/* On a phone, two rows: the name with its tools, then the three keys across the full width. */
 @container page (max-width: 639px) {
-  .sc-report-bar { flex-wrap: wrap; row-gap: var(--space-3); }
-  .sc-report-bar__title { flex-basis: calc(100% - 3 * var(--control) - 3 * var(--space-2)); }
-  .sc-report-bar__tools { margin-right: 0; }
-  .sc-report-settings { flex: 1 1 0; min-width: 0; }
-  .sc-report-settings > summary { width: 100%; }
-  :is(.sc-report-bar__actions .sc-key--primary, .sc-report-settings > summary) > .sc-ico:first-child { display: none; }
+  .sc-report-settings > .sc-input--select { width: 100%; }
+  :is(.sc-report-bar__actions .sc-key--primary, .sc-report-settings > .sc-input--select) > .sc-ico:first-child { display: none; }
 }
 .sc-report-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
 .sc-report-side--left { grid-area: left; }

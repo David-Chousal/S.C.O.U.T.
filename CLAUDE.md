@@ -631,8 +631,9 @@ still works as an alias ([SCO-26](https://linear.app/scout1/issue/SCO-26), 2026-
       rows, 44 px each with little space around them: no "Actions for X" title, only an
       `aria-label` for screen readers.
     - Check any new or changed overlay at 375 px wide before opening the PR.
-    - Page dropdowns (`Select`) and the account menu predate this rule and still open the old way.
-      Move them to a sheet when you next change how they open; do not copy them.
+    - Dropdowns (`Select`), the date picker, the account menu and Report settings follow this rule
+      too. A menu, list or picker that draws itself goes in `MenuSheet`. Inside a sheet, `Select`
+      opens as a popover and `RangePicker` in place, so sheets never stack; both do it themselves.
     - Desktop is not covered. Changing this rule takes a new decision from David, logged in the Hub.
 11. **Buttons, dropdowns and row menus in the console have one look each, on every page.** Decided
     by David on 2026-12-30 after Settings and Team drifted from the rest of the site more than

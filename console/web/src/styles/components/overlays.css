@@ -54,8 +54,9 @@
 
   .sc-scrim--menu { z-index: var(--z-menu); }
   .sc-menu--sheet { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-1) var(--space-2) max(var(--space-1), env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; animation: sc-sheet-in var(--dur-3) var(--ease-out); }
+  .sc-rangepick--sheet { animation: sc-sheet-in var(--dur-3) var(--ease-out); }
   .sc-menu--sheet .sc-menu__item { height: var(--control-touch); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sc-scrim--fixed > .sc-dialog, .sc-menu--sheet { animation: none; }
+  .sc-scrim--fixed > .sc-dialog, .sc-menu--sheet, .sc-rangepick--sheet { animation: none; }
 }

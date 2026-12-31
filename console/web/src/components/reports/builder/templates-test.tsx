@@ -82,6 +82,7 @@ describe("Templates", () => {
     await tab();
     await userEvent.click(within(row("Weekly field summary")).getByRole("button", { name: "Use" }));
     expect(screen.queryByText(/The title says weekly/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Report settings" }));
     await userEvent.click(screen.getByRole("button", { name: "Date range" }));
     await userEvent.click(screen.getByRole("option", { name: "Last 30 days" }));
     expect(screen.getByText("The title says weekly, but this report covers the last 30 days.")).toBeDefined();

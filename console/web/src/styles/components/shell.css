@@ -138,11 +138,9 @@
 .sc-page-head__title { margin: 0; font: var(--type-display); letter-spacing: var(--track-tight); }
 .sc-page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 @media (max-width: 639px) {
-  .sc-account__panel { position: fixed; top: calc(var(--bar-h) + 6px); right: var(--space-4); left: var(--space-4); width: auto; }
-  .sc-top__end .sc-account__panel { left: var(--space-4); }
   .sc-account__link { height: var(--control-touch); }
   .sc-account__item[aria-expanded="true"] > .sc-ico:last-child { rotate: 90deg; }
-  .sc-account__sub, .sc-top__end .sc-account__sub { position: static; min-width: 0; margin: var(--space-0-5) 0 var(--space-1) var(--space-6); padding: 0; border: 0; box-shadow: none; }
+  .sc-account__sub { position: static; min-width: 0; margin: var(--space-0-5) 0 var(--space-1) var(--space-6); padding: 0; border: 0; box-shadow: none; }
 }
 @container page (min-width: 640px) and (max-width: 1023px) {
   .span-3 { grid-column: span 6; }

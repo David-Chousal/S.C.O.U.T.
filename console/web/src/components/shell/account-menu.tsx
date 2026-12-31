@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { MenuSheet } from "@/components/overlays/menu-sheet";
 import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { api } from "@/lib/api/client";
@@ -10,6 +11,7 @@ import type { User } from "@/lib/api/types";
 import type { Preferences } from "@/lib/preferences";
 import { usePreferences } from "@/lib/preferences-context";
 import { ROLE_LABEL } from "@/lib/session";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { forgetSession } from "./session-cache";
 
 export function initials(user: Pick<User, "name" | "email">): string {
@@ -86,10 +88,11 @@ function SubmenuRow({ spec, open, value, onOpen, onToggle, onPick }: SubmenuRowP
 
 /** The account in the top bar: who is signed in, the account's settings, this browser's theme and
  * time zone as submenus, and sign out. A menu: arrows move, → opens a submenu, ← or Escape closes
- * it, Escape again (or a click outside) closes the menu. */
+ * it, Escape again (or a click outside) closes the menu. A sheet from the bottom on a phone. */
 export function AccountMenu({ user }: { user: User }) {
   const router = useRouter();
   const { preferences, update } = usePreferences();
+  const phone = useMediaQuery(PHONE_QUERY);
   const [open, setOpen] = useState(false);
   const [sub, setSub] = useState<SubmenuId | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -112,6 +115,7 @@ export function AccountMenu({ user }: { user: User }) {
     if (!open) return undefined;
     function onPointerDown(event: PointerEvent) {
       const target = event.target as Node;
+      if (phone) return; // The sheet closes itself, on the click.
       if (!panelRef.current?.contains(target) && !triggerRef.current?.contains(target)) close(false);
     }
     function onKeyDown(event: globalThis.KeyboardEvent) {
@@ -164,6 +168,33 @@ export function AccountMenu({ user }: { user: User }) {
     router.replace("/login/");
   }
 
+  const panel = (
+    <div ref={panelRef} className={phone ? "sc-menu sc-menu--sheet" : "sc-account__panel"}>
+      <div className="sc-account__who">
+        <span className="sc-account__email">{user.email}</span>
+        <span className="sc-tag sc-account__role">{ROLE_LABEL[user.role]}</span>
+      </div>
+      <div id={panelId} role="menu" aria-label="Account" className="sc-account__menu" onKeyDown={onMenuKeyDown}>
+        <Link role="menuitem" className="sc-account__link sc-account__item" href="/settings/?tab=account" onClick={() => close(false)}>
+          <Icon name="settings" /> Account settings
+        </Link>
+        <Link role="menuitem" className="sc-account__link sc-account__item" href="/settings/?tab=browser" onClick={() => close(false)}>
+          <Icon name="layout" /> Browser settings
+        </Link>
+        <div role="separator" className="sc-menu__sep" />
+        {SUBMENUS.map((spec) => (
+          <SubmenuRow key={spec.id} spec={spec} open={sub === spec.id} value={preferences[spec.id]}
+            onOpen={(focus) => openSub(spec.id, focus)} onToggle={() => (sub === spec.id ? setSub(null) : openSub(spec.id, false))}
+            onPick={(value) => update({ [spec.id]: value } as Partial<Preferences>)} />
+        ))}
+        <div role="separator" className="sc-menu__sep" />
+        <button type="button" role="menuitem" className="sc-account__link sc-account__item" onClick={() => void signOut()}>
+          <Icon name="logout" /> Sign out
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <span className="sc-account">
       <button ref={triggerRef} type="button" className="sc-top__account" aria-haspopup="menu" aria-expanded={open}
@@ -173,32 +204,7 @@ export function AccountMenu({ user }: { user: User }) {
         <span className="sc-top__account-name">{user.name || user.email}</span>
         <Icon name="chevron-down" size={16} />
       </button>
-      {open && (
-        <div ref={panelRef} className="sc-account__panel">
-          <div className="sc-account__who">
-            <span className="sc-account__email">{user.email}</span>
-            <span className="sc-tag sc-account__role">{ROLE_LABEL[user.role]}</span>
-          </div>
-          <div id={panelId} role="menu" aria-label="Account" className="sc-account__menu" onKeyDown={onMenuKeyDown}>
-            <Link role="menuitem" className="sc-account__link sc-account__item" href="/settings/?tab=account" onClick={() => close(false)}>
-              <Icon name="settings" /> Account settings
-            </Link>
-            <Link role="menuitem" className="sc-account__link sc-account__item" href="/settings/?tab=browser" onClick={() => close(false)}>
-              <Icon name="layout" /> Browser settings
-            </Link>
-            <div role="separator" className="sc-menu__sep" />
-            {SUBMENUS.map((spec) => (
-              <SubmenuRow key={spec.id} spec={spec} open={sub === spec.id} value={preferences[spec.id]}
-                onOpen={(focus) => openSub(spec.id, focus)} onToggle={() => (sub === spec.id ? setSub(null) : openSub(spec.id, false))}
-                onPick={(value) => update({ [spec.id]: value } as Partial<Preferences>)} />
-            ))}
-            <div role="separator" className="sc-menu__sep" />
-            <button type="button" role="menuitem" className="sc-account__link sc-account__item" onClick={() => void signOut()}>
-              <Icon name="logout" /> Sign out
-            </button>
-          </div>
-        </div>
-      )}
+      {open && (phone ? <MenuSheet onClose={() => close(true)}>{panel}</MenuSheet> : panel)}
     </span>
   );
 }

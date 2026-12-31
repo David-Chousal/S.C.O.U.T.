@@ -20,3 +20,7 @@ export function useMediaQuery(query: string): boolean {
 
 /** The console's phone width, the same as the stylesheets' 639 px breakpoint. */
 export const PHONE_QUERY = "(max-width: 639px)";
+
+/** Whether a control sits in a sheet or dialog. On a phone what it opens must then not be another
+ * sheet (CLAUDE.md standing rule 10). */
+export const isInDialog = (element: Element | null): boolean => Boolean(element?.closest('[role="dialog"]'));

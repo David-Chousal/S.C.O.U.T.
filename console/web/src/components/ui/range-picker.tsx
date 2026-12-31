@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { MenuSheet } from "@/components/overlays/menu-sheet";
 import { useDismiss, usePopover } from "@/components/overlays/use-popover";
 import { todayUtc } from "@/lib/calendar";
-import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import { isInDialog, PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { Icon } from "./icon";
 import { MonthCalendar } from "./month-calendar";
 import { Select } from "./select";
@@ -44,11 +45,13 @@ const INSIDE = ".sc-select-list";
  * and, where the filter takes custom dates, a month calendar to pick them. Choosing keeps it open;
  * Escape, the key or a click outside closes it. Its edge lines up with the key's: the left edge, or
  * the right where the key sits near the window's right side. On a phone it opens as a sheet from
- * the bottom of the screen, presets above the calendar. */
+ * the bottom of the screen, presets above the calendar; inside a sheet it opens in place. */
 export function RangePicker({ label, presets, preset, custom, customLabel, onPreset, onCustom, resetTo, scale, firstYear = 2020, today }: RangePickerProps) {
   const [open, setOpen] = useState(false);
   const [align, setAlign] = useState<"start" | "end">("start");
-  const sheet = useMediaQuery(PHONE_QUERY);
+  const [nested, setNested] = useState(false);
+  const phone = useMediaQuery(PHONE_QUERY);
+  const mode = !phone ? "pop" : nested ? "inline" : "sheet";
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const popId = useId();
@@ -56,13 +59,13 @@ export function RangePicker({ label, presets, preset, custom, customLabel, onPre
 
   // Left edges line up unless the popover would then run past the window: then the right edges do.
   useLayoutEffect(() => {
-    if (!open || sheet) return;
+    if (!open || mode !== "pop") return;
     const key = triggerRef.current?.getBoundingClientRect();
     const width = popRef.current?.getBoundingClientRect().width ?? 0;
     setAlign(key && key.left + width > window.innerWidth - 8 ? "end" : "start");
-  }, [open, sheet]);
-  usePopover(open && !sheet, triggerRef, popRef, { align });
-  useDismiss(open, [popRef, triggerRef], useCallback(() => setOpen(false), []), INSIDE);
+  }, [open, mode]);
+  usePopover(open && mode === "pop", triggerRef, popRef, { align });
+  useDismiss(open && mode === "pop", [popRef, triggerRef], useCallback(() => setOpen(false), []), INSIDE);
 
   useEffect(() => {
     if (!open) return;
@@ -72,6 +75,10 @@ export function RangePicker({ label, presets, preset, custom, customLabel, onPre
     (entries.find((e) => e.getAttribute("aria-selected") === "true") ?? day ?? entries[0])?.focus();
   }, [open]);
 
+  function toggle() {
+    setNested(isInDialog(triggerRef.current));
+    setOpen((now) => !now);
+  }
 
   function onListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const entries = optionsIn(event.currentTarget);
@@ -90,35 +97,35 @@ export function RangePicker({ label, presets, preset, custom, customLabel, onPre
     triggerRef.current?.focus();
   }
 
+  const picker = (
+    <div ref={popRef} id={popId} role={mode === "inline" ? "group" : "dialog"} aria-label={label} onKeyDown={onPopKeyDown}
+      className={`sc-rangepick sc-rangepick--${mode}${onCustom ? "" : " sc-rangepick--presets"}`}>
+      <div className="sc-rangepick__side">
+        <div role="listbox" aria-label="Presets" className="sc-rangepick__presets" onKeyDown={onListKeyDown}>
+          {presets.map((p) => <PresetOption key={p.value} preset={p} selected={p.value === preset} onPick={() => { if (p.value !== preset) onPreset(p.value); }} />)}
+        </div>
+        {scale && <ScaleField scale={scale} />}
+      </div>
+      {onCustom && (
+        <div className="sc-rangepick__custom">
+          <MonthCalendar range={custom} today={today ?? todayUtc()} firstYear={firstYear} onPick={onCustom} />
+          <button type="button" className="sc-key sc-rangepick__reset" onClick={() => { if (preset !== resetTo) onPreset(resetTo); }}>Reset selection</button>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <>
       <button ref={triggerRef} type="button" className="sc-input sc-input--select sc-rangepick-key"
-        aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popId : undefined} aria-label={label} onClick={() => setOpen((now) => !now)}>
+        aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popId : undefined} aria-label={label} onClick={toggle}>
         <Icon name="calendar" />
         <span className="sc-input--select__value">{current?.label ?? customLabel ?? ""}</span>
         <Icon name="chevron-down" />
       </button>
-      {open && createPortal(
-        <>
-          {sheet && <div className="sc-rangepick-scrim" aria-hidden="true" />}
-          <div ref={popRef} id={popId} role="dialog" aria-label={label} onKeyDown={onPopKeyDown}
-            className={`sc-rangepick${sheet ? " sc-rangepick--sheet" : " sc-rangepick--pop"}${onCustom ? "" : " sc-rangepick--presets"}`}>
-            <div className="sc-rangepick__side">
-              <div role="listbox" aria-label="Presets" className="sc-rangepick__presets" onKeyDown={onListKeyDown}>
-                {presets.map((p) => <PresetOption key={p.value} preset={p} selected={p.value === preset} onPick={() => { if (p.value !== preset) onPreset(p.value); }} />)}
-              </div>
-              {scale && <ScaleField scale={scale} />}
-            </div>
-            {onCustom && (
-              <div className="sc-rangepick__custom">
-                <MonthCalendar range={custom} today={today ?? todayUtc()} firstYear={firstYear} onPick={onCustom} />
-                <button type="button" className="sc-key sc-rangepick__reset" onClick={() => { if (preset !== resetTo) onPreset(resetTo); }}>Reset selection</button>
-              </div>
-            )}
-          </div>
-        </>,
-        document.body,
-      )}
+      {open && mode === "inline" && picker}
+      {open && mode === "sheet" && <MenuSheet onClose={() => { setOpen(false); triggerRef.current?.focus(); }}>{picker}</MenuSheet>}
+      {open && mode === "pop" && createPortal(picker, document.body)}
     </>
   );
 }
