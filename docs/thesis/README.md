@@ -12,7 +12,7 @@ follow them; the earlier drafts were moved in on 2026-12-28.
 
 ## Current version and status (2026-12-28)
 
-**The correct thesis is the nine SCU CSEN template chapters** (`01-` to `09-` in this folder, compiled from
+**The correct thesis is the SCU CSEN template chapters, plus an added Chapter 2 (Background and Literature Review, `latex/0150-background.tex`)** (`01-` to `09-` in this folder, compiled from
 [`latex/`](latex/README.md)). The earlier 11-chapter files were removed; do not recreate them. Work from an up-to-date `main`.
 Update this table in the same PR as any thesis edit.
 

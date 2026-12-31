@@ -9,7 +9,7 @@
 The team used three methods: interviews with researchers, a review of published literature and existing products, and research into permitting.
 
 \subsection{Interviews}
-The team interviewed three NOAA researchers in the summer of 2026 (Table~\ref{tab:interviews}). Their purpose was to establish monitoring needs, gaps, operating problems and the value of a low-cost reef platform. The team did not use surveys or storyboards.
+John Ryan Myrdal interviewed three NOAA researchers over Zoom in the summer of 2026 (Table~\ref{tab:interviews}) \cite{pc_shantz,pc_barkley,pc_oliver}. Their purpose was to establish monitoring needs, gaps, operating problems and the value of a low-cost reef platform. The team did not use surveys or storyboards.
 
 \begin{table}[H]
 \caption{Interviewees and main topics.}
@@ -24,12 +24,10 @@ Thomas Oliver & Water quality, cost and scale, satellite validation, stakeholder
 \end{tabular}
 \end{table}
 
-John Ryan Myrdal conducted the interviews over Zoom in the summer of 2026, and they are named in Table~\ref{tab:interviews}.
-
 The interviews opened with the researchers' own problems: the challenges they face, the gaps in their data and how reef health is monitored. The questions did not lead toward a particular solution. Only after the problem was understood was the S.C.O.U.T.\ concept introduced and feedback on it collected. The findings were written up in a meeting document and are summarized in the team's repository.
 
 \subsection{Analysis}
-Each discussion was summarized into major themes and key takeaways. The themes were then compared across the three interviews, and the candidate measurements and capabilities were ranked (Table~\ref{tab:priority}).
+Each discussion was summarized into major themes and key takeaways. The themes were then compared across the three interviews, and the candidate measurements and capabilities were ranked (Table~\ref{tab:priority}) \cite{pc_shantz,pc_barkley,pc_oliver}.
 
 \begin{table}[H]
 \caption{Priorities drawn from the interviews.}
@@ -52,7 +50,7 @@ Table~\ref{tab:trace} follows one finding through to a design criterion.
 \centering
 \begin{tabular}{|p{0.2\linewidth}|p{0.7\linewidth}|}
 \hline
-Finding & Some monitoring programs retrieve their data only every several years (Barkley), which limits event detection and response. \\ \hline
+Finding & Some monitoring programs retrieve their data only every several years \cite{pc_barkley}, which limits event detection and response. \\ \hline
 Need & Measurements must arrive while the event is still happening (N1). \\ \hline
 User story & US-1 (Section~\ref{sec:stories}). \\ \hline
 Criterion & Data reach a shore station at least once a day (Section~\ref{sec:problem}, criterion 3). \\ \hline
@@ -60,7 +58,7 @@ Criterion & Data reach a shore station at least once a day (Section~\ref{sec:pro
 \end{table}
 
 \subsection{Literature, Market and Permitting Research}
-The literature and product review is summarized in Section~\ref{sec:background}. The team also researched deployment permits in Hawaii; government agencies act mainly as a source of constraints. The team contacted the Department of Land and Natural Resources, the Coast Guard and the Army Corps of Engineers. Email replies from the Army Corps of Engineers and a Coast Guard office were reported on 2 December 2026, but no written permit determination is on file (Section~\ref{sec:legal}).
+Chapter~\ref{ch:background} reports the literature and product review. The team also researched deployment permits in Hawaii; government agencies act mainly as a source of constraints. The team contacted the Department of Land and Natural Resources, the Coast Guard and the Army Corps of Engineers. Email replies from the Army Corps of Engineers and a Coast Guard office were reported on 2 December 2026, but no written permit determination is on file (Section~\ref{sec:legal}).
 
 %       --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs ---
 \section{Stakeholder needs}\label{sec:needs} % --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs --- Stakeholder needs ---
@@ -75,11 +73,14 @@ Table~\ref{tab:stakeholders} lists the stakeholders identified so far. Only rese
 \begin{tabular}{|p{0.22\linewidth}|p{0.5\linewidth}|p{0.18\linewidth}|}
 \hline
 \textbf{Stakeholder} & \textbf{Needs} & \textbf{Priority} \\ \hline
-Reef researchers & Timely in-water temperature and turbidity (N1, N2); affordable, low-maintenance instruments (N3); data comparable with satellite products (N4) & Primary \\ \hline
+Reef researchers & Timely in-water temperature and turbidity (N1, N2); affordable, low-maintenance instruments (N3); data comparable with satellite products (N4); a record of reef sound (N6) & Primary \\ \hline
 Deploying and servicing staff & Long intervals between visits; warning of failure or leaks (N5) & Primary \\ \hline
-Coastal and municipal agencies, environmental organizations, public health and tourism groups & Water-quality information, named by Oliver as potential users; not interviewed & Secondary \\ \hline
+Coastal and municipal agencies, environmental organizations, public health and tourism groups & Water-quality information, named by Oliver as potential users \cite{pc_oliver}; not interviewed & Secondary \\ \hline
 Restoration groups, resorts, governments & Possible users; needs not studied & Secondary \\ \hline
 Permitting agencies, boaters, host site & A lawful and safe installation that does not damage the reef & Constraint \\ \hline
+Sponsor: SCU School of Engineering (Senior Design grant of \$1{,}500) & Purchases must match budget lines; expenses due by May 15; subscriptions cancelled by June 10 & Constraint \\ \hline
+Faculty advisors (Kuczenski, Krishnan, Shaghaghi) & Review of the design and thesis; needs not formally studied & Secondary \\ \hline
+Local Hawaii community & Not consulted; needs unknown & Not yet ranked \\ \hline
 \end{tabular}
 \end{table}
 
@@ -87,28 +88,49 @@ The design serves researchers first, because the problem and criteria come from 
 
 No user stories were written for the secondary groups, and the first version is not designed around their needs.
 
-\textbf{[TEAM INPUT NEEDED: confirm this priority ranking and that the secondary stakeholders are out of scope for this version]}
+% TEAM INPUT NEEDED: confirm this priority ranking and that the secondary stakeholders are out of scope
 
-Needs differ in two places. First, the interviewees differed on acoustics: Shantz saw a unique ecological record, while Oliver cautioned that many fish are quiet, the data are biased and processing is difficult. The design keeps the hydrophone but sends only a summary of each recording. Second, researchers value more sensors and more depths, while cost and power favor fewer. The first version carries one sensor of each type.
+Needs differ in two places. First, the interviewees differed on acoustics: Shantz saw a unique ecological record \cite{pc_shantz}, while Oliver cautioned that many fish are quiet, the data are biased and processing is difficult \cite{pc_oliver}. The design keeps the hydrophone but sends only a summary of each recording. Second, researchers value more sensors and more depths, while cost and power favor fewer. The first version carries one sensor of each type.
+
+Table~\ref{tab:needs-test} traces the needs named above to requirements and tests. The IDs refer to Chapter~\ref{ch:design} and the team's requirements test matrix.
+
+\begin{table}[H]
+\caption{Needs, requirements and tests. Criteria are those of Section~\ref{sec:problem}.}
+\label{tab:needs-test}
+\centering
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.09\linewidth}|>{\raggedright\arraybackslash}p{0.13\linewidth}|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.11\linewidth}|}
+\hline
+\textbf{Need} & \textbf{Crit.} & \textbf{Req.} & \textbf{Metric or tolerance} & \textbf{Test} \\ \hline
+N1: timely delivery & 3 & FR-6 & At least one transmission a day; packet loss under 1\% on the bench; range at least 500\,m & R-11 \\ \hline
+N2: in-water temperature and turbidity & 4 & FR-1, FR-2, NFR-6 & $\pm$0.5\,°C; clear water reads higher than turbid (no numeric accuracy mark for turbidity) & R-01, R-03 \\ \hline
+N3: affordable, low maintenance & 1, 2 & NFR-1, NFR-2 & Under \$5{,}000 by bill of materials; seven-day run extrapolating to 12 months or more & R-09 \\ \hline
+N4: comparable with satellite products & 6 & FR-9 & Heat stress computed and shown; no numeric agreement limit for temperature against NOAA records & S-05, R-24 \\ \hline
+N5: warning of failure or leaks & 5 & FR-4, FR-11 & No numeric pass mark: the 70\,\% humidity alert threshold is a placeholder & R-05 \\ \hline
+N6: reef sound (medium priority) & 4 & FR-3 & 1,323,000 samples per 1-minute clip, none dropped; correct test tone; at most about 76\,mA; no noise-floor mark; not run & R-06 \\ \hline
+Survival (from the criterion, not a separate interview need) & 5 & NFR-3, NFR-5 & Dry after 24 h and then 1 week in salt water; rights itself unaided. Both tests are only partly complete & R-12, R-18 \\ \hline
+\end{tabular}
+\end{table}
+
+Technical, ethical, environmental, economic and regulatory constraints on the design are given in Chapter~\ref{ch:constraints}.
 
 %       --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
 \section{User stories}\label{sec:stories} % --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
 %       --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories --- User stories ---
 
-The stories below were written by the team from the interview findings and the planned features. No stakeholder has reviewed them yet.
+The stories below were written by the team from the interview findings and features the team chose. No stakeholder has reviewed them yet.
 
 \subsubsection*{Reef Researchers}
 \begin{itemize}
-  \item \textbf{US-1.} As a reef researcher, I want to see temperature and turbidity within a day of measurement, so that I can respond while an event is happening.
-  \item \textbf{US-2.} As a reef researcher, I want to see the heat stress accumulated at my site, so that I can judge bleaching risk.
-  \item \textbf{US-3.} As a reef researcher, I want an alert when a threshold is crossed or a buoy falls silent, so that I do not have to watch the data constantly.
-  \item \textbf{US-4.} As a reef researcher, I want to export the data, so that I can analyze it with other records.
+  \item \textbf{US-1.} As a reef researcher, I want to see temperature and turbidity within a day of measurement, so that I can respond while an event is happening. (N1, N2)
+  \item \textbf{US-2.} As a reef researcher, I want to see the heat stress accumulated at my site, so that I can judge bleaching risk. (N4)
+  \item \textbf{US-3.} As a reef researcher, I want an alert when a threshold is crossed or a buoy falls silent, so that I do not have to watch the data constantly. (N5; the threshold alert is a feature the team chose, FR-11, not from an interview)
+  \item \textbf{US-4.} As a reef researcher, I want to export the data, so that I can analyze it with other records. (N4; a feature chosen by the team, FR-11, not from an interview)
 \end{itemize}
 
 \subsubsection*{Deploying and Servicing Staff}
 \begin{itemize}
-  \item \textbf{US-5.} As the person maintaining a buoy, I want to be warned of a leak or a failing buoy, so that I visit only when needed.
-  \item \textbf{US-6.} As the person maintaining a buoy, I want to change its settings remotely, so that I do not have to recover it.
+  \item \textbf{US-5.} As the person maintaining a buoy, I want to be warned of a leak or a failing buoy, so that I visit only when needed. (N5)
+  \item \textbf{US-6.} As the person maintaining a buoy, I want to change its settings remotely, so that I do not have to recover it. (N3; a feature chosen by the team, FR-10, not from an interview)
 \end{itemize}
 
-\textbf{[TEAM INPUT NEEDED: have at least one reef researcher review US-1 to US-6, and record who, when and what changed]}
+% TEAM INPUT NEEDED: have a reef researcher review US-1 to US-6; record who, when and what changed

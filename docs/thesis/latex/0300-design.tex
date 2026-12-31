@@ -732,11 +732,11 @@ An ESP32-C3 with an SX1262 radio offers more memory and lower radio current. The
 
 \subsubsection{Sensing Payload}
 
-Temperature and turbidity were the measurements the interviewed researchers valued most, and a hydrophone adds information on reef life and boat activity. Dissolved oxygen was excluded because a single point reading does not represent a reef, and because the probe draws more power and fouls and drifts readily. One sensor of each type is fitted at one depth, with spares; a multi-depth string is deferred. The turbidity sensor is a Seeed Grove 101020752, which runs on 3.3 V and needs no voltage converter or divider, unlike the originally selected DFRobot SEN0189.
+Temperature and turbidity were the measurements the interviewed researchers valued most, and a hydrophone adds information on reef life and boat activity. Dissolved oxygen is excluded from the baseline version and kept only as a stretch goal (Section~\ref{sec:scope}), because a single point reading does not represent a reef, and because the probe draws more power and fouls and drifts readily. One sensor of each type is fitted at one depth, with spares; a multi-depth string is deferred. The turbidity sensor is a Seeed Grove 101020752, which runs on 3.3 V and needs no voltage converter or divider, unlike the originally selected DFRobot SEN0189.
 
 \subsubsection{Data Delivery}
 
-At the chosen settings, the radio carries about 732 bit/s, so one minute of audio would need about eight hours of airtime. The buoy therefore stores audio on board and sends only a summary of each recording (Section~\ref{sec:radio}). LoRa was chosen for the link because it needs no cellular service (Section~\ref{sec:background}). The rejection of a satellite internet link to shore is discussed in Section~\ref{sec:social}.
+At the chosen settings, the radio carries about 732 bit/s, so one minute of audio would need about eight hours of airtime. The buoy therefore stores audio on board and sends only a summary of each recording (Section~\ref{sec:radio}). LoRa was chosen for the link because it needs no cellular service (Chapter~\ref{ch:background}). The rejection of a satellite internet link to shore is discussed in Section~\ref{sec:social}.
 
 \subsubsection{Mooring and Anchoring}
 \label{sec:rationale-mooring}

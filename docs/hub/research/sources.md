@@ -487,3 +487,15 @@ judged side by side, not values to copy. Studied at 1440 and 375 px in the built
 | `oib-mustard-reef-flat` | Alex Mustard. *Coral reef in Misool, Indonesia* (`OceanImageBank_AlexMustard_01`). Ocean Image Bank, free for non-commercial use with credit. [link](https://oceanimagebank.theoceanagency.org), in the repo's photo library (`assets/photos/`) | 🔓 | `analytics/telemetry/site/static/img/reef-flat-wide.*` (2400 × 1600) | About's opening photograph; credited on `/credits/` ([photos README](../../../assets/photos/README.md)) |
 | `oib-arrigo-ocean-surface` | Kurt Arrigo. *Ocean surface* (`OceanImageBank_KurtArrigo_02`). Ocean Image Bank, free for non-commercial use with credit. [link](https://oceanimagebank.theoceanagency.org), in the repo's photo library (`assets/photos/`) | 🔓 | `analytics/telemetry/site/static/img/update-ocean-surface.*` (1200 × 800) | The Updates entry for the bench radio test, and its Home tile; not the buoy; credited on `/credits/` ([photos README](../../../assets/photos/README.md)) |
 | `oib-escayola-raja-ampat` | Dani Escayola. *Coral reef, Raja Ampat, Indonesia* (`OceanImageBank_DaniEscayola_20`). Ocean Image Bank, free for non-commercial use with credit. [link](https://oceanimagebank.theoceanagency.org), in the repo's photo library (`assets/photos/`) | 🔓 | `analytics/telemetry/site/static/img/update-reef.*` (1200 × 800) | The Updates entry for the project's start; not the buoy; credited on `/credits/` ([photos README](../../../assets/photos/README.md)) |
+
+## Thesis patent search (preliminary, 2026-12-31)
+
+Not exhaustive, and not an opinion on patentability. Read from Google Patents.
+
+| Patent | Title | Link |
+|---|---|---|
+| US 9,563,203 B2 | Controllable buoys and networked buoy systems | [link](https://patents.google.com/patent/US20150346726) |
+| US 8,462,343 B2 | Wireless sensor system for environmental monitoring | [link](https://patents.google.com/patent/US20110235041) |
+| US 6,536,272 B1 | Water monitoring, data collection, and transmission module | [link](https://patents.google.com/patent/US6536272B1/en) |
+| US 5,452,262 A | Radio telemetry buoy for long-range communication | [link](https://patents.google.com/patent/US5452262) |
+
