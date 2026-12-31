@@ -3,7 +3,7 @@
 // template, else the plain starting report.
 
 import { createBlock, createDocument, type ReportDocument } from "./document";
-import { fromTemplate } from "./templates";
+import { BUILT_IN_TEMPLATES, builtInDocument, fromTemplate } from "./templates";
 import { isValidCustom, type RangePreset, type ReportVariables, type ZoneChoice } from "./variables";
 
 export interface SavedLayout {
@@ -18,6 +18,10 @@ export interface SavedLayout {
   doc: ReportDocument;
 }
 
+/** Who a saved report or template belongs to, in a few words. */
+export const layoutOwner = (l: SavedLayout): string =>
+  `${l.shared ? "Team" : "Only you"}${l.author ? ` · ${l.author}` : ""}${l.is_default ? " · default for new reports" : ""}`;
+
 export interface Draft { reportId: string | null; doc: ReportDocument }
 export interface Start { doc: ReportDocument; reportId: string | null; source: "saved" | "draft" | "template" | "new" }
 
@@ -28,6 +32,21 @@ export function plainStart(buoys: number[], now: number): ReportDocument {
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
   const variables: ReportVariables = { buoys, range: { preset: "7d", from: day(now - 7 * DAY), to: day(now) }, zone: "utc" };
   return createDocument(variables, [createBlock("title", "title"), createBlock("summaryTable", "summary"), createBlock("readingsTable", "readings")]);
+}
+
+/** A report's layout without its variables or block ids, which starting from a template never carries over. */
+const layoutKey = ({ title, page, blocks }: ReportDocument): string => JSON.stringify([title, page, blocks.map((block) => ({ ...block, id: "" }))]);
+
+export const sameLayout = (a: ReportDocument, b: ReportDocument): boolean => layoutKey(a) === layoutKey(b);
+
+/** True once the layout is someone's own work: it matches no template and is not the plain starting report. */
+export function isCustomized(doc: ReportDocument, layouts: SavedLayout[]): boolean {
+  const untouched = [
+    plainStart([], 0),
+    ...BUILT_IN_TEMPLATES.map((template) => builtInDocument(template, doc.variables)),
+    ...layouts.filter((layout) => layout.kind === "template").map((layout) => layout.doc),
+  ];
+  return !untouched.some((candidate) => sameLayout(candidate, doc));
 }
 
 /** The report id and any variables a link carries: ?report=…&buoys=1,2&range=7d|custom:from:to&zone=utc. */

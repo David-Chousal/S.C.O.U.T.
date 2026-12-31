@@ -26,61 +26,84 @@ function renderBuilder({ canEdit = true, isAdmin = false, layouts = [TEAM, REPOR
 }
 const pageOrder = () => within(screen.getByLabelText("Report preview")).queryAllByRole("group").map((g) => g.getAttribute("aria-label"));
 const more = () => userEvent.click(screen.getByRole("button", { name: "More report actions" }));
-// Templates and saved reports open in a dialog from the toolbar's menu.
-const tab = async () => { await more(); await userEvent.click(screen.getByRole("menuitem", { name: "Templates" })); };
-const row = (name: string) => screen.getByText(name).closest(".sc-lib__item, .sc-rb-tcard") as HTMLElement;
+const reports = async () => { await more(); await userEvent.click(screen.getByRole("menuitem", { name: "Saved reports" })); };
+const row = (name: string) => screen.getByText(name).closest(".sc-lib__item") as HTMLElement;
+const tab = () => userEvent.click(screen.getByRole("tab", { name: "Templates" }));
+const use = (name: string) => userEvent.click(screen.getByRole("button", { name: `Use ${name}` }));
+const STATUS = ["Title block", "Key figures block", "Buoy health block"];
+const PLAIN = ["Title block", "Summary table block", "Readings table block"];
 
 describe("Templates", () => {
-  test("lists the five built-ins and the team's templates", async () => {
+  test("sit in a tab beside Outline, not in the ⋯ menu", async () => {
     renderBuilder();
-    await tab();
-    for (const name of ["Weekly field summary", "Reef heat stress brief", "Data appendix", "One-page status", "Blank", "Field days"]) expect(screen.getByText(name)).toBeDefined();
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Blocks", "Outline", "Templates"]);
+    await more();
+    expect(screen.queryByRole("menuitem", { name: "Templates" })).toBeNull();
   });
 
-  test("Preview shows a template larger with the blocks it holds, then Use applies it", async () => {
+  test("lists the five built-ins and the team's templates, but no saved reports", async () => {
     renderBuilder();
     await tab();
-    await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Preview" }));
-    const preview = screen.getByRole("region", { name: "Preview of One-page status" });
-    expect(within(preview).getAllByRole("listitem").map((i) => i.textContent)).toEqual(["Title", "Key figures", "Buoy health"]);
-    await userEvent.click(within(preview).getByRole("button", { name: "Use this template" }));
-    expect(pageOrder()).toEqual(["Title block", "Key figures block", "Buoy health block"]);
+    for (const name of ["Weekly field summary", "Reef heat stress brief", "Data appendix", "One-page status", "Blank", "Field days"]) expect(screen.getByRole("button", { name: `Use ${name}` })).toBeDefined();
+    expect(screen.queryByText("October")).toBeNull();
   });
 
-  test("using a template on an untouched report replaces it without asking", async () => {
+  test("a click on an untouched report uses the template at once and marks it current", async () => {
     renderBuilder();
     await tab();
-    await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Use" }));
+    await use("One-page status");
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(pageOrder()).toEqual(["Title block", "Key figures block", "Buoy health block"]);
+    expect(pageOrder()).toEqual(STATUS);
+    expect(screen.getByRole("button", { name: "Use One-page status" }).closest("[aria-current]")).not.toBeNull();
   });
 
-  test("using a template over unsaved changes asks first, then replaces the layout and keeps the buoys", async () => {
+  test("one template replaces another without asking, even after the dates change", async () => {
+    renderBuilder();
+    await tab();
+    await use("One-page status");
+    await userEvent.click(screen.getByRole("button", { name: "Report settings" }));
+    await userEvent.click(screen.getByRole("button", { name: "Date range" }));
+    await userEvent.click(screen.getByRole("option", { name: "Last 30 days" }));
+    await use("Data appendix");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(pageOrder()).toEqual(PLAIN);
+  });
+
+  test("a customized report asks first; Keep editing leaves it alone", async () => {
     renderBuilder();
     await userEvent.type(screen.getAllByLabelText("Report title")[0], " edited");
     await tab();
-    await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Use" }));
-    expect(screen.getByRole("group", { name: "Replace this report?" })).toBeDefined();
-    await userEvent.click(screen.getByRole("button", { name: "Replace" }));
-    expect(pageOrder()).toEqual(["Title block", "Key figures block", "Buoy health block"]);
-    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
-    expect(pageOrder()).toEqual(["Title block", "Summary table block", "Readings table block"]);
+    await use("One-page status");
+    expect(screen.getByRole("dialog", { name: "Replace this report?" })).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(pageOrder()).toEqual(PLAIN);
   });
 
-  test("two templates in a row, with no edits between, never ask", async () => {
+  test("confirming replaces a customized report, and undo brings it back", async () => {
     renderBuilder();
+    await userEvent.type(screen.getAllByLabelText("Report title")[0], " edited");
     await tab();
-    await userEvent.click(within(row("One-page status")).getByRole("button", { name: "Use" }));
+    await use("One-page status");
+    await userEvent.click(screen.getByRole("button", { name: "Use template" }));
+    expect(pageOrder()).toEqual(STATUS);
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(pageOrder()).toEqual(PLAIN);
+  });
+
+  test("a saved report asks first even with nothing unsaved", async () => {
+    renderBuilder();
+    await reports();
+    await userEvent.click(within(row("October")).getByRole("button", { name: "Open" }));
     await tab();
-    await userEvent.click(within(row("Data appendix")).getByRole("button", { name: "Use" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(pageOrder()).toEqual(["Title block", "Summary table block", "Readings table block"]);
+    await use("One-page status");
+    expect(within(screen.getByRole("dialog")).getByText(/“October” stays saved/)).toBeDefined();
   });
 
   test("a template whose name says weekly, used over 30 days, shows a warning (P2-55)", async () => {
     renderBuilder();
     await tab();
-    await userEvent.click(within(row("Weekly field summary")).getByRole("button", { name: "Use" }));
+    await use("Weekly field summary");
     expect(screen.queryByText(/The title says weekly/)).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Report settings" }));
     await userEvent.click(screen.getByRole("button", { name: "Date range" }));
@@ -88,18 +111,33 @@ describe("Templates", () => {
     expect(screen.getByText("The title says weekly, but this report covers the last 30 days.")).toBeDefined();
   });
 
-  test("an admin makes a team template the default", async () => {
+  test("an admin makes a team template the default from its ⋯ menu", async () => {
     const set = vi.spyOn(api, "setDefaultTemplate").mockResolvedValue({ ok: true });
     renderBuilder({ isAdmin: true });
     await tab();
-    await userEvent.click(within(row("Field days")).getByRole("button", { name: "Make default" }));
+    await userEvent.click(screen.getByRole("button", { name: "Field days actions" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Make default" }));
     expect(set).toHaveBeenCalledWith("tpl", true);
   });
 
-  test("a member does not see Make default", async () => {
+  test("a member can delete a team template after confirming, but not make it the default", async () => {
+    const remove = vi.spyOn(api, "deleteReportLayout").mockResolvedValue({ ok: true });
     renderBuilder();
     await tab();
-    expect(within(row("Field days")).queryByRole("button", { name: "Make default" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Field days actions" }));
+    expect(screen.queryByRole("menuitem", { name: "Make default" })).toBeNull();
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(remove).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Delete template" }));
+    expect(remove).toHaveBeenCalledWith("tpl");
+  });
+
+  test("a guest can use a template but not manage one", async () => {
+    renderBuilder({ canEdit: false });
+    await tab();
+    expect(screen.queryByRole("button", { name: "Field days actions" })).toBeNull();
+    await use("One-page status");
+    expect(pageOrder()).toEqual(STATUS);
   });
 });
 
@@ -120,7 +158,7 @@ describe("Saving", () => {
 
   test("a saved report is copied from the menu's Save as", async () => {
     renderBuilder();
-    await tab();
+    await reports();
     await userEvent.click(within(row("October")).getByRole("button", { name: "Open" }));
     await more();
     await userEvent.click(screen.getByRole("menuitem", { name: "Save as…" }));
@@ -129,7 +167,7 @@ describe("Saving", () => {
 
   test("opening a saved report shows it, marks it saved, and cannot be undone into another report", async () => {
     renderBuilder();
-    await tab();
+    await reports();
     await userEvent.click(within(row("October")).getByRole("button", { name: "Open" }));
     expect(pageOrder()).toEqual(["Buoy health block"]);
     expect(screen.getByText("Saved")).toBeDefined();
@@ -140,7 +178,7 @@ describe("Saving", () => {
     let finish: () => void = () => undefined;
     const save = vi.spyOn(api, "saveReportLayout").mockImplementation(() => new Promise((resolve) => { finish = () => resolve({ ok: true }); }));
     renderBuilder();
-    await tab();
+    await reports();
     await userEvent.click(within(row("October")).getByRole("button", { name: "Open" }));
     await userEvent.type(screen.getAllByLabelText("Report title")[0], "!");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -161,7 +199,7 @@ describe("Saving", () => {
   test("guests can open saved reports but see no Save or Use-to-edit controls", async () => {
     renderBuilder({ canEdit: false });
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
-    await tab();
+    await reports();
     expect(within(row("October")).getByRole("button", { name: "Open" })).toBeDefined();
     expect(within(row("October")).queryByRole("button", { name: /Delete/ })).toBeNull();
   });
