@@ -29,9 +29,11 @@ import {
   type ReportRequest,
   type Role,
   type Session,
+  type SignInResult,
   type StorageReport,
   type Team,
   type TokenList,
+  type TwoFactorSetup,
 } from "./types";
 import type { ReportDocument } from "@/lib/report/document";
 import type { SavedLayout } from "@/lib/report/saved";
@@ -142,7 +144,9 @@ export const api = {
     return session;
   },
   providers: () => call<Providers>("GET", "/api/providers"),
-  signIn: (email: string, password: string) => call<{ ok: true }>("POST", "/api/login", { email, password }),
+  signIn: (email: string, password: string) => call<SignInResult>("POST", "/api/login", { email, password }),
+  /** The second step, with two-factor on: an authenticator or recovery code. */
+  signInCode: (code: string) => call<{ ok: true }>("POST", "/api/login/code", { code }),
   /** Email a 6-digit code to the address a guest typed; guestSignIn then proves it. */
   guestCode: (name: string, email: string) => call<{ ok: true }>("POST", "/api/guest/code", { name, email }),
   guestSignIn: (name: string, email: string, code: string) => call<{ ok: true }>("POST", "/api/guest", { name, email, code }),
@@ -153,7 +157,12 @@ export const api = {
   exportAccount: () => call<{ export: unknown }>("GET", "/api/account/export"),
   renameSelf: (name: string) => call<{ name: string }>("POST", "/api/account/name", { name }),
   /** Prove it is still you; changing sign-in methods is then allowed for 10 minutes. */
-  confirmIdentity: (password: string) => call<{ ok: true }>("POST", "/api/account/confirm", { password }),
+  confirmIdentity: (password: string, code?: string) => call<{ ok: true }>("POST", "/api/account/confirm", { password, code }),
+  setUpTwoFactor: () => call<TwoFactorSetup>("POST", "/api/account/two-factor/setup"),
+  /** The recovery codes in the reply are shown once. */
+  turnOnTwoFactor: (code: string) => call<{ codes: string[] }>("POST", "/api/account/two-factor/on", { code }),
+  turnOffTwoFactor: () => call<{ ok: true }>("POST", "/api/account/two-factor/off"),
+  newRecoveryCodes: () => call<{ codes: string[] }>("POST", "/api/account/two-factor/codes"),
   changePassword: (password: string) => call<{ ok: true }>("POST", "/api/account/password", { password }),
   endSession: (id: string) => call<{ ok: true }>("POST", `/api/account/sessions/${encodeURIComponent(id)}/end`),
   endOtherSessions: () => call<{ ended: number }>("POST", "/api/account/sessions/end-others"),
@@ -165,11 +174,11 @@ export const api = {
 
   invite: (token: string) => call<{ invite: Pick<Invite, "email" | "role"> }>("GET", `/api/invites/${encodeURIComponent(token)}`),
   acceptInvite: (token: string, name: string, password: string) =>
-    call<{ ok: true }>("POST", `/api/invites/${encodeURIComponent(token)}/accept`, { name, password }),
+    call<SignInResult>("POST", `/api/invites/${encodeURIComponent(token)}/accept`, { name, password }),
   requestReset: (email: string) => call<{ ok: true; message: string }>("POST", "/api/resets", { email }),
   resetValid: (token: string) => call<{ ok: true }>("GET", `/api/resets/${encodeURIComponent(token)}`),
   resetPassword: (token: string, password: string) =>
-    call<{ ok: true }>("POST", `/api/resets/${encodeURIComponent(token)}`, { password }),
+    call<SignInResult>("POST", `/api/resets/${encodeURIComponent(token)}`, { password }),
 
   fleet: () => call<Fleet>("GET", "/api/fleet"),
   addBuoy: (buoyId: number, label: string) => call<{ ok: true; reconnected?: boolean }>("POST", "/api/fleet/buoys", { buoy_id: buoyId, label }),
@@ -219,6 +228,8 @@ export const api = {
     call<{ ok: true }>("POST", `/api/fleet/buoys/${buoyId}/command-station`, { device_id: deviceId }),
   setRole: (userId: string, role: Role) => call<{ ok: true }>("POST", `/api/team/users/${encodeURIComponent(userId)}/role`, { role }),
   resetLink: (userId: string) => call<LinkIssued>("POST", `/api/team/users/${encodeURIComponent(userId)}/reset`),
+  /** For someone who lost their device: an admin turns their two-factor sign-in off. */
+  turnOffTwoFactorFor: (userId: string) => call<{ ok: true }>("POST", `/api/team/users/${encodeURIComponent(userId)}/two-factor/off`),
   setDisabled: (userId: string, disabled: boolean) =>
     call<{ ok: true }>("POST", `/api/team/users/${encodeURIComponent(userId)}/${disabled ? "disable" : "enable"}`),
 

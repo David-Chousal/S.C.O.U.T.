@@ -19,7 +19,7 @@ import {
   addBuoy, buoyConfig, deleteBuoy, disconnectBuoy, estimates, listBuoys, renameBuoy, requestSettings, requestTxCount,
   restoreDefaults, setCommandStation, SLOT_LABELS,
 } from "./fleet.js";
-import { apiError, clearCookie, clientIp, json, sameOrigin, SESSION_COOKIE, setCookie } from "./http.js";
+import { apiError, clearCookie, clientIp, CODE_COOKIE, json, sameOrigin, SESSION_COOKIE } from "./http.js";
 import { lastBackup } from "./backup.js";
 import { createDashboard, deleteDashboard, listDashboards, saveDashboard } from "./dashboards.js";
 import { MAX_IMAGE_BYTES, serveReportImage, uploadReportImage } from "./report-images.js";
@@ -35,9 +35,9 @@ import { configured } from "./oauth.js";
 import { can } from "./roles.js";
 import { BUDGET, usage } from "./storage.js";
 import { createToken, EXPIRY_DAYS, listTokens, revokeToken, SCOPES } from "./tokens.js";
-import {
-  createSession, destroySession, destroyUserSessions, loadSession, passwordSignIn, SESSION_TTL_MS,
-} from "./sessions.js";
+import { destroySession, destroyUserSessions, loadSession, passwordSignIn } from "./sessions.js";
+import { beginSignIn, finishSignIn } from "./two-factor.js";
+import { turnOffFor } from "./two-factor-settings.js";
 import {
   acceptInviteWithPassword, createInvite, createResetLink, listUsers, openInvites, resetPassword,
   revokeInvite, setDisabled, setRole, validInvite, validReset,
@@ -88,11 +88,21 @@ async function readJson(request, limit = MAX_JSON_BYTES) {
   }
 }
 
-/** A JSON reply that also starts a session (sign-in, invite accepted, password reset). */
+/** A JSON reply that also starts a session (sign-in, invite accepted, password reset), or with
+ * two-factor on says a code is still needed. */
 async function withSession(request, env, user) {
-  const { token } = await createSession(env.DB, user.id, request);
+  const { needsCode, cookie } = await beginSignIn(request, env, user);
+  const response = json({ needs_code: needsCode });
+  response.headers.append("Set-Cookie", cookie);
+  return response;
+}
+
+async function withCode(request, env, code) {
+  const result = await finishSignIn(request, env, code);
+  if (result.error) return apiError(result.error, result.status);
   const response = json({});
-  response.headers.append("Set-Cookie", setCookie(SESSION_COOKIE, token, SESSION_TTL_MS / 1000));
+  response.headers.append("Set-Cookie", result.cookie);
+  response.headers.append("Set-Cookie", clearCookie(CODE_COOKIE));
   return response;
 }
 
@@ -112,6 +122,7 @@ async function signedOut(request, env, path, body) {
     const result = await passwordSignIn(env.DB, email, String(body.password || ""), clientIp(request));
     return result.user ? withSession(request, env, result.user) : apiError(result.error, 401);
   }
+  if (path === "/api/login/code" && request.method === "POST") return withCode(request, env, body.code);
   // A guest proves the email (2026-12-10): ask for a code, then sign in with it.
   if (path === "/api/guest/code" && request.method === "POST") {
     const result = await requestGuestCode(env, String(body.name || ""), String(body.email || ""), clientIp(request));
@@ -174,11 +185,11 @@ async function reads(env, path, session, url) {
     case "/api/heat-stress":
       return json(await heatStressView(env.DB));
     case "/api/team":
-      return json({ members: await listUsers(env.DB), invites: await openInvites(env.DB) });
+      return json({ members: await listUsers(env.DB, { withTwoFactor: can(session.user, "users.two_factor") }), invites: await openInvites(env.DB) });
     case "/api/devices":
       return json({ devices: await listDevices(env.DB) });
     case "/api/audit":
-      return json({ entries: await recent(env.DB) });
+      return json({ entries: await recent(env.DB, session.user) });
     case "/api/storage":
       if (!can(session.user, "storage.read")) return apiError("Only admins see file storage.", 403);
       return json({ usage: await usage(env.DB), budget: BUDGET, lastBackup: await lastBackup(env.DB), bound: Boolean(env.FILES),
@@ -205,7 +216,7 @@ async function reads(env, path, session, url) {
   }
 }
 
-/** [pattern, action needed, handler(db, body, match, actor, env) → { error?, ...reply }] */
+/** [pattern, action needed, handler(db, body, match, actor, env, session) → { error?, ...reply }] */
 const WRITES = [
   [/^\/api\/fleet\/buoys\/(\d{1,5})\/tx-count$/, "settings.write", (db, b, m, a) => requestTxCount(db, a, m[1], b.tx_count)],
   [/^\/api\/fleet\/buoys\/(\d{1,5})\/label$/, "settings.write", (db, b, m, a) => renameBuoy(db, a, m[1], b.label)],
@@ -233,6 +244,7 @@ const WRITES = [
     return { link: url, email: result.email, delivery: sent.status };
   }],
   [/^\/api\/team\/users\/([\w-]{1,64})\/(disable|enable)$/, "users.disable", (db, b, m, a) => setDisabled(db, a, m[1], m[2] === "disable")],
+  [/^\/api\/team\/users\/([\w-]{1,64})\/two-factor\/off$/, "users.two_factor", (db, b, m, a, env, session) => turnOffFor(env, session, a, m[1])],
   [/^\/api\/alerts\/switch$/, "alerts.write", (db, b, m, a) => setAlertsEnabled(db, a, b.enabled === true)],
   [/^\/api\/alerts\/delivery$/, "alerts.write", (db, b, m, a) => setDelivery(db, a, b)],
   [/^\/api\/alerts\/rules$/, "alerts.write", (db, b, m, a) => createRule(db, a, b)],
@@ -274,7 +286,7 @@ async function writes(request, env, path, session, body) {
     const match = pattern.exec(path);
     if (!match) continue;
     if (!can(session.user, action)) return apiError("Your role can view this but not change it.", 403);
-    const result = await handler(env.DB, body, match, actorOf(session), env);
+    const result = await handler(env.DB, body, match, actorOf(session), env, session);
     if (result.error) return apiError(result.error, result.status ?? 400);
     return json(result);
   }

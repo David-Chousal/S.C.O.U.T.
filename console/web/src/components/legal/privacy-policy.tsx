@@ -19,6 +19,10 @@ export function PrivacyPolicy() {
           (PBKDF2), never the password itself.
         </li>
         <li>
+          <strong>Two-factor sign-in, if you turn it on:</strong> the secret your authenticator app shares with the console, kept
+          encrypted, and hashes of your recovery codes. Deleted when you turn it off.
+        </li>
+        <li>
           <strong>Where you&rsquo;re signed in:</strong> for each sign-in, the browser and system it came from (such as
           &ldquo;Chrome on macOS&rdquo;), when you signed in and when you last used it, so you can spot and sign out a device
           under Settings → Account. Deleted when you sign out, or the next time anyone signs in after its 7 days end.
@@ -96,7 +100,8 @@ export function PrivacyPolicy() {
       <h2>Cookies and your browser</h2>
       <p>
         The console sets only the cookies it needs to sign you in: your session (up to 7 days, or until you sign out), a
-        short one that guards a Google or GitHub sign-in (10 minutes), and a one-time message after a failed sign-in. There
+        short one that guards a Google or GitHub sign-in (10 minutes), another while a two-factor code is awaited (10 minutes),
+        and a one-time message after a failed sign-in. There
         are no advertising or tracking cookies, no analytics, and no scripts from other sites. Your choices
         under Settings → This browser stay in your own browser&rsquo;s storage.
       </p>
@@ -114,14 +119,15 @@ export function PrivacyPolicy() {
       <h2>Who else handles it</h2>
       <ul>
         <li><strong>Cloudflare</strong> runs the console and stores its database and files.</li>
-        <li><strong>Resend</strong> sends the console&rsquo;s emails: invites, password resets, guest codes and alerts.</li>
+        <li><strong>Resend</strong> sends the console&rsquo;s emails: invites, password resets, guest codes, alerts and notices about changes to your sign-in.</li>
         <li><strong>Google and GitHub</strong> handle sign-in, only if you choose them; <strong>Google</strong> also answers Fred.</li>
       </ul>
       <p>Nothing is sold or shared with anyone else. The data stays with the S.C.O.U.T. team.</p>
 
       <h2>How it is protected</h2>
       <p>
-        Everything travels over HTTPS. Passwords, guest codes, sign-in links and API tokens are stored only as hashes, and the
+        Everything travels over HTTPS. Passwords, guest codes, recovery codes, sign-in links and API tokens are stored only as hashes,
+        two-factor secrets are encrypted with a key kept outside the database, and the
         console&rsquo;s own keys are held by Cloudflare, not in its code. Each person sees and changes only what their role
         allows, and every change is logged.
       </p>

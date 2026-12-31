@@ -27,6 +27,12 @@ const ACTIONS: Record<string, string> = {
   "user.rename": "Changed their name",
   "user.password_change": "Changed their password",
   "user.password_set": "Set a password",
+  "user.two_factor_on": "Turned on two-factor",
+  "user.two_factor_off": "Turned off two-factor",
+  "user.two_factor_codes": "Made recovery codes",
+  "user.two_factor_reset": "Turned off two-factor for",
+  "user.recovery_code": "Used a recovery code",
+  "user.code_limit": "Blocked wrong codes for",
   "user.bootstrap_admin": "First admin",
   "user.guest_signup": "Signed in as guest",
 };

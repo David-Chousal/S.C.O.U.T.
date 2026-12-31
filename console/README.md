@@ -40,7 +40,7 @@ browser (team) ──sign in──►  Worker ─┬─ /api/*         JSON API 
 | Readings | (read only) | Each buoy's newest values (water temperature, turbidity, battery, housing humidity) and its last 50 readings, newest first, as the shore stations pushed them |
 | Fleet | admin (add, disconnect, delete); everyone (read) | One table, a row per buoy, refreshed every 30 s: how often it sends, when it was last heard, its **next transmission**, its **status** (Live, Late, Silent, Not heard or Disconnected), and a **⋯ menu**: **Buoy info** (Readings, opened on that buoy), **Settings**, and for admins **Disconnect**. Disconnect asks first, then says how to reconnect (Add buoy with the same ID); a disconnected buoy's packets are accepted but not stored, no station is sent its settings, and its row shows a **trash key** that deletes it with its settings and readings after a confirmation (D1 migration `0013-buoy-disconnect.sql`). **Add buoy** (admins) opens a dialog that ends in a success or error card, and reconnects a disconnected buoy. On phones: buoy, status and ⋯ |
 | Stations | admin (revoke, delete, assign); everyone (read) | One table of shore stations, refreshed every 30 s: name, last seen, status, and a **⋯ menu**: **Info** (a card: token status, made, last check-in, the buoys it **answers** and why, the buoys it **heard** in the last 24 h with packet counts, how it connects), **Assign buoys** (with two or more active stations: pins buoys to this station; an unpinned buoy goes to the station that hears it most) and for admins **Revoke**, which asks first and then says how to bring the station back (a new token in `shore_secrets.h`). A revoked station shows a trash key that deletes it after a confirmation. With two or more active stations, a warning names any connected buoy no station answers (none pinned, none heard in 24 h). **New token** opens a dialog that shows the token once, then watches for the first check-in. On phones: station, status and ⋯ |
-| Team | admin | People with a real account (not self-signed-up guests): person, role (the console's dropdown) and a **⋯ menu** with **Reset link** and **Remove**. Remove disables the account after a confirmation (signed out everywhere, cannot sign in; there is no account deletion, since the audit log and station tokens refer to people) and the person leaves the list; the audit log records the removal ("Removed from team"). There is no Restore: to bring someone back, invite their email again. Accepting re-enables the same account with the invite's role and drops its old password and sign-in links, keeping only the credential used to accept. You cannot remove yourself. **Invite** (single-use link, 7 days) shows just Guest, Member and Admin, each explained on hover **Invite and reset links are emailed** from `console@scoutscu.com` when email is set up ([below](#email-invites-and-reset-links-one-time-needs-the-account-owner), ADR-0014); the invite card and reset banner say "Email sent to …" or "Couldn't email …; copy the link instead", and the link is always shown once to copy |
+| Team | admin | People with a real account (not self-signed-up guests): person, role (the console's dropdown) and a **⋯ menu** with **Reset link**, **Turn off two-factor** (only for someone who has it on; see [Two-factor sign-in](#two-factor-sign-in)) and **Remove**. Remove disables the account after a confirmation (signed out everywhere, cannot sign in; there is no account deletion, since the audit log and station tokens refer to people) and the person leaves the list; the audit log records the removal ("Removed from team"). There is no Restore: to bring someone back, invite their email again. Accepting re-enables the same account with the invite's role and drops its old password and sign-in links, keeping only the credential used to accept and two-factor sign-in if it was on. You cannot remove yourself. **Invite** (single-use link, 7 days) shows just Guest, Member and Admin, each explained on hover **Invite and reset links are emailed** from `console@scoutscu.com` when email is set up ([below](#email-invites-and-reset-links-one-time-needs-the-account-owner), ADR-0014); the invite card and reset banner say "Email sent to …" or "Couldn't email …; copy the link instead", and the link is always shown once to copy |
 | Developer | member, admin (guests view); admins (Storage) | Three tabs. **API tokens:** a **New token** key in the header opens a card (name; 7, 30, 90 or 365 days, or never (migration `0009-tokens-never-expire.sql`); scopes `read:telemetry`, `write:settings`, `write:firmware`); the token is shown once on the page, stored hashed, revocable; and how to call `/api/v1`. **Audit log** (read only, `?tab=audit`): every change, who, what, before → after. The old `/audit/` address forwards here. **Storage** (admins only, `?tab=storage`): R2 writes, reads and stored bytes against the console's ceilings and the free tier, the newest nightly backup, and Fred's use today |
 | Settings | member (buoys); yourself (page) | **Buoys:** an overview table of every buoy (settings state, what differs from the defaults, last heard); picking one (kept as `?buoy=N`) opens its editor: its name and its **eight remote settings**; changing the transmit count first asks for confirmation, showing battery life before and after (estimate) (transmit count, slot phase, reading interval, hydrophone clip, power thresholds, conserve spacing, humidity alert; registry in `firmware/lib/scout_settings`, D1 migration `0010-remote-settings.sql`) with Pending/Confirmed from the digest in v5 packets and hold-to-restore-defaults; each setting's description appears on hover after a short delay. Below it, **Heat stress**: the buoy's position and its site **MMM** (°C). **Look up from NOAA** asks NOAA CRW's 5 km product for the cell at that position and stores MMM = CRW SST − CRW HotSpot; **Save MMM by hand** overrides it (e.g. from a CRW virtual station); **Clear MMM** removes it. Audited as `buoy.mmm`; guests see it read-only (D1 migration `0017-heat-stress.sql`). **Account** (`?tab=account`): edit your name; set or change your password; connect or disconnect GitHub and Google (never the last way in); see each device you're signed in on and sign out one, the others or all; download your data as JSON. [How it is protected](#your-account). **Notifications** (`?tab=notifications`, members and admins; guests see what alerts do): your own [email alerts](#email-alerts), added and edited in a dialog, with the buoys each is firing on; pause them, set quiet hours, and turn on a Monday summary. **This browser** (`?tab=browser`): theme (light by default), comfortable or compact table rows, reduced motion, UTC or local times, automatic refresh of Fleet and Stations, the start page, keyboard shortcuts, and **Reset to defaults** (also the menu width and dashboard layout), kept in this browser's storage |
 | Account menu | yourself | The account in the top bar opens a menu: your name, email and role, **Appearance** (light, dark, match system) and **Times** (UTC or your time zone), the same two settings as Settings → This browser, a link to Settings → Account, and **Sign out**. The old `/account/` address forwards to Settings → Account |
@@ -253,6 +253,7 @@ npx wrangler login
 npx wrangler d1 create scout-console          # paste the database_id into wrangler.toml
 npx wrangler d1 migrations apply scout-console --remote
 npx wrangler secret put GEMINI_API_KEY        # Fred (see "Fred, the assistant"); optional
+openssl rand -base64 32 | npx wrangler secret put TWO_FACTOR_KEY   # two-factor sign-in; optional, set once, never change
 npx wrangler deploy                           # prints the workers.dev URL → APP_URL in wrangler.toml
 ```
 
@@ -323,6 +324,37 @@ What a person can change about their own account ([SCO-341](https://linear.app/s
 - Guests who signed themselves in cannot change a name, password or sign-in method.
 - **Data:** D1 migration `0022-account-settings.sql`, which must be applied before the Worker is deployed. Existing
   sessions stay signed in and show as "Unknown device".
+
+### Two-factor sign-in
+
+Optional, per person ([SCO-343](https://linear.app/scout1/issue/SCO-343),
+[ADR-0012](../docs/decisions/0012-authenticated-console.md)): `worker/two-factor.js` (signing in),
+`worker/two-factor-settings.js` (on, off, recovery codes), `worker/totp.js` (codes and encryption).
+
+- **Turn it on** in Settings → Account → Sign-in methods. Scan the QR code with an authenticator app, type its
+  code, and save the 10 recovery codes. Self-signed-up guests cannot use it.
+- **The code is asked for however you sign in**: password, GitHub, Google or a reset link. The step lasts 10 minutes.
+  API tokens are not affected.
+- **Limits.** Five wrong app codes in 15 minutes stop app codes for that account and email the owner. Recovery codes
+  still work.
+- **Someone lost their phone and their codes.** Speak to them first, in person or on a call. Then Team → ⋯ → Turn off
+  two-factor. They are signed out, emailed, and can sign in without a code.
+- **The only admin is locked out.** The Cloudflare account owner runs this from `console/`, with the admin's email:
+
+  ```bash
+  npx wrangler d1 execute scout-console --remote --command "DELETE FROM two_factor WHERE user_id = (SELECT id FROM users WHERE email = 'name@example.com')"
+  ```
+
+- **Setup (one time, needs the account owner).** The feature stays hidden until this secret exists:
+
+  ```bash
+  openssl rand -base64 32 | npx wrangler secret put TWO_FACTOR_KEY
+  ```
+
+  Keep a copy in the team's password manager if you want app codes to survive moving to a new Worker. If the key is
+  lost or changed, app codes stop working; people sign in with a recovery code, or an admin turns two-factor off, and
+  they set it up again. A restored backup needs the same key. Locally, put `TWO_FACTOR_KEY=…` in `console/.dev.vars`.
+- **Data:** D1 migration `0023-two-factor.sql`. Secrets are encrypted and recovery codes hashed.
 
 ## Email: invites and reset links (one-time, needs the account owner)
 

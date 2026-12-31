@@ -22,6 +22,7 @@ const NEEDS = {
   "users.role": "admin",
   "users.reset": "admin",
   "users.disable": "admin",
+  "users.two_factor": "admin",
   "devices.write": "admin",
   "storage.read": "admin",
   "firmware.write": "admin",

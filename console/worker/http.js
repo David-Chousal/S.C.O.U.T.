@@ -14,6 +14,7 @@ export const SECURITY_HEADERS = {
 
 export const SESSION_COOKIE = "__Host-scout_session";
 export const OAUTH_COOKIE = "__Host-scout_oauth";
+export const CODE_COOKIE = "__Host-scout_code";
 
 export function json(data, status = 200) {
   return new Response(JSON.stringify({ ok: status < 400, ...data }), {

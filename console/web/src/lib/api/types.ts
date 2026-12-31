@@ -11,6 +11,7 @@ export interface User {
   hasPassword: boolean;
   github: boolean;
   google: boolean;
+  twoFactor?: boolean;
   /** Signed in with just a name and an email: view only, other people's emails masked. */
   selfSignup: boolean;
 }
@@ -30,9 +31,23 @@ export interface AccountSession {
 export interface AccountView {
   account: { name: string; email: string; role: Role; created_at: number; self_signup: boolean };
   methods: { password: boolean } & Record<Provider, { connected: boolean; available: boolean }>;
+  /** `available`: this console has the key that protects the secrets (TWO_FACTOR_KEY). */
+  two_factor: { on: boolean; available: boolean; enabled_at: number | null; codes_left: number };
   /** A sign-in or the current password in the last 10 minutes: sign-in methods may change. */
   confirmed: boolean;
   sessions: AccountSession[];
+}
+
+/** What an authenticator app needs: the QR code's address, and the same secret to type by hand. */
+export interface TwoFactorSetup {
+  url: string;
+  secret: string;
+}
+
+/** The first step of signing in worked; with two-factor on, a code is still needed. */
+export interface SignInResult {
+  ok: true;
+  needs_code?: boolean;
 }
 
 export interface Session {
@@ -153,6 +168,8 @@ export interface Member {
   has_github: number;
   has_google: number;
   self_signup: number;
+  /** Sent to admins only. */
+  has_two_factor?: number;
   /** Their newest sign-in or audited change; null if neither (TM1). */
   last_active_at?: number | null;
 }

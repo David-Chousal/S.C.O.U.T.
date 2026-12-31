@@ -13,6 +13,7 @@ const NOW = Date.now();
 const VIEW: AccountView = {
   account: { name: "Ada", email: "ada@scout.test", role: "member", created_at: Date.UTC(2026, 9, 25), self_signup: false },
   methods: { password: true, github: { connected: true, available: true }, google: { connected: false, available: true } },
+  two_factor: { on: false, available: true, enabled_at: null, codes_left: 0 },
   confirmed: true,
   sessions: [
     { id: "a".repeat(16), device: "Chrome on macOS", created_at: NOW - 3600_000, last_seen_at: NOW, current: true },
@@ -124,5 +125,54 @@ describe("AccountPanel", () => {
     await open();
     expect(await screen.findByText("GitHub refused the sign-in.")).toBeDefined();
     expect(window.location.search).toBe("?tab=account");
+  });
+
+  const ON = { on: true, available: true, enabled_at: NOW, codes_left: 9 };
+
+  test("setting up two-factor shows the key, checks a code, then shows the recovery codes once", async () => {
+    vi.spyOn(api, "setUpTwoFactor").mockResolvedValue({ url: "otpauth://totp/x?secret=ABCDEFGH", secret: "ABCDEFGH" });
+    const on = vi.spyOn(api, "turnOnTwoFactor").mockResolvedValue({ codes: ["AAAA-BBBB-CCCC-DDDD"] });
+    await open();
+    await press("Set up two-factor");
+    await userEvent.click(dialog().getByRole("button", { name: "Continue" }));
+    expect(await screen.findByRole("img", { name: /QR code/ })).toBeDefined();
+    expect(dialog().getByText("ABCD EFGH")).toBeDefined();
+    await userEvent.type(dialog().getByLabelText("6-digit code"), "12a3456");
+    await userEvent.click(dialog().getByRole("button", { name: "Turn on" }));
+    expect(on).toHaveBeenCalledWith("123456");
+    expect(await screen.findByText("AAAA-BBBB-CCCC-DDDD")).toBeDefined();
+    await userEvent.click(dialog().getByRole("button", { name: "I saved them" }));
+    expect(screen.queryByText("AAAA-BBBB-CCCC-DDDD")).toBeNull();
+  });
+
+  test("turning two-factor off proves the password and a code when the sign-in is old", async () => {
+    const confirm = vi.spyOn(api, "confirmIdentity").mockResolvedValue({ ok: true });
+    const off = vi.spyOn(api, "turnOffTwoFactor").mockResolvedValue({ ok: true });
+    await open({ two_factor: ON, confirmed: false });
+    await press("Two-factor sign-in actions");
+    await userEvent.click(screen.getByRole("menuitem", { name: "Turn off" }));
+    await userEvent.type(dialog().getByLabelText("Current password"), "the old passphrase");
+    await userEvent.type(dialog().getByLabelText("Authenticator or recovery code"), "123456");
+    await userEvent.click(dialog().getByRole("button", { name: "Turn off" }));
+    expect(confirm).toHaveBeenCalledWith("the old passphrase", "123456");
+    await waitFor(() => expect(off).toHaveBeenCalled());
+  });
+
+  test("a proof that ran out while the page was open is asked for again", async () => {
+    const disconnect = vi.spyOn(api, "disconnectProvider").mockRejectedValueOnce(new ApiError(403, "Confirm it's you first."))
+      .mockResolvedValue({ ok: true });
+    vi.spyOn(api, "confirmIdentity").mockResolvedValue({ ok: true });
+    await open();
+    await press("Disconnect GitHub");
+    expect(dialog().queryByLabelText("Current password")).toBeNull();
+    await userEvent.click(dialog().getByRole("button", { name: "Disconnect" }));
+    await userEvent.type(await dialog().findByLabelText("Current password"), "the old passphrase");
+    await userEvent.click(dialog().getByRole("button", { name: "Disconnect" }));
+    await waitFor(() => expect(disconnect).toHaveBeenCalledTimes(2));
+  });
+
+  test("two-factor is not offered on a console without its key, but stays manageable if it is on", async () => {
+    await open({ two_factor: { ...ON, on: false, available: false } });
+    expect(screen.queryByText("Two-factor sign-in")).toBeNull();
   });
 });

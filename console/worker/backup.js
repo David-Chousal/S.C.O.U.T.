@@ -1,12 +1,12 @@
 /* The nightly backup (Phase E, SCO-241): a cron trigger dumps the console's data as SQL INSERTs,
  * gzipped, to R2 at backups/YYYY-MM-DD.sql.gz, through the storage guardrails. Restore: apply the
  * migrations to an empty database, then run the dump (console/README.md → Backups).
- * Sessions and failed sign-ins are left out: they are short-lived and a restore should sign
+ * Sessions, unfinished sign-ins and failed ones are left out: they are short-lived and a restore should sign
  * everyone out anyway. The storage ledger is left out too; it describes the bucket, not the data. */
 
 import { guardedPut } from "./storage.js";
 
-const SKIP = new Set(["sessions", "login_failures", "assistant_actions", "storage_usage", "storage_objects", "d1_migrations"]);
+const SKIP = new Set(["sessions", "sign_in_challenges", "login_failures", "assistant_actions", "storage_usage", "storage_objects", "d1_migrations"]);
 // Parents before children, so a restore satisfies every foreign key in one pass.
 const ORDER = ["users", "invites", "password_resets", "devices", "buoys", "readings", "audit_log", "api_tokens"];
 
