@@ -189,3 +189,23 @@ describe("TeamBoard on a phone", () => {
     expect(itemsIn()).toEqual(["Remove"]);
   });
 });
+
+describe("TeamBoard open invites", () => {
+  const INVITED: Team = { ...TEAM, invites: [{ id: "i1", email: "new@scout.test", role: "member", expires_at: Date.UTC(2027, 0, 7, 18, 39) } as Team["invites"][number]] };
+
+  test("an invite is a table row with its role and when it expires", async () => {
+    renderBoard("admin", INVITED);
+    const row = await rowOf("new@scout.test");
+    expect(within(row).getByRole("cell", { name: "Member" })).toBeDefined();
+    expect(within(row).getByRole("cell", { name: "7 Jan 2027 18:39 UTC" })).toBeDefined();
+  });
+
+  test("Revoke asks first", async () => {
+    const revoke = vi.spyOn(api, "revokeInvite").mockResolvedValue({ ok: true });
+    renderBoard("admin", INVITED);
+    await userEvent.click(within(await rowOf("new@scout.test")).getByRole("button", { name: "Revoke" }));
+    expect(revoke).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Revoke invite" }));
+    expect(revoke).toHaveBeenCalledWith("i1");
+  });
+});

@@ -9,7 +9,7 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { AccountSession } from "@/lib/api/types";
 import { agoWords } from "@/lib/format";
-import { useStamp } from "@/lib/preferences-context";
+import { useWhen } from "@/lib/preferences-context";
 
 interface SessionsSectionProps {
   sessions: readonly AccountSession[];
@@ -22,7 +22,7 @@ const deviceName = (session: AccountSession) => session.device || "Unknown devic
 /** Where you are signed in, and signing out: one device, the others, or all of them. */
 export function SessionsSection({ sessions, onChanged }: SessionsSectionProps) {
   const router = useRouter();
-  const stamp = useStamp();
+  const stamp = useWhen();
   const { show } = useToast();
   const here = sessions.find((session) => session.current);
   const others = sessions.filter((session) => !session.current);

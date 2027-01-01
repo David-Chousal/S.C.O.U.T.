@@ -5,7 +5,7 @@ import { Key } from "@/components/ui/key";
 import { fieldLogPhotoUrl } from "@/lib/api/client";
 import type { FieldLogEntry } from "@/lib/api/types";
 import { kindLabel } from "@/lib/field-log";
-import { useStamp } from "@/lib/preferences-context";
+import { useWhen } from "@/lib/preferences-context";
 
 export interface OpenPhoto { entry: FieldLogEntry; index: number }
 
@@ -19,7 +19,7 @@ interface EntryRowProps {
 
 /** One entry: what was done, when and by whom, the note, and its photos small enough to scan. */
 export function EntryRow({ entry, canWrite, onEdit, onDelete, onPhoto }: EntryRowProps) {
-  const stamp = useStamp();
+  const stamp = useWhen();
   const [what, when] = [kindLabel(entry.kind), stamp(entry.happened_at)];
   return (
     <li className="sc-log__entry">

@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import firmware from "../../../../worker/buoy-config.json";
 import type { RemoteSetting } from "@/lib/api/types";
-import { changedKeys, optionsOf, sendTimes } from "./remote-settings";
+import { changedKeys, groupSettings, sendTimes } from "./remote-settings";
+import { display, optionsOf } from "./remote-setting-row";
 
 const REMOTE = firmware.remote as RemoteSetting[];
 const spec = (key: string) => REMOTE.find((s) => s.key === key)!;
@@ -11,6 +12,19 @@ describe("remote settings helpers", () => {
     expect(optionsOf(spec("slot_phase_h"))).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(optionsOf(spec("audio_clip_s"))).toEqual([0, 15, 30, 60]);
     expect(optionsOf(spec("conserve_mv"))).toBeNull();
+  });
+
+  test("values read as words, and battery thresholds as volts", () => {
+    expect(display(spec("conserve_mv"), 3200)).toBe("3.20 V");
+    expect(display(spec("conserve_every"), 3)).toBe("Every 3rd packet");
+    expect(display(spec("slot_phase_h"), 0)).toBe("No shift");
+    expect(display(spec("audio_clip_s"), 0)).toBe("Off");
+  });
+
+  test("every setting is in exactly one group, and an unknown one still shows", () => {
+    const added = { ...spec("humidity_alert_pct"), id: 99, key: "new_setting" };
+    const keys = groupSettings([...REMOTE, added]).flatMap((group) => group.specs.map((s) => s.key));
+    expect(keys.toSorted()).toEqual([...REMOTE.map((s) => s.key), "new_setting"].toSorted());
   });
 
   test("changed keys compare against what the buoy is asked to run", () => {

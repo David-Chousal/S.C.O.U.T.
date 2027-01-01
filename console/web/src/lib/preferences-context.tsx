@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { hoverTime, hoverTimeLocal, local, utc } from "./format";
+import { hoverTime, hoverTimeLocal, proseTime, proseTimeLocal } from "./format";
 import { DEFAULT_PREFERENCES, type Preferences } from "./preferences";
 
 interface PreferencesValue {
@@ -22,14 +22,15 @@ export function usePreferences(): PreferencesValue {
   return useContext(PreferencesContext);
 }
 
-/** Format a time the way this browser asked: UTC (the buoy's clock) or the local zone, labelled. */
+/** A time in the zone this browser asked for, labelled: "18 Nov 2026 21:03 UTC". A missing time is a dash. */
 export function useWhen(): (ms: number | null | undefined) => string {
   const { preferences } = usePreferences();
-  return preferences.time === "local" ? (ms) => local(ms) : utc;
+  const format = preferences.time === "local" ? (ms: number) => hoverTimeLocal(ms) : hoverTime;
+  return (ms) => (ms ? format(ms) : "—");
 }
 
-/** The same choice in the copy guide's words: "18 Nov 2026 21:03 UTC". */
-export function useStamp(): (ms: number) => string {
+/** The same choice inside a sentence: "Wed 18 Nov 2026, 21:03 UTC". */
+export function useProseTime(): (ms: number) => string {
   const { preferences } = usePreferences();
-  return preferences.time === "local" ? (ms) => hoverTimeLocal(ms) : hoverTime;
+  return preferences.time === "local" ? (ms) => proseTimeLocal(ms) : proseTime;
 }

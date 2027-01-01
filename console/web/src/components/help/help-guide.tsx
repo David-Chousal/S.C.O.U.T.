@@ -81,8 +81,7 @@ function TaskPicker() {
           <li key={task.id}>
             <a className="sc-guide__task" href={`#${task.id}`}>
               <Icon name={task.icon} size={20} />
-              <strong>{task.title}</strong>
-              <span>{task.summary}</span>
+              <span className="sc-guide__task-text"><strong>{task.title}</strong><span>{task.summary}</span></span>
               <small>{task.who}</small>
               <Icon name="chevron-right" />
             </a>

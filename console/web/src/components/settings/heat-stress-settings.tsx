@@ -6,7 +6,8 @@ import { useToast } from "@/components/feedback/toaster";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { Buoy } from "@/lib/api/types";
-import { utc } from "@/lib/format";
+import { useWhen } from "@/lib/preferences-context";
+import { SettingsRow, SettingsSection } from "./settings-card";
 
 /** A buoy page's Heat stress tab (SCO-314, ADR-0017): a buoy's position and site MMM, the
  * climatology Degree Heating Weeks needs. Look it up from NOAA Coral Reef Watch's 5 km product for
@@ -43,17 +44,18 @@ export function mmmOf(value: string): number | string {
   return mmm;
 }
 
-function currentLine(buoy: Buoy): string {
-  if (buoy.mmm_c === null || buoy.mmm_c === undefined) return "No MMM set: the Dashboard shows no heat stress for this buoy.";
+function currentLine(buoy: Buoy, when: (ms: number) => string): string {
+  if (buoy.mmm_c === null || buoy.mmm_c === undefined) return "No MMM set, so there is no heat stress for this buoy yet. Give its position and look the MMM up.";
   const from = buoy.mmm_source === "noaa_crw_5km"
     ? `looked up from NOAA CRW's 5 km product (cell ${text(buoy.mmm_cell_lat)}, ${text(buoy.mmm_cell_lon)})`
     : "entered by hand";
   const by = buoy.mmm_set_by ? ` by ${buoy.mmm_set_by}` : "";
-  return `MMM ${buoy.mmm_c.toFixed(2)} °C, ${from}${by}${buoy.mmm_set_at ? `, ${utc(buoy.mmm_set_at)}` : ""}. Bleaching threshold ${(buoy.mmm_c + 1).toFixed(2)} °C.`;
+  return `MMM ${buoy.mmm_c.toFixed(2)} °C, ${from}${by}${buoy.mmm_set_at ? `, ${when(buoy.mmm_set_at)}` : ""}. Bleaching threshold ${(buoy.mmm_c + 1).toFixed(2)} °C.`;
 }
 
 export function HeatStressSettings({ buoy, canEdit, onSaved }: { buoy: Buoy; canEdit: boolean; onSaved: () => void }) {
   const { show } = useToast();
+  const when = useWhen();
   const [latitude, setLatitude] = useState(text(buoy.latitude));
   const [longitude, setLongitude] = useState(text(buoy.longitude));
   const [mmm, setMmm] = useState(text(buoy.mmm_c));
@@ -95,37 +97,26 @@ export function HeatStressSettings({ buoy, canEdit, onSaved }: { buoy: Buoy; can
     void run(() => api.setMmm(buoy.buoy_id, { mmm_c: value, ...position }), `Saved ${buoy.label}'s MMM`, "MMM not saved");
   }
 
+  const locked = canEdit ? undefined : GUEST_LOCK;
+  const field = (name: string, value: string, set: (value: string) => void, placeholder: string) => (
+    <input id={`${id}-${name}`} className="sc-input sc-num" inputMode="decimal" value={value} disabled={busy} placeholder={placeholder}
+      aria-describedby={`${id}-${name}-help`} onChange={(event) => set(event.target.value)} />
+  );
   return (
-    <section className="sc-bay" aria-labelledby={`${id}-title`}>
-      <div className="sc-bay__head">
-        <h3 className="sc-bay__title" id={`${id}-title`}>Heat stress · {buoy.label}</h3>
-        <span className="sc-tag">NOAA Coral Reef Watch</span>
-      </div>
-      <p className="sc-help">{currentLine(buoy)}</p>
-      <form className="sc-settings-form" onSubmit={save} aria-label={`${buoy.label} position and MMM`}>
-        <label className="sc-fieldset">
-          <span className="sc-fieldset__label"><span className="sc-tag">Latitude (°N, south negative)</span></span>
-          <input className="sc-input sc-num" inputMode="decimal" value={latitude} disabled={busy} placeholder="e.g. 21.46"
-            onChange={(event) => setLatitude(event.target.value)} />
-        </label>
-        <label className="sc-fieldset">
-          <span className="sc-fieldset__label"><span className="sc-tag">Longitude (°E, west negative)</span></span>
-          <input className="sc-input sc-num" inputMode="decimal" value={longitude} disabled={busy} placeholder="e.g. −157.79"
-            onChange={(event) => setLongitude(event.target.value)} />
-        </label>
-        <label className="sc-fieldset">
-          <span className="sc-fieldset__label"><span className="sc-tag">MMM (°C)</span></span>
-          <input className="sc-input sc-num" inputMode="decimal" value={mmm} disabled={busy} placeholder="Look up, or type it"
-            onChange={(event) => setMmm(event.target.value)} />
-          <span className="sc-help">The warmest climatological month&apos;s mean sea temperature for the site. Bleaching stress builds above MMM + 1 °C.</span>
-        </label>
-        <div className="sc-settings-form__foot">
-          <Key variant="primary" disabled={busy} locked={canEdit ? undefined : GUEST_LOCK} onClick={lookUp}>Look up from NOAA</Key>
-          <Key type="submit" disabled={busy || mmm.trim() === ""} locked={canEdit ? undefined : GUEST_LOCK}>Save MMM by hand</Key>
-          <Key disabled={busy || buoy.mmm_c === null || buoy.mmm_c === undefined} locked={canEdit ? undefined : GUEST_LOCK}
+    <form onSubmit={save} aria-label={`${buoy.label} position and MMM`}>
+      <SettingsSection title="Position and MMM" about={currentLine(buoy, when)}>
+        <SettingsRow title="Latitude" htmlFor={`${id}-lat`} help="Degrees north; south is negative.">{field("lat", latitude, setLatitude, "e.g. 21.46")}</SettingsRow>
+        <SettingsRow title="Longitude" htmlFor={`${id}-lon`} help="Degrees east; west is negative.">{field("lon", longitude, setLongitude, "e.g. −157.79")}</SettingsRow>
+        <SettingsRow title="MMM (°C)" htmlFor={`${id}-mmm`} help="The site's mean sea temperature in its warmest month. Bleaching stress builds above MMM + 1 °C.">
+          {field("mmm", mmm, setMmm, "Look up, or type it")}
+        </SettingsRow>
+        <div className="sc-setcard__more">
+          <Key disabled={busy || buoy.mmm_c === null || buoy.mmm_c === undefined} locked={locked}
             onClick={() => void run(() => api.setMmm(buoy.buoy_id, { mmm_c: null }), `Cleared ${buoy.label}'s MMM`, "MMM not cleared")}>Clear MMM</Key>
+          <Key type="submit" disabled={busy || mmm.trim() === ""} locked={locked}>Save MMM by hand</Key>
+          <Key variant="primary" disabled={busy} locked={locked} onClick={lookUp}>Look up from NOAA</Key>
         </div>
-      </form>
-    </section>
+      </SettingsSection>
+    </form>
   );
 }

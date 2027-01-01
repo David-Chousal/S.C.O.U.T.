@@ -50,7 +50,7 @@ Dashboard, Fleet, Readings, Activity and More.
 |---|---|---|
 | Dashboard | members and admins; guests view | Every metric over one time range. [More below](#dashboard) |
 | Fleet | admin (add, disconnect, delete); members (log a visit) | A row per buoy, refreshed every 30 s: how often it transmits, last heard, next packet, battery, 7-day readings and status (Live, Late, Silent, Not heard, Disconnected). The ⋯ menu opens the buoy's page, readings and settings, logs a visit, or disconnects it. A disconnected buoy's packets are accepted but not stored and no station is sent its settings; adding the same ID reconnects it, and its row's trash key deletes it with its settings, readings and field log |
-| Buoy page | members (settings, heat stress, log) | `/fleet/?buoy=N`, with tabs **Overview**, **Settings**, **Heat stress**, **Log** ([Field log](#field-log)) and **Activity**. [Settings and heat stress](#buoy-settings-and-heat-stress) |
+| Buoy page | members (settings, heat stress, log) | `/fleet/?buoy=N`, titled with the buoy's name, with tabs **Overview** (the last 7 days of its main measures, then its setup), **Settings**, **Heat stress**, **Log** ([Field log](#field-log)), **Firmware** and **Activity**. [Settings and heat stress](#buoy-settings-and-heat-stress) |
 | Stations | admin | A row per shore station, refreshed every 30 s: name, last seen, status. The ⋯ menu has **Info** (token status, last check-in, the buoys it answers and why, the buoys it heard in 24 h), **Assign buoys**, **Change WiFi** and **Revoke**; a revoked station can be deleted. **New token** shows the token once, then watches for the first check-in. A warning names any connected buoy that no station answers |
 | Readings | (read only) | Each buoy's readings, newest first, loaded 100 at a time and further back on demand, with a time range, sorting and quality marks. `?buoy=N` opens one buoy |
 | Activity | (read only) | The audit log: every change, who, what, before → after, grouped by day and filtered by any number of types and people (the choices are kept in the address). Sign-ins are hidden unless asked for |
@@ -89,14 +89,16 @@ Account, `/settings/?buoy=N` to the buoy's page.
 
 - **Settings:** the buoy's name and its **eight remote settings** (transmit count, slot phase,
   reading interval, hydrophone clip, power thresholds, conserve spacing, humidity alert; the
-  registry is `firmware/lib/scout_settings`). Each shows Pending until the settings digest in a v5
+  registry is `firmware/lib/scout_settings`), in cards for schedule, sampling, battery and housing.
+  Battery thresholds are shown and typed in volts; the buoy is still sent millivolts. Each shows Pending until the settings digest in a v5
   packet confirms it. Changing the transmit count first shows the estimated battery life before and
   after. Remote settings have never been run on a real buoy.
 - **Heat stress** ([ADR-0017](../docs/decisions/0017-console-heat-stress.md)): NOAA Coral Reef
   Watch's method on the buoy's own temperature, a port of `analytics/telemetry/bleaching.py`. It
   needs the site's **MMM** (°C): **Look up from NOAA** works it out for the buoy's position from
   CRW's 5 km product (MMM = CRW SST − CRW HotSpot), or type it by hand. A day's mean needs half of
-  that day's transmits. A buoy with no MMM says so.
+  that day's transmits. A buoy with no MMM says so. Its current numbers and
+  charts come first, then the position and MMM.
 
 ### Reports
 

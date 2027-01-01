@@ -7,13 +7,13 @@ import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { FieldLogEntry } from "@/lib/api/types";
 import { kindLabel } from "@/lib/field-log";
-import { useStamp } from "@/lib/preferences-context";
+import { useWhen } from "@/lib/preferences-context";
 
 interface DeleteEntryDialogProps { entry: FieldLogEntry; onClose: () => void; onDone: () => void }
 
 /** Asks before an entry and its photos go. */
 export function DeleteEntryDialog({ entry, onClose, onDone }: DeleteEntryDialogProps) {
-  const stamp = useStamp();
+  const stamp = useWhen();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 

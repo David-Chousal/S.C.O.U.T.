@@ -38,7 +38,8 @@
 /* Every metric: small multiples of stat tiles, grouped */
 .sc-metrics { display: grid; gap: var(--space-6); }
 .sc-metrics__group { display: grid; gap: var(--space-3); }
-.sc-metrics__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; gap: var(--space-4); }
+/* auto-fit: a section with fewer tiles than columns shares the row out, leaving no empty column. */
+.sc-metrics__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; gap: var(--space-4); }
 /* Tiles sit on even columns, each snug to its own content (also after the time range changes). A
  * tile can span more columns and grow up to 240 px: --grow is shared out across its rows, making
  * each chart taller (or, for Housing seal, each row roomier), so the content fills the new height. */

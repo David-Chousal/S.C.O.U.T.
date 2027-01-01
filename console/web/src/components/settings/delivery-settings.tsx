@@ -5,7 +5,7 @@ import { useToast } from "@/components/feedback/toaster";
 import { Select } from "@/components/ui/select";
 import { api } from "@/lib/api/client";
 import type { AlertDelivery, DeliveryChange } from "@/lib/api/types";
-import { useStamp } from "@/lib/preferences-context";
+import { useWhen } from "@/lib/preferences-context";
 import { SettingsRow, SettingsSection, SettingsSwitch } from "./settings-card";
 
 const RUNNING = -1;
@@ -26,7 +26,7 @@ interface DeliverySettingsProps {
 /** When alert emails may reach you, and the Monday summary. Waiting alerts are held, not lost
  * (worker/alerts/delivery.js). */
 export function DeliverySettings({ delivery, reload }: DeliverySettingsProps) {
-  const stamp = useStamp();
+  const stamp = useWhen();
   const { show } = useToast();
   const [busy, setBusy] = useState(false);
   const { quiet, paused_until: pausedUntil } = delivery;

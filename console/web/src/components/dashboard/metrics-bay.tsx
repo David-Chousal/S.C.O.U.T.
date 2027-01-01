@@ -34,7 +34,7 @@ interface MetricsBayProps {
 }
 
 /** Each buoy's analysis of one column, keeping the buoy's fleet position for its colour. */
-function analyses(props: MetricsBayProps, column: string): BuoyAnalysis[] {
+export function analyses(props: MetricsBayProps, column: string): BuoyAnalysis[] {
   return props.buoys.flatMap((buoy, index) => {
     const analysis = analyse(props.readings[buoy.buoy_id] ?? [], column);
     return analysis ? [{ buoy, index, analysis: scaleAnalysis(analysis, props.window.scale ?? "raw") }] : [];
@@ -68,7 +68,8 @@ function QcStatus({ qc }: { qc: Pick<QcResult, "suspect" | "fail"> }) {
   );
 }
 
-function Tile({ column, rows, multi, window, onOpen }: { column: string; rows: BuoyAnalysis[]; multi: boolean; window: TimeWindow; onOpen: () => void }) {
+/** One measure: each buoy's newest value, 24 h change, sparkline, spread and trend. */
+export function MetricTile({ column, rows, multi, window, onOpen }: { column: string; rows: BuoyAnalysis[]; multi: boolean; window: TimeWindow; onOpen: () => void }) {
   const unit = VARIABLES[column]?.unit ?? "";
   const domain = tileDomain(rows);
   const total = rows.reduce((sum, r) => ({ suspect: sum.suspect + r.analysis.qc.suspect, fail: sum.fail + r.analysis.qc.fail }), { suspect: 0, fail: 0 });
@@ -189,7 +190,7 @@ export function MetricsBay(props: MetricsBayProps) {
       {groups.map((group) => {
         const tiles: GroupTile[] = group.metrics.filter((m) => m.rows.length > 0).map((m) => ({
           key: m.column, name: variableLabel(m.column),
-          node: <Tile column={m.column} rows={m.rows} multi={multi} window={props.window} onOpen={() => setOpen(m.column)} />,
+          node: <MetricTile column={m.column} rows={m.rows} multi={multi} window={props.window} onOpen={() => setOpen(m.column)} />,
         }));
         // The housing seal comes from packet flags, so it shows even when the %RH value never arrives.
         if (group.name === HOUSING_GROUP) tiles.push({ key: HOUSING_SEAL, name: "Housing seal", node: <HousingTile buoys={props.buoys} readings={props.readings} multi={multi} /> });

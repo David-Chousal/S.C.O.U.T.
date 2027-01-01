@@ -4,17 +4,12 @@ import { resolve } from "node:path";
 import estimates from "../../../worker/battery-life.json";
 import { freshness } from "@/components/stations/stations-board";
 import type { Estimates } from "./api/types";
-import { agoWords, dayMonth, hoverTime, hoverTimeLocal, lastHeard, lifeFor, months, packetLabel, plural, proseTime, tableTime, utc } from "./format";
+import { agoWords, dayMonth, hoverTime, hoverTimeLocal, lastHeard, lifeFor, months, packetLabel, plural, proseTime, proseTimeLocal, tableTime } from "./format";
 import { can, needs } from "./session";
 
 const HOUR = 3600 * 1000;
 
 describe("format", () => {
-  test("times are UTC to the minute", () => {
-    expect(utc(Date.UTC(2026, 9, 26, 7, 33, 59))).toBe("2026-10-26 07:33 UTC");
-    expect(utc(null)).toBe("—");
-  });
-
   test("plural picks the right word", () => {
     expect(plural(1, "person", "people")).toBe("1 person");
     expect(plural(3, "person", "people")).toBe("3 people");
@@ -75,6 +70,10 @@ describe("copy-guide formats", () => {
 
   test("prose time: weekday, day, short month, year, time, zone (the year always, 2026-12-08)", () => {
     expect(proseTime(T)).toBe("Wed 18 Nov 2026, 21:03 UTC");
+  });
+
+  test("prose time in a local zone keeps the format and names the zone", () => {
+    expect(proseTimeLocal(T, "America/Los_Angeles")).toBe("Wed 18 Nov 2026, 13:03 PST");
   });
 
   test("relative time in words for sentences", () => {

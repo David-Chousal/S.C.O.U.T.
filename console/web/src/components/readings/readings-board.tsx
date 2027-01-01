@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { Ago } from "@/components/ui/ago";
 import { api } from "@/lib/api/client";
 import type { Fleet, Reading } from "@/lib/api/types";
-import { Segmented } from "@/components/ui/segmented";
+import { Select } from "@/components/ui/select";
 import { tableTime } from "@/lib/format";
 import { PagedTable, usePages } from "@/components/table/paged-table";
 import { SortHeader } from "@/components/table/sort-header";
@@ -223,8 +223,8 @@ export function ReadingsBoard() {
     <>
       <span className="sc-row">
         {fleet.data.buoys.length > 1 && (
-          <Segmented label="Buoy" value={String(buoyId)} onChange={(id) => pick(Number(id))}
-            options={fleet.data.buoys.map((b) => ({ value: String(b.buoy_id), label: b.label }))} />
+          <Select aria-label="Buoy" icon="buoy" value={buoyId} onChange={pick}
+            options={fleet.data.buoys.map((b) => ({ value: b.buoy_id, label: b.label }))} />
         )}
         <RangeSelect value={range} onChange={pickRange} />
       </span>

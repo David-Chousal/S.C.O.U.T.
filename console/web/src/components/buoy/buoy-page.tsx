@@ -1,22 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { TabStrip } from "@/components/ui/tab-strip";
 import { ActivityFeed } from "@/components/activity/activity-feed";
 import { StatusDot } from "@/components/dashboard/status-dot";
 import { DelayedSkeleton, LoadFailure } from "@/components/feedback/load-state";
 import { LogTab } from "@/components/field-log/log-tab";
 import { FirmwareTab } from "@/components/firmware/firmware-tab";
-import { HeatStressSettings } from "@/components/settings/heat-stress-settings";
 import { RemoteSettings } from "@/components/settings/remote-settings";
 import { api } from "@/lib/api/client";
-import type { Buoy, BuoySettings } from "@/lib/api/types";
-import { buoyHealth, nextTransmit, runningSettings, slotsInUse, utcClock } from "@/lib/buoy-status";
-import { agoWords, lastHeard, proseTime } from "@/lib/format";
-import { transmitsLabel } from "@/components/fleet/fleet-list";
+import type { BuoySettings } from "@/lib/api/types";
+import { buoyHealth, runningSettings, slotsInUse } from "@/lib/buoy-status";
+import { agoWords, lastHeard } from "@/lib/format";
+import { usePageHead } from "@/lib/page-head";
+import { useProseTime } from "@/lib/preferences-context";
 import { can, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
+import { HeatTab } from "./heat-tab";
+import { OverviewTab } from "./overview-tab";
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -28,34 +30,9 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
-const SETTINGS_WORD: Record<string, string> = { default: "Default", confirmed: "In sync", pending: "Pending", rejected: "Rejected" };
-
 function tabFromUrl(): TabId {
   const wanted = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tab");
   return TABS.find((tab) => tab.id === wanted)?.id ?? "overview";
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="sc-buoy__fact"><dt className="sc-tag">{label}</dt><dd>{children}</dd></div>;
-}
-
-function Overview({ buoy, data, now }: { buoy: Buoy; data: BuoySettings; now: number }) {
-  const settings = runningSettings(buoy, data.firmware.remote);
-  const slots = slotsInUse(data.firmware.slotsSod, settings.tx_count ?? 3, settings.slot_phase_h ?? 0);
-  const heard = lastHeard(buoy);
-  const health = buoyHealth(heard, slots, now);
-  const next = nextTransmit(slots, now);
-  return (
-    <dl className="sc-buoy__facts">
-      <Fact label="Last heard">{heard ? `${agoWords(heard, now)} · ${proseTime(heard)}` : "Never heard"}</Fact>
-      <Fact label="Next packet">{next === null ? "Not scheduled" : health.state === "ok" ? utcClock(next) : `Expected ${utcClock(next)} (unconfirmed)`}</Fact>
-      <Fact label="Schedule">{transmitsLabel(buoy).main} <span className="sc-help">({transmitsLabel(buoy).sub})</span></Fact>
-      <Fact label="Buoy ID">{buoy.buoy_id}{buoy.clock_lost ? <span className="sc-help"> · its clock lost power; times are when packets arrived</span> : null}</Fact>
-      <Fact label="Settings"><span className={`sc-badge sc-badge--${buoy.settings_state}`}>{SETTINGS_WORD[buoy.settings_state] ?? buoy.settings_state}</span></Fact>
-      <Fact label="Site MMM">{buoy.mmm_c === null || buoy.mmm_c === undefined ? "Not set" : `${buoy.mmm_c.toFixed(2)} °C`}</Fact>
-      <Fact label="Readings"><Link className="sc-link sc-link--go" href={`/readings/?buoy=${buoy.buoy_id}`}>Open its readings <span className="sc-link__arrow" aria-hidden="true">→</span></Link></Fact>
-    </dl>
-  );
 }
 
 /** One buoy's page (audit 1, N3 and section 6.2; decided 2026-12-03): its status, then tabs for
@@ -63,12 +40,14 @@ function Overview({ buoy, data, now }: { buoy: Buoy; data: BuoySettings; now: nu
  * tab is kept in the address (?buoy=1&tab=settings), so every view can be linked. */
 export function BuoyPage({ buoyId }: { buoyId: number }) {
   const { user } = useSession();
+  const proseTime = useProseTime();
   const { data, error, reload } = useApi<BuoySettings>(api.settings);
   const [tab, setTab] = useState<TabId>(tabFromUrl);
   const [now] = useState(() => Date.now());
   const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
   const buoy = data?.buoys.find((b) => b.buoy_id === buoyId);
 
+  usePageHead(buoy?.label, "Fleet", "/fleet/");
   useEffect(() => {
     if (buoy) document.title = `${buoy.label} · Fleet · S.C.O.U.T. Console`;
   }, [buoy]);
@@ -101,12 +80,12 @@ export function BuoyPage({ buoyId }: { buoyId: number }) {
 
   return (
     <>
-      <nav className="sc-crumbs" aria-label="Breadcrumb"><Link className="sc-link" href="/fleet/">Fleet</Link> › {buoy.label}</nav>
-      <header className="sc-buoy__head">
-        <h2 className="sc-buoy__name">{buoy.label}</h2>
+      {/* The name itself is the page's title, set through usePageHead. */}
+      <div className="sc-buoy__head">
         <StatusDot state={health.state} word={health.word} />
-        <span className="sc-help">{heard ? `last heard ${agoWords(heard, now)}` : "never heard"} · ID {buoy.buoy_id}</span>
-      </header>
+        <span className="sc-help">{heard ? `Last heard ${agoWords(heard, now)}, ${proseTime(heard)}` : "Never heard"}{buoy.clock_lost ? " (its clock lost power, so this is when the packet arrived)" : ""}</span>
+        <span className="sc-help">Buoy ID {buoy.buoy_id}</span>
+      </div>
       <TabStrip label={buoy.label} onKeyDown={onKeyDown}>
         {TABS.map((t) => (
           <button key={t.id} ref={(el) => { buttons.current[t.id] = el; }} id={`buoy-tab-${t.id}`} className="sc-tab" type="button"
@@ -115,13 +94,13 @@ export function BuoyPage({ buoyId }: { buoyId: number }) {
           </button>
         ))}
       </TabStrip>
-      <div id={`buoy-panel-${tab}`} role="tabpanel" aria-labelledby={`buoy-tab-${tab}`} className="sc-tabpanel">
-        {tab === "overview" && <Overview buoy={buoy} data={data} now={now} />}
+      <div id={`buoy-panel-${tab}`} role="tabpanel" aria-labelledby={`buoy-tab-${tab}`} className={tab === "settings" || tab === "heat" ? "sc-tabpanel sc-settings-panel" : "sc-tabpanel"}>
+        {tab === "overview" && <OverviewTab buoy={buoy} data={data} now={now} />}
         {tab === "settings" && (
           <RemoteSettings key={`${buoy.buoy_id}-${buoy.settings_digest_wanted}`} buoy={buoy} remote={data.firmware.remote}
             slotsSod={data.firmware.slotsSod} estimates={data.estimates} canEdit={canEdit} onSaved={reload} />
         )}
-        {tab === "heat" && <HeatStressSettings key={`${buoy.buoy_id}-heat-${buoy.mmm_set_at ?? 0}`} buoy={buoy} canEdit={canEdit} onSaved={reload} />}
+        {tab === "heat" && <HeatTab key={`${buoy.buoy_id}-heat-${buoy.mmm_set_at ?? 0}`} buoy={buoy} canEdit={canEdit} onSaved={reload} />}
         {tab === "log" && <LogTab buoy={buoy} />}
         {tab === "firmware" && <FirmwareTab buoy={buoy} />}
         {tab === "activity" && <ActivityFeed buoy={{ id: buoy.buoy_id, label: buoy.label }} />}

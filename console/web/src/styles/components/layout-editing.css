@@ -8,7 +8,7 @@
 /* Rows touch: each has its own divider, so a hovered row's shade fills it edge to edge. */
 .sc-lib__item { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2); border-bottom: 1px solid var(--line); }
 .sc-lib__item svg.glyph { width: 40px; height: 28px; }
-.sc-layout-board { display: grid; gap: var(--space-4); }
+.sc-layout-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .sc-viewbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-3); }
 .sc-viewbar .sc-tabs { background: none; }
 .sc-viewbar .sc-tab:disabled { opacity: .45; cursor: not-allowed; }
@@ -17,7 +17,8 @@
 /* On a phone the keys drop their icons, so the range, Customize and New view stay on one row. */
 @media (max-width: 639px) {
   .sc-viewbar__end > .sc-key > .sc-ico { display: none; }
-  .sc-viewbar__end { margin-left: 0; }
+  .sc-viewbar__end { flex: 1; flex-wrap: nowrap; min-width: 0; margin-left: 0; }
+  .sc-viewbar__end > .sc-rangepick-key { flex: 0 1 184px; min-width: 0; }
   .sc-editbar { justify-content: flex-start; }
   .sc-editbar__dirty { flex-basis: 100%; }
 }
