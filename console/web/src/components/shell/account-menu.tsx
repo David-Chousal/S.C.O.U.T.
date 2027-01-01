@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { FadeAway } from "@/components/overlays/fade-away";
 import { MenuSheet } from "@/components/overlays/menu-sheet";
 import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { api } from "@/lib/api/client";
 import type { User } from "@/lib/api/types";
+import { morphBox } from "@/lib/morph";
 import type { Preferences } from "@/lib/preferences";
 import { usePreferences } from "@/lib/preferences-context";
 import { ROLE_LABEL } from "@/lib/session";
@@ -40,6 +41,7 @@ const SUBMENUS: readonly SubmenuSpec[] = [
 type SubmenuId = SubmenuSpec["id"];
 const ITEM = ".sc-account__item";
 const OPTION = ".sc-account__option";
+const SUB = ".sc-account__sub:not(.is-leaving)";
 
 /** Arrow keys, Home and End move through `items`, wrapping; true when the key was one of them. */
 function moveFocus(event: KeyboardEvent, items: HTMLElement[]): boolean {
@@ -55,11 +57,11 @@ function moveFocus(event: KeyboardEvent, items: HTMLElement[]): boolean {
 /** Long enough for the mouse to cross the gap between a row and its choices. */
 const LEAVE_MS = 150;
 
-interface SubmenuRowProps { spec: SubmenuSpec; open: boolean; value: string; onOpen: (focus: boolean) => void; onLeave: () => void; onToggle: () => void; onPick: (value: string) => void }
+interface SubmenuRowProps { spec: SubmenuSpec; open: boolean; value: string; morphFrom: RefObject<DOMRect | null>; onOpen: (focus: boolean) => void; onLeave: () => void; onToggle: () => void; onPick: (value: string) => void }
 
 /** A row that opens its choices beside the menu (inline beneath it on a phone): hover, click, or →.
  * It closes once the mouse has left both the row and its choices. */
-function SubmenuRow({ spec, open, value, onOpen, onLeave, onToggle, onPick }: SubmenuRowProps) {
+function SubmenuRow({ spec, open, value, morphFrom, onOpen, onLeave, onToggle, onPick }: SubmenuRowProps) {
   const subId = useId();
   const subRef = useRef<HTMLDivElement>(null);
   // A mouse has already opened the row by hovering, so its click keeps it open; a tap toggles it.
@@ -82,7 +84,7 @@ function SubmenuRow({ spec, open, value, onOpen, onLeave, onToggle, onPick }: Su
         <Icon name="chevron-right" />
       </button>
       {open && (
-        <FadeAway of={subRef}><div ref={subRef} id={subId} role="menu" aria-label={spec.label} className="sc-menu sc-account__sub">
+        <FadeAway of={subRef} replaced={morphFrom}><div ref={subRef} id={subId} role="menu" aria-label={spec.label} className="sc-menu sc-account__sub">
           {spec.choices.map((choice) => (
             <button key={choice.value} type="button" role="menuitemradio" aria-checked={choice.value === value}
               className="sc-account__link sc-account__option" onClick={() => onPick(choice.value)}>
@@ -108,11 +110,20 @@ export function AccountMenu({ user }: { user: User }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const focusSub = useRef(false);
+  /** Where the open submenu was, while the other one takes its place. */
+  const morphFrom = useRef<DOMRect | null>(null);
   const panelId = useId();
 
   useEffect(() => {
     if (open) panelRef.current?.querySelector<HTMLElement>(ITEM)?.focus();
   }, [open]);
+
+  useLayoutEffect(() => {
+    const from = morphFrom.current;
+    morphFrom.current = null;
+    const box = panelRef.current?.querySelector<HTMLElement>(SUB);
+    if (from && box) morphBox(box, from, [...box.querySelectorAll<HTMLElement>(OPTION)]);
+  }, [sub]);
 
   useEffect(() => {
     if (!sub || !focusSub.current) return;
@@ -155,6 +166,8 @@ export function AccountMenu({ user }: { user: User }) {
 
   function openSub(id: SubmenuId, focus: boolean) {
     focusSub.current = focus;
+    // On a phone they open inside the list, each under its own row, so there is nothing to glide.
+    if (sub && sub !== id && !phone) morphFrom.current = panelRef.current?.querySelector(SUB)?.getBoundingClientRect() ?? null;
     setSub(id);
   }
 
@@ -200,7 +213,7 @@ export function AccountMenu({ user }: { user: User }) {
         </Link>
         <div role="separator" className="sc-menu__sep" />
         {SUBMENUS.map((spec) => (
-          <SubmenuRow key={spec.id} spec={spec} open={sub === spec.id} value={preferences[spec.id]}
+          <SubmenuRow key={spec.id} spec={spec} open={sub === spec.id} value={preferences[spec.id]} morphFrom={morphFrom}
             onOpen={(focus) => openSub(spec.id, focus)} onLeave={() => leaveSub(spec.id)} onToggle={() => (sub === spec.id ? setSub(null) : openSub(spec.id, false))}
             onPick={(value) => update({ [spec.id]: value } as Partial<Preferences>)} />
         ))}

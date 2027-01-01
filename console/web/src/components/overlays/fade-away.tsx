@@ -31,10 +31,11 @@ function leavePicture(node: HTMLElement): void {
 }
 
 /** Wraps a menu or dialog while it is open, so it fades out when it closes. The real one is gone at
- * once, as before; `of` is its outermost element. */
-export function FadeAway({ of, children }: { of: RefObject<HTMLElement | null>; children: ReactNode }) {
+ * once, as before; `of` is its outermost element. While `replaced` holds something, another box is
+ * taking its place, so there is nothing to fade. */
+export function FadeAway({ of, replaced, children }: { of: RefObject<HTMLElement | null>; replaced?: RefObject<unknown>; children: ReactNode }) {
   useLayoutEffect(() => () => {
-    if (of.current) leavePicture(of.current);
-  }, [of]);
+    if (of.current && !replaced?.current) leavePicture(of.current);
+  }, [of, replaced]);
   return children;
 }

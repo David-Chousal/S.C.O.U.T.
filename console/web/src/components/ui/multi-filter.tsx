@@ -20,7 +20,8 @@ interface MultiFilterProps<T extends string> {
   onChange: (picked: T[]) => void;
 }
 
-/** A list filter that takes any number of choices. The list stays open while choosing; how many are
+/** A list filter that takes any number of choices. Each has a checkbox, where a pick-one
+ * list (Select) has a tick, and the list stays open while choosing; how many are
  * on takes the icon's place, and which ones is the key's tooltip. */
 export function MultiFilter<T extends string>({ label, icon, allLabel, options, picked, onChange }: MultiFilterProps<T>) {
   const { open, sheet, triggerRef, listRef, listId, toggle, close, onTriggerKeyDown, onListKeyDown } = useListbox();
@@ -37,15 +38,16 @@ export function MultiFilter<T extends string>({ label, icon, allLabel, options, 
           onPick();
         }
       }}>
-      <Icon name="check" />
+      <span className={`sc-checkbox${selected ? " is-checked" : ""}`} aria-hidden="true" />
       {text}
     </div>
   );
 
   const list = (
     <div ref={listRef} id={listId} role="listbox" aria-multiselectable="true" aria-label={label}
-      className={`sc-menu ${sheet ? "sc-menu--sheet" : "sc-popover"} sc-select-list`} onKeyDown={onListKeyDown}>
+      className={`sc-menu ${sheet ? "sc-menu--sheet" : "sc-popover"} sc-select-list sc-select-list--multi`} onKeyDown={onListKeyDown}>
       {row("all", allLabel, !isOn, () => onChange([]))}
+      <div role="presentation" className="sc-menu__sep" />
       {options.map((option) => row(`option-${option.value}`, option.label, picked.includes(option.value), () => flip(option.value)))}
     </div>
   );

@@ -22,4 +22,9 @@
 /* Every dropdown list: text flush left, the check by the current choice at the right end. */
 .sc-select-list .sc-menu__item { justify-content: space-between; }
 .sc-select-list .sc-menu__item > .sc-ico { order: 1; }
+/* A list that takes several (multi-filter.tsx): a checkbox before each. The row last pressed keeps the
+   focus, so it is only gray: a tint would read as chosen. */
+.sc-select-list--multi .sc-menu__item { justify-content: flex-start; }
+.sc-select-list--multi .sc-menu__item:focus { background: var(--surface-sunken); }
+.sc-select-list--multi .sc-menu__item:focus-visible { outline: var(--stroke-2) solid var(--accent); }
 .sc-popover { position: fixed; top: 0; left: 0; z-index: var(--z-menu); max-height: min(320px, calc(100vh - 16px)); overflow-y: auto; }

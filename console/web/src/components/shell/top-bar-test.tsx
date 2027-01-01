@@ -84,6 +84,25 @@ describe("TopBar", () => {
     await waitFor(() => expect(screen.queryByRole("menu", { name: "Time zone" })).toBeNull());
   });
 
+  test("one submenu glides into the other instead of fading, and does not on a first open", async () => {
+    const animate = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, "animate", { value: animate, configurable: true });
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    try {
+      const mouse = userEvent.setup();
+      renderBar();
+      await mouse.click(screen.getByRole("button", { name: "Account: David Chousal" }));
+      await mouse.hover(screen.getByRole("menuitem", { name: /Theme/ }));
+      expect(animate).not.toHaveBeenCalled();
+      await mouse.hover(screen.getByRole("menuitem", { name: /Time zone/ }));
+      expect(animate.mock.instances[0]).toBe(screen.getByRole("menu", { name: "Time zone" }));
+      expect(animate).toHaveBeenCalledTimes(3); // the box and its two choices
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, "animate");
+      vi.unstubAllGlobals();
+    }
+  });
+
   test("→ opens Time zone on its checked choice; Escape closes the submenu first, then the menu", async () => {
     const update = renderBar();
     await userEvent.click(screen.getByRole("button", { name: "Account: David Chousal" }));
