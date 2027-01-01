@@ -116,6 +116,37 @@ describe("TeamBoard actions menu", () => {
   });
 });
 
+describe("TeamBoard lowering your own role", () => {
+  async function pickRole(email: string, role: string) {
+    await userEvent.click(await screen.findByRole("button", { name: `Role for ${email}` }));
+    await userEvent.click(screen.getByRole("option", { name: role }));
+  }
+
+  test("asks first, and Cancel leaves you an admin", async () => {
+    const setRole = vi.spyOn(api, "setRole").mockResolvedValue({ ok: true });
+    renderBoard();
+    await pickRole("me@scout.test", "Member");
+    expect(screen.getByRole("dialog", { name: "Change your own role to Member?" })).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(setRole).not.toHaveBeenCalled();
+  });
+
+  test("confirming changes your role", async () => {
+    const setRole = vi.spyOn(api, "setRole").mockResolvedValue({ ok: true });
+    renderBoard();
+    await pickRole("me@scout.test", "Member");
+    await userEvent.click(screen.getByRole("button", { name: "Change my role" }));
+    expect(setRole).toHaveBeenCalledWith("me", "member");
+  });
+
+  test("someone else's role still changes straight away", async () => {
+    const setRole = vi.spyOn(api, "setRole").mockResolvedValue({ ok: true });
+    renderBoard();
+    await pickRole("john@scout.test", "Guest");
+    expect(setRole).toHaveBeenCalledWith("john", "guest");
+  });
+});
+
 describe("TeamBoard on a phone", () => {
   function onPhone() {
     vi.stubGlobal("matchMedia", (query: string) => ({
@@ -139,6 +170,16 @@ describe("TeamBoard on a phone", () => {
     await userEvent.click(await menuFor("John"));
     await userEvent.click(screen.getByRole("menuitem", { name: "Make admin" }));
     expect(setRole).toHaveBeenCalledWith("john", "admin");
+  });
+
+  test("lowering your own role from the menu asks first", async () => {
+    onPhone();
+    const setRole = vi.spyOn(api, "setRole").mockResolvedValue({ ok: true });
+    renderBoard();
+    await userEvent.click(await menuFor("Ada"));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Make guest" }));
+    expect(screen.getByRole("dialog", { name: "Change your own role to Guest?" })).toBeDefined();
+    expect(setRole).not.toHaveBeenCalled();
   });
 
   test("a self-signed-up guest gets no role choices", async () => {
