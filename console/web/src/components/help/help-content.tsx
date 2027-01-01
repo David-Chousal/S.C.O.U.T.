@@ -27,14 +27,14 @@ export const TASKS: readonly HelpTask[] = [
   { id: "buoy", icon: "plus", title: "Add a buoy", summary: "Bring a new buoy online and give it a name.", who: "Needs member" },
   { id: "settings", icon: "settings", title: "Change how a buoy behaves", summary: "Change its schedule, interval or alerts by radio.", who: "Needs member" },
   { id: "log", icon: "history", title: "Log work on a buoy", summary: "Record a visit, a cleaning or a part you swapped.", who: "Needs member" },
-  { id: "trouble", icon: "warning", title: "Fix something that looks wrong", summary: "Stale buoys, rejected pushes, gaps in a chart.", who: "Anyone" },
+  { id: "trouble", icon: "warning", title: "Fix something that looks wrong", summary: "Late or silent buoys, rejected pushes, gaps in a chart.", who: "Anyone" },
 ];
 
 export const SHORE_STEPS: readonly HelpStep[] = [
   {
-    title: "Make a device token",
+    title: "Add the station",
     body: (
-      <>Go to <b>Stations → Shore stations</b>, give the station a name such as &ldquo;Kona pier&rdquo;, and copy the <code>scd_…</code> token.
+      <>On <b>Stations</b>, press <b>Add station</b>, give it a name such as &ldquo;Kona pier&rdquo;, and copy the <code>scd_…</code> token.
         You only see it once. If you lose it, make a new one.</>
     ),
   },
@@ -51,7 +51,7 @@ export const SHORE_STEPS: readonly HelpStep[] = [
     title: "Watch it connect",
     body: <>Leave Stations open after making the token. A live check under it turns green the moment the station joins WiFi and
       checks in, usually within seconds of power-on. From now on it sends readings by itself.
-      If two stations hear the same buoy, only one answers it: the one that hears it most, unless you pin it to a station with
+      If two stations hear the same buoy, only one answers it: the one that hears it most, unless you pin it to a station with{" "}
       <b>Assign buoys</b> in that station&rsquo;s ⋯ menu.</>,
   },
 ];
@@ -71,11 +71,11 @@ export const BUOY_STEPS: readonly HelpStep[] = [
           <CopyCommand command="python3 firmware/tools/ota_release.py keygen --key ~/scout-ota.key --header firmware/src/ota_pubkey.h" />
         </li>
         <li>
-          <b>Set the buoy&rsquo;s number</b> as <code>BUOY_ID</code> in <code>firmware/src/config.h</code>, then flash <code>feather_m0</code>
+          <b>Set the buoy&rsquo;s number</b> as <code>BUOY_ID</code> in <code>firmware/src/config.h</code>, then flash <code>feather_m0</code>{" "}
           (never a <code>*_downlink</code> build). It reports as <code>SCOUT-01</code>, <code>SCOUT-02</code> and so on.
         </li>
         <li>
-          <b>Give it a radio key</b> so settings can reach it. Copy <code>downlink_key_example.h</code> to the gitignored
+          <b>Give it a radio key</b> so settings can reach it. Copy <code>downlink_key_example.h</code> to the gitignored{" "}
           <code>downlink_key.h</code>, put one new key in this buoy&rsquo;s row, and delete <code>SCOUT_DOWNLINK_KEY_IS_EXAMPLE</code>.
           Use the same key on the buoy and on every shore station that can hear it, and never the example key on a live buoy.
           The console never holds it.
@@ -91,7 +91,7 @@ export const BUOY_STEPS: readonly HelpStep[] = [
     title: "Power it on near a shore station",
     body: <>Add it first with <b>Add buoy</b> on Fleet, then power it on. On a normal cold start with enough battery it sends one packet
       straight away (boot hello); after a watchdog reset it is skipped — wait for the next UTC slot. In CRITICAL power mode (a flat pack, or a bench
-      supply with no battery on the sense input) it sends <b>nothing</b>, slots included, until the battery recovers: Serial prints
+      supply with no battery on the sense input) it sends <b>nothing</b>, slots included, until the battery recovers: Serial prints{" "}
       <code>power: … mode=CRITICAL</code> at boot. Charge or connect the pack, then reset the buoy. The dialog turns green when the shore station passes a packet on. A buoy that is not added shows up on its
       own with that same first packet.</>,
   },
@@ -103,19 +103,19 @@ export const BUOY_STEPS: readonly HelpStep[] = [
 
 export const PROBLEMS: readonly HelpProblem[] = [
   {
-    symptom: "A buoy says it is stale",
+    symptom: "A buoy says Late or Silent",
     fix: (
-      <>Open <b>Stations</b> first. If the shore station is stale too, the problem is on land: power, WiFi, or (on the USB setup) the computer
-        is off. Run <code>journalctl -u scout-shore -f</code> on it to see. If only the buoy is stale, it missed its slots: check the battery,
+      <>Open <b>Stations</b> first. If the shore station is silent too, the problem is on land: power, WiFi, or (on the USB setup) the computer
+        is off. Run <code>journalctl -u scout-shore -f</code> on it to see. If only the buoy is quiet, it missed its slots: check the battery,
         the antenna, and that it is in range.</>
     ),
   },
   {
     symptom: "The shore station gets a 401 error",
-    fix: <>Its device token was revoked or typed wrong. Make a new one on <b>Stations</b>, hold the station&rsquo;s BOOT button for 3 seconds, and paste it on its setup page.</>,
+    fix: <>Its token was revoked or typed wrong. Get a new one with <b>Add station</b> on <b>Stations</b>, hold the station&rsquo;s BOOT button for 3 seconds, and paste it on its setup page.</>,
   },
   {
-    symptom: "A setting stays “pending”",
+    symptom: "A setting stays Pending",
     fix: <>The buoy has not sent a packet since the shore station delivered the change, or a different station is set to send its commands. Check which one on <b>Stations</b>.</>,
   },
   {

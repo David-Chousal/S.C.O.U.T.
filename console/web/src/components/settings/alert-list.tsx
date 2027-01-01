@@ -8,7 +8,7 @@ import { Dialog } from "@/components/overlays/dialog";
 import { Key } from "@/components/ui/key";
 import { api } from "@/lib/api/client";
 import type { AlertRule, AlertsView } from "@/lib/api/types";
-import { useStamp } from "@/lib/preferences-context";
+import { useWhen } from "@/lib/preferences-context";
 import { AlertDialog, type AlertBuoy } from "./alert-dialog";
 import { SettingsSection } from "./settings-card";
 
@@ -104,7 +104,7 @@ interface AlertRowProps {
 }
 
 function AlertRow({ rule, nameOf, busy, canEdit, onToggle, onEdit, onDelete }: AlertRowProps) {
-  const stamp = useStamp();
+  const stamp = useWhen();
   const firing = rule.enabled ? rule.firing_on : [];
   return (
     <li className="sc-setrow sc-setrow--inline">

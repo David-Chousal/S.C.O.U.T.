@@ -35,6 +35,10 @@
 }
 .sc-report-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
 .sc-report-side .sc-list__row:last-child { border-bottom: 0; }
+/* The side column is narrow: the file's details, then its key below them. */
+.sc-report-side .sc-list__row { --cols: minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-3); }
+.sc-report-side .sc-list__main span { white-space: normal; }
+.sc-report-side .sc-list__end { justify-content: flex-start; }
 .sc-report-side--left { grid-area: left; }
 .sc-report-side--right { grid-area: right; }
 .sc-report-stage { grid-area: stage; display: grid; gap: var(--space-2); min-width: 0; }

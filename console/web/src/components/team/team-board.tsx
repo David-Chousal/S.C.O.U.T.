@@ -8,17 +8,16 @@ import { useToast } from "@/components/feedback/toaster";
 import { ActionMenu, type ActionMenuItem } from "@/components/overlays/action-menu";
 import { Dialog } from "@/components/overlays/dialog";
 import { initials } from "@/components/shell/account-menu";
-import { ConfirmKey } from "@/components/ui/confirm-key";
 import { Key } from "@/components/ui/key";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { api } from "@/lib/api/client";
 import type { LinkIssued, Member, Role, Team } from "@/lib/api/types";
 import { plural } from "@/lib/format";
 import { ROLE_LABEL, can, lockReason, useSession } from "@/lib/session";
-import { useWhen } from "@/lib/preferences-context";
 import { useApi } from "@/lib/use-api";
 import { DeliveryNote } from "./delivery-note";
 import { InviteDialog } from "./invite-dialog";
+import { OpenInvites } from "./open-invites";
 import { TwoFactorOffDialog } from "./two-factor-off-dialog";
 import { Ago } from "@/components/ui/ago";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
@@ -30,7 +29,6 @@ const ROLE_OPTIONS: SelectOption<Role>[] = [
 /** The Team page: people, roles, reset links, offboarding, and open invites. Admins change it;
  * everyone else sees all of it, controls disabled. */
 export function TeamBoard() {
-  const when = useWhen();
   const { user } = useSession();
   const { show } = useToast();
   const { data, error, reload } = useApi<Team>(api.team);
@@ -156,26 +154,8 @@ export function TeamBoard() {
           )}
         </PagedRows>
       </section>
-      <section className="sc-bay" aria-labelledby="invites-title">
-        <div className="sc-bay__head">
-          <h2 className="sc-bay__title" id="invites-title">Open invites</h2>
-          <span className="sc-tag">{plural(data.invites.length, "invite")} · links expire after 7 days</span>
-        </div>
-        {data.invites.length === 0 ? <p className="sc-help">No open invites.</p> : (
-          <div className="sc-list">
-            {data.invites.map((invite) => (
-              <div key={invite.id} className="sc-list__row">
-                <span className="sc-list__main"><strong>{invite.email}</strong><span>{ROLE_LABEL[invite.role]} · expires {when(invite.expires_at)}</span></span>
-                <span className="sc-list__end">
-                  <ConfirmKey variant="danger" label="Revoke" title={`Revoke the invite for ${invite.email}?`} confirmLabel="Revoke invite"
-                    locked={lockReason(user.role, "invites.write")}
-                    onConfirm={() => run(() => api.revokeInvite(invite.id), `Revoked the invite for ${invite.email}`)}>Its link stops working.</ConfirmKey>
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <OpenInvites invites={data.invites} locked={lockReason(user.role, "invites.write")}
+        onRevoke={(invite) => run(() => api.revokeInvite(invite.id), `Revoked the invite for ${invite.email}`)} />
       <InviteDialog open={inviting} onClose={() => setInviting(false)} onInvited={reload} />
       {lockedOut && <TwoFactorOffDialog member={lockedOut} onClose={() => setLockedOut(null)} onDone={() => { setLockedOut(null); reload(); }} />}
       <Dialog open={ownRole !== null} confirm title={`Change your own role to ${ROLE_OPTIONS.find((option) => option.value === ownRole)?.label ?? ""}?`} onClose={() => setOwnRole(null)}

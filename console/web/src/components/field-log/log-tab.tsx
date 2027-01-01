@@ -11,7 +11,7 @@ import type { FieldLogEntry } from "@/lib/api/types";
 import { kindLabel } from "@/lib/field-log";
 import { can, lockReason, useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
-import { useStamp } from "@/lib/preferences-context";
+import { useWhen } from "@/lib/preferences-context";
 import { DeleteEntryDialog } from "./delete-entry-dialog";
 import { EntryDialog } from "./entry-dialog";
 import { ImportCardDialog } from "./import-card-dialog";
@@ -20,7 +20,7 @@ import { EntryRow, PhotoView, type OpenPhoto } from "./entry-row";
 /** A buoy's Log tab: what people did to it, newest work first, and where its SD card is imported. */
 export function LogTab({ buoy }: { buoy: { buoy_id: number; label: string } }) {
   const { user } = useSession();
-  const stamp = useStamp();
+  const stamp = useWhen();
   const { data, error, updatedAt, reload } = useApi<{ entries: FieldLogEntry[] }>(() => api.fieldLog(buoy.buoy_id));
   const [editing, setEditing] = useState<FieldLogEntry | "new" | null>(null);
   const [deleting, setDeleting] = useState<FieldLogEntry | null>(null);
@@ -31,7 +31,7 @@ export function LogTab({ buoy }: { buoy: { buoy_id: number; label: string } }) {
   if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={4} label="Loading the log" />;
   const canWrite = can(user.role, "fieldlog.write");
   const add = (
-    <span className="sc-row">
+    <span className="sc-controls">
       <Key icon="data" locked={lockReason(user.role, "card.import")} onClick={() => setImporting(true)}>Import SD card</Key>
       <Key variant="primary" icon="plus" locked={lockReason(user.role, "fieldlog.write")} onClick={() => setEditing("new")}>Log a visit</Key>
     </span>

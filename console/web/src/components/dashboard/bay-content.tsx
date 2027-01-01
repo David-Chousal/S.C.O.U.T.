@@ -85,7 +85,7 @@ function Latest({ bay, data }: { bay: BayConfig; data: BoardData }) {
     <PagedRows rows={rows} noun="readings">
       {(page) => (
         <table className="sc-table">
-          <thead><tr><th scope="col">Taken (UTC)</th>{columns.map((c) => <th key={c} scope="col" className="n">{variableLabel(c)}</th>)}</tr></thead>
+          <thead><tr><th scope="col">Taken (UTC)</th>{columns.map((c) => <th key={c} scope="col" className="n">{variableLabel(c)} ({VARIABLES[c].unit})</th>)}</tr></thead>
           <tbody>
             {page.map((r) => (
               <tr key={`${r.record_seq}-${r.timestamp_utc}`}>

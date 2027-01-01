@@ -84,4 +84,11 @@ describe("ActivityFeed", () => {
     await userEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(screen.getAllByText("David renamed Buoy 1")).toHaveLength(5);
   });
+
+  test("says so when none of the changes were to this buoy, without filters that find nothing", async () => {
+    vi.spyOn(api, "audit").mockResolvedValue({ entries: ENTRIES });
+    render(<ActivityFeed buoy={{ id: 7, label: "Reef north" }} />);
+    expect(await screen.findByText("Nothing changed here lately")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Type" })).toBeNull();
+  });
 });

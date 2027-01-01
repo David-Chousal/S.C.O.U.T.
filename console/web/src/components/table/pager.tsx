@@ -6,6 +6,8 @@ import type { IconName } from "@/components/ui/icon-paths";
 import { Select } from "@/components/ui/select";
 
 interface PagerProps {
+  /** Rows loaded so far. */
+  total: number;
   /** Zero-based page shown. */
   page: number;
   /** Pages loaded so far. */
@@ -37,13 +39,16 @@ function Step({ icon, label, disabled, onClick }: { icon: IconName; label: strin
   );
 }
 
-/** A table's footer bar: the rows shown, first/previous/page numbers/next/last, and rows per page. */
-export function Pager({ page, pageCount, hasMore, busy = false, onPage, pageSize, pageSizes, onPageSize, summary, label }: PagerProps) {
+/** A table's footer bar: the rows shown, first/previous/page numbers/next/last, and rows per page. Steps and
+ * size show only when they can do something: a table that fits on one page shows just its count. */
+export function Pager({ total, page, pageCount, hasMore, busy = false, onPage, pageSize, pageSizes, onPageSize, summary, label }: PagerProps) {
   const last = pageCount - 1;
+  const canStep = pageCount > 1 || hasMore;
+  const canResize = total > Math.min(...pageSizes) || hasMore;
   return (
     <nav className="sc-pager" aria-label={label}>
       <span className="sc-pager__summary">{summary}</span>
-      <span className="sc-pager__pages">
+      {canStep && <span className="sc-pager__pages">
         <Step icon="chevrons-left" label="First page" disabled={page === 0} onClick={() => onPage(0)} />
         <Step icon="chevron-left" label="Previous page" disabled={page === 0} onClick={() => onPage(page - 1)} />
         {pageWindow(page, pageCount).map((n) => (
@@ -52,12 +57,12 @@ export function Pager({ page, pageCount, hasMore, busy = false, onPage, pageSize
         ))}
         <Step icon="chevron-right" label="Next page" disabled={busy || (page >= last && !hasMore)} onClick={() => onPage(page + 1)} />
         <Step icon="chevrons-right" label="Last loaded page" disabled={page >= last} onClick={() => onPage(last)} />
-      </span>
-      <span className="sc-pager__size">
-        <span aria-hidden="true">Rows per page</span>
+      </span>}
+      {canResize && <span className="sc-pager__size">
+        <span aria-hidden="true">Rows</span>
         <Select aria-label="Rows per page" value={pageSize} onChange={onPageSize}
           options={pageSizes.map((size) => ({ value: size, label: String(size) }))} />
-      </span>
+      </span>}
     </nav>
   );
 }

@@ -13,6 +13,7 @@ import { startFor, type TimeWindow } from "@/lib/dashboard/range";
 import { delivery, issues, pointsFor, type Delivery, type Issue } from "@/lib/dashboard/metrics";
 import { COUNT_SIGNAL, lastHeard, packetsADay } from "@/lib/format";
 import { AlertChip, alertSlug } from "./heat-stress-bay";
+import { useProseTime } from "@/lib/preferences-context";
 import { fleetStatus, type FleetStatus } from "./fleet-status";
 import { StatusDot } from "./status-dot";
 
@@ -195,11 +196,12 @@ function StatusTable({ rows }: { rows: BuoyHealthRow[] }) {
  * Faded flags are past; solid ones are in the newest packet. */
 export function HealthBay(props: HealthBayProps) {
   const now = useLinkClock(props.window.now);
+  const proseTime = useProseTime();
   if (props.buoys.length === 0) return <p className="sc-help">No buoys yet. Add one on Fleet.</p>;
   const rows = props.buoys.map((buoy) => rowFor(buoy, props, now));
   return (
     <div className="sc-health">
-      <StatusStrip status={fleetStatus(rows.map((r) => ({ id: r.buoy.buoy_id, label: r.buoy.label, state: r.link.state, heard: lastHeard(r.buoy) })), now)} />
+      <StatusStrip status={fleetStatus(rows.map((r) => ({ id: r.buoy.buoy_id, label: r.buoy.label, state: r.link.state, heard: lastHeard(r.buoy) })), now, proseTime)} />
       <Kpis rows={rows} phrase={props.window.phrase} />
       <StatusTable rows={rows} />
     </div>

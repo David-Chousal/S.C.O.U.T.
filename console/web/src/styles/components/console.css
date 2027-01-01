@@ -86,10 +86,25 @@ a.sc-key { text-decoration: none; }
   .sc-table thead th { position: static; }
   .sc-table tbody tr:hover > * { background: none; }
 }
-/* The buoy page (audit 1, section 6.2): name and status, then tabs; the overview is a grid of facts. */
+/* The buoy page (audit 1, section 6.2): status under the title, then tabs; the overview is the
+   latest values as tiles, then a row of facts. */
 .sc-buoy__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); }
-.sc-buoy__name { margin: 0; font: var(--type-title); letter-spacing: var(--track-snug); }
-.sc-buoy__facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-6); margin: 0; }
+.sc-main > .sc-page-head + .sc-buoy__head { margin-top: calc(var(--space-2) - var(--space-8)); }
+.sc-buoy__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.sc-buoy__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.sc-buoy__heat dd:has(.sc-alert-chip) { display: flex; align-items: center; min-height: var(--space-8); }
+@container page (max-width: 1099px) { .sc-buoy__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Three tiles (turbidity has no readings yet) share the row instead of leaving one alone. */
+.sc-buoy__tiles:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container page (max-width: 639px) {
+  .sc-buoy__tiles, .sc-buoy__tiles:has(> :nth-child(3):last-child) { grid-template-columns: minmax(0, 1fr); }
+  .sc-buoy__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* A buoy's firmware updates: one row each, its key on the right. */
+.sc-firmware__jobs { margin: 0; padding: 0; list-style: none; }
+.sc-firmware__job { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
+.sc-firmware__text { display: grid; flex: 1 1 280px; gap: var(--space-1); min-width: 0; }
+.sc-firmware__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .sc-buoy__fact { display: grid; gap: var(--space-1); align-content: start; }
 .sc-buoy__fact dd { margin: 0; font: var(--type-body); }
 /* How old the latest reading is, tinted as Fleet judges a buoy (audit 1, RD3). */

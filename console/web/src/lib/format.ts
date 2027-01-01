@@ -2,22 +2,6 @@
 
 import type { Buoy, CountState, Estimates, LifeRow } from "./api/types";
 
-export function utc(ms: number | null | undefined): string {
-  if (!ms) return "—";
-  return `${new Date(ms).toISOString().replace("T", " ").slice(0, 16)} UTC`;
-}
-
-/** A time in this browser's zone, labelled with the zone so it is never mistaken for UTC. */
-export function local(ms: number | null | undefined, timeZone?: string): string {
-  if (!ms) return "—";
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
-    hourCycle: "h23", timeZoneName: "short",
-  }).formatToParts(new Date(ms));
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")} ${get("timeZoneName")}`;
-}
-
 /** How long ago, for freshness at a glance ("12 min ago"); the full time goes in a title beside it. */
 export function ago(ms: number | null | undefined, now: number = Date.now()): string {
   if (!ms) return "—";
@@ -73,6 +57,12 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 export function proseTime(ms: number): string {
   const d = new Date(ms);
   return `${WEEKDAYS[d.getUTCDay()]} ${dayMonth(ms)}, ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+}
+
+/** The same in this browser's zone (or a named one): "Wed 18 Nov 2026, 13:03 PST". */
+export function proseTimeLocal(ms: number, timeZone?: string): string {
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short" }).format(new Date(ms));
+  return `${weekday} ${hoverTimeLocal(ms, timeZone).replace(/^(\S+ \S+ \S+) /, "$1, ")}`;
 }
 
 /** How long ago, in words for a sentence: "15 days ago", "3 hours ago", "just now". */

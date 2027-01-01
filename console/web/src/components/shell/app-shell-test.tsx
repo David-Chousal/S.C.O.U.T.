@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { api } from "@/lib/api/client";
+import { usePageHead } from "@/lib/page-head";
 import { FRED, PAGE_MIN, SIDE, STORAGE_KEY } from "@/lib/shell-layout";
 import { AppShell } from "./app-shell";
 
@@ -42,7 +43,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Stands in for a page about one loaded thing, such as a buoy. */
+function Named() {
+  usePageHead("Reef north", "Fleet", "/fleet/");
+  return <p>Page body</p>;
+}
+
 describe("AppShell", () => {
+  test("a page about one thing takes that thing's name as its title, with the way back above it", async () => {
+    render(<AppShell title="Fleet"><Named /></AppShell>);
+    await screen.findByText("Page body");
+    expect(screen.getByRole("heading", { level: 1, name: "Reef north" })).toBeDefined();
+    expect(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole("link", { name: "Fleet" }).getAttribute("href")).toMatch(/^\/fleet\/?$/);
+  });
+
   test("Fred docks in the shell's third column, so the page squeezes rather than being covered", async () => {
     await renderShell();
     expect(shell().style.getPropertyValue("--fred-col")).toBe("0px");

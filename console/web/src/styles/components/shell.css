@@ -135,6 +135,7 @@
 /* Each page's title, back on the page under the top bar. */
 .sc-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .sc-page-head__title { margin: 0; font: var(--type-page); letter-spacing: var(--track-tight); }
+.sc-page-head__parent { flex-basis: 100%; margin-bottom: calc(var(--space-2) * -1); font: var(--type-small); }
 .sc-page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 @media (max-width: 639px) {
   .sc-account__link { height: var(--control-touch); }

@@ -81,8 +81,7 @@ function TaskPicker() {
           <li key={task.id}>
             <a className="sc-guide__task" href={`#${task.id}`}>
               <Icon name={task.icon} size={20} />
-              <strong>{task.title}</strong>
-              <span>{task.summary}</span>
+              <span className="sc-guide__task-text"><strong>{task.title}</strong><span>{task.summary}</span></span>
               <small>{task.who}</small>
               <Icon name="chevron-right" />
             </a>
@@ -169,6 +168,7 @@ export function HelpGuide() {
             The shore station sends the whole set right after the buoy&rsquo;s next packet.
           </p>
           <dl className="sc-guide__states">
+            <div><dt>Default</dt><dd>Nothing was ever changed; the buoy runs what its firmware came with.</dd></div>
             <div><dt>Pending</dt><dd>Sent, waiting for a packet from the buoy that reports the same settings.</dd></div>
             <div><dt>In sync</dt><dd>The buoy is running the new settings.</dd></div>
             <div><dt>Rejected</dt><dd>The buoy refused the change and kept its old settings.</dd></div>
@@ -203,7 +203,7 @@ export function HelpGuide() {
         </GuideSection>
 
         <GuideSection id="fred" eyebrow="Anyone" title="Ask Fred"
-          lead={<>Fred is the console&rsquo;s assistant. Open it with <b>Fred</b> in the menu (under Produce, or More on a phone) on any page.</>}>
+          lead={<>Fred is the console&rsquo;s assistant. Open it with <b>Ask Fred</b> at the top of any page.</>}>
           <p className="sc-guide__text">
             Ask about a page, the project or the live fleet: &ldquo;Which buoys missed a transmission today?&rdquo;, &ldquo;Why is buoy 2
             still Pending?&rdquo;, &ldquo;Why can&rsquo;t we send audio over LoRa?&rdquo; Fred looks things up with the same data the pages
@@ -211,7 +211,7 @@ export function HelpGuide() {
           </p>
           <p className="sc-guide__text">
             Members can ask for a change, such as &ldquo;drop buoy 1 to two transmits a day&rdquo;. Fred shows a card with the effect, and
-            nothing changes until you click <b>Confirm</b> within 10 minutes. The audit log records it as made by you, via Fred. Guests can
+            nothing changes until you click <b>Confirm</b> within 10 minutes. <b>Activity</b> lists it as made by you, via Fred. Guests can
             ask questions but not changes.
           </p>
           <p className="sc-guide__text sc-guide__aside">

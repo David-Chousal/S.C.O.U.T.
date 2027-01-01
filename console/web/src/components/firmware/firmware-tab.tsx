@@ -96,7 +96,7 @@ export function FirmwareTab({ buoy }: { buoy: Buoy }) {
   const running = newest.data?.readings[0]?.fw_version;
   const add = <Key variant="primary" icon="plus" locked={locked} onClick={() => setUploading(true)}>Upload firmware</Key>;
   return (
-    <section className="sc-firmware" aria-label="Firmware">
+    <section className="sc-bay" aria-label="Firmware">
       <div className="sc-bay__head">
         <span className="sc-help">{running ? `Firmware ${running} in the newest reading` : "No version reported yet"}</span>
         {data.jobs.length > 0 && add}

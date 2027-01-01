@@ -1,6 +1,7 @@
 "use client";
 
 import { installTooltipWarmth } from "@/lib/tooltip-warmth";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FredPanel } from "@/components/assistant/fred-panel";
@@ -12,6 +13,7 @@ import { DATA_CHANGED } from "@/lib/data-changed";
 import { applyDisplay, applyTheme, DEFAULT_PREFERENCES, loadPreferences, savePreferences, type Preferences } from "@/lib/preferences";
 import { FRED } from "@/lib/shell-layout";
 import { PreferencesContext } from "@/lib/preferences-context";
+import { PageHeadContext, type PageHeadValue } from "@/lib/page-head";
 import { SessionContext } from "@/lib/session";
 import { cachedSession, forgetSession, rememberSession } from "./session-cache";
 import { ResizeHandle } from "./resize-handle";
@@ -19,10 +21,11 @@ import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
 import { useShellLayout } from "./use-shell-layout";
 
-/** The page's title, with its own actions beside it. */
-function PageHead({ title, actions }: { title: string; actions?: ReactNode }) {
+/** The page's title, with its own actions beside it and, on a page inside another, the way back above it. */
+function PageHead({ title, parent, actions }: PageHeadValue & { actions?: ReactNode }) {
   return (
     <header className="sc-page-head">
+      {parent && <nav className="sc-page-head__parent" aria-label="Breadcrumb"><Link className="sc-link" href={parent.href}>{parent.label}</Link></nav>}
       <h1 className="sc-page-head__title">{title}</h1>
       {actions && <div className="sc-page-head__actions">{actions}</div>}
     </header>
@@ -56,6 +59,7 @@ export function AppShell({ title, actions, children }: AppShellProps) {
     typeof window === "undefined" ? DEFAULT_PREFERENCES : loadPreferences(),
   );
   const [stored, setStored] = useState(true);
+  const [head, setHead] = useState<PageHeadValue | null>(null);
   // Fred mounts on first open and then stays, so it can slide shut and keep its conversation.
   const [fredOpen, setFredOpen] = useState(false);
   const [fredMounted, setFredMounted] = useState(false);
@@ -134,8 +138,8 @@ export function AppShell({ title, actions, children }: AppShellProps) {
             onResize={resizeSide} onDragging={setDragging} onToggle={toggleSide} fredOpen={fredOpen} onToggleFred={toggleFred} />
           <div className="sc-shell__page">
             <main className="sc-main" id="main" tabIndex={-1}>
-              <PageHead title={title} actions={actions} />
-              {children}
+              <PageHead title={head?.title ?? title} parent={head?.parent} actions={actions} />
+              <PageHeadContext value={setHead}>{children}</PageHeadContext>
             </main>
           </div>
           <div id="sc-fred-dock" className="sc-fred-dock" aria-hidden={!fredOpen} inert={!fredOpen}>

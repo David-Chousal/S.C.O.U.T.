@@ -78,13 +78,14 @@ describe("ReadingsBoard", () => {
   test("with one buoy there is no buoy picker", async () => {
     renderBoard([reading(1, "26.1")], [buoy(1, "Reef north")]);
     await screen.findByRole("region", { name: "Latest reading" });
-    expect(screen.queryByRole("radiogroup", { name: "Buoy" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Buoy" })).toBeNull();
   });
 
   test("switching buoy loads that buoy's readings", async () => {
     const load = renderBoard([reading(1, "26.1")]);
     await screen.findByRole("region", { name: "Latest reading" });
-    await userEvent.click(screen.getByRole("radio", { name: "Reef south" }));
+    await userEvent.click(screen.getByRole("button", { name: "Buoy" }));
+    await userEvent.click(screen.getByRole("option", { name: "Reef south" }));
     expect(load).toHaveBeenLastCalledWith(2, expect.any(String), expect.any(String), 100);
   });
 

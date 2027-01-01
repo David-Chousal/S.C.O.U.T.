@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Key } from "@/components/ui/key";
 import type { AlertHistoryItem } from "@/lib/api/types";
-import { useStamp } from "@/lib/preferences-context";
+import { useWhen } from "@/lib/preferences-context";
 import { SettingsSection } from "./settings-card";
 
 const SHOWN = 10;
@@ -19,7 +19,7 @@ function outcome(item: AlertHistoryItem): string {
 
 /** What fired lately, newest first, emailed or not. */
 export function AlertHistory({ history }: { history: AlertHistoryItem[] }) {
-  const stamp = useStamp();
+  const stamp = useWhen();
   const [all, setAll] = useState(false);
   const shown = all ? history : history.slice(0, SHOWN);
   return (

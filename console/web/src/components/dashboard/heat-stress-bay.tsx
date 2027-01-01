@@ -26,7 +26,7 @@ export function AlertChip({ alert }: { alert: AlertLevel }) {
   return <span className={`sc-alert-chip sc-alert-chip--${SLUG[alert]}`}>{alert}</span>;
 }
 
-function Legend() {
+export function AlertLegend() {
   return (
     <details className="sc-heat-legend">
       <summary className="sc-help">Alert levels (NOAA Coral Reef Watch)</summary>
@@ -81,7 +81,7 @@ function NowTable({ buoys }: { buoys: BuoyHeatStress[] }) {
   );
 }
 
-function BuoyCharts({ buoy }: { buoy: BuoyHeatStress }) {
+export function BuoyHeatCharts({ buoy }: { buoy: BuoyHeatStress }) {
   if (!buoy.mmm || buoy.threshold_c === null) return null;
   const mmm = buoy.mmm.value_c;
   const tempRefs: Reference[] = [
@@ -123,14 +123,14 @@ export function HeatStressBay({ view }: { view: HeatStressView | null | undefine
   return (
     <div className="sc-heat">
       <NowTable buoys={view.buoys} />
-      <Legend />
+      <AlertLegend />
       {withMmm.length > 1 && (
         <span className="sc-heat__pick">
           <Select aria-label="Buoy for the heat-stress charts" value={shown.buoy_id} onChange={setPicked}
             options={withMmm.map((b) => ({ value: b.buoy_id, label: b.label }))} />
         </span>
       )}
-      {shown && <BuoyCharts buoy={shown} />}
+      {shown && <BuoyHeatCharts buoy={shown} />}
     </div>
   );
 }

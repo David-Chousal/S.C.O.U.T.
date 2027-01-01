@@ -62,7 +62,7 @@ export function PagedTable<T>({ pages, noun, children }: PagedTableProps<T>) {
   return (
     <div className="sc-table-frame">
       <div className="sc-table-wrap sc-table-wrap--capped">{children}</div>
-      <Pager label={`${noun[0].toUpperCase()}${noun.slice(1)} pages`} page={pages.page} pageCount={pages.pageCount}
+      <Pager label={`${noun[0].toUpperCase()}${noun.slice(1)} pages`} total={pages.total} page={pages.page} pageCount={pages.pageCount}
         hasMore={pages.hasMore} busy={pages.busy} onPage={pages.goTo} pageSize={pages.pageSize} pageSizes={PAGE_SIZES}
         onPageSize={pages.setPageSize} summary={summary} />
     </div>

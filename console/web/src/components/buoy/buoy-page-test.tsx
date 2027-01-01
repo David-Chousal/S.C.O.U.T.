@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import estimates from "../../../../worker/battery-life.json";
 import firmware from "../../../../worker/buoy-config.json";
 import { Toaster } from "@/components/feedback/toaster";
 import { api } from "@/lib/api/client";
-import type { BuoySettings, Role, Session } from "@/lib/api/types";
+import type { Buoy, BuoySettings, HeatStressView, Reading, Role, Session } from "@/lib/api/types";
 import { DEFAULT_PREFERENCES, type Preferences } from "@/lib/preferences";
+import { PageHeadContext } from "@/lib/page-head";
 import { PreferencesContext } from "@/lib/preferences-context";
 import { SessionContext } from "@/lib/session";
 import { BuoyPage } from "./buoy-page";
@@ -122,11 +123,22 @@ describe("BuoyPage settings tab (moved from Settings, 2026-12-03)", () => {
     expect(help?.textContent).toContain("Default 30 min");
   });
 
-  test("power thresholds show their unit in the field and the value in volts (audit 1, SE1)", async () => {
+  test("battery thresholds are read and typed in volts, and sent in the firmware's millivolts", async () => {
+    const send = vi.spyOn(api, "requestSettings").mockResolvedValue({ ok: true });
     renderBoard("member");
-    const field = await screen.findByLabelText(/Conserve below/);
-    expect(field.parentElement?.textContent).toContain("mV");
-    expect(document.getElementById(field.getAttribute("aria-describedby") ?? "")?.textContent).toMatch(/= \d\.\d\d V/);
+    const field = await screen.findByLabelText("Conserve below") as HTMLInputElement;
+    expect(field.value).toBe("3.20");
+    expect(field.parentElement?.textContent).toContain("V");
+    await userEvent.clear(field);
+    await userEvent.type(field, "3.35");
+    await userEvent.click(screen.getByRole("button", { name: "Send to the buoy" }));
+    expect(send).toHaveBeenCalledWith(1, { conserve_mv: 3350 });
+  });
+
+  test("the settings sit in named groups", async () => {
+    renderBoard("member");
+    await screen.findByLabelText("Reading interval");
+    for (const name of ["Schedule", "Sampling", "Battery", "Housing"]) expect(screen.getByRole("heading", { name })).toBeDefined();
   });
 
   test("the settings state reads In sync, with the digests behind Technical details (audit 1, SE2)", async () => {
@@ -143,24 +155,63 @@ describe("BuoyPage settings tab (moved from Settings, 2026-12-03)", () => {
 });
 
 describe("BuoyPage", () => {
-  test("leads with the buoy's name and status, and its tabs follow the address", async () => {
+  test("puts the buoy's name in the page title, and its tabs follow the address", async () => {
+    window.history.replaceState(null, "", "/fleet/?buoy=1");
+    const setHead = renderBoardAt("member");
+    await userEvent.click(await screen.findByRole("tab", { name: "Settings" }));
+    expect(window.location.search).toContain("tab=settings");
+    expect(setHead).toHaveBeenLastCalledWith({ title: "SCOUT-01", parent: { label: "Fleet", href: "/fleet/" } });
+  });
+
+  test("the overview leads with the latest value of each main measure", async () => {
+    window.history.replaceState(null, "", "/fleet/?buoy=1");
+    renderBoardAt("member", [reading(2, "26.4"), reading(8, "26.1")]);
+    const water = await screen.findByRole("article", { name: "Water temperature" });
+    expect(within(water).getByText("26.4")).toBeDefined();
+    expect(screen.getByRole("article", { name: "Housing seal" })).toBeDefined();
+    expect(screen.queryByRole("article", { name: "Battery" })).toBeNull();
+  });
+
+  test("with nothing heard lately the overview says so", async () => {
     window.history.replaceState(null, "", "/fleet/?buoy=1");
     renderBoardAt("member");
-    expect(await screen.findByRole("heading", { name: "SCOUT-01" })).toBeDefined();
-    expect(screen.getByRole("tab", { name: "Overview" }).getAttribute("aria-selected")).toBe("true");
-    await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
-    expect(window.location.search).toContain("tab=settings");
+    expect(await screen.findByText("No readings in the last 7 days")).toBeDefined();
+  });
+
+  test("the heat stress tab asks for an MMM first when there is none", async () => {
+    window.history.replaceState(null, "", "/fleet/?buoy=1&tab=heat");
+    const heat = vi.spyOn(api, "heatStress");
+    renderBoardAt("member");
+    expect(await screen.findByText(/No MMM set/)).toBeDefined();
+    expect(heat).not.toHaveBeenCalled();
+  });
+
+  test("the heat stress tab leads with this buoy's numbers, above the setup", async () => {
+    window.history.replaceState(null, "", "/fleet/?buoy=1&tab=heat");
+    const day = { day: "2026-12-31", sst: 27.91, hotspot: 1.3, dhw: 4.2, alert: "Alert Level 1", level: 3, window_coverage: 1 } as const;
+    vi.spyOn(api, "heatStress").mockResolvedValue({ buoys: [{ buoy_id: 1, label: "SCOUT-01", threshold_c: 27.6, current: { ...day, days_old: 1 }, series: [day], summary: null, note: null,
+      mmm: { value_c: 26.6, source: "manual", latitude: null, longitude: null, cell_latitude: null, cell_longitude: null, set_by: null, set_at: null } }] } as unknown as HeatStressView);
+    renderBoardAt("member", [], { mmm_c: 26.6 });
+    const now = await screen.findByRole("region", { name: "Heat stress now" });
+    expect((await within(now).findAllByText("27.91")).length).toBeGreaterThan(0);
+    expect(within(now).getAllByText("Alert Level 1").length).toBeGreaterThan(0);
+    expect(now.compareDocumentPosition(screen.getByLabelText("Latitude")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 
-function renderBoardAt(role: Role) {
-  vi.spyOn(api, "settings").mockResolvedValue(DATA);
+const reading = (hoursAgo: number, temp: string) => ({ timestamp_utc: new Date(Date.now() - hoursAgo * 3600 * 1000).toISOString(), temp_c: temp, record_seq: String(100 - hoursAgo) }) as unknown as Reading;
+
+function renderBoardAt(role: Role, readings: Reading[] = [], change: Partial<Buoy> = {}) {
+  const setHead = vi.fn();
+  vi.spyOn(api, "readingsBetween").mockResolvedValue({ readings });
+  vi.spyOn(api, "settings").mockResolvedValue({ ...DATA, buoys: [{ ...DATA.buoys[0], ...change }] });
   const session: Session = { csrf: "t", user: { id: "u", email: "u@scout.test", name: "U", role, hasPassword: true, github: false, google: false, selfSignup: false } };
   render(
     <SessionContext value={session}>
       <PreferencesContext value={{ preferences: DEFAULT_PREFERENCES, update: vi.fn(), stored: true }}>
-        <Toaster><BuoyPage buoyId={1} /></Toaster>
+        <PageHeadContext value={setHead}><Toaster><BuoyPage buoyId={1} /></Toaster></PageHeadContext>
       </PreferencesContext>
     </SessionContext>,
   );
+  return setHead;
 }

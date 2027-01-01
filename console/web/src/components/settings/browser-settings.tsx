@@ -7,7 +7,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import { forgetBrowserSettings } from "@/lib/browser-reset";
 import type { DensityChoice, StartPage, TimeChoice } from "@/lib/preferences";
-import { usePreferences, useStamp } from "@/lib/preferences-context";
+import { usePreferences, useWhen } from "@/lib/preferences-context";
 import { SettingsRow, SettingsSection, SettingsSwitch } from "./settings-card";
 import { ThemePicker } from "./theme-picker";
 
@@ -41,7 +41,7 @@ const reloadPage = () => window.location.reload();
  * Theme and time zone carry the same names as in the account menu, which shares them. */
 export function BrowserSettingsPanel({ reload = reloadPage }: { reload?: () => void }) {
   const { preferences, update, stored } = usePreferences();
-  const stamp = useStamp();
+  const stamp = useWhen();
   // Today's 16:10 UTC slot, not a fixed old date (audit 2, P2-60).
   const [sample] = useState(() => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 16, 10); });
 

@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { Ago } from "@/components/ui/ago";
 import { api } from "@/lib/api/client";
 import type { Fleet, Reading } from "@/lib/api/types";
-import { Segmented } from "@/components/ui/segmented";
+import { Select } from "@/components/ui/select";
 import { tableTime } from "@/lib/format";
 import { PagedTable, usePages } from "@/components/table/paged-table";
 import { SortHeader } from "@/components/table/sort-header";
@@ -88,7 +88,7 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
   return (
     <section className="sc-bay" aria-labelledby="readings-title">
       <div className="sc-bay__head">
-        <h2 className="sc-bay__title" id="readings-title">Readings</h2>
+        <h2 className="sc-bay__title" id="readings-title">History</h2>
         <span className="sc-row">
           <span className="sc-help">{total} readings · {phrase}</span>
           <Link className="sc-link sc-link--go" href="/dashboard/?metric=temp_c">Chart on the Dashboard <span className="sc-link__arrow" aria-hidden="true">→</span></Link>
@@ -221,10 +221,10 @@ export function ReadingsBoard() {
   const columns = COLUMNS.map((c) => c.key);
   return (
     <>
-      <span className="sc-row">
+      <span className="sc-controls">
         {fleet.data.buoys.length > 1 && (
-          <Segmented label="Buoy" value={String(buoyId)} onChange={(id) => pick(Number(id))}
-            options={fleet.data.buoys.map((b) => ({ value: String(b.buoy_id), label: b.label }))} />
+          <Select aria-label="Buoy" icon="buoy" value={buoyId} onChange={pick}
+            options={fleet.data.buoys.map((b) => ({ value: b.buoy_id, label: b.label }))} />
         )}
         <RangeSelect value={range} onChange={pickRange} />
       </span>
