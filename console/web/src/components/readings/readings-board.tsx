@@ -88,7 +88,7 @@ function ReadingsTable({ readings, marks, phrase, hasOlder, loadingOlder, onOlde
   return (
     <section className="sc-bay" aria-labelledby="readings-title">
       <div className="sc-bay__head">
-        <h2 className="sc-bay__title" id="readings-title">Readings</h2>
+        <h2 className="sc-bay__title" id="readings-title">History</h2>
         <span className="sc-row">
           <span className="sc-help">{total} readings · {phrase}</span>
           <Link className="sc-link sc-link--go" href="/dashboard/?metric=temp_c">Chart on the Dashboard <span className="sc-link__arrow" aria-hidden="true">→</span></Link>
@@ -221,7 +221,7 @@ export function ReadingsBoard() {
   const columns = COLUMNS.map((c) => c.key);
   return (
     <>
-      <span className="sc-row">
+      <span className="sc-controls">
         {fleet.data.buoys.length > 1 && (
           <Select aria-label="Buoy" icon="buoy" value={buoyId} onChange={pick}
             options={fleet.data.buoys.map((b) => ({ value: b.buoy_id, label: b.label }))} />

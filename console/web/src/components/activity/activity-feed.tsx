@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { DelayedSkeleton, Freshness, LoadFailure } from "@/components/feedback/load-state";
 import { groupByDay, KIND_LABEL, kindOf, sentence, type ActivityKind, who, filterPeople } from "@/lib/activity";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { api } from "@/lib/api/client";
 import type { AuditEntry } from "@/lib/api/types";
 import { changeLines } from "@/lib/audit-format";
@@ -62,25 +63,26 @@ export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } 
   // Someone chosen stays listed even when none of their entries are, so they can be taken off again.
   const names = [...new Set([...filterPeople(data.entries, signIns), ...people])].sort((a, b) => a.localeCompare(b));
   const groups = groupByDay(pages.rows, now);
+  if (buoy && !all.some(about)) {
+    return <EmptyState status="No changes" title="Nothing changed here lately">None of the console&rsquo;s last 200 changes were to this buoy.</EmptyState>;
+  }
 
   return (
     <section className="sc-bay sc-bay--lead" aria-labelledby="activity-title">
-      <div className="sc-bay__head">
-        <h2 className="sc-visually-hidden" id="activity-title">Changes</h2>
-        <span className="sc-help">Newest first · the last 200</span>
-      </div>
+      <h2 className="sc-visually-hidden" id="activity-title">Changes</h2>
       {error && <Freshness updatedAt={updatedAt} error={error} onRetry={reload} />}
-      <div className="sc-activity__filters">
+      <div className="sc-controls sc-activity__filters">
         <MultiFilter label="Type" icon="filter" allLabel="Everything" picked={kinds}
           options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))}
           onChange={(next) => { setKinds(next); setParams("kind", next); }} />
         <MultiFilter label="People" icon="team" allLabel="Everyone" picked={people}
           options={names.map((name) => ({ value: name, label: name }))}
           onChange={(next) => { setPeople(next); setParams("person", next); }} />
-        <label className="sc-check">
+        {!buoy && <label className="sc-check">
           <input type="checkbox" checked={signIns} onChange={(e) => { setSignIns(e.target.checked); setParam("signins", e.target.checked ? "1" : null); }} />
           Show sign-ins
-        </label>
+        </label>}
+        <span className="sc-help">Newest first · the last 200</span>
       </div>
       {shown.length === 0 ? <p className="sc-help">Nothing matches these filters.</p> : (
         <PagedTable pages={pages} noun="changes">

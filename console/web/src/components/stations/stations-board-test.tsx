@@ -53,7 +53,7 @@ describe("StationsBoard", () => {
     expect(revoke).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Revoke" }));
     expect(revoke).toHaveBeenCalledWith("a");
-    expect(screen.getByRole("dialog", { name: "Kaneohe shore is revoked" }).textContent).toContain("New token");
+    expect(screen.getByRole("dialog", { name: "Kaneohe shore is revoked" }).textContent).toContain("Add station");
     expect(screen.getByRole("link", { name: "How to connect a shore station" }).getAttribute("href")).toMatch(/^\/help\/?#shore$/);
   });
 
@@ -143,15 +143,15 @@ describe("StationsBoard", () => {
     expect(screen.queryByText(/no station/)).toBeNull();
   });
 
-  test("New token opens a dialog; non-admins see it disabled", async () => {
+  test("Add station opens a dialog; non-admins see it disabled", async () => {
     renderBoard("admin");
-    await userEvent.click(await screen.findByRole("button", { name: "New token" }));
-    expect(screen.getByRole("dialog", { name: "New shore station token" })).toBeDefined();
+    await userEvent.click(await screen.findByRole("button", { name: "Add station" }));
+    expect(screen.getByRole("dialog", { name: "Add a shore station" })).toBeDefined();
   });
 
   test("a member sees the delete and new-token keys locked to admins", async () => {
     renderBoard("member");
     expect((await screen.findByRole("button", { name: "Delete Old pier" })).hasAttribute("data-locked")).toBe(true);
-    expect(screen.getByRole("button", { name: "New token" }).hasAttribute("data-locked")).toBe(true);
+    expect(screen.getByRole("button", { name: "Add station" }).hasAttribute("data-locked")).toBe(true);
   });
 });

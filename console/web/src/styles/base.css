@@ -10,6 +10,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
    segments, rows inside a scroll box or menu, and fields that fill their container. */
 :is(.sc-seg button, .sc-source, .sc-account__link, .sc-menu__item, .sc-fred__form textarea):focus-visible { outline-offset: calc(var(--stroke-2) * -1); }
 .sc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+/* Keys, dropdowns and filters side by side, on every page. */
+.sc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-tag { font: var(--type-label); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-muted); }
 /* Long captions and legends: sentence case in sans. .sc-tag stays for short codes and labels. */
 .sc-label, .sc-bay__head > .sc-tag, .sc-caption { font: var(--type-small-medium); letter-spacing: 0; text-transform: none; color: var(--ink-muted); }

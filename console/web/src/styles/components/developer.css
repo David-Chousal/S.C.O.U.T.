@@ -1,5 +1,4 @@
 /* Developer: the script builder, the token table, the API reference and the system use. */
-.sc-dev-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .sc-dev-stack { display: grid; gap: var(--space-2); min-width: 0; }
 .sc-dev-stack > h4, .sc-dev-group > h3 { margin: 0; }
 /* A reply scrolls inside its own well, both ways, so a long one never stretches the page. */

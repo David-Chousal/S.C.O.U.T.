@@ -31,7 +31,7 @@ export function LogTab({ buoy }: { buoy: { buoy_id: number; label: string } }) {
   if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={4} label="Loading the log" />;
   const canWrite = can(user.role, "fieldlog.write");
   const add = (
-    <span className="sc-row">
+    <span className="sc-controls">
       <Key icon="data" locked={lockReason(user.role, "card.import")} onClick={() => setImporting(true)}>Import SD card</Key>
       <Key variant="primary" icon="plus" locked={lockReason(user.role, "fieldlog.write")} onClick={() => setEditing("new")}>Log a visit</Key>
     </span>

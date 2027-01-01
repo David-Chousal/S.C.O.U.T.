@@ -99,12 +99,12 @@ export function StationsBoard() {
           <span className="sc-row">
             {!error && refreshNote}
             <Key variant="primary" icon="plus" locked={lockReason(user.role, "devices.write")} onClick={() => setAdding(true)}
-              title={allowed ? undefined : "Making a token needs the admin role"}>New token</Key>
+              title={allowed ? undefined : "Adding a station needs the admin role"}>Add station</Key>
           </span>
         </div>
         {devices.data.devices.length === 0 ? (
           <EmptyState status="No stations" title="No shore stations yet">
-            A shore station appears here when you make a token for it.
+            A shore station appears here when you add it.
           </EmptyState>
         ) : (
           <PagedRows rows={sortRows(devices.data.devices, sort, (d, key) => String(key === "name" ? d.name : d.last_seen_at ?? ""))} noun="stations" resetKey={`${sort.key}-${sort.dir}`}>

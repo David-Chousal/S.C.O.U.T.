@@ -62,7 +62,7 @@ export function StartTab({ onTokens }: { onTokens: () => void }) {
     <>
       <section className="sc-bay" aria-labelledby="start-title">
         <div className="sc-bay__head"><h2 className="sc-bay__title" id="start-title">Get a buoy&rsquo;s readings</h2></div>
-        <div className="sc-dev-controls">
+        <div className="sc-controls">
           <Select aria-label="Buoy" icon="buoy" value={buoyId} onChange={(id) => change(() => setPicked(id))}
             options={buoys.map((buoy) => ({ value: buoy.buoy_id, label: buoy.label }))} />
           <RangeSelect value={range} onChange={(next) => change(() => setRange(next))} />

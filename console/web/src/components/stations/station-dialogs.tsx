@@ -50,7 +50,7 @@ export function RevokeDialog({ device, onClose, onDone }: StationDialogProps) {
       {done ? (
         <div className="sc-dialog__body">
           <p className="sc-help">Its token no longer works: it cannot push readings or fetch settings. Buoys it commanded need another station.</p>
-          <p className="sc-help"><strong>To bring it back</strong>, make a new token with <strong>New token</strong> here. Then hold the
+          <p className="sc-help"><strong>To bring it back</strong>, get a new token with <strong>Add station</strong> here. Then hold the
             station&rsquo;s <strong>BOOT</strong> button for 3 seconds, join its <strong>SCOUT-Setup</strong> network from a phone, and paste the
             token there.</p>
           <Link className="sc-link" href="/help/#shore" onClick={close}>How to connect a shore station</Link>

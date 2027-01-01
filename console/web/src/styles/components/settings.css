@@ -87,7 +87,8 @@ label.sc-setrow__title { cursor: pointer; }
 }
 @container page (max-width: 639px) {
   .sc-settings-form { grid-template-columns: minmax(0, 1fr); }
-  .sc-setsection__head > .sc-key { width: 152px; }
+  .sc-setsection__head { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .sc-setsection__head > .sc-key { align-self: flex-start; }
   .sc-settings-tabs { --tab-gap: 0px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .sc-settings-tabs .sc-tab { flex: none; }
   .sc-setcard { padding: 0 var(--space-4); }
