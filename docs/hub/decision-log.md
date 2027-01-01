@@ -39,6 +39,7 @@ If it is significant enough for an ADR, write the ADR first, then link it here.
 
 | Date | Area | Decision | Record |
 |---|---|---|---|
+| 2026-12-31 | csen | **Lowering your own role from admin asks first** (David, after doing it by accident): the Team page says that only another admin can give it back. Changing anyone else's role still happens at once | [`team-board.tsx`](../../console/web/src/components/team/team-board.tsx) |
 | 2026-12-31 | csen | **A console list that takes several choices shows checkboxes; a tick means pick one** (David). Today that is Activity's Type and People. Part of standing rule 11 | [`multi-filter.tsx`](../../console/web/src/components/ui/multi-filter.tsx) |
 | 2026-12-31 | csen | **The account menu's Theme and Time zone choices close when the mouse leaves them** (David); they stayed open until something else was pressed. They allow 150 ms to cross the gap to the choices. Moving between the two rows glides and resizes one box into the other, over 240 ms, as the Dashboard's keys do. Keyboard and touch are unchanged | [`account-menu.tsx`](../../console/web/src/components/shell/account-menu.tsx) |
 | 2026-12-31 | csen | **Every "show more" in the console unrolls and folds away smoothly** (David), over 240 ms, where it used to appear at once: the Dashboard's extra tables and lists, Help's answers, and the rest. CSS only; a browser that cannot animate the height fades instead, and Reduce motion opens at once | [`base.css`](../../console/web/src/styles/base.css) |

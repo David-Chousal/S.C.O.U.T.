@@ -37,6 +37,7 @@ export function TeamBoard() {
   const [inviting, setInviting] = useState(false);
   const [resetLink, setResetLink] = useState<LinkIssued | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
+  const [ownRole, setOwnRole] = useState<Role | null>(null);
   const [lockedOut, setLockedOut] = useState<Member | null>(null);
   const canManage = can(user.role, "invites.write");
   const phone = useMediaQuery(PHONE_QUERY);
@@ -59,12 +60,24 @@ export function TeamBoard() {
     }
   }
 
+  /** Lowering your own role asks first: only another admin can give it back. */
+  function changeRole(member: Member, role: Role) {
+    if (member.id === user.id && member.role === "admin" && role !== "admin") return setOwnRole(role);
+    void run(() => api.setRole(member.id, role), `${member.email} is now ${ROLE_LABEL[role]}`);
+  }
+
+  function confirmOwnRole() {
+    if (!ownRole) return;
+    setOwnRole(null);
+    void run(() => api.setRole(user.id, ownRole), `You are now ${ROLE_LABEL[ownRole]}`);
+  }
+
   /** On a phone the role picker does not fit the row, so the menu offers the other roles first. */
   function roleItems(member: Member): ActionMenuItem[] {
     if (!phone || member.self_signup) return [];
     return ROLE_OPTIONS.filter((option) => option.value !== member.role).map((option) => ({
       label: `Make ${option.label.toLowerCase()}`, icon: "team",
-      onSelect: () => run(() => api.setRole(member.id, option.value), `${member.email} is now ${option.label}`),
+      onSelect: () => changeRole(member, option.value),
     }));
   }
 
@@ -130,7 +143,7 @@ export function TeamBoard() {
                         {!canManage ? <span>{ROLE_LABEL[member.role]}</span> : <Select className="sc-team-table__select" aria-label={`Role for ${member.email}`} value={member.role} options={ROLE_OPTIONS}
                           disabled={Boolean(member.self_signup)}
                           title={member.self_signup ? "Signed in with just an email, so anyone could use it. Invite them to give them a role." : undefined}
-                          onChange={(role) => run(() => api.setRole(member.id, role), `${member.email} is now ${ROLE_LABEL[role]}`)} />}
+                          onChange={(role) => changeRole(member, role)} />}
                       </td>
                       <td className="n sc-team-table__menu">
                         {canManage && <ActionMenu alwaysMenu label={`Actions for ${member.name || member.email}`} items={actionsFor(member)} />}
@@ -165,6 +178,13 @@ export function TeamBoard() {
       </section>
       <InviteDialog open={inviting} onClose={() => setInviting(false)} onInvited={reload} />
       {lockedOut && <TwoFactorOffDialog member={lockedOut} onClose={() => setLockedOut(null)} onDone={() => { setLockedOut(null); reload(); }} />}
+      <Dialog open={ownRole !== null} confirm title={`Change your own role to ${ROLE_OPTIONS.find((option) => option.value === ownRole)?.label ?? ""}?`} onClose={() => setOwnRole(null)}
+        footer={<>
+          <Key onClick={() => setOwnRole(null)}>Cancel</Key>
+          <Key variant="danger" onClick={confirmOwnRole} data-autofocus>Change my role</Key>
+        </>}>
+        <p className="sc-help">You will no longer be an admin, and you can&apos;t undo this yourself: another admin has to make you one again.</p>
+      </Dialog>
       <Dialog open={removing !== null} confirm title={`Remove ${removing?.name || removing?.email || ""}?`} onClose={() => setRemoving(null)}
         footer={<>
           <Key onClick={() => setRemoving(null)}>Cancel</Key>
