@@ -14,7 +14,7 @@ export const REPORT_COLUMNS = [
   "lvl_anthro_cdb", "lvl_mixed_cdb", "lvl_bio_cdb", "lvl_broad_cdb", "ndsi_e4", "snap_count", "clip_count",
   "flags", "soh", "tx_count", "uptime_s", "audio_file", "fw_version", "schema_version",
 ];
-const ID_COLUMNS = ["buoy_id", "timestamp_utc", "record_seq"];
+export const ID_COLUMNS = ["buoy_id", "timestamp_utc", "record_seq"];
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const MAX_ROWS = 50_000;
 const MAX_BUOYS = 20;
@@ -53,11 +53,16 @@ async function rowsFor(db, { buoys, from, to }) {
   return results.map((r) => JSON.parse(r.row_json));
 }
 
+/** Rows as CSV text: a header line, then the named columns of each row. */
+export function csvText(header, rows) {
+  return `${[header, ...rows.map((row) => header.map((c) => row[c]))].map((line) => line.map(cell).join(",")).join("\n")}\n`;
+}
+
 export async function buildCsv(db, request) {
   const header = [...ID_COLUMNS, ...request.columns];
   const rows = await rowsFor(db, request);
   if (rows.length > MAX_ROWS) return null;
-  return `${[header, ...rows.map((row) => header.map((c) => row[c]))].map((line) => line.map(cell).join(",")).join("\n")}\n`;
+  return csvText(header, rows);
 }
 
 const linkFor = (id, token) => `/api/reports/${id}/file?t=${token}`;

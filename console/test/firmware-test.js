@@ -52,8 +52,9 @@ async function setup(role = "admin") {
   const { client: admin } = await signedIn(env, "admin", "fw-admin@scout.test");
   const device = (await admin.post("/api/devices", { name: "Kaneohe shore" })).body.token;
   await admin.post("/api/fleet/buoys", { buoy_id: 1 });
-  const owner = role === "admin" ? admin : (await signedIn(env, role)).client;
+  const { client: owner, user } = role === "admin" ? { client: admin } : await signedIn(env, "admin", "was-admin@scout.test");
   const made = await owner.post("/api/tokens", { name: "release laptop", scopes: ["read:telemetry", "write:firmware"], days: 30 });
+  if (user) env.DB.raw.prepare("UPDATE users SET role = ? WHERE id = ?").run(role, user.id);
   return { env, admin, device, token: made.body.token, made };
 }
 
@@ -80,7 +81,7 @@ test("the shore station downloads exactly the bytes that were uploaded", async (
   assert.deepEqual(new Uint8Array(await response.arrayBuffer()), sent);
 });
 
-test("a member's token cannot upload firmware, even with the scope", async () => {
+test("a token made by an admin who is now a member cannot upload firmware", async () => {
   const { env, token, made } = await setup("member");
   assert.equal(made.status, 200);
   assert.equal((await upload(env, token, 1, bundle())).status, 403);

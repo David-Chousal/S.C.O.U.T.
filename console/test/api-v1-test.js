@@ -146,6 +146,140 @@ test("the OpenAPI file is public and names every /api/v1 path", async () => {
   }
 });
 
+const seqs = (body) => body.readings.map((r) => r.record_seq);
+
+test("pages of readings follow next_cursor to the end, with none repeated or skipped", async () => {
+  const env = makeEnv();
+  // 3 and 4 share a timestamp, which a page may split.
+  await pushReadings(env, [row(1, "2026-10-30T01:00:00Z"), row(2, "2026-10-30T02:00:00Z"), row(3, "2026-10-30T03:00:00Z"),
+    row(4, "2026-10-30T03:00:00Z"), row(5, "2026-10-30T05:00:00Z")]);
+  const { client } = await signedIn(env, "member");
+  const { token } = (await makeToken(client)).body;
+  const page = async (cursor) => (await bearer(env, token, `/api/v1/buoys/1/readings?limit=2${cursor ? `&cursor=${cursor}` : ""}`)).json();
+  const first = await page();
+  assert.deepEqual(seqs(first), ["5", "4"]);
+  // A newer reading arriving between pages moves nothing.
+  env.DB.raw.prepare("INSERT INTO readings (buoy_id, record_seq, timestamp_utc, row_json, received_at) VALUES (1, 6, '2026-10-30T06:00:00Z', '{}', 0)").run();
+  const second = await page(first.next_cursor);
+  assert.deepEqual(seqs(second), ["3", "2"]);
+  const last = await page(second.next_cursor);
+  assert.deepEqual(seqs(last), ["1"]);
+  assert.equal(last.next_cursor, null);
+});
+
+test("a cursor stays inside the range, and one the API did not make is refused", async () => {
+  const env = makeEnv();
+  await pushReadings(env, [1, 2, 3, 4].map((i) => row(i, `2026-10-30T0${i}:00:00Z`)));
+  const { client } = await signedIn(env, "member");
+  const { token } = (await makeToken(client)).body;
+  const range = "/api/v1/buoys/1/readings?from=2026-10-30T02:00:00Z&to=2026-10-30T03:00:00Z&limit=1";
+  const first = await (await bearer(env, token, range)).json();
+  const second = await (await bearer(env, token, `${range}&cursor=${first.next_cursor}`)).json();
+  assert.deepEqual([...seqs(first), ...seqs(second)], ["3", "2"]);
+  assert.equal(second.next_cursor, null);
+  assert.equal((await bearer(env, token, "/api/v1/buoys/1/readings?cursor=nonsense")).status, 400);
+});
+
+test("format=csv answers the same page as CSV, with the next cursor in a header", async () => {
+  const env = makeEnv();
+  await pushReadings(env, [row(1, "2026-10-30T01:00:00Z", "26.1"), row(2, "2026-10-30T02:00:00Z", "26.4")]);
+  const { client } = await signedIn(env, "member");
+  const { token } = (await makeToken(client)).body;
+  const response = await bearer(env, token, "/api/v1/buoys/1/readings?format=csv&limit=1");
+  assert.match(response.headers.get("Content-Type"), /text\/csv/);
+  assert.ok(response.headers.get("X-Next-Cursor"));
+  const [header, line, end] = (await response.text()).split("\n");
+  assert.ok(header.startsWith("buoy_id,timestamp_utc,record_seq,temp_c"));
+  assert.match(line, /2026-10-30T02:00:00Z,2,26\.4/);
+  assert.equal(end, "");
+  assert.equal((await bearer(env, token, "/api/v1/buoys/1/readings?format=xml")).status, 400);
+});
+
+test("GET /me names the token and its owner, whatever the token's scopes", async () => {
+  const env = makeEnv();
+  const { client } = await signedIn(env, "member");
+  const { token } = (await makeToken(client, ["write:settings"], 0, "writer")).body;
+  const me = await (await bearer(env, token, "/api/v1/me")).json();
+  assert.equal(me.user.role, "member");
+  assert.deepEqual(me.token, { name: "writer", scopes: ["write:settings"], expires_at: null });
+});
+
+test("a role is offered, and can use, only the scopes it covers", async () => {
+  const env = makeEnv();
+  const { client: member } = await signedIn(env, "member");
+  assert.deepEqual((await member.get("/api/tokens")).body.scopes, ["read:telemetry", "write:settings"]);
+  assert.equal((await makeToken(member, ["write:firmware"])).status, 400);
+  const { client: admin } = await signedIn(env, "admin", "dev-admin@scout.test");
+  assert.equal((await makeToken(admin, ["write:firmware"])).status, 200);
+});
+
+test("replacing a token keeps its name, scopes and lifetime, and stops the old one", async () => {
+  const env = makeEnv();
+  const { client } = await signedIn(env, "member");
+  const old = (await makeToken(client, ["read:telemetry"], 90, "notebook")).body;
+  const { status, body } = await client.post(`/api/tokens/${old.id}/replace`);
+  assert.equal(status, 200);
+  assert.equal((await bearer(env, old.token, "/api/v1/buoys")).status, 401);
+  const me = await (await bearer(env, body.token, "/api/v1/me")).json();
+  assert.equal(me.token.name, "notebook");
+  assert.equal(Math.round((me.token.expires_at - Date.now()) / 86400000), 90);
+  assert.equal((await client.post(`/api/tokens/${old.id}/replace`)).status, 400);
+});
+
+test("you can only replace your own token, with scopes your role still covers", async () => {
+  const env = makeEnv();
+  const { client: owner, user } = await signedIn(env, "admin", "dev-admin@scout.test");
+  const { id, token } = (await makeToken(owner, ["write:firmware"])).body;
+  const { client: other } = await signedIn(env, "member", "other@scout.test");
+  assert.equal((await other.post(`/api/tokens/${id}/replace`)).status, 400);
+  env.DB.raw.prepare("UPDATE users SET role = 'member' WHERE id = ?").run(user.id);
+  assert.equal((await owner.post(`/api/tokens/${id}/replace`)).status, 400);
+  assert.equal((await bearer(env, token, "/api/v1/me")).status, 200);
+});
+
+test("the Run key reads the REST API with the session, guests included, and nothing signed out", async () => {
+  const env = makeEnv();
+  await pushReadings(env, [row(1, "2026-10-30T00:10:00Z")]);
+  const { client } = await signedIn(env, "guest");
+  const { status, body } = await client.get("/api/try/v1/buoys/1/readings?limit=5");
+  assert.equal(status, 200);
+  assert.deepEqual(Object.keys(body), ["ok", "readings", "next_cursor"]);
+  assert.equal((await client.get("/api/try/v1/me")).body.token, null);
+  assert.equal((await client.get("/api/try/v1/nope")).status, 404);
+  assert.equal((await client.post("/api/try/v1/buoys/1/tx-count", { tx_count: 1 })).status, 404);
+  assert.equal((await worker.fetch(new Request(`${APP_URL}/api/try/v1/buoys`), env)).status, 401);
+});
+
+test("openapi.json has an example for every JSON reply, naming every field the API sends", async () => {
+  const env = makeEnv();
+  await pushReadings(env, [row(1, "2026-10-30T00:10:00Z")]);
+  const { client } = await signedIn(env, "member");
+  const { token } = (await makeToken(client)).body;
+  const spec = await (await worker.fetch(new Request(`${APP_URL}/api/v1/openapi.json`), env)).json();
+  for (const [path, operations] of Object.entries(spec.paths)) {
+    if (path === "/openapi.json") continue;
+    for (const [method, operation] of Object.entries(operations)) {
+      const example = operation.responses["200"].content["application/json"].example;
+      assert.ok(example, `${method} ${path} has no example`);
+      if (method !== "get") continue;
+      const live = await (await bearer(env, token, `/api/v1${path.replace("{buoy_id}", "1")}`)).json();
+      for (const key of Object.keys(live)) assert.ok(key in example, `${method} ${path} sends ${key}, which its example lacks`);
+    }
+  }
+});
+
+test("each write in openapi.json names the scope the API asks for", async () => {
+  const env = makeEnv();
+  const { client } = await signedIn(env, "member");
+  const { token } = (await makeToken(client)).body;
+  const spec = await (await worker.fetch(new Request(`${APP_URL}/api/v1/openapi.json`), env)).json();
+  for (const [path, { post }] of Object.entries(spec.paths)) {
+    if (!post) continue;
+    const response = await bearer(env, token, `/api/v1${path.replace(/\{\w+\}/, "1")}`, { method: "POST", body: {} });
+    assert.match((await response.json()).error, new RegExp(post["x-scope"]), path);
+  }
+});
+
 test("the signed-in front end reads a buoy's readings too", async () => {
   const env = makeEnv();
   await pushReadings(env, [row(1, "2026-10-30T00:10:00Z")]);

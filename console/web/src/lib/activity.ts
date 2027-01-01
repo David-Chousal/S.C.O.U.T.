@@ -59,6 +59,7 @@ const VERBS: Record<string, string> = {
   "user.bootstrap_admin": "became the first admin",
   "user.guest_signup": "signed in as a guest",
   "token.create": "made an API token",
+  "token.replace": "replaced an API token",
   "token.revoke": "revoked an API token",
   "dashboard.create": "made the dashboard {target}",
   "dashboard.save": "saved the dashboard {target}",

@@ -57,7 +57,7 @@ Dashboard, Fleet, Readings, Activity and More.
 | Reports | members save and make CSVs; everyone previews and prints | The report builder. [More below](#reports) |
 | Team | admin | People with a real account (not self-signed-up guests): role, last active, and a ⋯ menu with **Reset link**, **Turn off two-factor** (see [Two-factor sign-in](#two-factor-sign-in)) and **Remove**. Remove disables the account and signs it out everywhere; it is not deleted, since the audit log refers to people. To bring someone back, invite the same email: the account returns with the invite's role and without its old password or sign-in links. You cannot remove yourself, and lowering your own role from admin asks first, since only another admin can give it back. **Invite** [emails](#email-invites-and-reset-links-one-time-needs-the-account-owner) the person a single-use link, valid 7 days; **Copy link** in the same dialog is the second way to send it, and the link is shown outright only when the email could not go out |
 | Settings | yourself | **Account** ([Your account](#your-account)), **Notifications** ([Email alerts](#email-alerts)) and **This browser** (theme, table density, reduced motion, UTC or local times, automatic refresh, start page, keyboard shortcuts, reset), kept in this browser's storage |
-| Developer | member, admin; Storage is admins only | **API tokens:** name, expiry (7, 30, 90 or 365 days, or never), scopes `read:telemetry`, `write:settings` and `write:firmware`; shown once, stored hashed, revocable. **Storage:** R2 use against the console's ceilings and the free tier, the newest backup, and Fred's use today |
+| Developer | everyone; System is admins only | **Start:** a curl, Python or JavaScript script for the buoy and dates you pick, and a Run key that shows the real reply. **Tokens:** name, expiry (7, 30, 90 or 365 days, or never) and the scopes your role can use (`read:telemetry`, `write:settings`, `write:firmware`); shown once, stored hashed, replaceable, revocable. **API reference:** every endpoint, drawn from `openapi.json`. **System:** R2 use against the console's ceilings, the newest backup with a warning when one is missed, and Fred's use today |
 | Ask Fred (top bar) | members and admins confirm changes; guests ask only | The assistant ([below](#fred-the-assistant)), a resizable panel docked on the right; a full-screen sheet on phones |
 | Help | (read only) | Task-first guide: how data reaches the console, connecting a shore station, adding a buoy, changing its settings, troubleshooting, roles, shortcuts and the API |
 | Sign in, invite, reset | — | Google, GitHub or password, or **Sign in as guest**. A provider's key shows only when it is set up. The ocean video beside the form (`web/public/login/`) is cut by `web/scripts/build-login-video.py` |
@@ -206,6 +206,16 @@ A token acts with its owner's role at the time of use, so disabling or demoting 
 their tokens at once. Described in [`worker/openapi.json`](worker/openapi.json), served publicly at
 `/api/v1/openapi.json`. Migration `0005-api-tokens.sql`.
 
+- `GET /api/v1/me` takes any valid token and answers with its owner, role, scopes and expiry.
+- Readings come a page at a time: while `next_cursor` is not null, send it back as `cursor`. `format=csv`
+  answers in the report's raw-row columns, with the cursor in the `X-Next-Cursor` header.
+- A token can only be made with scopes its owner's role can use. `POST /api/tokens/:id/replace` issues a
+  new secret with the same name, scopes and lifetime, and revokes the old one in the same batch.
+- `GET /api/try/v1/…` answers as `/api/v1/…` does, for a signed-in session instead of a token. It only
+  reads, and serves the Developer page's Run key.
+- The API reference tab needs `x-group`, `x-scope` and an example on every operation in `openapi.json`;
+  `test/api-v1-test.js` checks them.
+
 **Firmware over WiFi** ([ADR-0016](../docs/decisions/0016-firmware-delivery-over-wifi.md),
 [SCO-312](https://linear.app/scout1/issue/SCO-312)): `POST /api/v1/buoys/:id/firmware` takes a signed
 `.scoutfw` bundle as `application/octet-stream` (scope `write:firmware`, owner must be an admin; image ≤ 224 KB);
@@ -290,7 +300,7 @@ tier of Google's Gemini API.
 - **Limits:** `ASSISTANT_DAILY_CAP` (40) and `ASSISTANT_DAILY_CAP_GUEST` (10) questions a day per
   person, from `wrangler.toml`. When Gemini is rate-limited it retries once, then a smaller
   Workers AI model answers with no drafting (the `[ai]` binding). Admins see today's use under
-  Developer → Storage; check it before a demo.
+  Developer → System; check it before a demo.
 - **Morning brief:** the daily cron (with the backup) still writes a brief from facts worked out
   in code, served at `GET /api/assistant/brief`, but the Dashboard no longer shows it. Migration
   `0012-assistant-brief.sql`.
@@ -578,7 +588,7 @@ console caps itself. Layer by layer:
 | Monthly ceilings: **100,000 writes** (10% of free), **1,000,000 reads** (10%) | `BUDGET` in `worker/storage.js` | Operation charges; past the ceiling the call is refused and R2 is never reached |
 | **2 GB stored** (20% of free), summed from the console's own ledger, not a billable list call | same | Storage charges |
 | **25 MB** per object (report images **1 MB**, PNG or JPEG by their own bytes, 50 per person; field photos **1 MB**, 6 per entry); writes only under `backups/`, `reports/`, `report-images/` or `field-photos/` | same, `worker/report-images.js` and `worker/field-log.js` | One huge file; files no lifecycle rule would delete |
-| Admin-only **Storage** tab (Developer) | front end | Use you can't see |
+| Admin-only **System** tab (Developer) | front end | Use you can't see |
 
 **Report images:** the Image block keeps uploads under `report-images/`. When two lifecycle rules
 match an object, R2 applies the earlier expiry, so the bucket no longer has a prefix-less catch-all

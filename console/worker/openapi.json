@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "S.C.O.U.T. Console API",
-    "version": "1.0.0",
-    "description": "Read the buoys, their readings, heat stress and settings; request a transmit count. Make a personal token on the console's Developer page and send it as `Authorization: Bearer sct_…`. A token acts with its owner's current role, limited by its scopes."
+    "version": "1.1.0",
+    "description": "Read the buoys, their readings, heat stress and settings; change buoy settings; send signed firmware. Make a personal token on the console's Developer page and send it as `Authorization: Bearer sct_…`. A token acts with its owner's current role, limited by its scopes."
   },
   "servers": [
     {
@@ -135,7 +135,10 @@
         "properties": {
           "source": {
             "type": "string",
-            "enum": ["radio", "card"],
+            "enum": [
+              "radio",
+              "card"
+            ],
             "description": "How the reading reached the console: by radio, or only from an imported SD card."
           },
           "buoy_id": {
@@ -457,6 +460,93 @@
     }
   },
   "paths": {
+    "/me": {
+      "get": {
+        "summary": "Who this token belongs to and what it can do",
+        "description": "Any valid token, whatever its scopes. Use it to check a token works.",
+        "responses": {
+          "200": {
+            "description": "The token and its owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "email": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "guest",
+                            "member",
+                            "admin"
+                          ]
+                        }
+                      }
+                    },
+                    "token": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "Null for the console's own Run key",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "expires_at": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Unix ms; null never expires"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "user": {
+                    "email": "you@example.com",
+                    "name": "Your name",
+                    "role": "member"
+                  },
+                  "token": {
+                    "name": "analysis notebook",
+                    "scopes": [
+                      "read:telemetry"
+                    ],
+                    "expires_at": 1795939800000
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that is expired, replaced or revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-group": "About the API",
+        "x-scope": null
+      }
+    },
     "/buoys": {
       "get": {
         "summary": "Every buoy, its transmit count and freshness",
@@ -476,12 +566,30 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "ok": true,
+                  "buoys": [
+                    {
+                      "buoy_id": 1,
+                      "label": "Buoy 1",
+                      "tx_count_requested": null,
+                      "tx_count_reported": 3,
+                      "reported_at": 1793347800000,
+                      "last_seen_at": 1793347860000,
+                      "clock_lost": 0,
+                      "state": "default",
+                      "settings_state": "default",
+                      "battery_v": "3.30",
+                      "readings_7d": 21
+                    }
+                  ]
                 }
               }
             }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -491,7 +599,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -500,13 +608,15 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Buoys and readings",
+        "x-scope": "read:telemetry"
       }
     },
     "/buoys/{buoy_id}/readings": {
       "get": {
         "summary": "A buoy's readings, newest first",
-        "description": "Scope: read:telemetry.",
+        "description": "Scope: read:telemetry. One page at a time: while `next_cursor` is not null, send it back as `cursor` with the same from, to and limit for the next page. With `format=csv` the cursor is in the `X-Next-Cursor` header, which is absent on the last page.",
         "parameters": [
           {
             "name": "buoy_id",
@@ -544,7 +654,29 @@
               "minimum": 1,
               "maximum": 1000,
               "default": 200
-            }
+            },
+            "description": "Readings a page"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "next_cursor from the page before"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "default": "json"
+            },
+            "description": "csv has a header line on every page"
           }
         ],
         "responses": {
@@ -560,14 +692,48 @@
                       "items": {
                         "$ref": "#/components/schemas/Reading"
                       }
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Send as cursor for the next page; null on the last"
                     }
                   }
+                },
+                "example": {
+                  "ok": true,
+                  "readings": [
+                    {
+                      "buoy_id": "1",
+                      "timestamp_utc": "2026-10-30T08:10:00Z",
+                      "record_seq": "2",
+                      "temp_c": "26.4",
+                      "battery_v": "3.30",
+                      "flags": "",
+                      "tx_count": "3",
+                      "source": "radio"
+                    }
+                  ],
+                  "next_cursor": "MjAyNi0xMC0zMFQwODoxMDowMFp8Mg"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "X-Next-Cursor": {
+                "description": "CSV only: the next page's cursor",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
           },
           "400": {
-            "description": "Error",
+            "description": "A parameter or the body is not valid; `error` says which",
             "content": {
               "application/json": {
                 "schema": {
@@ -577,7 +743,7 @@
             }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -587,7 +753,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -596,7 +762,9 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Buoys and readings",
+        "x-scope": "read:telemetry"
       }
     },
     "/settings": {
@@ -621,12 +789,40 @@
                       "type": "object"
                     }
                   }
+                },
+                "example": {
+                  "ok": true,
+                  "buoys": [
+                    {
+                      "buoy_id": 1,
+                      "label": "Buoy 1",
+                      "tx_count_requested": null,
+                      "tx_count_reported": 3,
+                      "reported_at": 1793347800000,
+                      "last_seen_at": 1793347860000,
+                      "clock_lost": 0,
+                      "state": "default",
+                      "settings_state": "default",
+                      "battery_v": "3.30",
+                      "readings_7d": 21
+                    }
+                  ],
+                  "firmware": {
+                    "settings": [
+                      {
+                        "key": "tx_count",
+                        "label": "Transmits a day",
+                        "value": "3 a day",
+                        "change": "radio"
+                      }
+                    ]
+                  }
                 }
               }
             }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -636,7 +832,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -645,7 +841,9 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Settings",
+        "x-scope": "read:telemetry"
       }
     },
     "/buoys/{buoy_id}/tx-count": {
@@ -680,16 +878,34 @@
                     "maximum": 3
                   }
                 }
+              },
+              "example": {
+                "tx_count": 2
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Requested"
+            "description": "Requested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
           },
           "400": {
-            "description": "Error",
+            "description": "A parameter or the body is not valid; `error` says which",
             "content": {
               "application/json": {
                 "schema": {
@@ -699,7 +915,7 @@
             }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -709,7 +925,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -718,7 +934,9 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Settings",
+        "x-scope": "write:settings"
       }
     },
     "/openapi.json": {
@@ -729,7 +947,9 @@
           "200": {
             "description": "OpenAPI 3 document"
           }
-        }
+        },
+        "x-group": "About the API",
+        "x-scope": null
       }
     },
     "/buoys/{buoy_id}/settings": {
@@ -832,16 +1052,37 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "settings": {
+                  "sample_interval_min": 15,
+                  "audio_clip_s": 30
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Requested"
+            "description": "Requested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
           },
           "400": {
-            "description": "Error",
+            "description": "A parameter or the body is not valid; `error` says which",
             "content": {
               "application/json": {
                 "schema": {
@@ -851,7 +1092,7 @@
             }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -861,7 +1102,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -870,7 +1111,9 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Settings",
+        "x-scope": "write:settings"
       }
     },
     "/buoys/{buoy_id}/firmware": {
@@ -904,12 +1147,29 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "ok": true,
+                  "jobs": [
+                    {
+                      "id": "5f0c2c1e-9f0b-4b8e-8b5e-0d7c3f1f2a10",
+                      "buoy_id": 1,
+                      "version": "v0.2.1",
+                      "size": 148224,
+                      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                      "state": "pending",
+                      "detail": null,
+                      "uploaded_by": "you@example.com",
+                      "uploaded_at": 1793347800000,
+                      "updated_at": 1793347800000
+                    }
+                  ]
                 }
               }
             }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -919,7 +1179,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -928,7 +1188,9 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Firmware",
+        "x-scope": "read:telemetry"
       },
       "post": {
         "summary": "Upload a signed firmware bundle (.scoutfw)",
@@ -968,12 +1230,27 @@
                       "$ref": "#/components/schemas/FirmwareJob"
                     }
                   }
+                },
+                "example": {
+                  "ok": true,
+                  "job": {
+                    "id": "5f0c2c1e-9f0b-4b8e-8b5e-0d7c3f1f2a10",
+                    "buoy_id": 1,
+                    "version": "v0.2.1",
+                    "size": 148224,
+                    "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                    "state": "pending",
+                    "detail": null,
+                    "uploaded_by": "you@example.com",
+                    "uploaded_at": 1793347800000,
+                    "updated_at": 1793347800000
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Error",
+            "description": "A parameter or the body is not valid; `error` says which",
             "content": {
               "application/json": {
                 "schema": {
@@ -983,7 +1260,7 @@
             }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -993,7 +1270,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -1003,7 +1280,7 @@
             }
           },
           "404": {
-            "description": "Error",
+            "description": "No such buoy or job",
             "content": {
               "application/json": {
                 "schema": {
@@ -1013,7 +1290,7 @@
             }
           },
           "409": {
-            "description": "Error",
+            "description": "Firmware is already on its way, or this version is not newer",
             "content": {
               "application/json": {
                 "schema": {
@@ -1023,7 +1300,7 @@
             }
           },
           "413": {
-            "description": "Error",
+            "description": "The bundle is too large",
             "content": {
               "application/json": {
                 "schema": {
@@ -1032,7 +1309,9 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Firmware",
+        "x-scope": "write:firmware"
       }
     },
     "/firmware/{job_id}/cancel": {
@@ -1051,10 +1330,25 @@
         ],
         "responses": {
           "200": {
-            "description": "Canceled"
+            "description": "Canceled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -1064,7 +1358,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -1074,7 +1368,7 @@
             }
           },
           "404": {
-            "description": "Error",
+            "description": "No such buoy or job",
             "content": {
               "application/json": {
                 "schema": {
@@ -1084,7 +1378,7 @@
             }
           },
           "409": {
-            "description": "Error",
+            "description": "The buoy has already accepted the job",
             "content": {
               "application/json": {
                 "schema": {
@@ -1093,7 +1387,9 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Firmware",
+        "x-scope": "write:firmware"
       }
     },
     "/heat-stress": {
@@ -1107,12 +1403,74 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HeatStressView"
+                },
+                "example": {
+                  "ok": true,
+                  "window_days": 84,
+                  "alert_levels": [
+                    "No Stress",
+                    "Bleaching Watch",
+                    "Bleaching Warning",
+                    "Alert Level 1",
+                    "Alert Level 2",
+                    "Alert Level 3",
+                    "Alert Level 4",
+                    "Alert Level 5"
+                  ],
+                  "generated_at": "2027-04-02T18:00:00.000Z",
+                  "buoys": [
+                    {
+                      "buoy_id": 1,
+                      "label": "Buoy 1",
+                      "mmm": {
+                        "value_c": 27.8,
+                        "source": "noaa_crw_5km",
+                        "latitude": 21.46,
+                        "longitude": -157.8,
+                        "cell_latitude": 21.475,
+                        "cell_longitude": -157.825,
+                        "set_by": "you@example.com",
+                        "set_at": 1793347800000
+                      },
+                      "threshold_c": 28.8,
+                      "samples_per_day": 3,
+                      "current": {
+                        "day": "2027-04-02",
+                        "sst": 28.9,
+                        "hotspot": 1.1,
+                        "dhw": 2.3,
+                        "alert": "Bleaching Warning",
+                        "level": 2,
+                        "window_coverage": 0.98,
+                        "days_old": 0
+                      },
+                      "series": [
+                        {
+                          "day": "2027-04-02",
+                          "sst": 28.9,
+                          "hotspot": 1.1,
+                          "dhw": 2.3,
+                          "alert": "Bleaching Warning",
+                          "level": 2,
+                          "window_coverage": 0.98
+                        }
+                      ],
+                      "summary": {
+                        "peak_dhw": 2.3,
+                        "peak_dhw_day": "2027-04-02",
+                        "peak_alert": "Bleaching Warning",
+                        "days": 84,
+                        "days_at_or_above_threshold": 9
+                      },
+                      "note": null
+                    }
+                  ]
                 }
               }
             }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -1122,7 +1480,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -1131,7 +1489,9 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Heat stress",
+        "x-scope": "read:telemetry"
       }
     },
     "/buoys/{buoy_id}/heat-stress": {
@@ -1157,12 +1517,58 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BuoyHeatStress"
+                },
+                "example": {
+                  "ok": true,
+                  "buoy_id": 1,
+                  "label": "Buoy 1",
+                  "mmm": {
+                    "value_c": 27.8,
+                    "source": "noaa_crw_5km",
+                    "latitude": 21.46,
+                    "longitude": -157.8,
+                    "cell_latitude": 21.475,
+                    "cell_longitude": -157.825,
+                    "set_by": "you@example.com",
+                    "set_at": 1793347800000
+                  },
+                  "threshold_c": 28.8,
+                  "samples_per_day": 3,
+                  "current": {
+                    "day": "2027-04-02",
+                    "sst": 28.9,
+                    "hotspot": 1.1,
+                    "dhw": 2.3,
+                    "alert": "Bleaching Warning",
+                    "level": 2,
+                    "window_coverage": 0.98,
+                    "days_old": 0
+                  },
+                  "series": [
+                    {
+                      "day": "2027-04-02",
+                      "sst": 28.9,
+                      "hotspot": 1.1,
+                      "dhw": 2.3,
+                      "alert": "Bleaching Warning",
+                      "level": 2,
+                      "window_coverage": 0.98
+                    }
+                  ],
+                  "summary": {
+                    "peak_dhw": 2.3,
+                    "peak_dhw_day": "2027-04-02",
+                    "peak_alert": "Bleaching Warning",
+                    "days": 84,
+                    "days_at_or_above_threshold": 9
+                  },
+                  "note": null
                 }
               }
             }
           },
           "401": {
-            "description": "Error",
+            "description": "No token, or one that is expired, replaced or revoked",
             "content": {
               "application/json": {
                 "schema": {
@@ -1172,7 +1578,7 @@
             }
           },
           "403": {
-            "description": "Error",
+            "description": "The token lacks the scope, or its owner's role cannot do this",
             "content": {
               "application/json": {
                 "schema": {
@@ -1182,7 +1588,7 @@
             }
           },
           "404": {
-            "description": "Error",
+            "description": "No such buoy or job",
             "content": {
               "application/json": {
                 "schema": {
@@ -1191,7 +1597,9 @@
               }
             }
           }
-        }
+        },
+        "x-group": "Heat stress",
+        "x-scope": "read:telemetry"
       }
     }
   }

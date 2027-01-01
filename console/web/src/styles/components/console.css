@@ -59,7 +59,6 @@
 /* QC marks on the Readings table: a chip like the flag chips, right after the value (audit 1, RD1). */
 .sc-qcell__mark { height: auto; margin-left: var(--space-2); padding: 0 var(--space-1); font: var(--type-small-medium); letter-spacing: 0; text-transform: none; vertical-align: 1px; }
 @container page (max-width: 639px) { .sc-readings-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
-/* Developer: a token's scopes and dates under its name. */
 /* The New API token card (a dialog). */
 .sc-token-card { gap: var(--space-4); }
 /* One scope: its box, then the name and what it allows, wrapping beside the box. */

@@ -225,8 +225,9 @@ export function HelpGuide() {
 
         <GuideSection id="api" eyebrow="Developer" title="Use the data in scripts and notebooks">
           <p className="sc-guide__text">
-            Make a personal token on <b>Developer → API tokens</b> and send it as a header with every request to <code>/api/v1</code>. It acts
-            with your role, limited to the scopes you gave it. Every change anyone makes is listed on <b>Activity</b>.
+            <b>Developer → Start</b> writes a script for the buoy and dates you pick, in curl, Python or JavaScript. It needs a personal token
+            from <b>Developer → Tokens</b>, sent as a header with every request to <code>/api/v1</code>. A token acts with your role, limited to
+            what you let it do. Every change anyone makes is listed on <b>Activity</b>.
           </p>
           <CopyCommand command="Authorization: Bearer sct_…" />
         </GuideSection>
