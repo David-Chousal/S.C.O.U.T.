@@ -52,17 +52,25 @@ function moveFocus(event: KeyboardEvent, items: HTMLElement[]): boolean {
   return true;
 }
 
-interface SubmenuRowProps { spec: SubmenuSpec; open: boolean; value: string; onOpen: (focus: boolean) => void; onToggle: () => void; onPick: (value: string) => void }
+/** Long enough for the mouse to cross the gap between a row and its choices. */
+const LEAVE_MS = 150;
 
-/** A row that opens its choices beside the menu (inline beneath it on a phone): hover, click, or →. */
-function SubmenuRow({ spec, open, value, onOpen, onToggle, onPick }: SubmenuRowProps) {
+interface SubmenuRowProps { spec: SubmenuSpec; open: boolean; value: string; onOpen: (focus: boolean) => void; onLeave: () => void; onToggle: () => void; onPick: (value: string) => void }
+
+/** A row that opens its choices beside the menu (inline beneath it on a phone): hover, click, or →.
+ * It closes once the mouse has left both the row and its choices. */
+function SubmenuRow({ spec, open, value, onOpen, onLeave, onToggle, onPick }: SubmenuRowProps) {
   const subId = useId();
   const subRef = useRef<HTMLDivElement>(null);
   // A mouse has already opened the row by hovering, so its click keeps it open; a tap toggles it.
   const pointer = useRef("");
+  const leaving = useRef<number | undefined>(undefined);
   const current = spec.choices.find((c) => c.value === value);
+  useEffect(() => () => window.clearTimeout(leaving.current), []);
   return (
-    <div role="none" className="sc-account__has-sub">
+    <div role="none" className="sc-account__has-sub"
+      onPointerEnter={() => window.clearTimeout(leaving.current)}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") leaving.current = window.setTimeout(onLeave, LEAVE_MS); }}>
       <button type="button" role="menuitem" className="sc-account__link sc-account__item" aria-haspopup="menu" aria-expanded={open}
         aria-controls={open ? subId : undefined}
         onPointerDown={(e) => { pointer.current = e.pointerType; }}
@@ -150,6 +158,13 @@ export function AccountMenu({ user }: { user: User }) {
     setSub(id);
   }
 
+  /** The mouse left a submenu: close it, unless another has opened since. Focus inside goes back to its row. */
+  function leaveSub(id: SubmenuId) {
+    const active = document.activeElement;
+    if (active?.matches(OPTION)) active.closest(".sc-account__has-sub")?.querySelector<HTMLElement>(ITEM)?.focus();
+    setSub((now) => (now === id ? null : now));
+  }
+
   function onMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
     const inSub = target.matches(OPTION);
@@ -186,7 +201,7 @@ export function AccountMenu({ user }: { user: User }) {
         <div role="separator" className="sc-menu__sep" />
         {SUBMENUS.map((spec) => (
           <SubmenuRow key={spec.id} spec={spec} open={sub === spec.id} value={preferences[spec.id]}
-            onOpen={(focus) => openSub(spec.id, focus)} onToggle={() => (sub === spec.id ? setSub(null) : openSub(spec.id, false))}
+            onOpen={(focus) => openSub(spec.id, focus)} onLeave={() => leaveSub(spec.id)} onToggle={() => (sub === spec.id ? setSub(null) : openSub(spec.id, false))}
             onPick={(value) => update({ [spec.id]: value } as Partial<Preferences>)} />
         ))}
         <div role="separator" className="sc-menu__sep" />
