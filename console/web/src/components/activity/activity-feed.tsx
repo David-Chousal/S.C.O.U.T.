@@ -8,7 +8,7 @@ import { api } from "@/lib/api/client";
 import type { AuditEntry } from "@/lib/api/types";
 import { changeLines } from "@/lib/audit-format";
 import { useApi } from "@/lib/use-api";
-import { Select } from "@/components/ui/select";
+import { MultiFilter } from "@/components/ui/multi-filter";
 import { PagedTable, usePages } from "@/components/table/paged-table";
 
 const KINDS = Object.keys(KIND_LABEL).filter((k) => k !== "signins") as ActivityKind[];
@@ -34,24 +34,33 @@ function setParam(key: string, value: string | null) {
   window.history.replaceState(null, "", url);
 }
 
+/** One address entry per choice (?kind=buoys&kind=team), so a name with a comma is safe. */
+function setParams(key: string, values: readonly string[]) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete(key);
+  values.forEach((value) => url.searchParams.append(key, value));
+  window.history.replaceState(null, "", url);
+}
+
 /** What changed, by whom and when, grouped by day (audit 1, section 6.3). Filters live in the
  * address so a view can be linked; sign-ins are hidden unless asked for (DV2). */
 export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } = {}) {
   const params = useSearchParams();
   const { data, error, updatedAt, reload } = useApi<{ entries: AuditEntry[] }>(api.audit);
-  const [kind, setKind] = useState<string>(() => params?.get("kind") ?? "");
-  const [person, setPerson] = useState<string>(() => params?.get("person") ?? "");
+  const [kinds, setKinds] = useState<ActivityKind[]>(() => KINDS.filter((k) => params?.getAll("kind").includes(k)));
+  const [people, setPeople] = useState<string[]>(() => [...new Set(params?.getAll("person").filter(Boolean))]);
   const [signIns, setSignIns] = useState(() => params?.get("signins") === "1");
   const [now] = useState(() => Date.now());
   const all = data?.entries ?? [];
   const about = (e: AuditEntry) => !buoy || (e.action.startsWith("buoy.") && (e.target === String(buoy.id) || e.target === buoy.label))
     || (e.action.startsWith("firmware.") && e.target === `buoy ${buoy.id}`);
   const shown = all.filter((e) => about(e) && (signIns || kindOf(e.action) !== "signins")
-    && (!kind || kindOf(e.action) === kind) && (!person || who(e) === person));
-  const pages = usePages(shown, { resetKey: `${kind}-${person}-${signIns}` });
+    && (kinds.length === 0 || kinds.includes(kindOf(e.action))) && (people.length === 0 || people.includes(who(e))));
+  const pages = usePages(shown, { resetKey: JSON.stringify([kinds, people, signIns]) });
 
   if (!data) return error ? <LoadFailure error={error} onRetry={reload} /> : <DelayedSkeleton rows={8} label="Loading activity" />;
-  const people = filterPeople(data.entries, signIns);
+  // Someone chosen stays listed even when none of their entries are, so they can be taken off again.
+  const names = [...new Set([...filterPeople(data.entries, signIns), ...people])].sort((a, b) => a.localeCompare(b));
   const groups = groupByDay(pages.rows, now);
 
   return (
@@ -62,13 +71,12 @@ export function ActivityFeed({ buoy }: { buoy?: { id: number; label: string } } 
       </div>
       {error && <Freshness updatedAt={updatedAt} error={error} onRetry={reload} />}
       <div className="sc-activity__filters">
-        {/* The console's own filter keys, as on the Dashboard and Readings, not the browser's selects. */}
-        <Select aria-label="Kind" icon="filter" value={kind}
-          options={[{ value: "", label: "Everything" }, ...KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))]}
-          onChange={(next) => { setKind(next); setParam("kind", next || null); }} />
-        <Select aria-label="Person" icon="team" value={person}
-          options={[{ value: "", label: "Everyone" }, ...people.map((p) => ({ value: p, label: p }))]}
-          onChange={(next) => { setPerson(next); setParam("person", next || null); }} />
+        <MultiFilter label="Type" icon="filter" allLabel="Everything" picked={kinds}
+          options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))}
+          onChange={(next) => { setKinds(next); setParams("kind", next); }} />
+        <MultiFilter label="People" icon="team" allLabel="Everyone" picked={people}
+          options={names.map((name) => ({ value: name, label: name }))}
+          onChange={(next) => { setPeople(next); setParams("person", next); }} />
         <label className="sc-check">
           <input type="checkbox" checked={signIns} onChange={(e) => { setSignIns(e.target.checked); setParam("signins", e.target.checked ? "1" : null); }} />
           Show sign-ins

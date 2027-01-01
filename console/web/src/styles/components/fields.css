@@ -29,6 +29,9 @@
 .sc-input--select .sc-ico { flex: none; color: var(--ink-muted); }
 .sc-input--select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-fieldset > .sc-input--select { width: 100%; }
+/* A list filter (multi-filter.tsx): its label never changes, and the count takes the icon's 16 px. */
+.sc-filter.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.sc-filter__count { flex: none; display: grid; place-items: center; box-sizing: border-box; width: 16px; height: 16px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); font: var(--type-label); letter-spacing: 0; }
 .sc-input[aria-invalid="true"] { border-color: var(--negative); border-width: 1.5px; }
 /* A stored value stays in normal ink while it cannot be edited; only the border says so (audit 1, SE3). */
 .sc-input[readonly], .sc-input:disabled { background-color: var(--surface-sunken); color: var(--ink); cursor: default; }

@@ -8,7 +8,7 @@ const eslintConfig = defineConfig([
   {
     // One dropdown (CLAUDE.md standing rule 11). Sizes need no rule: Key, Select and Segmented have only one.
     files: ["src/**/*.tsx"],
-    ignores: ["src/components/ui/select.tsx", "src/components/ui/range-picker.tsx", "src/components/reports/builder/report-toolbar.tsx"],
+    ignores: ["src/components/ui/select.tsx", "src/components/ui/multi-filter.tsx", "src/components/ui/range-picker.tsx", "src/components/reports/builder/report-toolbar.tsx"],
     rules: {
       "no-restricted-syntax": ["error",
         { selector: "JSXOpeningElement[name.name='select']", message: "Use <Select> from components/ui/select.tsx, the console's one dropdown (CLAUDE.md rule 11)." },

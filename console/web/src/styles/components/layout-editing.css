@@ -65,6 +65,8 @@
 @keyframes sc-rail-out { to { opacity: 0; transform: translateX(32px); } }
 /* Far left, level with the keys, so it moves none of them when it appears. */
 .sc-editbar__dirty.sc-editbar__dirty { margin-right: auto; color: var(--caution); }
+/* One width for Expand and Collapse, so the keys beside it stay put. */
+.sc-editbar__zoom { justify-content: center; min-width: 88px; }
 .sc-layout { display: grid; gap: var(--space-8); }
 .sc-layout--editing { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
 /* The library stays in view while the board scrolls, capped to the window with its own scroller,

@@ -2,7 +2,8 @@
    Every time-range filter: presets on the left with a check by the current one, and where the
    filter takes custom days a month calendar of rounded day tiles. On a phone it is a sheet from
    the bottom, presets above the calendar, every target 44 px. */
-.sc-rangepick-key { max-width: 100%; }
+/* One width for every value, so choosing another range moves nothing beside it. */
+.sc-rangepick-key { box-sizing: border-box; width: 184px; max-width: 100%; }
 .sc-rangepick-key > .sc-input--select__value { flex: 1; text-align: left; }
 .sc-rangepick { box-sizing: border-box; display: grid; grid-template-columns: max-content auto; gap: var(--space-5); max-height: calc(100vh - 16px); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-pop); }
 /* Placed by use-popover.ts, fixed from <body> like the console's other popovers, but tall enough for a month. */

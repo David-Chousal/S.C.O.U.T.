@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { api } from "@/lib/api/client";
 import { DEFAULT_PREFERENCES } from "@/lib/preferences";
@@ -56,6 +56,32 @@ describe("TopBar", () => {
     expect(theme.textContent).toContain("System");
     await userEvent.click(screen.getByRole("menuitemradio", { name: "Dark" }));
     expect(update).toHaveBeenCalledWith({ theme: "dark" });
+  });
+
+  test("hovering Theme opens it; its choices keep it open, and moving to another row closes it", async () => {
+    const mouse = userEvent.setup();
+    renderBar();
+    await mouse.click(screen.getByRole("button", { name: "Account: David Chousal" }));
+    await mouse.hover(screen.getByRole("menuitem", { name: /Theme/ }));
+    await mouse.hover(screen.getByRole("menuitemradio", { name: "Dark" }));
+    await new Promise((done) => setTimeout(done, 250));
+    expect(screen.getByRole("menu", { name: "Theme" })).toBeDefined();
+    await mouse.hover(screen.getByRole("menuitem", { name: /Account settings/ }));
+    await waitFor(() => expect(screen.queryByRole("menu", { name: "Theme" })).toBeNull());
+    expect(screen.getByRole("menu", { name: "Account" })).toBeDefined();
+  });
+
+  test("moving from Theme to Time zone swaps them, and leaving the menu closes the open one", async () => {
+    const mouse = userEvent.setup();
+    renderBar();
+    await mouse.click(screen.getByRole("button", { name: "Account: David Chousal" }));
+    await mouse.hover(screen.getByRole("menuitem", { name: /Theme/ }));
+    await mouse.hover(screen.getByRole("menuitem", { name: /Time zone/ }));
+    await new Promise((done) => setTimeout(done, 250));
+    expect(screen.queryByRole("menu", { name: "Theme" })).toBeNull();
+    expect(screen.getByRole("menu", { name: "Time zone" })).toBeDefined();
+    await mouse.unhover(screen.getByRole("menuitem", { name: /Time zone/ }));
+    await waitFor(() => expect(screen.queryByRole("menu", { name: "Time zone" })).toBeNull());
   });
 
   test("→ opens Time zone on its checked choice; Escape closes the submenu first, then the menu", async () => {
