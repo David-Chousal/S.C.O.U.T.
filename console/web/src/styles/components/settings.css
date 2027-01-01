@@ -23,6 +23,8 @@
 .sc-setsection__text { display: grid; gap: var(--space-1); min-width: 0; }
 .sc-setsection__title { margin: 0; font: var(--type-title); letter-spacing: var(--track-snug); }
 .sc-setsection__text .sc-help { margin: 0; }
+/* Every section's own key is as wide as the keys in its card. */
+.sc-setsection__head > .sc-key { box-sizing: border-box; width: 176px; }
 .sc-setsection__fact { display: block; color: var(--ink); overflow-wrap: anywhere; }
 .sc-setcard { min-width: 0; padding: 0 var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
 .sc-setcard__body { margin: 0; padding: var(--space-4) 0; font: var(--type-body); }
@@ -85,6 +87,7 @@ label.sc-setrow__title { cursor: pointer; }
 }
 @container page (max-width: 639px) {
   .sc-settings-form { grid-template-columns: minmax(0, 1fr); }
+  .sc-setsection__head > .sc-key { width: 152px; }
   .sc-settings-tabs { --tab-gap: 0px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .sc-settings-tabs .sc-tab { flex: none; }
   .sc-setcard { padding: 0 var(--space-4); }

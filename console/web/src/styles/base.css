@@ -41,3 +41,12 @@ p.sc-help { margin: 0; }
   [aria-pressed="true"], [aria-checked="true"], [aria-current="page"], [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .sc-skel { background: GrayText; }
 }
+
+/* Every "show more" (details): what it holds unrolls and fades in, and back. A browser that cannot
+   animate to an automatic height only fades; an older one opens at once, as does Reduce motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion]) details { interpolate-size: allow-keywords; }
+  :root:not([data-reduced-motion]) details::details-content { block-size: 0; overflow: clip; overflow-clip-margin: var(--space-1); opacity: 0;
+    transition: block-size var(--dur-3) var(--ease-out), opacity var(--dur-3) var(--ease-out), content-visibility var(--dur-3) allow-discrete; }
+  :root:not([data-reduced-motion]) details[open]::details-content { block-size: auto; opacity: 1; }
+}

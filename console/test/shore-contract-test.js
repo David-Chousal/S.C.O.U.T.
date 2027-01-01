@@ -49,7 +49,7 @@ test("the S3's rows store once each, and a repeat push stores nothing", async ()
   const token = await deviceToken(env);
   // Today's date bounds the future check, so push only the vectors dated before now.
   const rows = s3Rows().filter((row) => Date.parse(row.timestamp_utc) <= Date.now());
-  const unique = new Set(rows.map((row) => `${row.buoy_id}/${row.record_seq}`)).size;
+  const unique = new Set(rows.map((row) => `${row.buoy_id}/${row.record_seq}/${row.timestamp_utc}`)).size;
   const first = await (await deviceCall(env, token, "/api/device/readings", { rows })).json();
   const again = await (await deviceCall(env, token, "/api/device/readings", { rows })).json();
   assert.equal(first.stored, unique);
