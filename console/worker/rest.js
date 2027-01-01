@@ -6,9 +6,9 @@
 import { cancelFirmware, FIRMWARE_UPLOAD, listFirmware, uploadFirmware } from "./firmware.js";
 import { buoyConfig, listBuoys, requestSettings, requestTxCount } from "./fleet.js";
 import { heatStressView } from "./heat-stress-view.js";
-import { apiError, json } from "./http.js";
+import { apiError, json, SECURITY_HEADERS } from "./http.js";
 import openapi from "./openapi.json" with { type: "json" };
-import { listReadings, readingsQuery } from "./readings.js";
+import { pageQuery, readingsCsv, readingsPage } from "./readings.js";
 import { can } from "./roles.js";
 import { authenticateToken } from "./tokens.js";
 
@@ -27,7 +27,27 @@ async function readJson(request) {
   }
 }
 
-async function reads(env, url, path) {
+/** One page of readings as JSON, or as CSV with the next page's cursor in a header. */
+async function readings(env, url, buoyId) {
+  const query = pageQuery(url.searchParams);
+  if (query.error) return apiError(query.error, 400);
+  const page = await readingsPage(env.DB, buoyId, query);
+  if (query.format === "json") return json({ readings: page.readings, next_cursor: page.nextCursor });
+  return new Response(readingsCsv(page.readings), { headers: {
+    ...SECURITY_HEADERS, "Content-Type": "text/csv; charset=utf-8",
+    "Content-Disposition": `attachment; filename="scout-buoy-${buoyId}.csv"`,
+    ...(page.nextCursor ? { "X-Next-Cursor": page.nextCursor } : {}),
+  } });
+}
+
+/** Who is asking, and with which token; `token` is null for the console's own Run key. */
+const me = (user, token) => json({ user: { email: user.email, name: user.name, role: user.role }, token });
+
+/** Every read of the REST API. The Developer page's Run key uses it too, with the person's session
+ * (api.js), so what it shows is what a script gets. */
+export async function restReads(env, url, path, user, token = null) {
+  if (path === "/api/v1/me") return me(user, token);
+  if (path === "/api/v1/openapi.json") return json(openapi);
   if (path === "/api/v1/buoys") return json({ buoys: await listBuoys(env.DB) });
   if (path === "/api/v1/settings") return json({ buoys: await listBuoys(env.DB), firmware: buoyConfig });
   if (path === "/api/v1/heat-stress") return json(await heatStressView(env.DB));
@@ -36,12 +56,8 @@ async function reads(env, url, path) {
     const view = await heatStressView(env.DB, Date.now(), heat[1]);
     return view.buoys.length ? json(view.buoys[0]) : apiError("No such buoy.", 404);
   }
-  const readings = READINGS.exec(path);
-  if (readings) {
-    const query = readingsQuery(url.searchParams);
-    if (query.error) return apiError(query.error, 400);
-    return json({ readings: await listReadings(env.DB, readings[1], query) });
-  }
+  const buoy = READINGS.exec(path);
+  if (buoy) return readings(env, url, buoy[1]);
   const firmware = FIRMWARE_UPLOAD.exec(path);
   if (firmware) return json({ jobs: await listFirmware(env.DB, firmware[1]) });
   return null;
@@ -52,8 +68,9 @@ export async function handleRest(request, env, path) {
   const auth = await authenticateToken(env.DB, request);
   if (!auth) return apiError("Send a valid API token: Authorization: Bearer sct_…", 401);
   if (request.method === "GET") {
-    if (!auth.scopes.includes("read:telemetry")) return apiError("This token lacks the read:telemetry scope.", 403);
-    return (await reads(env, new URL(request.url), path)) ?? apiError("not found", 404);
+    // Any valid token may ask what it is.
+    if (path !== "/api/v1/me" && !auth.scopes.includes("read:telemetry")) return apiError("This token lacks the read:telemetry scope.", 403);
+    return (await restReads(env, new URL(request.url), path, auth.user, auth.token)) ?? apiError("not found", 404);
   }
   const txCount = TX_COUNT.exec(path);
   const settings = SETTINGS.exec(path);

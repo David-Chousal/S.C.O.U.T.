@@ -323,6 +323,13 @@ export interface TokenList {
   expiryDays: number[];
 }
 
+/** What the REST API answered: its status, its body as sent, and how long it took. */
+export interface RestReply {
+  status: number;
+  body: string;
+  ms: number;
+}
+
 export interface StorageReport {
   usage: { month: string; writes: number; reads: number; storedBytes: number; objects: number };
   budget: { writesPerMonth: number; readsPerMonth: number; storedBytes: number; maxObjectBytes: number };

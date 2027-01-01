@@ -37,9 +37,10 @@ import { sendLinkEmail } from "./mail.js";
 import { REQUEST_SENT, requestReset } from "./password-reset.js";
 import { createReport, download, listReports, newLink, REPORT_COLUMNS } from "./reports.js";
 import { configured } from "./oauth.js";
+import { restReads } from "./rest.js";
 import { can } from "./roles.js";
 import { BUDGET, guardedDelete, usage } from "./storage.js";
-import { createToken, EXPIRY_DAYS, listTokens, revokeToken, SCOPES } from "./tokens.js";
+import { createToken, EXPIRY_DAYS, listTokens, replaceToken, revokeToken, scopesFor } from "./tokens.js";
 import { actorOf, destroySession, destroyUserSessions, loadSession, passwordSignIn } from "./sessions.js";
 import { beginSignIn, finishSignIn } from "./two-factor.js";
 import { turnOffFor } from "./two-factor-settings.js";
@@ -181,6 +182,10 @@ async function signedOut(request, env, path, body) {
 
 async function reads(env, path, session, url) {
   if (path === "/api/account" || path.startsWith("/api/account/")) return readAccount(env, path, session);
+  // The Developer page's Run key: a REST read, answered for the signed-in person instead of a token.
+  if (path.startsWith("/api/try/v1/")) {
+    return (await restReads(env, url, path.replace("/api/try/", "/api/"), session.user)) ?? apiError("not found", 404);
+  }
   switch (path) {
     case "/api/session":
       return json({ user: session.user, csrf: session.csrf });
@@ -211,7 +216,7 @@ async function reads(env, path, session, url) {
     case "/api/reports":
       return json({ reports: await listReports(env.DB, session.user.id), columns: REPORT_COLUMNS });
     case "/api/tokens":
-      return json({ tokens: await listTokens(env.DB, session.user.id), scopes: SCOPES, expiryDays: EXPIRY_DAYS });
+      return json({ tokens: await listTokens(env.DB, session.user.id), scopes: scopesFor(session.user), expiryDays: EXPIRY_DAYS });
     case "/api/field-log": {
       const buoy = url.searchParams.get("buoy");
       if (buoy !== null && !/^[1-9]\d{0,4}$/.test(buoy)) return apiError("Name a buoy: ?buoy=1", 400);
@@ -286,6 +291,7 @@ const WRITES = [
   [/^\/api\/reports$/, "reports.write", (db, b, m, a, env) => createReport(env, a, b)],
   [/^\/api\/reports\/([\w-]{1,64})\/link$/, "reports.write", (db, b, m, a, env) => newLink(env, a, m[1])],
   [/^\/api\/tokens$/, "tokens.write", (db, b, m, a) => createToken(db, a, b)],
+  [/^\/api\/tokens\/([\w-]{1,64})\/replace$/, "tokens.write", (db, b, m, a) => replaceToken(db, a, m[1])],
   [/^\/api\/tokens\/([\w-]{1,64})\/revoke$/, "tokens.write", (db, b, m, a) => revokeToken(db, a, m[1])],
   [/^\/api\/devices$/, "devices.write", (db, b, m, a) => createDevice(db, a, b.name)],
   [/^\/api\/devices\/([\w-]{1,64})\/revoke$/, "devices.write", (db, b, m, a) => revokeDevice(db, a, m[1])],

@@ -31,6 +31,7 @@ import {
   type Reading,
   type ReportList,
   type ReportRequest,
+  type RestReply,
   type Role,
   type Session,
   type SignInResult,
@@ -39,6 +40,7 @@ import {
   type TokenList,
   type TwoFactorSetup,
 } from "./types";
+import type { ApiSpec } from "@/lib/developer/spec";
 import type { ReportDocument } from "@/lib/report/document";
 import type { SavedLayout } from "@/lib/report/saved";
 import type { BayConfig, SavedView } from "../dashboard/layout";
@@ -147,6 +149,18 @@ async function askFred(messages: FredMessage[], context: FredContext, onEvent: (
   }
 }
 
+/** A REST read run with this person's session, for the Developer page's Run key. An error status is
+ * an answer to show, not a failure, so only an unreachable console throws. */
+async function tryRest(path: string): Promise<RestReply> {
+  const started = performance.now();
+  try {
+    const response = await fetch(`/api/try/v1${path}`, { credentials: "same-origin" });
+    return { status: response.status, body: await response.text(), ms: Math.round(performance.now() - started) };
+  } catch {
+    throw new ApiError(0, "Can't reach the console. Check your connection and try again.");
+  }
+}
+
 export const api = {
   session: async (): Promise<Session> => {
     const session = await call<Session>("GET", "/api/session");
@@ -233,6 +247,10 @@ export const api = {
   tokens: () => call<TokenList>("GET", "/api/tokens"),
   createToken: (name: string, scopes: string[], days: number) =>
     call<{ token: string; id: string }>("POST", "/api/tokens", { name, scopes, days }),
+  /** The same name, scopes and lifetime under a new secret; the old one stops at once. */
+  replaceToken: (id: string) => call<{ token: string; id: string; name: string }>("POST", `/api/tokens/${encodeURIComponent(id)}/replace`),
+  tryRest,
+  openapi: () => call<ApiSpec>("GET", "/api/v1/openapi.json"),
   revokeToken: (id: string) => call<{ ok: true }>("POST", `/api/tokens/${encodeURIComponent(id)}/revoke`),
   setCommandStation: (buoyId: number, deviceId: string | null) =>
     call<{ ok: true }>("POST", `/api/fleet/buoys/${buoyId}/command-station`, { device_id: deviceId }),

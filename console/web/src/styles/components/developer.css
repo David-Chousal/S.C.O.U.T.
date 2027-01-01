@@ -1,0 +1,55 @@
+/* Developer: the script builder, the token table, the API reference and the system use. */
+.sc-dev-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.sc-dev-stack { display: grid; gap: var(--space-2); min-width: 0; }
+.sc-dev-stack > h4, .sc-dev-group > h3 { margin: 0; }
+/* A reply scrolls inside its own well, both ways, so a long one never stretches the page. */
+.sc-dev-code { max-height: 24rem; margin: 0; padding: var(--space-3) var(--space-4); overflow: auto; border-radius: var(--radius-sm); background: var(--surface-sunken); font: var(--type-mono); }
+.sc-dev-code code { padding: 0; background: none; font: inherit; }
+
+.sc-token-scope__text { display: grid; gap: var(--space-0-5); }
+
+/* Tokens: sized to their content, the permissions taking the rest. */
+.sc-tokens-table { table-layout: auto; }
+.sc-tokens-table :is(th, td) { white-space: nowrap; }
+.sc-tokens-table th:nth-child(2) { width: 100%; }
+.sc-tokens-table td:nth-child(2) { white-space: normal; }
+.sc-tokens-table td:last-child { text-align: right; }
+@container page (max-width: 639px) {
+  /* Phones: name, expiry and the menu. */
+  .sc-tokens-table :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
+  .sc-tokens-table th:first-child { width: 100%; }
+  .sc-tokens-table tbody th { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* API reference: one ruled, closed row per endpoint. */
+.sc-dev-group { display: grid; }
+.sc-dev-group > h3 { padding-bottom: var(--space-2); border-bottom: 1px solid var(--line-strong); }
+.sc-dev-endpoint { min-width: 0; border-bottom: 1px solid var(--line); }
+.sc-dev-endpoint summary { display: grid; grid-template-columns: var(--space-12) minmax(0, 18rem) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; cursor: pointer; list-style: none; }
+.sc-dev-endpoint summary::-webkit-details-marker { display: none; }
+.sc-dev-endpoint summary:hover .sc-dev-endpoint__path { color: var(--accent); }
+.sc-dev-endpoint summary .sc-badge { justify-self: start; }
+.sc-dev-endpoint summary .sc-ico { color: var(--ink-muted); }
+.sc-dev-endpoint__path { padding: 0; background: none; font: var(--type-mono); overflow-wrap: anywhere; }
+.sc-dev-endpoint__summary { color: var(--ink-muted); font: var(--type-small); }
+.sc-dev-endpoint__body { display: grid; gap: var(--space-4); min-width: 0; padding: var(--space-1) 0 var(--space-6); }
+.sc-dev-params { table-layout: auto; }
+.sc-dev-params td:last-child { width: 100%; }
+.sc-dev-errors { display: grid; gap: var(--space-1); margin: 0; font: var(--type-small); }
+.sc-dev-errors > div { display: grid; grid-template-columns: var(--space-10) minmax(0, 1fr); gap: var(--space-2); }
+.sc-dev-errors dt { font: var(--type-mono); }
+.sc-dev-errors dd { margin: 0; color: var(--ink-muted); }
+@container page (max-width: 639px) {
+  .sc-dev-endpoint summary { grid-template-columns: var(--space-12) minmax(0, 1fr) auto; }
+  .sc-dev-endpoint__summary { grid-row: 2; grid-column: 2; }
+}
+
+/* System: a bar per limit, and Fred's figures. */
+.sc-dev-usages { display: grid; gap: var(--space-4); max-width: 40rem; }
+.sc-dev-usage { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); font: var(--type-small); }
+.sc-dev-meter { width: 100%; height: var(--space-2); border-radius: var(--radius-sm); }
+.sc-dev-meter__track { fill: var(--surface-sunken); }
+.sc-dev-meter__fill { fill: var(--accent); }
+.sc-dev-meter--near .sc-dev-meter__fill { fill: var(--caution); }
+.sc-dev-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space-4); margin: 0; }
+.sc-dev-figures dd { margin: var(--space-1) 0 0; font: var(--type-value); font-variant-numeric: tabular-nums; }
